@@ -6,7 +6,9 @@ Documentação de Python em português, da lógica de programação ao nível j�
 
 ## Usar
 
-Baixe o repositório e abra `index.html` no navegador. Não é preciso instalar nada nem ter um servidor.
+**Leia em [nextfunky.github.io/python-learning](https://nextfunky.github.io/python-learning/).**
+
+Para usar sem internet, baixe o repositório e abra `index.html` no navegador. Não é preciso instalar nada.
 
 - Pesquisa em todo o conteúdo, com <kbd>/</kbd> ou <kbd>Ctrl</kbd> + <kbd>K</kbd>.
 - Capítulos concluídos e exercícios resolvidos ficam salvos no navegador. A página inicial permite baixar e restaurar uma cópia.
