@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/08-modulos-pacotes/03-modulos-proprios.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Criação de módulos próprios, __name__ e __main__ | Python Learning</title>
+<meta name="description" content="Como dividir um programa em arquivos, o que deixar público e como evitar que um import faça mais do que deveria.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Criação de módulos próprios, __name__ e __main__</h1>
+<p class="resumo">Como dividir um programa em arquivos, o que deixar público e como evitar que um import faça mais do que deveria.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Criar um módulo é fácil: basta gravar um arquivo. O difícil é decidir <strong>o que vai em cada um</strong>. Este capítulo trata dessa decisão e dos três cuidados que fazem um módulo ser agradável de usar: não executar nada por surpresa, deixar claro o que é público e não depender de quem o importa.</p>
+<h2 id="anatomia">Anatomia de um bom módulo</h2>
+<pre data-lang="python" data-arquivo="ritmo.py">"""Cálculos de ritmo de corrida.
+
+O ritmo é dado em segundos por quilômetro.
+"""
+
+MARATONA_KM = 42.195
+
+
+def calcular(km: float, segundos: int) -&gt; float:
+    """Devolve o ritmo. Gera ValueError se a distância não for positiva."""
+    if km &lt;= 0:
+        raise ValueError(f"a distância deve ser positiva, e não {km}")
+    return segundos / km
+
+
+def em_texto(ritmo: float) -&gt; str:
+    """Converte 330.0 em '5:30'."""
+    minutos, segundos = divmod(round(ritmo), 60)
+    return f"{minutos}:{segundos:02}"
+
+
+def _demonstrar() -&gt; None:
+    ritmo = calcular(10, 55 * 60)
+    print(f"10 km em 55 min: ritmo de {em_texto(ritmo)}")
+    print(f"Maratona nesse ritmo: {ritmo * MARATONA_KM / 3600:.1f} h")
+
+
+if __name__ == "__main__":
+    _demonstrar()
+</pre>
+<pre data-lang="saida">10 km em 55 min: ritmo de 5:30
+Maratona nesse ritmo: 3.9 h
+</pre>
+<p>De cima para baixo: a docstring, as constantes, as funções e as classes e, no final, a parte que só interessa a quem executa o arquivo diretamente.</p>
+<h2 id="name">__name__ e __main__</h2>
+<p>Você usa <code>if __name__ == "__main__":</code> desde o <a href="../../modulos/04-funcoes/13-organizacao.html#main">módulo 4</a>. Agora que já sabe que importar é executar, a razão fica clara. <code>__name__</code> diz <strong>como</strong> o arquivo entrou em ação:</p>
+<pre data-lang="python" data-arquivo="espelho.py" data-modulo="1">print("meu __name__ é", __name__)
+</pre>
+<pre data-lang="sessao">&gt; python espelho.py
+meu __name__ é __main__
+
+&gt; python -c "import espelho"
+meu __name__ é espelho
+</pre>
+<p>O arquivo que dá início ao programa recebe sempre o nome <code>__main__</code>. Os importados recebem o próprio. Com a condição, um módulo ganha duas vidas: fornece funções a outros e, sozinho, faz uma demonstração, um teste ou o trabalho completo.</p>
+<p>(<code>python -c</code> executa o código escrito entre aspas. É útil para experiências de uma linha.)</p>
+<h3 id="m">python -m</h3>
+<p><code>python -m nome</code> procura o módulo como o <code>import</code> faria e o executa como programa. Por isso ele não leva <code>.py</code>. Você já usou essa forma em <code>python -m pip</code>, e muitos módulos da biblioteca padrão têm uma vida própria no terminal:</p>
+<pre data-lang="sessao">&gt; python -m calendar 2027 1
+    January 2027
+Mo Tu We Th Fr Sa Su
+             1  2  3
+ 4  5  6  7  8  9 10
+11 12 13 14 15 16 17
+18 19 20 21 22 23 24
+25 26 27 28 29 30 31
+</pre>
+<h2 id="efeitos">Um import não pode surpreender</h2>
+<p>Quem escreve <code>import relatorio</code> espera ganhar funções, e não ver uma pergunta na tela nem um arquivo apagado. Compare:</p>
+<pre data-lang="python" data-arquivo="relatorio_ruim.py" data-pular="1">nome = input("Nome do arquivo: ")
+dados = open(nome, encoding="utf-8").read()
+
+
+def contar_linhas():
+    return len(dados.splitlines())
+</pre>
+<p>Ninguém consegue usar <code>contar_linhas</code> sem responder à pergunta, e um teste ficaria parado esperando. A correção é a mesma do módulo 4: o que <strong>age</strong> vai para uma função, e o que a função precisa chega por parâmetro.</p>
+<div class="tabela"><table><thead><tr><th>Pode ficar solto no módulo</th><th>Deve ficar em uma função</th></tr></thead>
+<tbody>
+<tr><td><code>import</code>, <code>def</code>, <code>class</code></td><td><code>input</code>, <code>print</code></td></tr>
+<tr><td>Constantes</td><td>Abrir arquivos ou conexões</td></tr>
+<tr><td>Expressões regulares compiladas</td><td>Cálculos demorados</td></tr>
+<tr><td>Tabelas fixas, como um dicionário de estados</td><td>Ler a data de hoje</td></tr>
+</tbody></table></div>
+<p>A última linha da direita engana muita gente. <code>HOJE = date.today()</code> no topo de um módulo é calculado uma vez, no <code>import</code>. Em um programa que fica aberto durante a noite, a data estará errada no dia seguinte.</p>
+<h2 id="publico">O que é público</h2>
+<p>Um nome que começa com <code>_</code> avisa: "é interno, pode mudar sem aviso". É a mesma <a href="../../modulos/05-poo/07-encapsulamento.html">convenção das classes</a>. O Python não impede o acesso, mas o <code>*</code>, o <code>help</code> e o editor respeitam o aviso.</p>
+<p>Há também a lista <code>__all__</code>, que declara a parte pública de modo explícito:</p>
+<pre data-lang="python" data-arquivo="clima.py" data-modulo="1">"""Conversões de temperatura."""
+
+__all__ = ["para_fahrenheit"]
+
+FATOR = 9 / 5
+
+
+def para_fahrenheit(celsius: float) -&gt; float:
+    return celsius * FATOR + 32
+
+
+def arredondar(valor: float) -&gt; float:
+    return round(valor, 1)
+</pre>
+<pre data-lang="python">from clima import *
+
+print(para_fahrenheit(25))
+print("FATOR" in globals(), "arredondar" in globals())
+</pre>
+<pre data-lang="saida">77.0
+False False
+</pre>
+<p><code>__all__</code> controla só o asterisco e as ferramentas de documentação: <code>clima.arredondar</code> continua acessível. Em programas pequenos, o <code>_</code> é suficiente.</p>
+<h2 id="dividir">Como dividir</h2>
+<p>Agrupe o que <strong>muda pelo mesmo motivo</strong>. Se o formato do arquivo mudar, quais funções você vai editar? Elas pertencem ao mesmo módulo.</p>
+<div class="tabela"><table><thead><tr><th>Divisão</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>Por assunto: <code>ritmo.py</code>, <code>diario.py</code>, <code>graficos.py</code></td><td>Cada mudança fica em um arquivo</td></tr>
+<tr><td>Por tipo de coisa: <code>funcoes.py</code>, <code>classes.py</code>, <code>constantes.py</code></td><td>Toda mudança mexe em três arquivos</td></tr>
+<tr><td><code>utils.py</code>, com tudo que sobrou</td><td>Um novo arquivo gigante, com outro nome</td></tr>
+</tbody></table></div>
+<p>Um bom teste é descrever o módulo em uma frase, sem usar "e". Essa qualidade se chama <strong>coesão</strong>.</p>
+<h3 id="direcao">A direção das importações</h3>
+<p>Os módulos formam camadas. O programa principal importa as regras, e as regras <strong>não</strong> importam o programa principal:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 150" role="img" aria-label="principal.py importa diario.py e ritmo.py. diario.py também importa ritmo.py. Nenhuma seta volta">
+<rect class="d-caixa" x="10" y="50" width="170" height="52" rx="6"/><text class="meio mono forte" x="95" y="72">principal.py</text><text class="meio peq" x="95" y="91">conversa com a pessoa</text>
+<rect class="d-azul" x="270" y="50" width="170" height="52" rx="6"/><text class="meio mono forte" x="355" y="72">diario.py</text><text class="meio peq" x="355" y="91">lê e grava o arquivo</text>
+<rect class="d-verde" x="530" y="50" width="160" height="52" rx="6"/><text class="meio mono forte" x="610" y="72">ritmo.py</text><text class="meio peq" x="610" y="91">só cálculos</text>
+<path class="d-seta" d="M180 76H267"/><text class="meio peq" x="224" y="68">importa</text>
+<path class="d-seta" d="M440 76H527"/><text class="meio peq" x="484" y="68">importa</text>
+<path class="d-linha" d="M95 50V22H610"/><path class="d-seta" d="M610 22V47"/>
+</svg><figcaption>As setas apontam sempre para o módulo que sabe menos sobre o programa. Ele é o mais fácil de testar e de reaproveitar.</figcaption></figure>
+<h2 id="circular">Quando dois módulos se importam</h2>
+<p>Se <code>turma.py</code> importa <code>aluno.py</code> e <code>aluno.py</code> importa <code>turma.py</code>, o Python entra em um impasse: para terminar de executar o primeiro, precisa do segundo, que precisa do primeiro.</p>
+<pre data-lang="python" data-arquivo="turma.py" data-modulo="proximo">from aluno import Aluno
+
+
+class Turma:
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+        self.alunos = [Aluno("Lia", self)]
+</pre>
+<pre data-lang="python" data-arquivo="aluno.py" data-modulo="proximo">from turma import Turma
+
+
+class Aluno:
+    def __init__(self, nome: str, turma: Turma) -&gt; None:
+        self.nome = nome
+        self.turma = turma
+</pre>
+<pre data-lang="python" data-arquivo="escola.py" data-erro="cannot import name &#x27;Turma&#x27;">from turma import Turma
+
+print(Turma("8A").alunos[0].nome)
+</pre>
+<pre data-lang="saida">Traceback (most recent call last):
+  File "C:\estudos\escola.py", line 1, in &lt;module&gt;
+    from turma import Turma
+  File "C:\estudos\turma.py", line 1, in &lt;module&gt;
+    from aluno import Aluno
+  File "C:\estudos\aluno.py", line 1, in &lt;module&gt;
+    from turma import Turma
+ImportError: cannot import name 'Turma' from 'turma' (consider renaming 'C:\\estudos\\turma.py' if it has the same name as a library you intended to import)
+</pre>
+<p>Leia o caminho: <code>escola</code> pediu <code>turma</code>, que pediu <code>aluno</code>, que pediu <code>turma</code> de novo, quando a classe <code>Turma</code> ainda não existia. O nome do problema é <strong>importação circular</strong>. A sugestão entre parênteses não se aplica aqui: o sinal é o mesmo arquivo aparecer duas vezes no traceback. Em algumas versões, a mensagem diz <code>most likely due to a circular import</code>.</p>
+<div class="tabela"><table><thead><tr><th>Saída</th><th>Quando</th></tr></thead>
+<tbody>
+<tr><td>Reunir as duas classes em um módulo</td><td>Elas só fazem sentido juntas, como aqui</td></tr>
+<tr><td>Levar o que é comum para um terceiro módulo</td><td>Os dois precisam da mesma constante ou função</td></tr>
+<tr><td>Inverter a dependência: receber por parâmetro</td><td>Um dos dois só usa o outro em um ponto</td></tr>
+</tbody></table></div>
+<p>Um círculo quase sempre indica que a divisão não seguiu o assunto. Mover o <code>import</code> para dentro de uma função faz o erro desaparecer, mas mantém o nó.</p>
+<h2 id="exemplo-pratico">Exemplo prático: diário de corridas</h2>
+<p>Um programa anota corridas em um arquivo e mostra a evolução. Ele usa <code>ritmo.py</code>, do início do capítulo, e ganha mais dois módulos:</p>
+<pre data-lang="python" data-arquivo="ritmo.py" data-modulo="1">"""Cálculos de ritmo de corrida, em segundos por quilômetro."""
+
+
+def calcular(km: float, segundos: int) -&gt; float:
+    """Devolve o ritmo. Gera ValueError se a distância não for positiva."""
+    if km &lt;= 0:
+        raise ValueError(f"a distância deve ser positiva, e não {km}")
+    return segundos / km
+
+
+def em_texto(ritmo: float) -&gt; str:
+    """Converte 330.0 em '5:30'."""
+    minutos, segundos = divmod(round(ritmo), 60)
+    return f"{minutos}:{segundos:02}"
+</pre>
+<pre data-lang="python" data-arquivo="diario.py" data-modulo="1">"""Guarda as corridas em um arquivo CSV."""
+import csv
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+import ritmo
+
+
+@dataclass(frozen=True)
+class Corrida:
+    dia: date
+    km: float
+    segundos: int
+
+    @property
+    def ritmo(self) -&gt; float:
+        return ritmo.calcular(self.km, self.segundos)
+
+
+def ler(caminho: Path) -&gt; list[Corrida]:
+    """Lê as corridas. Sem o arquivo, devolve uma lista vazia."""
+    try:
+        with open(caminho, encoding="utf-8", newline="") as arquivo:
+            linhas = list(csv.reader(arquivo))
+    except FileNotFoundError:
+        return []
+    return [Corrida(date.fromisoformat(dia), float(km), int(segundos)) for dia, km, segundos in linhas]
+
+
+def acrescentar(caminho: Path, corrida: Corrida) -&gt; None:
+    """Grava uma corrida no final do arquivo."""
+    with open(caminho, "a", encoding="utf-8", newline="") as arquivo:
+        csv.writer(arquivo).writerow([corrida.dia, corrida.km, corrida.segundos])
+</pre>
+<pre data-lang="python" data-arquivo="principal.py">"""Mostra a evolução das corridas."""
+from datetime import date
+from pathlib import Path
+
+import diario
+import ritmo
+
+ARQUIVO = Path("corridas.csv")
+
+
+def main() -&gt; None:
+    for dia, km, minutos in ((3, 5, 31), (7, 5, 29), (12, 8, 46)):
+        diario.acrescentar(ARQUIVO, diario.Corrida(date(2026, 5, dia), km, minutos * 60))
+    for corrida in diario.ler(ARQUIVO):
+        print(f"{corrida.dia:%d/%m}  {corrida.km:&gt;4.1f} km  ritmo {ritmo.em_texto(corrida.ritmo)}")
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="saida">03/05   5.0 km  ritmo 6:12
+07/05   5.0 km  ritmo 5:48
+12/05   8.0 km  ritmo 5:45
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>ritmo.py</code> não sabe que existe um arquivo, e <code>diario.py</code> não sabe que existe uma tela. Trocar o CSV por JSON mexe em um módulo só.</li>
+<li>Dentro da classe, <code>ritmo.calcular</code> se refere ao módulo, embora a property também se chame <code>ritmo</code>. Funciona, porque a property só é acessível por <code>self</code>. Se a semelhança confundir você, importe com <code>from ritmo import calcular</code>.</li>
+<li>Os caminhos chegam por parâmetro. Um teste pode usar uma pasta temporária, sem tocar no diário verdadeiro.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer a condição no final.</strong> Sem <code>if __name__ == "__main__":</code>, importar <code>principal</code> executaria o programa inteiro.</p>
+<p><strong>Criar o módulo <code>utils</code>.</strong> Ele começa com duas funções e vira o lugar onde tudo se perde. Dê o nome do assunto: <code>textos</code>, <code>datas</code>, <code>medidas</code>.</p>
+<p><strong>Um módulo por função.</strong> O extremo oposto também atrapalha. Cinquenta linhas sobre o mesmo assunto podem ficar juntas.</p>
+<p><strong>Usar o módulo como variável global.</strong> Guardar o usuário atual em <code>config.usuario</code>, e alterá-lo de vários lugares, traz de volta todos os problemas do <code>global</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>O programa principal é curto: lê, chama e mostra.</li>
+<li>Os módulos de regras não usam <code>input</code>, <code>print</code> nem caminhos fixos.</li>
+<li>Nenhuma importação em círculo.</li>
+<li><code>_</code> nos nomes internos desde o primeiro dia. Tornar público depois é fácil. O contrário quebra o código dos outros.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="solto-ou-em-funcao">Solto ou em função? <span class="nivel">Básico</span></h3>
+<p>Para cada linha, diga se ela pode ficar solta no módulo: (1) <code>VOGAIS = "aeiou"</code>; (2) <code>inicio = datetime.now()</code>; (3) <code>CEP = re.compile(r"\d{5}-?\d{3}")</code>; (4) <code>usuarios = json.loads(Path("usuarios.json").read_text())</code>; (5) <code>class Pedido: ...</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Pode. É uma constante.</li>
+<li>Não. O valor seria o momento do <code>import</code>.</li>
+<li>Pode. A expressão é compilada uma vez e não depende de nada externo.</li>
+<li>Não. O <code>import</code> falharia se o arquivo não existisse, e os testes dependeriam dele. Crie <code>carregar_usuarios(caminho)</code>.</li>
+<li>Pode. Definir uma classe não executa os métodos.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="dado-de-mentira">Dado de mentira <span class="nivel">Básico</span></h3>
+<p>Crie <code>dados.py</code>, com a função <code>rolar(quantidade, faces=6)</code>, que devolve uma lista de números sorteados. Executado diretamente, o arquivo mostra uma rolagem de dois dados. Importado, não mostra nada.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="dados.py" data-modulo="1">"""Rolagem de dados."""
+import random
+
+
+def rolar(quantidade: int, faces: int = 6) -&gt; list[int]:
+    """Sorteia um número de 1 a faces para cada dado."""
+    return [random.randint(1, faces) for _ in range(quantidade)]
+
+
+if __name__ == "__main__":
+    print("Saiu:", *rolar(2))
+</pre>
+<pre data-lang="python" data-arquivo="mesa.py">import dados
+
+resultado = dados.rolar(100, faces=20)
+print(len(resultado), 1 &lt;= min(resultado) &lt;= max(resultado) &lt;= 20)
+</pre>
+<pre data-lang="saida">100 True
+</pre>
+<p>Nada apareceu no <code>import</code>. Para ver a demonstração, execute <code>python dados.py</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="conserte-o-modulo">Conserte o módulo <span class="nivel">Básico</span></h3>
+<p>Este módulo não pode ser testado nem reutilizado. Reescreva-o.</p>
+<pre data-lang="texto"># desconto.py
+preco = float(input("Preço: "))
+idade = int(input("Idade: "))
+if idade &gt;= 60 or idade &lt; 12:
+    preco = preco / 2
+print("Total:", preco)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="desconto.py" data-entrada="30|65">"""Preço do ingresso conforme a idade."""
+
+
+def preco_final(preco: float, idade: int) -&gt; float:
+    """Meia-entrada para menores de 12 anos e a partir dos 60."""
+    return preco / 2 if idade &gt;= 60 or idade &lt; 12 else preco
+
+
+def main() -&gt; None:
+    preco = float(input("Preço: "))
+    idade = int(input("Idade: "))
+    print("Total:", preco_final(preco, idade))
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="saida">Preço: 30
+Idade: 65
+Total: 15.0
+</pre>
+<p>Agora <code>from desconto import preco_final</code> funciona em um site, em um teste ou em outro programa.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="em-que-arquivo">Em que arquivo? <span class="nivel">Básico</span></h3>
+<p>Um aplicativo de receitas tem estas funções: <code>ler_receitas(caminho)</code>, <code>ajustar_porcoes(receita, pessoas)</code>, <code>mostrar_receita(receita)</code>, <code>gravar_receitas(caminho, receitas)</code>, <code>perguntar_opcao()</code> e <code>calcular_calorias(receita)</code>. Distribua-as em três módulos, dê nome a eles e diga quem importa quem.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<div class="tabela"><table><thead><tr><th>Módulo</th><th>Funções</th><th>Importa</th></tr></thead>
+<tbody>
+<tr><td><code>receitas.py</code></td><td><code>ajustar_porcoes</code>, <code>calcular_calorias</code></td><td>Nenhum dos outros</td></tr>
+<tr><td><code>arquivo.py</code></td><td><code>ler_receitas</code>, <code>gravar_receitas</code></td><td><code>receitas</code>, se houver uma classe <code>Receita</code></td></tr>
+<tr><td><code>principal.py</code></td><td><code>mostrar_receita</code>, <code>perguntar_opcao</code> e <code>main</code></td><td>Os dois</td></tr>
+</tbody></table></div>
+<p>As setas vão do programa para as regras. Se <code>receitas.py</code> precisasse de algo de <code>principal.py</code>, a função estaria no lugar errado.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="desfaca-o-circulo">Desfaça o círculo <span class="nivel">Intermediário</span></h3>
+<p><code>pedido.py</code> precisa de <code>calcular_taxa</code>, de <code>entrega.py</code>. E <code>entrega.py</code> precisa de <code>PESO_MAXIMO</code>, de <code>pedido.py</code>. O programa não abre. Corrija sem colocar <code>import</code> dentro de funções.</p>
+<pre data-lang="python" data-arquivo="pedido.py" data-modulo="proximo">from entrega import calcular_taxa
+
+PESO_MAXIMO = 30
+
+
+def total(valor, peso):
+    return valor + calcular_taxa(peso)
+</pre>
+<pre data-lang="python" data-arquivo="entrega.py" data-modulo="proximo">from pedido import PESO_MAXIMO
+
+
+def calcular_taxa(peso):
+    if peso &gt; PESO_MAXIMO:
+        raise ValueError(f"o limite é de {PESO_MAXIMO} kg")
+    return 5 + peso * 2
+</pre>
+<pre data-lang="python" data-arquivo="caixa.py" data-erro="ImportError">import pedido
+
+print(pedido.total(50, 3))
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>O peso máximo é uma regra <strong>da entrega</strong>. Basta mudá-lo de lugar, e o segundo <code>import</code> desaparece:</p>
+<pre data-lang="python" data-arquivo="entrega.py" data-modulo="1">"""Regras da entrega."""
+PESO_MAXIMO = 30
+
+
+def calcular_taxa(peso: float) -&gt; float:
+    """Calcula a taxa. Gera ValueError acima do peso máximo."""
+    if peso &gt; PESO_MAXIMO:
+        raise ValueError(f"o limite é de {PESO_MAXIMO} kg")
+    return 5 + peso * 2
+</pre>
+<pre data-lang="python" data-arquivo="pedido.py" data-modulo="1">"""Cálculo do pedido."""
+from entrega import calcular_taxa
+
+
+def total(valor: float, peso: float) -&gt; float:
+    return valor + calcular_taxa(peso)
+</pre>
+<pre data-lang="python" data-arquivo="caixa.py">import pedido
+
+print(pedido.total(50, 3))
+</pre>
+<pre data-lang="saida">61
+</pre>
+<p>Antes de criar um terceiro módulo, pergunte a quem cada nome pertence. Muitas vezes, um deles só estava no arquivo errado.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="caca-palavras-em-tres-modulos">Caça-palavras em três módulos <span class="nivel">Desafiador</span></h3>
+<p>Escreva um programa que esconde palavras em uma grade de letras, na horizontal ou na vertical, e o divida em <code>grade.py</code> (regras), <code>palavras.py</code> (leitura das palavras de um arquivo) e <code>principal.py</code>. A grade recebe um objeto <code>random.Random</code>, para que um teste possa repetir o mesmo sorteio. Se uma palavra não couber em cem tentativas, lance uma exceção própria. Duas palavras podem se cruzar se a letra for a mesma.</p>
+<pre data-lang="texto" data-arquivo="palavras.txt">python
+modulo
+pacote
+
+classe
+</pre>
+<details class="solucao"><summary>Travou? Um caminho</summary>
+<ol>
+<li>Represente a grade por um dicionário de <code>(linha, coluna)</code> para letra. As casas vazias não estão nele.</li>
+<li>Para esconder uma palavra, sorteie a direção e o começo, calcule a lista de posições e verifique se cada casa está vazia ou já tem a mesma letra.</li>
+<li>Só no final preencha as casas vazias com letras sorteadas.</li>
+<li><code>random.Random(7)</code> cria um gerador independente, com os mesmos métodos do módulo <code>random</code>.</li>
+</ol>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="grade.py" data-modulo="1">"""Monta a grade de um caça-palavras. Não lê arquivos nem usa a tela."""
+import string
+from random import Random
+
+
+class NaoCoube(Exception):
+    """A palavra não encontrou lugar na grade."""
+
+
+class Grade:
+    TENTATIVAS = 100
+
+    def __init__(self, tamanho: int, sorteio: Random) -&gt; None:
+        self._tamanho = tamanho
+        self._sorteio = sorteio
+        self._letras: dict[tuple[int, int], str] = {}
+
+    def esconder(self, palavra: str) -&gt; None:
+        """Coloca a palavra em um lugar sorteado. Gera NaoCoube."""
+        folga = self._tamanho - len(palavra)
+        if folga &gt;= 0:
+            for _ in range(self.TENTATIVAS):
+                fixa = self._sorteio.randrange(self._tamanho)
+                inicio = self._sorteio.randint(0, folga)
+                deitada = self._sorteio.choice((True, False))
+                casas = [(fixa, inicio + n) if deitada else (inicio + n, fixa) for n in range(len(palavra))]
+                if all(self._letras.get(casa, letra) == letra for casa, letra in zip(casas, palavra, strict=True)):
+                    self._letras.update(zip(casas, palavra, strict=True))
+                    return
+        raise NaoCoube(f"{palavra!r} não coube em uma grade de {self._tamanho}")
+
+    def linhas(self, mostrar_respostas: bool = False) -&gt; list[str]:
+        """Devolve as linhas, com as casas vazias preenchidas."""
+        def letra(casa: tuple[int, int]) -&gt; str:
+            vazia = "." if mostrar_respostas else self._sorteio.choice(string.ascii_lowercase)
+            return self._letras.get(casa, vazia)
+
+        tamanho = range(self._tamanho)
+        return [" ".join(letra((linha, coluna)) for coluna in tamanho) for linha in tamanho]
+</pre>
+<pre data-lang="python" data-arquivo="palavras.py" data-modulo="1">"""Lê a lista de palavras."""
+from pathlib import Path
+
+
+def ler(caminho: Path) -&gt; list[str]:
+    """Lê uma palavra por linha e ignora as linhas vazias."""
+    return [linha.strip() for linha in caminho.read_text(encoding="utf-8").splitlines() if linha.strip()]
+</pre>
+<pre data-lang="python" data-arquivo="principal.py">"""Cria um caça-palavras a partir de palavras.txt."""
+from pathlib import Path
+from random import Random
+
+import palavras
+from grade import Grade, NaoCoube
+
+
+def main() -&gt; None:
+    lista = palavras.ler(Path("palavras.txt"))
+    grade = Grade(10, Random(7))
+    for palavra in lista:
+        grade.esconder(palavra)
+    letras = [linha.split() for linha in grade.linhas()]
+    texto = [" ".join(linha) for linha in letras] + [" ".join(coluna) for coluna in zip(*letras, strict=True)]
+    print("Todas escondidas:", all(any(" ".join(palavra) in linha for linha in texto) for palavra in lista))
+    print("Tamanho:", len(letras), "x", len(letras[0]))
+    try:
+        Grade(5, Random()).esconder("python")
+    except NaoCoube as erro:
+        print(erro)
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="saida">Todas escondidas: True
+Tamanho: 10 x 10
+'python' não coube em uma grade de 5
+</pre>
+<ul>
+<li>Aqui, <code>main</code> confere o resultado em vez de exibir a grade. Para jogar, mostre <code>grade.linhas()</code>. Para ver as respostas, <code>grade.linhas(mostrar_respostas=True)</code>.</li>
+<li>Receber o <code>Random</code> pronto é a <strong>injeção de dependência</strong> do módulo 5. O jogo usa <code>Random()</code>, e o teste, <code>Random(7)</code>.</li>
+<li><code>grade.py</code> não conhece o arquivo de palavras. Ele serve a um site que receba as palavras de um formulário.</li>
+</ul>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="02-import-from-alias.html">import, from e alias</a></li>
+<li><a href="../../modulos/05-poo/20-solid.html">Princípio da responsabilidade única</a></li>
+<li>Próximo passo: <a href="04-pacotes.html">pacotes e <code>__init__.py</code></a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/__main__.html"><code>__main__</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

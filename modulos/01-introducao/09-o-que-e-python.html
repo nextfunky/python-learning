@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/01-introducao/09-o-que-e-python.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é Python | Python Learning</title>
+<meta name="description" content="Origem, características e usos da linguagem, com seus pontos fortes e também com o que ela não faz bem.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>O que é Python</h1>
+<p class="resumo">Origem, características e usos da linguagem, com seus pontos fortes e também com o que ela não faz bem.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>Python</strong> é uma linguagem de programação de alto nível, de propósito geral, com sintaxe voltada à legibilidade. Vale entender cada termo:</p>
+<ul>
+<li><strong>Alto nível</strong>: você trabalha com conceitos como textos e listas, sem administrar endereços de memória.</li>
+<li><strong>Propósito geral</strong>: não foi criada para um único tipo de aplicação.</li>
+<li><strong>Legibilidade</strong>: a linguagem favorece código que outra pessoa entende.</li>
+</ul>
+<p>Python também é o nome do programa que executa essa linguagem. É software livre, gratuito inclusive para uso comercial, e seu desenvolvimento é apoiado pela Python Software Foundation.</p>
+<h2 id="historia">História</h2>
+<div class="tabela"><table><thead><tr><th>Ano</th><th>Acontecimento</th></tr></thead>
+<tbody>
+<tr><td>1989</td><td>Guido van Rossum começa o projeto no CWI, instituto de pesquisa em Amsterdã</td></tr>
+<tr><td>1991</td><td>Primeira versão pública, a 0.9.0</td></tr>
+<tr><td>2000</td><td>Python 2.0, com list comprehensions e coletor de lixo para ciclos</td></tr>
+<tr><td>2008</td><td>Python 3.0, que corrige decisões antigas e quebra a compatibilidade com o Python 2</td></tr>
+<tr><td>2020</td><td>Fim do suporte ao Python 2</td></tr>
+<tr><td>Desde 2019</td><td>Uma nova versão 3.x por ano, normalmente em outubro</td></tr>
+</tbody></table></div>
+<p>O nome vem do grupo de humor britânico <em>Monty Python</em>, não da serpente, embora o logotipo tenha adotado as cobras.</p>
+<aside class="caixa atencao"><p class="caixa-titulo">Python 2 e Python 3</p>
+<p>Materiais antigos podem usar Python 2. O sinal mais visível é <code>print "texto"</code>, sem parênteses. Esse código não funciona no Python 3. Ao encontrá-lo, procure uma fonte atualizada.</p>
+</aside>
+<h3 id="versoes">Como ler um número de versão</h3>
+<p>Em <strong>3.15.2</strong>, o 3 é a versão principal, o 15 traz novos recursos a cada ano e o 2 indica correções. Cada versão anual recebe atualizações por cerca de cinco anos. Para estudar, use a versão estável mais recente. Em uma empresa, use a versão definida pelo projeto.</p>
+<h2 id="caracteristicas">Características</h2>
+<h3 id="sintaxe-enxuta">Sintaxe enxuta</h3>
+<p>O recuo das linhas define a estrutura, sem chaves nem ponto e vírgula. Compare o mesmo trecho em C# e em Python:</p>
+<pre data-lang="texto">// C#
+if (idade &gt;= 18)
+{
+    Console.WriteLine("Maior de idade");
+}
+</pre>
+<pre data-lang="python">idade = 20
+if idade &gt;= 18:
+    print("Maior de idade")
+</pre>
+<pre data-lang="saida">Maior de idade
+</pre>
+<h3 id="tipagem">Tipagem dinâmica e forte</h3>
+<p><strong>Dinâmica</strong>: o tipo pertence ao valor, e você não o declara ao criar a variável. <strong>Forte</strong>: a linguagem não mistura tipos incompatíveis em silêncio.</p>
+<pre data-lang="repl">&gt;&gt;&gt; x = 10
+&gt;&gt;&gt; type(x)
+&lt;class 'int'&gt;
+&gt;&gt;&gt; x = "dez"
+&gt;&gt;&gt; type(x)
+&lt;class 'str'&gt;
+&gt;&gt;&gt; "10" + 5
+Traceback (most recent call last):
+  ...
+TypeError: can only concatenate str (not "int") to str
+</pre>
+<p>O mesmo nome <code>x</code> se referiu a um número e depois a um texto, o que ilustra a tipagem dinâmica. Já a soma de texto com número foi recusada, por causa da tipagem forte. Outras linguagens converteriam por conta própria e produziriam <code>"105"</code>, um erro difícil de perceber.</p>
+<h3 id="biblioteca-padrao">Biblioteca padrão ampla</h3>
+<p>Uma instalação comum já inclui módulos para datas, arquivos, bancos SQLite, JSON, e-mail, testes e muito mais. Sem instalar nada:</p>
+<pre data-lang="python">import calendar
+import statistics
+
+notas = [7.5, 8.0, 6.5, 9.0]
+print("Média:", statistics.mean(notas))
+print("Mediana:", statistics.median(notas))
+print("2028 é bissexto?", calendar.isleap(2028))
+</pre>
+<pre data-lang="saida">Média: 7.75
+Mediana: 7.75
+2028 é bissexto? True
+</pre>
+<h3 id="ecossistema">Ecossistema</h3>
+<p>Além da biblioteca padrão, o repositório <a href="https://pypi.org/">PyPI</a> reúne centenas de milhares de pacotes feitos pela comunidade. Você aprenderá a instalá-los com segurança no <a href="../../modulos/08-modulos-pacotes/09-pip-pypi.html">módulo 8</a>.</p>
+<h3 id="paradigmas">Vários estilos</h3>
+<p>Python aceita programação procedural (sequência de passos e funções), orientada a objetos (<a href="../../modulos/05-poo/01-o-que-e-poo.html">módulo 5</a>) e elementos de programação funcional (módulo 9). Projetos reais costumam misturar os três.</p>
+<h2 id="mercado">Onde é utilizado</h2>
+<div class="tabela"><table><thead><tr><th>Área</th><th>O que se faz</th><th>Bibliotecas comuns</th></tr></thead>
+<tbody>
+<tr><td>Desenvolvimento web</td><td>Sites, APIs e sistemas internos</td><td>Django, Flask, FastAPI</td></tr>
+<tr><td>Automação</td><td>Planilhas, relatórios e tarefas repetitivas</td><td>openpyxl, Playwright</td></tr>
+<tr><td>Análise de dados</td><td>Limpeza, estatística e gráficos</td><td>pandas, Matplotlib</td></tr>
+<tr><td>Inteligência artificial</td><td>Treino e uso de modelos</td><td>scikit-learn, PyTorch</td></tr>
+<tr><td>Ciência e engenharia</td><td>Simulação e cálculo numérico</td><td>NumPy, SciPy</td></tr>
+<tr><td>Infraestrutura</td><td>Administração de servidores e nuvem</td><td>Ansible, boto3</td></tr>
+<tr><td>Testes de software</td><td>Testes automatizados de sistemas</td><td>pytest, Selenium</td></tr>
+</tbody></table></div>
+<p>Esta documentação prepara para o desenvolvimento de aplicações: sistemas, APIs e automações. Essa base é também o pré-requisito das outras áreas.</p>
+<h3 id="limites">Quando outra linguagem é mais indicada</h3>
+<ul>
+<li><strong>Interface de sites no navegador</strong>: JavaScript ou TypeScript.</li>
+<li><strong>Aplicativos nativos de celular</strong>: Kotlin para Android, Swift para iOS.</li>
+<li><strong>Jogos de grande porte</strong>: C++ e C#.</li>
+<li><strong>Sistemas embarcados com pouquíssima memória e tempo crítico</strong>: C ou Rust.</li>
+</ul>
+<p>Conhecer os limites de uma ferramenta faz parte de saber usá-la.</p>
+<h2 id="exemplo-pratico">Exemplo prático</h2>
+<p>Um exemplo do tipo de automação que torna o Python popular. A partir dos registros de vendas, o programa calcula o total por vendedor e destaca o melhor:</p>
+<pre data-lang="python">vendas = [
+    ("Ana", 1200.0),
+    ("Bruno", 850.0),
+    ("Ana", 430.0),
+    ("Carla", 1990.0),
+    ("Bruno", 700.0),
+]
+
+totais = {}                          # vai guardar o total de cada nome
+for vendedor, valor in vendas:
+    totais[vendedor] = totais.get(vendedor, 0) + valor
+
+for vendedor in sorted(totais):
+    print(f"{vendedor:&lt;8} R$ {totais[vendedor]:&gt;8.2f}")
+
+melhor = max(totais, key=totais.get)
+print("Destaque:", melhor)
+</pre>
+<pre data-lang="saida">Ana      R$  1630.00
+Bruno    R$  1550.00
+Carla    R$  1990.00
+Destaque: Carla
+</pre>
+<p><strong>Análise.</strong> O programa percorre as vendas, acumula os valores por nome, ordena e formata em colunas. Os dados poderiam vir de uma planilha com milhares de linhas sem que a lógica mudasse. Você entenderá cada linha até o fim do módulo 4.</p>
+<h2 id="zen">O Zen do Python</h2>
+<p>A comunidade mantém uma lista de princípios de projeto, escrita por Tim Peters e registrada na <a href="https://peps.python.org/pep-0020/">PEP 20</a>. Para lê-la, digite <code>import this</code> no interpretador. As ideias centrais, em resumo: prefira o explícito ao implícito, o simples ao complexo, e lembre-se de que legibilidade conta. Elas ajudam a decidir entre duas soluções que funcionam.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Aprender muitas linguagens ao mesmo tempo.</strong> Aprofunde uma. Os conceitos se transferem para as próximas.</li>
+<li><strong>Pular para inteligência artificial ou frameworks web na primeira semana.</strong> Sem a base, qualquer erro vira um beco sem saída.</li>
+<li><strong>Estudar por material de Python 2.</strong> O <code>print</code> sem parênteses é só a diferença mais visível. Divisões e textos também se comportam de outro modo, e os exemplos falham sem que você saiba o motivo.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="dinamica-e-forte">Dinâmica e forte <span class="nivel">Básico</span></h3>
+<p>Explique por que <code>idade = "20"</code> seguido de <code>idade + 1</code> causa um erro, e diga qual das duas características, dinâmica ou forte, é a responsável.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>As aspas fazem de <code>"20"</code> um texto. Somar texto com número não tem significado definido em Python, e a linguagem se recusa a adivinhar: isso é a <strong>tipagem forte</strong>. A tipagem dinâmica é o que permitiu escrever <code>idade = "20"</code> sem declarar um tipo. A correção é converter o texto: <code>int(idade) + 1</code> resulta em <code>21</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="escolha-da-ferramenta">Escolha da ferramenta <span class="nivel">Intermediário</span></h3>
+<p>Para cada projeto, diga se Python é uma boa escolha principal e justifique: (1) ler 500 planilhas e gerar um resumo; (2) animações dentro de uma página web; (3) uma API para um aplicativo de entregas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><strong>Sim.</strong> Automação com arquivos é um ponto forte, com bibliotecas maduras e código curto.</li>
+<li><strong>Não.</strong> O navegador executa JavaScript. O Python poderia fornecer os dados à página, mas não a animação.</li>
+<li><strong>Sim.</strong> Frameworks como FastAPI atendem bem, e o gargalo costuma ser o banco de dados e a rede. O aplicativo de celular em si seria feito com outra tecnologia.</li>
+</ol>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="08-compiladas-e-interpretadas.html">Linguagens compiladas e interpretadas</a></li>
+<li><a href="10-estrutura-e-indentacao.html">Estrutura de um programa e indentação</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/faq/general.html">perguntas frequentes sobre o Python</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

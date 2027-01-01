@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/07-excecoes/05-raise-e-encadeamento.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>raise e encadeamento com raise from | Python Learning</title>
+<meta name="description" content="Lançar a exceção certa com a mensagem certa, deixar passar o que não é seu e explicar uma falha sem perder a causa.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>raise e encadeamento com raise from</h1>
+<p class="resumo">Lançar a exceção certa com a mensagem certa, deixar passar o que não é seu e explicar uma falha sem perder a causa.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><code>raise</code> lança uma exceção. Você já o usa para recusar valores. Aqui ele ganha três usos novos: <strong>relançar</strong> uma exceção depois de fazer algo com ela, <strong>traduzir</strong> um erro técnico em outro mais claro sem perder o original e <strong>acrescentar informação</strong> a uma falha em andamento.</p>
+<h2 id="por-que-existe">Por que lançar</h2>
+<p>Uma função que não consegue cumprir o que promete tem três saídas:</p>
+<div class="tabela"><table><thead><tr><th>Saída</th><th>O que acontece se quem chamou esquecer de conferir</th></tr></thead>
+<tbody>
+<tr><td>Devolver um valor especial, como <code>-1</code> ou <code>None</code></td><td>O valor errado entra nos cálculos seguintes</td></tr>
+<tr><td>Exibir uma mensagem e continuar</td><td>Ninguém sabe que houve um problema</td></tr>
+<tr><td>Lançar uma exceção</td><td>O programa para no ponto exato, com o motivo</td></tr>
+</tbody></table></div>
+<p>A exceção é a única que <strong>não pode ser ignorada por esquecimento</strong>. Este é o preço de ignorar:</p>
+<pre data-lang="python">def posicao_de(nome, fila):
+    """Devolve a posição, ou -1 se não encontrar."""
+    return fila.index(nome) if nome in fila else -1
+
+
+fila = ["Ana", "Bia", "Caio"]
+atendido = fila.pop(posicao_de("Davi", fila))
+print("Atendido:", atendido)
+</pre>
+<pre data-lang="saida">Atendido: Caio
+</pre>
+<p>Davi não está na fila, e Caio foi atendido no lugar dele, porque <code>-1</code> é uma posição válida. Nada indicou o engano.</p>
+<h2 id="sintaxe">Sintaxe</h2>
+<pre data-lang="texto">raise ValueError("mensagem")      lança um objeto novo
+raise                             dentro de um except, relança o atual
+raise Novo("mensagem") from erro  lança um novo e registra a causa
+raise Novo("mensagem") from None  lança um novo e oculta o original
+</pre>
+<h2 id="tipo">Escolher o tipo</h2>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Tipo</th></tr></thead>
+<tbody>
+<tr><td>O valor tem o tipo certo, mas não serve</td><td><code>ValueError</code></td></tr>
+<tr><td>O argumento é de um tipo que não serve</td><td><code>TypeError</code></td></tr>
+<tr><td>A chave ou a posição não existe</td><td><code>KeyError</code> ou <code>IndexError</code></td></tr>
+<tr><td>A operação não cabe no estado atual do objeto, como retirar de uma pilha vazia</td><td><code>RuntimeError</code> ou uma exceção própria</td></tr>
+<tr><td>Uma regra do seu programa foi violada</td><td>Uma exceção própria, assunto do <a href="06-excecoes-personalizadas.html">próximo capítulo</a></td></tr>
+</tbody></table></div>
+<p>Evite <code>raise Exception("...")</code>. Quem quiser capturá-la será obrigado a capturar tudo.</p>
+<h2 id="mensagem">Uma boa mensagem</h2>
+<p>Uma mensagem útil responde a três perguntas: o que não serve, qual valor chegou e o que era esperado.</p>
+<div class="tabela"><table><thead><tr><th>Mensagem</th><th>Problema</th></tr></thead>
+<tbody>
+<tr><td><code>"erro"</code></td><td>Não diz nada</td></tr>
+<tr><td><code>"valor inválido"</code></td><td>Qual? Inválido por quê?</td></tr>
+<tr><td><code>f"volume inválido: {volume}"</code></td><td>Com um texto vazio, aparece <code>volume inválido: </code> e parece que falta algo</td></tr>
+<tr><td><code>f"volume deve estar entre 0 e 100, e não {volume!r}"</code></td><td>Completa. <code>!r</code> mostra as aspas e revela textos vazios e espaços</td></tr>
+</tbody></table></div>
+<h2 id="relancar">Relançar: fazer algo e deixar passar</h2>
+<p>Às vezes, você precisa reagir a uma falha sem pretender resolvê-la. <code>raise</code> sozinho, dentro do <code>except</code>, devolve a <strong>mesma</strong> exceção ao caminho, com o traceback original:</p>
+<pre data-lang="python">def baixar(fotos, acao):
+    """Aplica a ação a cada foto. Se uma falhar, informa o progresso e deixa o erro passar."""
+    for feitas, foto in enumerate(fotos):
+        try:
+            acao(foto)
+        except ConnectionError:
+            print(f"Interrompido depois de {feitas} de {len(fotos)} fotos.")
+            raise
+
+
+def rede_instavel(foto):
+    if foto == "praia.jpg":
+        raise ConnectionError("conexão perdida")
+
+
+try:
+    baixar(["lua.jpg", "gato.jpg", "praia.jpg", "bolo.jpg"], rede_instavel)
+except ConnectionError as erro:
+    print("Tente mais tarde:", erro)
+</pre>
+<pre data-lang="saida">Interrompido depois de 2 de 4 fotos.
+Tente mais tarde: conexão perdida
+</pre>
+<p>Qual a diferença para o <code>finally</code>? O <code>finally</code> executa sempre. O <code>except</code> com <code>raise</code>, só na falha, e só na falha daquele tipo.</p>
+<h2 id="contexto">Uma exceção dentro da outra</h2>
+<p>O que acontece se uma exceção surgir <strong>durante</strong> o tratamento de outra? O Python guarda as duas. Aqui, o <code>except</code> tem um erro de digitação:</p>
+<pre data-lang="python" data-arquivo="placar.py" data-erro="NameError">def ler_pontos(texto):
+    try:
+        return int(texto)
+    except ValueError:
+        print("Pontuação inválida:", txeto)
+
+
+ler_pontos("dez")
+</pre>
+<pre data-lang="saida">Traceback (most recent call last):
+  File "C:\estudos\placar.py", line 3, in ler_pontos
+    return int(texto)
+ValueError: invalid literal for int() with base 10: 'dez'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\estudos\placar.py", line 8, in &lt;module&gt;
+    ler_pontos("dez")
+    ~~~~~~~~~~^^^^^^^
+  File "C:\estudos\placar.py", line 5, in ler_pontos
+    print("Pontuação inválida:", txeto)
+                                 ^^^^^
+NameError: name 'txeto' is not defined. Did you mean: 'texto'?
+</pre>
+<p>A frase do meio significa: "durante o tratamento da exceção acima, ocorreu outra". Em geral, ela indica um <strong>acidente</strong> no código do <code>except</code>. Comece a leitura pelo último bloco, que é o defeito a corrigir.</p>
+<h2 id="from">raise from: traduzir sem perder a causa</h2>
+<p>Agora, de propósito. <code>int</code> não sabe que o texto era uma idade. A sua função sabe. Ela pode lançar uma exceção mais clara e registrar a original como <strong>causa</strong>:</p>
+<pre data-lang="python" data-arquivo="inscricao.py" data-erro="ValueError">def ler_idade(texto):
+    try:
+        return int(texto)
+    except ValueError as erro:
+        raise ValueError(f"a idade deve ser um número, e não {texto!r}") from erro
+
+
+ler_idade("doze")
+</pre>
+<pre data-lang="saida">Traceback (most recent call last):
+  File "C:\estudos\inscricao.py", line 3, in ler_idade
+    return int(texto)
+ValueError: invalid literal for int() with base 10: 'doze'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\estudos\inscricao.py", line 8, in &lt;module&gt;
+    ler_idade("doze")
+    ~~~~~~~~~^^^^^^^^
+  File "C:\estudos\inscricao.py", line 5, in ler_idade
+    raise ValueError(f"a idade deve ser um número, e não {texto!r}") from erro
+ValueError: a idade deve ser um número, e não 'doze'
+</pre>
+<p>A frase mudou para "a exceção acima foi a causa direta da seguinte". Quem lê sabe que foi uma tradução, e não um acidente. As duas partes têm públicos diferentes: a última linha explica, e o primeiro bloco ajuda a investigar.</p>
+<p>A causa fica no atributo <code>__cause__</code> da nova exceção:</p>
+<pre data-lang="python">def ler_idade(texto):
+    try:
+        return int(texto)
+    except ValueError as erro:
+        raise ValueError(f"a idade deve ser um número, e não {texto!r}") from erro
+
+
+try:
+    ler_idade("doze")
+except ValueError as erro:
+    print("Para a pessoa:", erro)
+    print("Para quem investiga:", repr(erro.__cause__))
+</pre>
+<pre data-lang="saida">Para a pessoa: a idade deve ser um número, e não 'doze'
+Para quem investiga: ValueError("invalid literal for int() with base 10: 'doze'")
+</pre>
+<h3 id="from-none">Ocultar com from None</h3>
+<p>Quando o erro original não acrescenta nada, <code>from None</code> o retira do relatório:</p>
+<pre data-lang="python" data-arquivo="idioma.py" data-erro="ValueError">SAUDACOES = {"pt": "Olá", "es": "Hola", "en": "Hello"}
+
+
+def saudar(idioma):
+    try:
+        return SAUDACOES[idioma]
+    except KeyError:
+        raise ValueError(f"idioma {idioma!r} desconhecido. Use {', '.join(SAUDACOES)}") from None
+
+
+print(saudar("es"))
+saudar("fr")
+</pre>
+<pre data-lang="saida">Hola
+Traceback (most recent call last):
+  File "C:\estudos\idioma.py", line 12, in &lt;module&gt;
+    saudar("fr")
+    ~~~~~~^^^^^^
+  File "C:\estudos\idioma.py", line 8, in saudar
+    raise ValueError(f"idioma {idioma!r} desconhecido. Use {', '.join(SAUDACOES)}") from None
+ValueError: idioma 'fr' desconhecido. Use pt, es, en
+</pre>
+<p>O <code>KeyError: 'fr'</code> só repetiria a mesma informação. Na dúvida, prefira <code>from erro</code>: informação demais incomoda, informação de menos impede a correção.</p>
+<h3 id="qual-usar">Qual usar</h3>
+<div class="tabela"><table><thead><tr><th>No <code>except</code></th><th>O relatório mostra</th><th>Quando</th></tr></thead>
+<tbody>
+<tr><td><code>raise</code></td><td>Só a original</td><td>Você não tem nada a acrescentar</td></tr>
+<tr><td><code>raise Novo(...) from erro</code></td><td>As duas, como causa e consequência</td><td>Você traduz o erro para outra linguagem</td></tr>
+<tr><td><code>raise Novo(...) from None</code></td><td>Só a nova</td><td>A original é um detalhe interno sem valor</td></tr>
+<tr><td><code>raise Novo(...)</code></td><td>As duas, como se fosse um acidente</td><td>Evite: a frase engana quem lê</td></tr>
+</tbody></table></div>
+<h2 id="nota">Acrescentar uma nota</h2>
+<p>O método <code>add_note</code> anexa um texto à exceção, sem trocar o tipo nem a mensagem. É a forma mais simples de dizer <strong>onde</strong> a falha aconteceu quando a função que falhou não tem como saber:</p>
+<pre data-lang="python" data-arquivo="soma.py" data-erro="ValueError">def somar(linhas):
+    total = 0
+    for numero, linha in enumerate(linhas, start=1):
+        try:
+            total += float(linha)
+        except ValueError as erro:
+            erro.add_note(f"Na linha {numero} do arquivo de medidas.")
+            raise
+    return total
+
+
+somar(["2.5", "3,1"])
+</pre>
+<pre data-lang="saida">Traceback (most recent call last):
+  File "C:\estudos\soma.py", line 12, in &lt;module&gt;
+    somar(["2.5", "3,1"])
+    ~~~~~^^^^^^^^^^^^^^^^
+  File "C:\estudos\soma.py", line 5, in somar
+    total += float(linha)
+             ~~~~~^^^^^^^
+ValueError: could not convert string to float: '3,1'
+Na linha 2 do arquivo de medidas.
+</pre>
+<p>A nota aparece no traceback, mas <strong>não</strong> faz parte de <code>str(erro)</code>. As notas ficam na lista <code>erro.__notes__</code>.</p>
+<h2 id="exemplo-pratico">Exemplo prático: configuração de um jogo</h2>
+<p>Um jogo lê preferências de um arquivo JSON que o jogador pode editar. Cada falha precisa de uma explicação diferente:</p>
+<pre data-lang="python" data-arquivo="config.py">import json
+from pathlib import Path
+
+PADRAO = {"volume": 70, "idioma": "pt"}
+
+
+def carregar_config(caminho: Path) -&gt; dict:
+    """Lê as preferências. Sem arquivo, usa o padrão.
+
+    Gera ValueError se o conteúdo não servir.
+    """
+    try:
+        dados = json.loads(caminho.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return dict(PADRAO)
+    except ValueError as erro:
+        raise ValueError(f"{caminho.name} não é um JSON válido") from erro
+    if not isinstance(dados, dict):
+        raise ValueError(f"{caminho.name} deve conter um objeto, entre chaves")
+
+    config = {**PADRAO, **dados}
+    volume = config["volume"]
+    if type(volume) is not int or not 0 &lt;= volume &lt;= 100:
+        raise ValueError(f"volume deve ser um inteiro de 0 a 100, e não {volume!r}")
+    return config
+
+
+caminho = Path("config.json")
+print("sem arquivo:", carregar_config(caminho))
+for conteudo in ('{"volume": 30}', '{"volume": 30', "[30]", '{"volume": "alto"}', '{"volume": 300}'):
+    caminho.write_text(conteudo, encoding="utf-8")
+    try:
+        print("certo:", carregar_config(caminho))
+    except ValueError as erro:
+        print("recusado:", erro)
+        if erro.__cause__:
+            print("  causa:", erro.__cause__)
+</pre>
+<pre data-lang="saida">sem arquivo: {'volume': 70, 'idioma': 'pt'}
+certo: {'volume': 30, 'idioma': 'pt'}
+recusado: config.json não é um JSON válido
+  causa: Expecting ',' delimiter: line 1 column 14 (char 13)
+recusado: config.json deve conter um objeto, entre chaves
+recusado: volume deve ser um inteiro de 0 a 100, e não 'alto'
+recusado: volume deve ser um inteiro de 0 a 100, e não 300
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>A ausência do arquivo não é um erro: é a primeira vez que a pessoa joga. A função resolve ali mesmo.</li>
+<li>O JSON inválido é <strong>traduzido</strong>. A causa técnica, com a linha e a coluna, continua disponível.</li>
+<li>As regras próprias são conferidas com <code>if</code> e lançadas sem <code>from</code>, porque não há exceção anterior.</li>
+<li><code>dict(PADRAO)</code> devolve uma cópia. Devolver a própria constante permitiria que alguém a alterasse.</li>
+<li><code>type(volume) is not int</code> recusa também <code>true</code>, porque <code>bool</code> é um tipo de <code>int</code>.</li>
+<li><code>PermissionError</code> não aparece no código. Se acontecer, seguirá com a mensagem do sistema, que já é clara.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong><code>raise erro</code> no lugar de <code>raise</code>.</strong> Funciona, mas acrescenta a linha do <code>raise</code> ao traceback. Para relançar, a palavra sozinha basta.</p>
+<p><strong><code>raise</code> fora de um <code>except</code>.</strong> Sem exceção em andamento, gera <code>RuntimeError: No active exception to reraise</code>.</p>
+<p><strong><code>return ValueError("...")</code>.</strong> Devolve o objeto, e nada é interrompido. O erro só aparecerá quando alguém tentar usar o resultado.</p>
+<p><strong>Traduzir e esquecer o <code>from</code>.</strong> O relatório diz "durante o tratamento", e quem lê procura um defeito no lugar errado.</p>
+<p><strong>Traduzir tudo.</strong> Se a mensagem nova não diz nada além da original, deixe a exceção passar.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Confira os argumentos no começo da função e lance antes de alterar qualquer coisa.</li>
+<li>Inclua o valor recebido na mensagem, com <code>!r</code>.</li>
+<li>Use <code>from erro</code> ao trocar de tipo ou de mensagem.</li>
+<li>Não coloque senhas nem dados pessoais na mensagem. Ela vai parar em registros e telas.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="avaliacao-com-estrelas">Avaliação com estrelas <span class="nivel">Básico</span></h3>
+<p>Escreva <code>avaliar(estrelas)</code>, que devolve os símbolos, como <code>★★★</code>. Se o argumento não for um <code>int</code>, lance <code>TypeError</code>. Se não estiver entre 1 e 5, <code>ValueError</code>. As mensagens devem incluir o valor recebido.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def avaliar(estrelas: int) -&gt; str:
+    """Devolve de 1 a 5 estrelas."""
+    if not isinstance(estrelas, int):
+        raise TypeError(f"estrelas deve ser um int, e não {estrelas!r}")
+    if not 1 &lt;= estrelas &lt;= 5:
+        raise ValueError(f"estrelas deve estar entre 1 e 5, e não {estrelas}")
+    return "★" * estrelas
+
+
+for valor in (3, 9, "4"):
+    try:
+        print(avaliar(valor))
+    except (TypeError, ValueError) as erro:
+        print(f"{type(erro).__name__}: {erro}")
+</pre>
+<pre data-lang="saida">★★★
+ValueError: estrelas deve estar entre 1 e 5, e não 9
+TypeError: estrelas deve ser um int, e não '4'
+</pre>
+<p>O tipo é conferido primeiro. Com a ordem trocada, <code>1 &lt;= "4"</code> geraria outro <code>TypeError</code>, com uma mensagem menos clara. No dia a dia, conferir tipos em toda função é exagero, e os type hints costumam bastar. Reserve isso para funções que recebem dados de fora.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="escolha-o-tipo">Escolha o tipo <span class="nivel">Básico</span></h3>
+<p>Que exceção você lançaria? (1) <code>agendar(dia=32)</code>; (2) <code>Pilha().retirar()</code>, sem nada na pilha; (3) <code>repetir("oi", "3")</code>, em que o segundo deveria ser um número; (4) <code>contato("Lia")</code>, e Lia não está na agenda, que funciona como um dicionário.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>ValueError</code>: é um inteiro, como deveria, mas não existe dia 32.</li>
+<li><code>IndexError</code>, como as listas fazem, ou uma exceção própria, como <code>PilhaVazia</code>. <code>RuntimeError</code> também é aceitável: o problema é o estado do objeto, e não o argumento.</li>
+<li><code>TypeError</code>: chegou um texto onde se esperava um número.</li>
+<li><code>KeyError</code>, para seguir o comportamento dos dicionários.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="mensagens-que-ajudam">Mensagens que ajudam <span class="nivel">Básico</span></h3>
+<p>Reescreva cada mensagem para que ela diga o que não serve, o que chegou e o que era esperado.</p>
+<ol>
+<li><code>raise ValueError("data errada")</code>, para <code>data = "2026-13-01"</code></li>
+<li><code>raise ValueError("limite")</code>, quando <code>peso</code> é 52 e o máximo é 30</li>
+<li><code>raise ValueError(f"nome inválido: {nome}")</code>, para <code>nome = "  "</code></li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">data, peso, nome = "2026-13-01", 52, "  "
+print(f"a data deve existir e estar no formato AAAA-MM-DD, e não {data!r}")
+print(f"a bagagem pode ter até 30 kg, e esta tem {peso} kg")
+print(f"o nome não pode ficar em branco, e chegou {nome!r}")
+</pre>
+<pre data-lang="saida">a data deve existir e estar no formato AAAA-MM-DD, e não '2026-13-01'
+a bagagem pode ter até 30 kg, e esta tem 52 kg
+o nome não pode ficar em branco, e chegou '  '
+</pre>
+<p>No terceiro caso, sem <code>!r</code> a pessoa veria a mensagem terminar em nada.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="anotar-e-deixar-passar">Anotar e deixar passar <span class="nivel">Básico</span></h3>
+<p>Escreva <code>vigiar(acao, diario)</code>, que executa a ação e devolve o resultado. Se ela falhar com <code>ValueError</code>, acrescenta a mensagem à lista <code>diario</code> e <strong>deixa a exceção seguir</strong>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def vigiar(acao, diario):
+    """Executa a ação. Anota os ValueError e os relança."""
+    try:
+        return acao()
+    except ValueError as erro:
+        diario.append(str(erro))
+        raise
+
+
+diario = []
+print(vigiar(lambda: int("42"), diario))
+try:
+    vigiar(lambda: int("?"), diario)
+except ValueError:
+    print("A falha chegou até aqui.")
+print(diario)
+</pre>
+<pre data-lang="saida">42
+A falha chegou até aqui.
+["invalid literal for int() with base 10: '?'"]
+</pre>
+<p>Sem o <code>raise</code>, <code>vigiar</code> devolveria <code>None</code>, e quem chamou seguiria com um valor que não existe.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="duracao-de-um-filme">Duração de um filme <span class="nivel">Básico</span></h3>
+<p>Escreva <code>em_minutos(texto)</code>, que converte <code>"1h45"</code> em 105. Se o formato estiver errado, lance <code>ValueError</code> com a mensagem <code>duração inválida: '1:45'. Use 1h45</code>, mantendo a original como causa.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def em_minutos(texto: str) -&gt; int:
+    """Converte '1h45' em minutos."""
+    try:
+        horas, minutos = texto.split("h")
+        return int(horas) * 60 + int(minutos)
+    except ValueError as erro:
+        raise ValueError(f"duração inválida: {texto!r}. Use 1h45") from erro
+
+
+print(em_minutos("1h45"))
+for texto in ("1:45", "1hx"):
+    try:
+        em_minutos(texto)
+    except ValueError as erro:
+        print(erro, "| causa:", erro.__cause__)
+</pre>
+<pre data-lang="saida">105
+duração inválida: '1:45'. Use 1h45 | causa: not enough values to unpack (expected 2, got 1)
+duração inválida: '1hx'. Use 1h45 | causa: invalid literal for int() with base 10: 'x'
+</pre>
+<p>A mensagem é a mesma nos dois casos, e a causa mostra que os motivos foram diferentes.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="leia-o-relatorio-duplo">Leia o relatório duplo <span class="nivel">Intermediário</span></h3>
+<p>Responda: (1) qual foi a falha original? (2) ela foi traduzida de propósito ou houve um acidente? (3) em que linha está o que precisa ser corrigido?</p>
+<pre data-lang="texto">Traceback (most recent call last):
+  File "C:\estudos\clima.py", line 8, in media
+    return soma / len(leituras)
+           ~~~~~^~~~~~~~~~~~~~~
+ZeroDivisionError: division by zero
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\estudos\clima.py", line 14, in &lt;module&gt;
+    print(media([]))
+          ~~~~~^^^^
+  File "C:\estudos\clima.py", line 10, in media
+    return "Sem leituras em " + data
+                                ^^^^
+NameError: name 'data' is not defined
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Uma divisão por zero, porque a lista de leituras estava vazia.</li>
+<li>Um acidente. A frase é "during handling", e a segunda exceção é um <code>NameError</code>, que ninguém lança de propósito.</li>
+<li>Na linha 10: o <code>except</code> usa <code>data</code>, um nome que não existe. A linha 8 já estava prevista pelo tratamento.</li>
+</ol>
+<p>Há ainda algo a melhorar no projeto da função. <code>media</code> devolve um número ou um texto, e quem a usa precisa adivinhar qual. Um <code>if not leituras</code> no começo, com <code>raise ValueError("sem leituras")</code>, deixaria tudo mais claro.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="de-qual-arquivo">De qual arquivo? <span class="nivel">Intermediário</span></h3>
+<p><code>ler_nota(texto)</code> abaixo não sabe de onde veio o texto. Escreva <code>ler_todas(pasta)</code>, que lê cada arquivo <code>.txt</code> da pasta, em ordem alfabética, e devolve um dicionário do nome para a nota. Se um arquivo tiver conteúdo inválido, a exceção original deve sair com uma nota que diga o nome dele.</p>
+<pre data-lang="python">def ler_nota(texto: str) -&gt; float:
+    nota = float(texto)
+    if not 0 &lt;= nota &lt;= 10:
+        raise ValueError(f"nota fora do intervalo: {nota}")
+    return nota
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from pathlib import Path
+
+
+def ler_nota(texto: str) -&gt; float:
+    nota = float(texto)
+    if not 0 &lt;= nota &lt;= 10:
+        raise ValueError(f"nota fora do intervalo: {nota}")
+    return nota
+
+
+def ler_todas(pasta: Path) -&gt; dict[str, float]:
+    """Lê uma nota de cada .txt. Uma falha informa o arquivo."""
+    notas = {}
+    for caminho in sorted(pasta.glob("*.txt")):
+        try:
+            notas[caminho.stem] = ler_nota(caminho.read_text(encoding="utf-8"))
+        except ValueError as erro:
+            erro.add_note(f"Arquivo: {caminho.name}")
+            raise
+    return notas
+
+
+pasta = Path("notas")
+pasta.mkdir()
+(pasta / "ana.txt").write_text("8.5", encoding="utf-8")
+print(ler_todas(pasta))
+(pasta / "rui.txt").write_text("85", encoding="utf-8")
+try:
+    ler_todas(pasta)
+except ValueError as erro:
+    print(erro, erro.__notes__)
+</pre>
+<pre data-lang="saida">{'ana': 8.5}
+nota fora do intervalo: 85.0 ['Arquivo: rui.txt']
+</pre>
+<p>A nota serve tanto para o erro de <code>float</code> quanto para o da regra. Com <code>raise ... from</code>, seria preciso inventar uma mensagem que valesse para os dois.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="a-causa-raiz">A causa raiz <span class="nivel">Desafiador</span></h3>
+<p>Uma exceção pode ter uma causa, que tem outra causa, e assim por diante. Escreva <code>corrente(erro)</code>, que devolve a lista das mensagens, da mais recente à mais antiga. Siga <code>__cause__</code> e, se ela não existir, <code>__context__</code>, o atributo em que o Python guarda a exceção que estava em tratamento. Respeite o <code>from None</code>, que liga o atributo <code>__suppress_context__</code>.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p>É um laço <code>while erro is not None</code>. Em cada volta, guarde a mensagem e descubra qual é o próximo. <code>from None</code> deixa <code>__cause__</code> igual a <code>None</code> e <code>__suppress_context__</code> igual a <code>True</code>: nesse caso, não há próximo.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def corrente(erro: BaseException | None) -&gt; list[str]:
+    """Descreve a exceção e tudo que a causou, da mais recente à mais antiga."""
+    mensagens = []
+    while erro is not None:
+        mensagens.append(f"{type(erro).__name__}: {erro}")
+        if erro.__cause__ is None and not erro.__suppress_context__:
+            erro = erro.__context__
+        else:
+            erro = erro.__cause__
+    return mensagens
+
+
+def ler(texto):
+    try:
+        return int(texto)
+    except ValueError as erro:
+        raise ValueError(f"idade inválida: {texto!r}") from erro
+
+
+def inscrever(texto):
+    try:
+        return ler(texto)
+    except ValueError as erro:
+        raise RuntimeError("a inscrição não foi feita") from erro
+
+
+def resumir(texto):
+    try:
+        return inscrever(texto)
+    except RuntimeError:
+        raise RuntimeError("tente de novo") from None
+
+
+for funcao in (inscrever, resumir):
+    try:
+        funcao("doze")
+    except RuntimeError as erro:
+        print(*corrente(erro), sep="\n  ")
+</pre>
+<pre data-lang="saida">RuntimeError: a inscrição não foi feita
+  ValueError: idade inválida: 'doze'
+  ValueError: invalid literal for int() with base 10: 'doze'
+RuntimeError: tente de novo
+</pre>
+<p>O último item da lista é a causa raiz. Programas que registram falhas fazem algo parecido para mostrar um resumo em poucas linhas.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="03-try-e-except.html">try e except em detalhe</a></li>
+<li>Próximo passo: <a href="06-excecoes-personalizadas.html">exceções personalizadas</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/simple_stmts.html#the-raise-statement">a instrução <code>raise</code></a> e <a href="https://docs.python.org/pt-br/3/tutorial/errors.html#exception-chaining">encadeamento de exceções</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

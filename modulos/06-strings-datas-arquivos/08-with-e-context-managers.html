@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/08-with-e-context-managers.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>with e context managers | Python Learning</title>
+<meta name="description" content="Garantir que o que foi aberto seja fechado, não importa como o bloco termine.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>with e context managers</h1>
+<p class="resumo">Garantir que o que foi aberto seja fechado, não importa como o bloco termine.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>A instrução <code>with</code> executa um bloco cercado por uma <strong>preparação</strong> e uma <strong>finalização</strong>. A finalização acontece sempre: no fim normal, em um <code>return</code> no meio ou em um erro.</p>
+<pre data-lang="texto" data-arquivo="notas.txt">8
+6
+10
+</pre>
+<pre data-lang="python">with open("notas.txt", encoding="utf-8") as arquivo:
+    notas = [int(linha) for linha in arquivo]
+
+print(notas, arquivo.closed)
+</pre>
+<pre data-lang="saida">[8, 6, 10] True
+</pre>
+<p>O objeto que sabe se preparar e se finalizar é um <strong>gerenciador de contexto</strong> (<em>context manager</em>). Os arquivos são o exemplo mais comum.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Um arquivo aberto é um recurso emprestado pelo sistema operacional. É preciso devolvê-lo. Sem o <code>with</code>, o código é este:</p>
+<pre data-lang="python">arquivo = open("notas.txt", encoding="utf-8")
+total = sum(int(linha) for linha in arquivo)
+arquivo.close()
+print(total)
+</pre>
+<pre data-lang="saida">24
+</pre>
+<p>Se uma linha contiver <code>abc</code>, <code>int</code> gera um erro, e <code>close()</code> <strong>nunca</strong> é executado. Para garantir o fechamento, seria preciso um <code>try</code> com <a href="../../modulos/07-excecoes/04-else-e-finally.html#finally"><code>finally</code></a>, que o módulo 7 apresenta:</p>
+<pre data-lang="python">arquivo = open("notas.txt", encoding="utf-8")
+try:
+    total = sum(int(linha) for linha in arquivo)
+finally:
+    arquivo.close()
+print(total)
+</pre>
+<pre data-lang="saida">24
+</pre>
+<p>O <code>with</code> faz o mesmo em duas linhas, e não há como esquecer. Um arquivo não fechado pode perder o final do que foi escrito e, no Windows, impede que outros programas o renomeiem ou apaguem.</p>
+<h2 id="sintaxe">Sintaxe</h2>
+<pre data-lang="texto">with expressão as nome:
+    bloco
+</pre>
+<p>Vários recursos podem ser abertos juntos. Entre parênteses, cada um em uma linha:</p>
+<pre data-lang="python">with (
+    open("notas.txt", encoding="utf-8") as origem,
+    open("dobro.txt", "w", encoding="utf-8") as destino,
+):
+    for linha in origem:
+        destino.write(f"{int(linha) * 2}\n")
+</pre>
+<pre data-lang="texto" data-gerado="dobro.txt">16
+12
+20
+</pre>
+<p>São fechados na ordem inversa: o último a abrir é o primeiro a fechar.</p>
+<aside class="caixa nota"><p class="caixa-titulo">O with não cria um escopo</p>
+<p><code>arquivo</code> e <code>notas</code> continuam existindo depois do bloco. O que muda é o estado do arquivo, agora fechado.</p>
+</aside>
+<h2 id="como-funciona">Como funciona</h2>
+<p>Um gerenciador de contexto é um objeto com dois <a href="../../modulos/05-poo/16-str-e-repr.html#metodos-especiais">métodos especiais</a>:</p>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Quando é chamado</th><th>O que faz</th></tr></thead>
+<tbody>
+<tr><td><code>__enter__(self)</code></td><td>Na entrada do bloco</td><td>Prepara. O que ele devolve é guardado no nome após <code>as</code></td></tr>
+<tr><td><code>__exit__(self, tipo, erro, rastro)</code></td><td>Na saída, sempre</td><td>Finaliza. Recebe os dados do erro, ou <code>None</code> nos três se não houve</td></tr>
+</tbody></table></div>
+<div class="rastreador">
+<pre data-lang="python">class Porta:
+    def __enter__(self):
+        print("abre")
+        return self
+
+    def __exit__(self, tipo, erro, rastro):
+        print("fecha")
+
+with Porta() as porta:
+    print("usa")
+print("continua")
+</pre>
+<script type="application/json">[{"l": 1, "v": {}, "s": "", "t": "Registra a classe."}, {"l": 9, "v": {"__enter__: self": "Porta #1"}, "s": "", "t": "Cria o objeto Porta e chama __enter__."}, {"l": 3, "v": {"__enter__: self": "Porta #1"}, "s": "abre", "t": "A preparação acontece antes do bloco."}, {"l": 4, "v": {"porta": "Porta #1"}, "s": "abre", "t": "O valor devolvido será guardado em porta."}, {"l": 10, "v": {"porta": "Porta #1"}, "s": "abre\nusa", "t": "Agora executa o corpo do with."}, {"l": 9, "v": {"porta": "Porta #1", "__exit__: self": "Porta #1", "__exit__: tipo": "None", "__exit__: erro": "None", "__exit__: rastro": "None"}, "s": "abre\nusa", "t": "O bloco terminou. O Python chama __exit__, sem que você peça."}, {"l": 7, "v": {"porta": "Porta #1"}, "s": "abre\nusa\nfecha", "t": "A finalização. Como não houve erro, tipo, erro e rastro valem None."}, {"l": 11, "v": {"porta": "Porta #1"}, "s": "abre\nusa\nfecha\ncontinua", "t": "O programa segue depois do with."}]</script>
+</div>
+<p>E se houver um erro no bloco? <code>__exit__</code> é chamado do mesmo modo, e depois o erro segue seu caminho:</p>
+<pre data-lang="python" data-erro="ValueError">class Porta:
+    def __enter__(self):
+        print("abre")
+        return self
+
+    def __exit__(self, tipo, erro, rastro):
+        print("fecha por causa de:", tipo.__name__ if tipo else "fim normal")
+
+
+with Porta():
+    int("abc")
+</pre>
+<p>O programa mostra <code>abre</code>, depois <code>fecha por causa de: ValueError</code> e, por fim, o erro. Se <code>__exit__</code> devolvesse <code>True</code>, o erro seria <strong>suprimido</strong>. Isso só deve ser feito com um motivo claro.</p>
+<h2 id="prontos">Gerenciadores prontos</h2>
+<div class="tabela"><table><thead><tr><th>Uso</th><th>Para</th></tr></thead>
+<tbody>
+<tr><td><code>open(...)</code></td><td>Fechar arquivos</td></tr>
+<tr><td><code>tempfile.TemporaryDirectory()</code></td><td>Criar uma pasta temporária e apagá-la no final</td></tr>
+<tr><td><code>contextlib.redirect_stdout(destino)</code></td><td>Desviar o que <code>print</code> mostra</td></tr>
+<tr><td><code>contextlib.suppress(Erro)</code></td><td>Ignorar um erro específico</td></tr>
+<tr><td><code>decimal.localcontext()</code></td><td>Mudar a precisão de <code>Decimal</code> só no bloco</td></tr>
+</tbody></table></div>
+<p>Pastas temporárias são perfeitas para testar código que grava arquivos, sem deixar sujeira:</p>
+<pre data-lang="python">from contextlib import suppress
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as pasta:
+    caminho = Path(pasta) / "teste.txt"
+    caminho.write_text("conteúdo", encoding="utf-8")
+    print(caminho.exists())
+print(caminho.exists())
+
+with suppress(FileNotFoundError):
+    Path("talvez.txt").unlink()
+print("seguiu em frente")
+</pre>
+<pre data-lang="saida">True
+False
+seguiu em frente
+</pre>
+<h2 id="exemplo-pratico">Exemplo prático: escrita que não deixa arquivo pela metade</h2>
+<p>O capítulo anterior mostrou a <a href="07-escrita-e-modos.html#gravacao-segura">gravação com arquivo temporário</a>, para um texto pronto. Um gerenciador de contexto leva a ideia a qualquer bloco de escrita:</p>
+<pre data-lang="python" data-arquivo="escrita_segura.py">from pathlib import Path
+from typing import TextIO
+
+
+class EscritaSegura:
+    """Abre um arquivo para escrita e só substitui o original se o bloco terminar sem erro."""
+
+    def __init__(self, caminho: str | Path) -&gt; None:
+        self._destino = Path(caminho)
+        self._temporario = self._destino.with_name(self._destino.name + ".tmp")
+
+    def __enter__(self) -&gt; TextIO:
+        self._arquivo = open(self._temporario, "w", encoding="utf-8")
+        return self._arquivo
+
+    def __exit__(self, tipo, erro, rastro) -&gt; None:
+        self._arquivo.close()
+        if tipo is None:
+            self._temporario.replace(self._destino)
+        else:
+            self._temporario.unlink()
+
+
+def gravar(valores: list[str]) -&gt; None:
+    with EscritaSegura("inteiros.txt") as arquivo:
+        for valor in valores:
+            arquivo.write(f"{int(valor)}\n")
+
+
+gravar(["1", "2"])
+try:
+    gravar(["10", "vinte", "30"])
+except ValueError:
+    print("Falhou no meio.")
+print(Path("inteiros.txt").read_text(encoding="utf-8").split())
+print([caminho.name for caminho in Path().glob("*.tmp")])
+</pre>
+<pre data-lang="saida">Falhou no meio.
+['1', '2']
+[]
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Na segunda chamada, o <code>10</code> chegou a ser escrito no temporário. Como houve erro, o temporário foi apagado, e o original ficou intacto.</li>
+<li><code>__enter__</code> devolve o <strong>arquivo</strong>, e não <code>self</code>. Quem usa o <code>with</code> escreve como em qualquer outro arquivo.</li>
+<li><code>TextIO</code>, do módulo <code>typing</code>, é a anotação para um arquivo de texto aberto.</li>
+<li>O arquivo é fechado antes de ser renomeado. No Windows, não é possível renomear um arquivo aberto.</li>
+<li><code>__exit__</code> não devolve nada, o que equivale a <code>None</code>, e o erro continua. Quem chamou precisa saber que a gravação falhou.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Usar o recurso fora do bloco.</strong> <code>ValueError: I/O operation on closed file</code>.</p>
+<p><strong>Colocar o programa inteiro dentro do <code>with</code>.</strong> O arquivo fica aberto à toa. Leia, feche e depois processe.</p>
+<p><strong>Devolver <code>True</code> em <code>__exit__</code> sem querer.</strong> Todos os erros do bloco desaparecem, e o programa parece funcionar.</p>
+<p><strong>Esquecer o <code>return</code> em <code>__enter__</code>.</strong> O nome após <code>as</code> recebe <code>None</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Todo <code>open</code> deve estar em um <code>with</code>.</li>
+<li>Ao ver um par de ações que precisam andar juntas (abrir e fechar, iniciar e parar, travar e liberar), pense em um gerenciador de contexto.</li>
+<li>O módulo 9 mostra uma forma mais curta de criá-los, com uma função e um <em>decorator</em>.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="em-que-ordem">Em que ordem? <span class="nivel">Básico</span></h3>
+<p>O que é exibido?</p>
+<pre data-lang="python">class Fase:
+    def __init__(self, nome):
+        self.nome = nome
+
+    def __enter__(self):
+        print("+", self.nome)
+
+    def __exit__(self, *dados):
+        print("-", self.nome)
+
+with Fase("A"), Fase("B") as b:
+    print("corpo", b)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto">+ A
++ B
+corpo None
+- B
+- A
+</pre>
+<p>Entram em ordem e saem na ordem inversa. <code>b</code> é <code>None</code> porque <code>__enter__</code> não devolve nada.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="cronometro-de-bloco">Cronômetro de bloco <span class="nivel">Intermediário</span></h3>
+<p>Crie <code>Medir(nome, relogio=time.perf_counter)</code>, que mostra quanto tempo um bloco demorou. O tempo também deve ficar disponível em um atributo, depois do bloco.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import time
+from collections.abc import Callable
+from typing import Self
+
+
+class Medir:
+    """Mede a duração de um bloco."""
+
+    def __init__(self, nome: str, relogio: Callable[[], float] = time.perf_counter) -&gt; None:
+        self.nome = nome
+        self.segundos = 0.0
+        self._relogio = relogio
+
+    def __enter__(self) -&gt; Self:
+        self._inicio = self._relogio()
+        return self
+
+    def __exit__(self, tipo, erro, rastro) -&gt; None:
+        self.segundos = self._relogio() - self._inicio
+        print(f"{self.nome}: {self.segundos:.2f} s")
+
+
+instantes = [5.0, 7.5]
+with Medir("cálculo", relogio=lambda: instantes.pop(0)) as medida:
+    sum(range(1000))
+print(medida.segundos)
+</pre>
+<pre data-lang="saida">cálculo: 2.50 s
+2.5
+</pre>
+<p>O relógio fictício torna o resultado previsível. No uso real, escreva só <code>with Medir("cálculo"):</code>. Mesmo com erro no bloco, o tempo é mostrado.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="07-escrita-e-modos.html">Escrita e modos de abertura</a></li>
+<li><a href="../../modulos/05-poo/16-str-e-repr.html">Métodos especiais</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/compound_stmts.html#the-with-statement">a instrução <code>with</code></a> e <a href="https://docs.python.org/pt-br/3/library/contextlib.html">módulo <code>contextlib</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/09-arquivos-txt.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquivos TXT | Python Learning</title>
+<meta name="description" content="Transformar texto puro em dados, e dados em texto que outra pessoa consiga ler.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Arquivos TXT</h1>
+<p class="resumo">Transformar texto puro em dados, e dados em texto que outra pessoa consiga ler.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Um arquivo <strong>TXT</strong> contém apenas caracteres. Não há fontes, tabelas nem qualquer regra sobre o que as linhas significam. A extensão é só uma convenção: <code>.txt</code>, <code>.log</code>, <code>.md</code>, <code>.csv</code> e <code>.py</code> são todos texto puro.</p>
+<p>Essa liberdade tem um preço. Como o formato não diz nada, <strong>você</strong> precisa decidir o que cada linha representa e escrever o código que a interpreta.</p>
+<h2 id="quando-usar">Quando usar</h2>
+<div class="tabela"><table><thead><tr><th>Use TXT para</th><th>Prefira outro formato para</th></tr></thead>
+<tbody>
+<tr><td>Textos, anotações, mensagens</td><td>Tabelas: <a href="10-csv.html">CSV</a></td></tr>
+<tr><td>Registros (<em>logs</em>), uma linha por evento</td><td>Dados com níveis: <a href="11-json.html">JSON</a></td></tr>
+<tr><td>Listas simples, um item por linha</td><td>Dados de um programa que precisam ser relidos com exatidão</td></tr>
+<tr><td>Relatórios para pessoas</td><td>Muitos dados, com buscas: banco de dados, no módulo 10</td></tr>
+</tbody></table></div>
+<h2 id="item-por-linha">Um item por linha</h2>
+<p>É o formato mais simples e o mais resistente. Uma função para ler e outra para gravar, que se desfazem mutuamente:</p>
+<pre data-lang="python" data-arquivo="lista.py">from pathlib import Path
+
+
+def carregar(caminho: Path) -&gt; list[str]:
+    """Lê um item por linha. Ignora linhas vazias e comentários."""
+    if not caminho.exists():
+        return []
+    linhas = (linha.strip() for linha in caminho.read_text(encoding="utf-8").splitlines())
+    return [linha for linha in linhas if linha and not linha.startswith("#")]
+
+
+def salvar(caminho: Path, itens: list[str]) -&gt; None:
+    caminho.write_text("".join(f"{item}\n" for item in itens), encoding="utf-8")
+
+
+caminho = Path("favoritos.txt")
+print(carregar(caminho))
+salvar(caminho, ["Dom Casmurro", "Vidas Secas"])
+favoritos = carregar(caminho)
+favoritos.append("Iracema")
+salvar(caminho, favoritos)
+print(carregar(caminho))
+</pre>
+<pre data-lang="saida">[]
+['Dom Casmurro', 'Vidas Secas', 'Iracema']
+</pre>
+<p>Na primeira execução, o arquivo ainda não existe, e isso é normal: a lista está vazia. Um item que contivesse uma quebra de linha viraria dois. Quando isso puder acontecer, escolha outro formato.</p>
+<h2 id="campos">Vários campos por linha</h2>
+<p>Com um <strong>separador</strong>, cada linha pode ter mais de um dado. Escolha um caractere que não apareça nos valores:</p>
+<pre data-lang="texto" data-arquivo="estudos.txt"># data | minutos | assunto
+2026-03-02 | 45 | strings
+2026-03-03 | 90 | expressões regulares
+2026-03-03 | 30 | strings
+2026-03-05 | sessenta | datas
+2026-03-06 | 60 | datas
+</pre>
+<pre data-lang="python" data-arquivo="estudos.py">from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+from typing import Self
+
+
+@dataclass(frozen=True)
+class Sessao:
+    dia: date
+    minutos: int
+    assunto: str
+
+    @classmethod
+    def de_linha(cls, linha: str) -&gt; Self:
+        dia, minutos, assunto = (parte.strip() for parte in linha.split("|"))
+        return cls(date.fromisoformat(dia), int(minutos), assunto)
+
+
+def ler_sessoes(caminho: Path) -&gt; tuple[list[Sessao], list[str]]:
+    """Devolve as sessões válidas e a descrição das linhas com problema."""
+    sessoes, problemas = [], []
+    for numero, linha in enumerate(caminho.read_text(encoding="utf-8").splitlines(), start=1):
+        if not linha.strip() or linha.startswith("#"):
+            continue
+        try:
+            sessoes.append(Sessao.de_linha(linha))
+        except ValueError as erro:
+            problemas.append(f"linha {numero}: {erro}")
+    return sessoes, problemas
+
+
+sessoes, problemas = ler_sessoes(Path("estudos.txt"))
+minutos: dict[str, int] = {}
+for sessao in sessoes:
+    minutos[sessao.assunto] = minutos.get(sessao.assunto, 0) + sessao.minutos
+print(minutos)
+print(problemas)
+</pre>
+<pre data-lang="saida">{'strings': 75, 'expressões regulares': 90, 'datas': 60}
+["linha 5: invalid literal for int() with base 10: 'sessenta'"]
+</pre>
+<p>Um único <code>except ValueError</code> cobre três falhas: data inválida, número inválido e quantidade errada de campos, porque desempacotar em três variáveis também gera <code>ValueError</code>. O número da linha permite corrigir o arquivo.</p>
+<h2 id="largura-fixa">Campos de largura fixa</h2>
+<p>Sistemas antigos, sobretudo de bancos, usam posições em vez de separadores. A leitura é feita com <a href="../../modulos/03-estruturas-de-dados/03-indexacao-e-slicing.html">fatias</a>:</p>
+<pre data-lang="texto" data-arquivo="extrato.txt">20260305SALARIO        0000350000C
+20260306ALUGUEL        0000120050D
+</pre>
+<pre data-lang="python">from datetime import datetime
+from pathlib import Path
+
+CAMPOS = {"data": slice(0, 8), "descricao": slice(8, 23), "centavos": slice(23, 33), "tipo": slice(33, 34)}
+
+for linha in Path("extrato.txt").read_text(encoding="utf-8").splitlines():
+    registro = {nome: linha[posicao].strip() for nome, posicao in CAMPOS.items()}
+    data = datetime.strptime(registro["data"], "%Y%m%d")
+    sinal = 1 if registro["tipo"] == "C" else -1
+    print(f"{data:%d/%m} {registro['descricao']:&lt;10} {sinal * int(registro['centavos']) / 100:&gt;9.2f}")
+</pre>
+<pre data-lang="saida">05/03 SALARIO      3500.00
+06/03 ALUGUEL     -1200.50
+</pre>
+<p><code>slice(0, 8)</code> é o objeto que representa a fatia <code>[0:8]</code>. Guardar as posições com nomes deixa o formato documentado em um só lugar.</p>
+<h2 id="relatorio">Gerar um relatório</h2>
+<p>Para um texto que será lido por pessoas, o alinhamento faz a diferença. Construa as linhas em uma função que <strong>devolve</strong> o texto. Gravar ou exibir é outra decisão:</p>
+<pre data-lang="python" data-arquivo="relatorio.py">from pathlib import Path
+
+
+def relatorio(titulo: str, valores: dict[str, int]) -&gt; str:
+    """Monta um relatório com barras proporcionais."""
+    maior = max(valores.values())
+    largura = max(len(nome) for nome in valores)
+    linhas = [titulo.upper(), "=" * len(titulo), ""]
+    for nome, valor in sorted(valores.items(), key=lambda par: -par[1]):
+        barra = "█" * round(valor / maior * 20)
+        linhas.append(f"{nome:&lt;{largura}} {valor:&gt;4} {barra}")
+    linhas += ["", f"{'total':&lt;{largura}} {sum(valores.values()):&gt;4}"]
+    return "\n".join(linhas) + "\n"
+
+
+texto = relatorio("Minutos de estudo", {"strings": 75, "datas": 60, "arquivos": 120})
+Path("relatorio.txt").write_text(texto, encoding="utf-8")
+</pre>
+<pre data-lang="texto" data-gerado="relatorio.txt">MINUTOS DE ESTUDO
+=================
+
+arquivos  120 ████████████████████
+strings    75 ████████████
+datas      60 ██████████
+
+total     255
+</pre>
+<h2 id="bom">O caractere invisível no começo</h2>
+<p>Alguns programas do Windows gravam UTF-8 com uma marca de três bytes no início do arquivo, o <strong>BOM</strong>. Lida como UTF-8 comum, ela vira um caractere invisível, grudado na primeira linha:</p>
+<pre data-lang="python">from pathlib import Path
+
+Path("com_bom.txt").write_text("nome\nAna\n", encoding="utf-8-sig")
+primeira = Path("com_bom.txt").read_text(encoding="utf-8").splitlines()[0]
+print(repr(primeira), primeira == "nome")
+primeira = Path("com_bom.txt").read_text(encoding="utf-8-sig").splitlines()[0]
+print(repr(primeira), primeira == "nome")
+</pre>
+<pre data-lang="saida">'\ufeffnome' False
+'nome' True
+</pre>
+<p>Na leitura, <code>utf-8-sig</code> descarta a marca se ela existir e funciona igual se não existir. Use-o quando o arquivo vier do Bloco de Notas antigo ou do Excel.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Não documentar o formato.</strong> Em seis meses, ninguém lembrará o que é o terceiro campo. Uma linha de comentário no topo resolve.</p>
+<p><strong>Usar como separador um caractere que aparece nos dados.</strong> Um assunto como <code>"for|while"</code> quebraria o exemplo acima.</p>
+<p><strong>Parar na primeira linha ruim, ou ignorá-la em silêncio.</strong> Os dois extremos são ruins. Continue e relate.</p>
+<p><strong>Misturar leitura e regra.</strong> Uma função que abre, interpreta, calcula e exibe não pode ser testada nem reaproveitada.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Escreva as funções de ler e de salvar juntas e teste se uma desfaz a outra: <code>carregar(salvar(x)) == x</code>.</li>
+<li>Guarde datas em ISO 8601 e números sem formatação.</li>
+<li>Se precisar de aspas, escapes ou níveis, pare: você está reinventando o CSV ou o JSON.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="palavras-mais-frequentes">Palavras mais frequentes <span class="nivel">Básico</span></h3>
+<p>Mostre as três palavras mais frequentes do arquivo, sem diferenciar maiúsculas e sem pontuação. Em caso de empate, use a ordem alfabética.</p>
+<pre data-lang="texto" data-arquivo="poema.txt">No meio do caminho tinha um buraco.
+Tinha um buraco no meio da rua;
+no fim, o caminho tinha buraco demais.
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import re
+from pathlib import Path
+
+palavras = re.findall(r"\w+", Path("poema.txt").read_text(encoding="utf-8").lower())
+contagem: dict[str, int] = {}
+for palavra in palavras:
+    contagem[palavra] = contagem.get(palavra, 0) + 1
+for palavra, vezes in sorted(contagem.items(), key=lambda par: (-par[1], par[0]))[:3]:
+    print(palavra, vezes)
+</pre>
+<pre data-lang="saida">buraco 3
+no 3
+tinha 3
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="juntar-arquivos">Juntar arquivos <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>juntar(origens, destino)</code>, que reúne vários arquivos de texto em um só, com o nome de cada um como título. Um arquivo inexistente deve ser relatado, sem interromper.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from pathlib import Path
+
+
+def juntar(origens: list[str], destino: str) -&gt; list[str]:
+    """Reúne os arquivos e devolve os nomes que não foram encontrados."""
+    partes, ausentes = [], []
+    for nome in origens:
+        try:
+            conteudo = Path(nome).read_text(encoding="utf-8")
+        except FileNotFoundError:
+            ausentes.append(nome)
+            continue
+        partes.append(f"=== {nome} ===\n{conteudo.rstrip()}\n")
+    Path(destino).write_text("\n".join(partes), encoding="utf-8")
+    return ausentes
+
+
+Path("a.txt").write_text("primeiro\n\n\n", encoding="utf-8")
+Path("b.txt").write_text("segundo", encoding="utf-8")
+print(juntar(["a.txt", "x.txt", "b.txt"], "tudo.txt"))
+</pre>
+<pre data-lang="saida">['x.txt']
+</pre>
+<pre data-lang="texto" data-gerado="tudo.txt">=== a.txt ===
+primeiro
+
+=== b.txt ===
+segundo
+</pre>
+<p><code>rstrip</code> uniformiza o final: um arquivo tinha quebras demais, e o outro, nenhuma.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="modelo-de-carta">Modelo de carta <span class="nivel">Desafiador</span></h3>
+<p>Retome a função <code>preencher</code>, do capítulo de <a href="03-expressoes-regulares.html#exercicios">expressões regulares</a>, agora com arquivos e com outra regra: uma marca sem valor é um <strong>erro</strong>, e não algo a manter no texto. O modelo contém marcas como <code>{{nome}}</code>. Gere uma carta para cada pessoa de uma lista e avise quando faltar algum dado.</p>
+<pre data-lang="texto" data-arquivo="modelo.txt">Prezado(a) {{nome}},
+
+Sua consulta é dia {{dia}}, às {{hora}}.
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import re
+from pathlib import Path
+
+
+def preencher(modelo: str, dados: dict[str, str]) -&gt; str:
+    """Troca as marcas pelos valores e recusa se faltar algum."""
+    faltam = set(re.findall(r"\{\{(\w+)\}\}", modelo)) - dados.keys()
+    if faltam:
+        raise ValueError(f"Faltam dados: {', '.join(sorted(faltam))}")
+    return re.sub(r"\{\{(\w+)\}\}", lambda marca: dados[marca[1]], modelo)
+
+
+modelo = Path("modelo.txt").read_text(encoding="utf-8")
+pessoas = [{"nome": "Ana", "dia": "05/03", "hora": "9h"}, {"nome": "Rui", "dia": "06/03"}]
+for pessoa in pessoas:
+    try:
+        Path(f"carta-{pessoa['nome'].lower()}.txt").write_text(preencher(modelo, pessoa), encoding="utf-8")
+        print(pessoa["nome"], "ok")
+    except ValueError as erro:
+        print(pessoa["nome"], erro)
+</pre>
+<pre data-lang="saida">Ana ok
+Rui Faltam dados: hora
+</pre>
+<pre data-lang="texto" data-gerado="carta-ana.txt">Prezado(a) Ana,
+
+Sua consulta é dia 05/03, às 9h.
+</pre>
+<p><code>preencher</code> é chamada <strong>antes</strong> de <code>write_text</code>. Se falhar, nenhuma carta incompleta é criada.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="06-leitura-de-arquivos.html">Leitura de arquivos</a></li>
+<li><a href="02-metodos-de-strings.html#dividir">Métodos de strings: dividir</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/stdtypes.html#str.splitlines"><code>str.splitlines</code></a> e <a href="https://docs.python.org/pt-br/3/library/codecs.html#standard-encodings">codificações padrão</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

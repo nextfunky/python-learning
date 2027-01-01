@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/01-entrada-processamento-saida.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrada, processamento e saída | Python Learning</title>
+<meta name="description" content="O esqueleto da maioria dos programas: obter dados, transformá-los e apresentar o resultado.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Entrada, processamento e saída</h1>
+<p class="resumo">O esqueleto da maioria dos programas: obter dados, transformá-los e apresentar o resultado.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>O modelo <strong>entrada, processamento e saída</strong> divide um programa em três responsabilidades:</p>
+<ul>
+<li><strong>Entrada</strong>: obter os dados com que o programa vai trabalhar.</li>
+<li><strong>Processamento</strong>: aplicar as regras e os cálculos.</li>
+<li><strong>Saída</strong>: apresentar ou guardar o resultado.</li>
+</ul>
+<p>Você viu a ideia no <a href="../../modulos/01-introducao/01-o-que-e-programacao.html#como-funciona">módulo 1</a>. Agora ela vira método: é por essas três perguntas que se começa a planejar um programa.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Um programa que mistura leitura de dados, conta e exibição na mesma linha funciona, mas é difícil de alterar. Quando as três partes estão separadas, cada mudança tem um lugar certo:</p>
+<div class="tabela"><table><thead><tr><th>O que mudou</th><th>Parte afetada</th></tr></thead>
+<tbody>
+<tr><td>Os dados virão de um arquivo, e não do teclado</td><td>Só a entrada</td></tr>
+<tr><td>A regra de desconto passou de 10% para 12%</td><td>Só o processamento</td></tr>
+<tr><td>O resultado precisa aparecer em uma página web</td><td>Só a saída</td></tr>
+</tbody></table></div>
+<p>Essa separação reaparece em escala maior nas camadas de um sistema, assunto do módulo 11. O hábito começa aqui, em programas de dez linhas.</p>
+<h2 id="como-funciona">Como funciona</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 235" role="img" aria-label="Fontes de entrada, o processamento no centro e os destinos de saída">
+<text class="meio forte" x="110" y="22">Entrada</text><text class="meio forte" x="350" y="22">Processamento</text><text class="meio forte" x="590" y="22">Saída</text>
+<rect class="d-caixa" x="20" y="40" width="180" height="38" rx="6"/><text class="meio" x="110" y="64">teclado: input()</text><rect class="d-caixa" x="20" y="92" width="180" height="38" rx="6"/><text class="meio" x="110" y="116">arquivo (módulo 6)</text><rect class="d-caixa" x="20" y="144" width="180" height="38" rx="6"/><text class="meio" x="110" y="168">banco, rede (10 e 14)</text>
+<path class="d-seta" d="M200 59H232V103H257"/><path class="d-seta" d="M200 111H257"/><path class="d-seta" d="M200 163H232V119H257"/>
+<rect class="d-azul" x="260" y="40" width="180" height="142" rx="6"/><text class="meio" x="350" y="92">variáveis</text><text class="meio" x="350" y="116">cálculos</text><text class="meio" x="350" y="140">decisões, repetições</text>
+<path class="d-seta" d="M440 103H468V59H497"/><path class="d-seta" d="M440 111H497"/><path class="d-seta" d="M440 119H468V163H497"/>
+<rect class="d-caixa" x="500" y="40" width="180" height="38" rx="6"/><text class="meio" x="590" y="64">tela: print()</text><rect class="d-caixa" x="500" y="92" width="180" height="38" rx="6"/><text class="meio" x="590" y="116">arquivo (módulo 6)</text><rect class="d-caixa" x="500" y="144" width="180" height="38" rx="6"/><text class="meio" x="590" y="168">banco, rede (10 e 14)</text>
+<text class="meio peq" x="350" y="218">Neste módulo a entrada é o teclado e a saída é a tela. O centro é o que não muda.</text>
+</svg><figcaption>As pontas podem ser trocadas. Um processamento bem separado serve para qualquer combinação.</figcaption></figure>
+<h2 id="sintaxe">Sintaxe mínima</h2>
+<p>Duas funções bastam para conversar com quem usa o programa:</p>
+<ul>
+<li><code>input("mensagem")</code> mostra a mensagem, espera a pessoa digitar e pressionar <kbd>Enter</kbd> e devolve <strong>um texto</strong>;</li>
+<li><code>print(...)</code> mostra valores na tela.</li>
+</ul>
+<p>Cada uma tem um capítulo próprio adiante: <a href="13-input.html">input()</a> e <a href="14-print.html">print()</a>.</p>
+<h2 id="exemplo-basico">Exemplo básico</h2>
+<pre data-lang="python" data-arquivo="retangulo.py" data-entrada="5|3"># Entrada
+base = float(input("Base em metros: "))
+altura = float(input("Altura em metros: "))
+
+# Processamento
+area = base * altura
+
+# Saída
+print("Área:", area, "m²")
+</pre>
+<pre data-lang="saida">Base em metros: 5
+Altura em metros: 3
+Área: 15.0 m²
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>input</code> devolve texto. Para calcular, é preciso converter, e <code>float(...)</code> transforma o texto <code>"5"</code> no número <code>5.0</code>.</li>
+<li>Os nomes <code>base</code>, <code>altura</code> e <code>area</code> guardam os valores para uso posterior.</li>
+<li>Nos quadros de saída desta documentação aparecem também os valores digitados, como você os veria no terminal.</li>
+</ul>
+<h2 id="exemplo-pratico">Exemplo prático: orçamento de pintura</h2>
+<p><strong>Pedido:</strong> "Quero saber quantas latas de tinta comprar e quanto vou gastar. Uma lata cobre 40 m² e custa R$ 189,90."</p>
+<p>Antes do código, responda às três perguntas:</p>
+<div class="tabela"><table><thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead>
+<tbody>
+<tr><td>O que entra?</td><td>Largura e altura da parede e número de demãos</td></tr>
+<tr><td>O que sai?</td><td>Quantidade de latas e custo total</td></tr>
+<tr><td>Qual é a regra?</td><td>Área × demãos ÷ 40, arredondado para cima, porque não se compra meia lata</td></tr>
+</tbody></table></div>
+<pre data-lang="python" data-arquivo="pintura.py" data-entrada="12|3|2">import math
+
+RENDIMENTO_POR_LATA = 40      # m² por lata
+PRECO_DA_LATA = 189.90
+
+# Entrada
+largura = float(input("Largura da parede (m): "))
+altura = float(input("Altura da parede (m): "))
+demaos = int(input("Número de demãos: "))
+
+# Processamento
+area_total = largura * altura * demaos
+latas = math.ceil(area_total / RENDIMENTO_POR_LATA)
+custo = latas * PRECO_DA_LATA
+
+# Saída
+print()
+print("Área a pintar:", area_total, "m²")
+print("Latas:", latas)
+print(f"Custo: R$ {custo:.2f}")
+</pre>
+<pre data-lang="saida">Largura da parede (m): 12
+Altura da parede (m): 3
+Número de demãos: 2
+
+Área a pintar: 72.0 m²
+Latas: 2
+Custo: R$ 379.80
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>math.ceil</code> arredonda para cima: 72 ÷ 40 é 1,8, e o resultado é 2. Um arredondamento comum daria o mesmo aqui, mas falharia com 1,2 lata, que também exige comprar 2.</li>
+<li>Os valores fixos têm nome e ficam no topo. Quando o preço mudar, há um único lugar para alterar.</li>
+<li><code>f"...{custo:.2f}"</code> mostra o número com duas casas decimais. O recurso é explicado em <a href="15-f-strings.html">Formatação de strings</a>.</li>
+</ul>
+<h2 id="alternativa">Alternativa: tudo em uma linha</h2>
+<pre data-lang="python" data-entrada="5|3">print("Área:", float(input("Base: ")) * float(input("Altura: ")), "m²")
+</pre>
+<pre data-lang="saida">Base: 5
+Altura: 3
+Área: 15.0 m²
+</pre>
+<p>O resultado é igual, mas nada tem nome, não há como conferir um valor intermediário e qualquer alteração exige reler a linha inteira. Código curto não é o mesmo que código simples.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Calcular antes de ler.</strong> Uma variável só existe depois da linha que a cria. A ordem entrada, processamento e saída evita esse erro naturalmente.</p>
+<p><strong>Esquecer a conversão.</strong> Sem <code>int</code> ou <code>float</code>, o valor lido é texto:</p>
+<pre data-lang="python" data-entrada="5" data-erro="TypeError">lado = input("Lado: ")
+print(lado * lado)
+</pre>
+<p>A mensagem é <code>TypeError: can't multiply sequence by non-int of type 'str'</code>. O Python está dizendo que não sabe multiplicar texto por texto.</p>
+<p><strong>Pedir dados sem dizer o formato.</strong> "Digite o valor:" deixa dúvidas. "Altura em metros (ex.: 1.75):" não deixa.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Preencha a tabela "o que entra, o que sai, qual é a regra" antes de programar.</li>
+<li>Leia todas as entradas no início, sempre que possível.</li>
+<li>Dê nome a cada resultado intermediário relevante.</li>
+<li>Durante o desenvolvimento, troque os <code>input</code> por valores fixos (<code>largura = 12</code>). Você testa mais rápido e recoloca a leitura no final.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="planeje-antes">Planeje antes <span class="nivel">Básico</span></h3>
+<p>Sem escrever código, preencha a tabela "entra, sai, regra" para: (1) converter temperatura de Celsius para Fahrenheit; (2) descobrir quanto falta para uma meta de economia.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<div class="tabela"><table><thead><tr><th>Problema</th><th>Entra</th><th>Sai</th><th>Regra</th></tr></thead>
+<tbody>
+<tr><td>Temperatura</td><td>graus Celsius</td><td>graus Fahrenheit</td><td>C × 9 ÷ 5 + 32</td></tr>
+<tr><td>Meta</td><td>valor da meta e valor guardado</td><td>valor que falta</td><td>meta − guardado</td></tr>
+</tbody></table></div>
+<p>No segundo caso, surge uma pergunta: o que mostrar se a pessoa já passou da meta? A subtração daria um número negativo. Perceber isso no planejamento é mais barato do que depois.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="conversor-de-temperatura">Conversor de temperatura <span class="nivel">Básico</span></h3>
+<p>Implemente o primeiro problema do exercício anterior. Para <code>25</code>, a saída deve ser <code>77.0 °F</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="25">celsius = float(input("Temperatura em °C: "))
+
+fahrenheit = celsius * 9 / 5 + 32
+
+print(fahrenheit, "°F")
+</pre>
+<pre data-lang="saida">Temperatura em °C: 25
+77.0 °F
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="consumo-de-combustivel">Consumo de combustível <span class="nivel">Intermediário</span></h3>
+<p>Leia a distância percorrida, os litros abastecidos e o preço do litro. Mostre o consumo médio (km por litro) e o custo por quilômetro. Teste com 450 km, 36 litros e R$ 6,00.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="450|36|6">distancia = float(input("Distância (km): "))
+litros = float(input("Litros abastecidos: "))
+preco_litro = float(input("Preço do litro (R$): "))
+
+consumo_medio = distancia / litros
+custo_por_km = litros * preco_litro / distancia
+
+print("Consumo:", consumo_medio, "km/l")
+print("Custo por km: R$", custo_por_km)
+</pre>
+<pre data-lang="saida">Distância (km): 450
+Litros abastecidos: 36
+Preço do litro (R$): 6
+Consumo: 12.5 km/l
+Custo por km: R$ 0.48
+</pre>
+<p>Se a pessoa digitar <code>0</code> litros ou <code>0</code> km, ocorre <code>ZeroDivisionError</code>. O tratamento é tema de <a href="23-validacao.html">Validação de entradas</a>.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="02-variaveis.html">Variáveis</a>: como os valores são guardados</li>
+<li><a href="13-input.html">Entrada de dados com input()</a> e <a href="14-print.html">Saída de dados com print()</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/inputoutput.html">entrada e saída</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

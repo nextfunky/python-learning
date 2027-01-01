@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/04-funcoes/05-parametros-padrao.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parâmetros padrão | Python Learning</title>
+<meta name="description" content="Valores usados quando o argumento não é informado, e a armadilha das listas como padrão.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Parâmetros padrão</h1>
+<p class="resumo">Valores usados quando o argumento não é informado, e a armadilha das listas como padrão.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Um <strong>parâmetro padrão</strong> já traz um valor na definição. Se quem chama não enviar nada, esse valor é usado. O parâmetro se torna opcional.</p>
+<pre data-lang="python">def saudar(nome, saudacao="Olá"):
+    return f"{saudacao}, {nome}!"
+
+
+print(saudar("Lia"))
+print(saudar("Lia", "Bom dia"))
+print(saudar("Lia", saudacao="Oi"))
+</pre>
+<pre data-lang="saida">Olá, Lia!
+Bom dia, Lia!
+Oi, Lia!
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<ul>
+<li><strong>Simplicidade no caso comum.</strong> Quem não precisa de ajustes não precisa saber que eles existem.</li>
+<li><strong>Evolução sem quebrar nada.</strong> Uma função usada em cinquenta lugares pode ganhar uma opção nova. Com um valor padrão, as cinquenta chamadas continuam funcionando.</li>
+</ul>
+<p><code>print</code> é o melhor exemplo: aceita <code>sep</code>, <code>end</code>, <code>file</code> e <code>flush</code>, e você a usou por capítulos inteiros sem nenhum deles.</p>
+<h2 id="sintaxe">Sintaxe e regras</h2>
+<pre data-lang="texto">def nome(obrigatório, opcional=valor):
+</pre>
+<p>Os obrigatórios vêm <strong>antes</strong> dos opcionais. Do contrário, o Python não saberia a quem pertence cada posição: <code>def f(a=1, b)</code> gera <code>SyntaxError: parameter without a default follows parameter with a default</code>. Depois de um <code>*</code>, essa restrição deixa de existir, pois todos são enviados pelo nome.</p>
+<p>Com vários opcionais, informe só o que quer mudar:</p>
+<pre data-lang="python">def ligar_servidor(porta=8000, *, endereco="127.0.0.1", depurar=False):
+    return f"{endereco}:{porta}, depuração {'ligada' if depurar else 'desligada'}"
+
+
+print(ligar_servidor())
+print(ligar_servidor(9000))
+print(ligar_servidor(depurar=True))
+</pre>
+<pre data-lang="saida">127.0.0.1:8000, depuração desligada
+127.0.0.1:9000, depuração desligada
+127.0.0.1:8000, depuração ligada
+</pre>
+<p>Escolha padrões <strong>seguros</strong>: a depuração vem desligada, e o endereço só aceita conexões do próprio computador. Quem não informar nada não corre risco.</p>
+<h2 id="armadilha">A armadilha: listas e dicionários como padrão</h2>
+<p>O valor padrão é criado <strong>uma única vez</strong>, quando o <code>def</code> é executado, e reaproveitado em todas as chamadas. Com valores imutáveis, não faz diferença. Com uma lista, faz:</p>
+<div class="rastreador">
+<pre data-lang="python">def anotar(item, lista=[]):
+    lista.append(item)
+    return lista
+
+a = anotar("pão")
+b = anotar("leite")
+print(a)
+print(b)
+</pre>
+<script type="application/json">[{"l": 1, "v": {}, "s": "", "t": "A lista padrão é criada agora, uma vez só, junto com a função."}, {"l": 5, "v": {"anotar: item": "'pão'", "anotar: lista": "[]"}, "s": "", "t": "Chamada sem informar a lista: será usada a padrão."}, {"l": 2, "v": {"anotar: item": "'pão'", "anotar: lista": "['pão']"}, "s": "", "t": "O item entra na lista padrão, que pertence à função."}, {"l": 3, "v": {"a": "['pão']"}, "s": "", "t": "Devolve uma referência a essa mesma lista. a passa a apontar para ela."}, {"l": 6, "v": {"a": "['pão']", "anotar: item": "'leite'", "anotar: lista": "['pão']"}, "s": "", "t": "Outra chamada sem informar a lista."}, {"l": 2, "v": {"a": "['pão', 'leite']", "anotar: item": "'leite'", "anotar: lista": "['pão', 'leite']"}, "s": "", "t": "A lista padrão não está vazia: \"pão\" continua lá. \"leite\" é acrescentado, e a também muda."}, {"l": 3, "v": {"a": "['pão', 'leite']", "b": "['pão', 'leite']"}, "s": "", "t": "b aponta para a mesma lista que a."}, {"l": 7, "v": {"a": "['pão', 'leite']", "b": "['pão', 'leite']"}, "s": "['pão', 'leite']", "t": "a mostra os dois itens, embora só \"pão\" tenha sido pedido."}, {"l": 8, "v": {"a": "['pão', 'leite']", "b": "['pão', 'leite']"}, "s": "['pão', 'leite']\n['pão', 'leite']", "t": "b também. Só existe uma lista."}]</script>
+</div>
+<h3 id="none">A solução: None</h3>
+<p>Use <code>None</code> como padrão e crie a lista <strong>dentro</strong> da função, a cada chamada:</p>
+<pre data-lang="python">def anotar(item, lista=None):
+    if lista is None:
+        lista = []
+    lista.append(item)
+    return lista
+
+
+print(anotar("pão"))
+print(anotar("leite"))
+print(anotar("café", ["chá"]))
+</pre>
+<pre data-lang="saida">['pão']
+['leite']
+['chá', 'café']
+</pre>
+<p>A regra vale para listas, dicionários, conjuntos e qualquer objeto mutável. Teste com <code>is None</code>, e não com <code>if not lista</code>: uma lista vazia enviada de propósito também é falsa e seria trocada por outra.</p>
+<h3 id="calculados">O mesmo efeito com valores calculados</h3>
+<p>Uma expressão no padrão também é avaliada só uma vez:</p>
+<pre data-lang="python">import time
+
+
+def registrar(evento, momento=time.time()):      # defeito: a hora fica congelada
+    return momento
+
+
+primeiro = registrar("início")
+time.sleep(0.01)
+print(primeiro == registrar("fim"))
+</pre>
+<pre data-lang="saida">True
+</pre>
+<p>Os dois eventos ficaram com a hora em que o programa <strong>começou</strong>. A correção é a mesma: <code>momento=None</code> e, dentro da função, <code>if momento is None: momento = time.time()</code>.</p>
+<h2 id="nao-informado">None como "não informado"</h2>
+<p><code>None</code> também distingue "não foi informado" de "foi informado com zero ou vazio":</p>
+<pre data-lang="python">def filtrar(precos, minimo=None, maximo=None):
+    resultado = []
+    for preco in precos:
+        if minimo is not None and preco &lt; minimo:
+            continue
+        if maximo is not None and preco &gt; maximo:
+            continue
+        resultado.append(preco)
+    return resultado
+
+
+precos = [0, 15, 40, 90]
+print(filtrar(precos))
+print(filtrar(precos, minimo=10))
+print(filtrar(precos, maximo=0))
+</pre>
+<pre data-lang="saida">[0, 15, 40, 90]
+[15, 40, 90]
+[0]
+</pre>
+<p>Com <code>if maximo and preco &gt; maximo</code>, a última chamada devolveria tudo, porque <code>0</code> é falso. É um defeito comum em filtros de busca.</p>
+<h2 id="exemplo-pratico">Exemplo prático: gerador de senhas</h2>
+<pre data-lang="python" data-arquivo="senhas.py" data-pular="1">import secrets
+import string
+
+
+def gerar_senha(tamanho=16, *, numeros=True, simbolos=True, evitar="Il1O0"):
+    """Gera uma senha aleatória com letras e, opcionalmente, números e símbolos."""
+    caracteres = string.ascii_letters
+    if numeros:
+        caracteres += string.digits
+    if simbolos:
+        caracteres += "!@#$%&amp;*?"
+    permitidos = [c for c in caracteres if c not in evitar]
+    return "".join(secrets.choice(permitidos) for _ in range(tamanho))
+
+
+print(gerar_senha())
+print(gerar_senha(8, simbolos=False))
+print(gerar_senha(evitar=""))
+</pre>
+<p>Uma saída possível:</p>
+<pre data-lang="texto">q7#MnpR?2xVtK&amp;sd
+hT4wzaYe
+O@c1kUjv0*WgS9tL
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>gerar_senha()</code> já entrega uma senha boa. O caso mais comum é também o mais simples.</li>
+<li><code>tamanho</code> pode ir pela posição, porque <code>gerar_senha(8)</code> é claro. As outras opções exigem nome.</li>
+<li>O padrão de <code>evitar</code> elimina caracteres que se confundem na leitura. É um texto, imutável, e portanto seguro como padrão.</li>
+<li><code>secrets</code> é o módulo indicado para senhas. <code>random</code>, visto no módulo 2, é previsível demais para isso.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Padrão mutável.</strong> <code>lista=[]</code>, <code>opcoes={}</code>. É o erro mais conhecido da linguagem, e as ferramentas de análise de código o apontam.</p>
+<p><strong>Padrão que esconde um engano.</strong> <code>def transferir(valor, destino="conta principal")</code> faz uma transferência ir para o lugar errado quando alguém esquece o destino. O que é essencial deve ser obrigatório.</p>
+<p><strong>Repetir o padrão em quem chama.</strong> Se a função principal repassa <code>taxa=0.05</code> e a interna tem <code>taxa=0.04</code>, qual vale? Defina o padrão em um lugar só.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Obrigatório é o que a função não pode adivinhar. Opcional é o que tem uma resposta certa na maioria das vezes.</li>
+<li>Use só valores imutáveis como padrão.</li>
+<li>Combine com <code>*</code> para que as opções sejam sempre nomeadas.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="cumprimentar">Cumprimentar <span class="nivel">Básico</span></h3>
+<p>Escreva <code>cumprimentar(nome, saudacao="Olá")</code>, que devolve <code>Olá, Ana!</code>. Chame-a com e sem a saudação.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def cumprimentar(nome, saudacao="Olá"):
+    return f"{saudacao}, {nome}!"
+
+
+print(cumprimentar("Ana"))
+print(cumprimentar("Rui", "Bom dia"))
+</pre>
+<pre data-lang="saida">Olá, Ana!
+Bom dia, Rui!
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="placar">Placar <span class="nivel">Básico</span></h3>
+<p>Escreva <code>placar(casa, fora, gols_casa=0, gols_fora=0)</code>, que devolve um texto como <code>Tigres 0 x 0 Leões</code>. Mostre o placar inicial e, depois, com 2 gols só para o time de fora.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def placar(casa, fora, gols_casa=0, gols_fora=0):
+    return f"{casa} {gols_casa} x {gols_fora} {fora}"
+
+
+print(placar("Tigres", "Leões"))
+print(placar("Tigres", "Leões", gols_fora=2))
+</pre>
+<pre data-lang="saida">Tigres 0 x 0 Leões
+Tigres 0 x 2 Leões
+</pre>
+<p>Com o nome do argumento, dá para mudar o segundo padrão sem informar o primeiro.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="potencia">Potência <span class="nivel">Básico</span></h3>
+<p>Escreva <code>potencia(base, expoente=2)</code>. Mostre o quadrado de 7 e o cubo de 2.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def potencia(base, expoente=2):
+    return base ** expoente
+
+
+print(potencia(7))
+print(potencia(2, 3))
+</pre>
+<pre data-lang="saida">49
+8
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="encontre-o-defeito">Encontre o defeito <span class="nivel">Intermediário</span></h3>
+<p>Explique o resultado e corrija:</p>
+<pre data-lang="python">def nova_ficha(nome, dados={}):
+    dados["nome"] = nome
+    return dados
+
+
+ana = nova_ficha("Ana")
+rui = nova_ficha("Rui")
+print(ana["nome"])
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Mostra <code>Rui</code>. O dicionário padrão é um só, compartilhado pelas duas fichas, e a segunda chamada sobrescreveu o nome.</p>
+<pre data-lang="python">def nova_ficha(nome, dados=None):
+    ficha = dict(dados) if dados is not None else {}
+    ficha["nome"] = nome
+    return ficha
+
+
+ana = nova_ficha("Ana")
+rui = nova_ficha("Rui", {"cidade": "Belém"})
+print(ana, rui)
+</pre>
+<pre data-lang="saida">{'nome': 'Ana'} {'cidade': 'Belém', 'nome': 'Rui'}
+</pre>
+<p>A versão corrigida também <strong>copia</strong> o dicionário recebido, para não alterar os dados de quem chamou.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="texto-em-colunas">Texto em colunas <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>quebrar(texto, largura=40, *, recuo="")</code>, que divide um texto em linhas de no máximo <code>largura</code> caracteres, sem cortar palavras, com o <code>recuo</code> no início de cada uma. Devolva uma lista de linhas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def quebrar(texto, largura=40, *, recuo=""):
+    linhas = []
+    atual = recuo
+    for palavra in texto.split():
+        separador = "" if atual == recuo else " "
+        if atual != recuo and len(atual) + len(separador) + len(palavra) &gt; largura:
+            linhas.append(atual)
+            atual = recuo + palavra
+        else:
+            atual += separador + palavra
+    if atual != recuo:
+        linhas.append(atual)
+    return linhas
+
+
+texto = "Funções pequenas são mais fáceis de ler, testar e reutilizar."
+print("\n".join(quebrar(texto, 24)))
+print("\n".join(quebrar(texto, 30, recuo="&gt; ")))
+</pre>
+<pre data-lang="saida">Funções pequenas são
+mais fáceis de ler,
+testar e reutilizar.
+&gt; Funções pequenas são mais
+&gt; fáceis de ler, testar e
+&gt; reutilizar.
+</pre>
+<p>Dois casos-limite: a última linha precisa ser acrescentada depois do laço, e uma palavra maior que a largura fica sozinha na linha, em vez de causar um laço infinito. A biblioteca padrão tem o módulo <code>textwrap</code> para isso.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="04-posicionais-e-nomeados.html">Argumentos posicionais e nomeados</a></li>
+<li><a href="../../modulos/03-estruturas-de-dados/14-mutabilidade.html">Mutabilidade e imutabilidade</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#default-argument-values">valores de argumento padrão</a> e <a href="https://docs.python.org/pt-br/3/library/secrets.html">módulo <code>secrets</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

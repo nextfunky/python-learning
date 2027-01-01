@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/07-excecoes/09-refatoracao-financeiro.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refatoração: erros no Gerenciamento financeiro | Python Learning</title>
+<meta name="description" content="O projeto 4 funciona, mas confunde três tipos de falha. Seis etapas curtas resolvem isso, sem que ele deixe de funcionar em nenhuma delas.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Refatoração: erros no Gerenciamento financeiro</h1>
+<p class="resumo">O projeto 4 funciona, mas confunde três tipos de falha. Seis etapas curtas resolvem isso, sem que ele deixe de funcionar em nenhuma delas.</p>
+<h2 id="objetivo">Objetivo</h2>
+<p>O <a href="../../modulos/06-strings-datas-arquivos/17-projeto-financeiro.html">Gerenciamento financeiro</a> atende a todos os requisitos e passa nos testes. Mesmo assim, o tratamento de erros dele tem falhas que só aparecem em situações que os testes não cobrem. Neste capítulo, você vai encontrá-las, corrigi-las e praticar uma habilidade de trabalho: <strong>melhorar um programa que já funciona sem quebrá-lo</strong>.</p>
+<p>Se você ainda não fez o projeto 4, comece por ele, ou copie a <a href="../../modulos/06-strings-datas-arquivos/17-projeto-financeiro.html#solucao">solução completa</a> para um arquivo <code>financas.py</code>.</p>
+<p><strong>Você vai praticar:</strong> <a href="06-excecoes-personalizadas.html">exceções personalizadas</a>, <a href="05-raise-e-encadeamento.html#from"><code>raise ... from</code></a>, <a href="04-else-e-finally.html"><code>else</code> e <code>finally</code></a>, e a escolha de <a href="07-capturar-ou-propagar.html">onde capturar</a>.</p>
+<h2 id="sondagem">Encontrar os problemas</h2>
+<p>Antes de mudar qualquer coisa, prove que há um problema. Este programa provoca três situações:</p>
+<pre data-lang="python" data-arquivo="sondagem.py" data-base="06-strings-datas-arquivos/17-projeto-financeiro.html" data-pular="1" data-entrada="3|03/2026|0">from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from financas import ArquivoJson, Carteira, Terminal, abrir
+
+
+class CarteiraComDefeito(Carteira):
+    """Simula um erro de programação em uma das consultas."""
+
+    def do_periodo(self, periodo):
+        return max([])
+
+
+with TemporaryDirectory() as pasta:
+    arquivo = ArquivoJson(Path(pasta) / "financas.json")
+
+    print("--- 1. Um arquivo cortado pela metade")
+    arquivo.caminho.write_text('{"versao": 1, "lanc', encoding="utf-8")
+    abrir(arquivo)
+
+    print("--- 2. Um arquivo em ordem, de uma versão mais nova")
+    arquivo.caminho.write_text('{"versao": 2, "lancamentos": []}', encoding="utf-8")
+    abrir(arquivo)
+
+    print("--- 3. Um defeito no código, ao pedir o extrato")
+    Terminal(CarteiraComDefeito(), arquivo).executar()
+</pre>
+<pre data-lang="saida">--- 1. Um arquivo cortado pela metade
+Não foi possível ler financas.json: Unterminated string starting at: line 1 column 15 (char 14).
+O original foi guardado como financas-ilegivel-1.json.
+--- 2. Um arquivo em ordem, de uma versão mais nova
+Não foi possível ler financas.json: o arquivo é da versão 2, e este programa só lê a 1.
+O original foi guardado como financas-ilegivel-2.json.
+--- 3. Um defeito no código, ao pedir o extrato
+=== GERENCIAMENTO FINANCEIRO ===
+0 lançamento(s) carregado(s).
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 3
+Mês (vazio = atual): 03/2026
+Extrato de 01/03/2026 a 31/03/2026
+  Saldo anterior                                                    R$ 0,00
+max() iterable argument is empty
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 0
+Até logo!
+</pre>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>O que aconteceu</th><th>O que deveria acontecer</th></tr></thead>
+<tbody>
+<tr><td>1. Arquivo cortado</td><td>Uma frase em inglês, com colunas e caracteres, para quem só quer ver as contas</td><td>Uma explicação clara, com a causa técnica guardada</td></tr>
+<tr><td>2. Versão mais nova</td><td>Um arquivo <strong>em perfeito estado</strong> foi renomeado como ilegível, e a pessoa recomeçou do zero</td><td>Parar e avisar, sem tocar no arquivo</td></tr>
+<tr><td>3. Defeito no código</td><td>A mensagem do defeito apareceu como se fosse uma regra, e o programa seguiu</td><td>Mostrar o traceback, para que o defeito seja corrigido</td></tr>
+</tbody></table></div>
+<p>A origem é uma só: <strong><code>ValueError</code> está fazendo três papéis</strong>. Ele significa "a pessoa digitou algo inválido", "o arquivo não serve" e, por ser o que o Python usa, também "há um defeito". Quem captura não consegue distinguir.</p>
+<p>Há um quarto problema, que se vê à mão: pressione <kbd>Ctrl</kbd> + <kbd>C</kbd> no menu. O programa termina com um traceback e, se houvesse uma gravação pendente, ela se perderia.</p>
+<h2 id="planejamento">Planejar</h2>
+<p>Cada papel ganha um nome. O critério é o do <a href="06-excecoes-personalizadas.html#quando">capítulo 6</a>: um tipo para cada reação diferente.</p>
+<div class="tabela"><table><thead><tr><th>Exceção</th><th>Quem lança</th><th>Quem captura</th><th>Reação</th></tr></thead>
+<tbody>
+<tr><td><code>DadoInvalido</code></td><td>As conversões e as regras</td><td><code>Terminal</code></td><td>Mostra a mensagem e pergunta de novo, ou volta ao menu</td></tr>
+<tr><td><code>ArquivoIlegivel</code></td><td><code>ArquivoJson.carregar</code></td><td><code>abrir</code></td><td>Preserva o original e começa do zero</td></tr>
+<tr><td><code>VersaoIncompativel</code></td><td><code>ArquivoJson.carregar</code></td><td><code>main</code></td><td>Avisa e encerra, sem tocar no arquivo</td></tr>
+<tr><td>Qualquer outro <code>ValueError</code></td><td>Um defeito</td><td>Ninguém</td><td>Traceback</td></tr>
+</tbody></table></div>
+<figure class="diagrama"><svg viewBox="0 0 700 270" role="img" aria-label="Caminho de cada exceção. ArquivoJson lança ArquivoIlegivel, capturada por abrir, e VersaoIncompativel, que passa por abrir e é capturada por main. As regras lançam DadoInvalido, capturada por Terminal">
+<rect class="d-caixa" x="10" y="20" width="150" height="230" rx="6"/><text class="meio mono forte" x="85" y="44">main()</text>
+<rect class="d-verde" x="22" y="92" width="126" height="44" rx="6"/><text class="meio peq" x="85" y="111">avisa e encerra,</text><text class="meio peq" x="85" y="127">com código 1</text>
+<rect class="d-caixa" x="250" y="20" width="170" height="130" rx="6"/><text class="meio mono forte" x="335" y="44">abrir()</text>
+<rect class="d-verde" x="262" y="58" width="146" height="34" rx="6"/><text class="meio peq" x="335" y="80">preserva e recomeça</text>
+<rect class="d-azul" x="530" y="20" width="160" height="130" rx="6"/><text class="meio mono forte" x="610" y="90">ArquivoJson</text>
+<path class="d-seta" d="M530 75H411"/><text class="meio mono peq" x="476" y="66">Ilegivel</text>
+<path class="d-seta" d="M530 114H151"/><text class="meio mono peq" x="476" y="132">Versao</text><text class="meio peq" x="335" y="132">passa direto</text>
+<rect class="d-caixa" x="250" y="180" width="170" height="70" rx="6"/><text class="meio mono forte" x="335" y="200">Terminal</text>
+<rect class="d-verde" x="262" y="208" width="146" height="34" rx="6"/><text class="meio peq" x="335" y="230">mostra e pergunta</text>
+<rect class="d-azul" x="530" y="180" width="160" height="70" rx="6"/><text class="meio forte" x="610" y="212">conversões</text><text class="meio forte" x="610" y="230">e regras</text>
+<path class="d-seta" d="M530 225H411"/><text class="meio mono peq" x="476" y="216">Dado</text>
+</svg><figcaption>Cada exceção para em um lugar só, o que sabe o que fazer com ela. Os nomes nas setas estão abreviados: <code>Ilegivel</code> é <code>ArquivoIlegivel</code>, e assim por diante.</figcaption></figure>
+<h2 id="preparacao">Preparar a rede de segurança</h2>
+<p>Refatorar sem testes é apostar. Antes da primeira mudança:</p>
+<ol>
+<li>Execute o <code>testes.py</code> do projeto 4. Ele precisa passar.</li>
+<li>Grave a versão atual com Git, para poder voltar: <code>git add .</code> e <code>git commit -m "Antes de refatorar os erros"</code>.</li>
+<li>Trabalhe em etapas pequenas, em que o programa <strong>continua funcionando</strong> ao final de cada uma. Grave ao fim de cada etapa.</li>
+</ol>
+<p>Crie também um arquivo de conferência novo. Ele confirma não só que houve uma recusa, mas <strong>de que tipo</strong>:</p>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">from tempfile import TemporaryDirectory
+
+from financas import *
+
+
+def recusa(acao, tipo: type[Exception]) -&gt; Exception | None:
+    """Executa a ação. Devolve a exceção, se ela for do tipo esperado."""
+    try:
+        acao()
+    except tipo as erro:
+        return erro
+    return None
+</pre>
+<p>Se a exceção for de outro tipo, ela passa e interrompe a conferência, com o traceback. É o comportamento que se quer.</p>
+<h2 id="etapas">Refatorar em etapas</h2>
+<h3 id="etapa-1">Etapa 1: dar nome às falhas</h3>
+<p>Crie as classes logo depois das constantes, antes da função <code>limpar</code>. Há um detalhe temporário: a base herda de <code>ValueError</code>.</p>
+<pre data-lang="python" data-arquivo="financas.py" data-pular="1">class ErroFinanceiro(ValueError):
+    """Base do que o programa sabe explicar à pessoa."""
+
+
+class DadoInvalido(ErroFinanceiro):
+    """Algo digitado, ou lido de um arquivo, não atende às regras."""
+
+
+class ArquivoIlegivel(ErroFinanceiro):
+    """O arquivo existe, mas não contém uma carteira que se possa usar."""
+
+
+class VersaoIncompativel(ErroFinanceiro):
+    """O arquivo está em ordem, mas foi gravado por outra versão do programa."""
+</pre>
+<p>Depois, troque o tipo lançado em todo o arquivo. No VS Code, <kbd>Ctrl</kbd> + <kbd>H</kbd> abre a substituição. São dezesseis ocorrências:</p>
+<pre data-lang="texto" data-troca="financas.py">Localizar:       raise ValueError(
+Substituir por:  raise DadoInvalido(
+</pre>
+<p>A docstring de <code>Lancamento.de_dict</code> também cita a exceção, e ela faz parte do contrato:</p>
+<pre data-lang="texto" data-troca="financas.py">Localizar:       Gera ValueError se faltar um campo
+Substituir por:  Gera DadoInvalido se faltar um campo
+</pre>
+<p>Não troque os <code>except ValueError</code>. Como <code>DadoInvalido</code> <strong>é</strong> um <code>ValueError</code>, por enquanto, eles continuam funcionando, e o programa inteiro também. Execute os testes do projeto 4: devem passar sem nenhuma alteração.</p>
+<details class="solucao"><summary>Conferência da etapa 1</summary>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">hoje = date(2026, 3, 10)
+assert recusa(lambda: para_centavos("doze"), DadoInvalido)
+assert recusa(lambda: ler_data("31/02/2026", hoje), DadoInvalido)
+assert recusa(lambda: Periodo(date(2026, 3, 2), date(2026, 3, 1)), DadoInvalido)
+assert recusa(lambda: Carteira().buscar("9"), DadoInvalido)
+</pre>
+</details>
+<h3 id="etapa-2">Etapa 2: traduzir ao ler o arquivo</h3>
+<p>Reescreva <code>ArquivoJson.carregar</code> para que toda falha de conteúdo saia como <code>ArquivoIlegivel</code>, com a causa, e a de versão, como <code>VersaoIncompativel</code>. Há três origens de <code>ValueError</code> aqui: a interpretação do JSON, a data de um lançamento e as regras de <code>Lancamento</code>.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<ul>
+<li>São dois <code>try</code>: um para ler e interpretar, outro para criar os lançamentos. Entre eles ficam as verificações com <code>if</code>.</li>
+<li>Confira a versão <strong>antes</strong> da lista de lançamentos. Uma versão futura pode guardá-los de outra forma.</li>
+<li><code>{"versao": "1"}</code> ou um arquivo sem versão não é "outra versão": é um conteúdo estranho.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 2</summary>
+<pre data-lang="python" data-arquivo="financas.py" data-pular="1">class ArquivoJson:
+    # VERSAO, __init__, salvar e isolar não mudam
+
+    def carregar(self) -&gt; Carteira:
+        """Lê a carteira. Se o arquivo não existir, devolve uma vazia.
+
+        Gera ArquivoIlegivel se o conteúdo não servir e VersaoIncompativel se ele for de outra versão.
+        """
+        try:
+            dados = json.loads(self.caminho.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return Carteira()
+        except ValueError as erro:
+            raise ArquivoIlegivel("o conteúdo não é um JSON válido") from erro
+        if not isinstance(dados, dict) or type(dados.get("versao")) is not int:
+            raise ArquivoIlegivel("o conteúdo não é o de uma carteira")
+        if dados["versao"] != self.VERSAO:
+            raise VersaoIncompativel(f"o arquivo é da versão {dados['versao']}, e este programa só lê a {self.VERSAO}")
+        if not isinstance(dados.get("lancamentos"), list):
+            raise ArquivoIlegivel("a lista de lançamentos não foi encontrada")
+        try:
+            return Carteira(Lancamento.de_dict(item) for item in dados["lancamentos"])
+        except (DadoInvalido, ValueError) as erro:
+            raise ArquivoIlegivel("há um lançamento inválido") from erro
+</pre>
+<ul>
+<li>O primeiro <code>except ValueError</code> cobre o JSON malformado e uma codificação errada, porque <code>UnicodeDecodeError</code> também é um <code>ValueError</code>.</li>
+<li>No segundo, <code>DadoInvalido</code> vem das regras, e <code>ValueError</code>, de <code>date.fromisoformat</code>, com uma data como 30 de fevereiro. Por enquanto os dois nomes são redundantes. Deixarão de ser na etapa 6.</li>
+<li><code>PermissionError</code> não aparece. Não poder <strong>ler</strong> o arquivo não quer dizer que ele esteja estragado, e renomeá-lo seria um erro.</li>
+</ul>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">with TemporaryDirectory() as pasta:
+    arquivo = ArquivoJson(Path(pasta) / "financas.json")
+    assert len(arquivo.carregar()) == 0
+    completo = '{"codigo": 1, "data": "%s", "descricao": "a", "categoria": "b", "centavos": 5}'
+    for conteudo in (
+        "", "{", "[]", "{}", '{"versao": "1"}', '{"versao": 1}', '{"versao": 1, "lancamentos": [{}]}',
+        '{"versao": 1, "lancamentos": [' + completo % "2026-02-30" + "]}",
+    ):
+        arquivo.caminho.write_text(conteudo, encoding="utf-8")
+        assert recusa(arquivo.carregar, ArquivoIlegivel), conteudo
+    arquivo.caminho.write_bytes(b"\xff\xfe")
+    assert isinstance(recusa(arquivo.carregar, ArquivoIlegivel).__cause__, UnicodeDecodeError)
+    arquivo.caminho.write_text('{"versao": 2}', encoding="utf-8")
+    assert recusa(arquivo.carregar, VersaoIncompativel)
+</pre>
+</details>
+<h3 id="etapa-3">Etapa 3: cada um no seu lugar</h3>
+<p><code>abrir</code> deve reagir <strong>só</strong> ao arquivo ilegível. A versão incompatível passa e chega a <code>main</code>, que avisa na saída de erros e termina com código 1. Aproveite para tratar ali o arquivo que existe, mas não pode ser usado.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p><code>main</code> passa a devolver um <code>int</code>, e a última linha vira <code>sys.exit(main())</code>. Proteja apenas a chamada de <code>abrir</code>: um defeito dentro do terminal não deve ser confundido com uma falha de abertura.</p>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 3</summary>
+<pre data-lang="python" data-arquivo="financas.py" data-pular="1">import sys
+
+
+def abrir(arquivo: ArquivoJson) -&gt; Carteira:
+    """Carrega os dados. Se estiverem ilegíveis, preserva o original e começa do zero.
+
+    Deixa passar VersaoIncompativel: o arquivo está em ordem, e não deve ser renomeado.
+    """
+    try:
+        return arquivo.carregar()
+    except ArquivoIlegivel as erro:
+        copia = arquivo.isolar()
+        print(f"Não foi possível ler {arquivo.caminho.name}: {erro}.")
+        print(f"O original foi guardado como {copia.name}.")
+        return Carteira()
+
+
+def main() -&gt; int:
+    arquivo = ArquivoJson(Path(__file__).resolve().parent / "financas.json")
+    try:
+        carteira = abrir(arquivo)
+    except VersaoIncompativel as erro:
+        print(f"{arquivo.caminho.name} não foi aberto: {erro}.", file=sys.stderr)
+        return 1
+    except OSError as erro:
+        print(f"Não foi possível usar {arquivo.caminho.name} ({type(erro).__name__}).", file=sys.stderr)
+        return 1
+    Terminal(carteira, arquivo).executar()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+</pre>
+<p>A conferência mostra os dois avisos de <code>abrir</code>, e isso é esperado:</p>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">with TemporaryDirectory() as pasta:
+    arquivo = ArquivoJson(Path(pasta) / "financas.json")
+    arquivo.caminho.write_text('{"versao": 2}', encoding="utf-8")
+    assert recusa(lambda: abrir(arquivo), VersaoIncompativel)
+    assert [item.name for item in Path(pasta).iterdir()] == ["financas.json"]  # intacto
+    arquivo.caminho.write_text("{", encoding="utf-8")
+    assert len(abrir(arquivo)) == 0
+    assert [item.name for item in Path(pasta).iterdir()] == ["financas-ilegivel-1.json"]
+</pre>
+</details>
+<h3 id="etapa-4">Etapa 4: o terminal captura só o que é dele</h3>
+<p>Três mudanças em <code>Terminal</code>:</p>
+<ol>
+<li><code>_perguntar</code> captura <code>DadoInvalido</code>, e o menu, <code>ErroFinanceiro</code>.</li>
+<li><code>_salvar</code> liga o aviso de pendência <strong>antes</strong> de tentar e o desliga só se tudo der certo.</li>
+<li><code>executar</code> encerra com uma despedida em caso de <kbd>Ctrl</kbd> + <kbd>C</kbd>, depois de gravar o que estiver pendente. O laço do menu vai para um método próprio, <code>_repetir_menu</code>.</li>
+</ol>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<ul>
+<li><code>EOFError</code> é o que <code>input</code> gera quando não há mais de onde ler. Trate-o junto com <code>KeyboardInterrupt</code>.</li>
+<li>Em <code>_salvar</code>, a linha que desliga a pendência cabe no <code>else</code>.</li>
+<li>Não é preciso reescrever o menu. Mude o nome do método atual e crie o novo <code>executar</code>, que o chama.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 4</summary>
+<pre data-lang="python" data-arquivo="financas.py" data-pular="1">class Terminal:
+    # os outros métodos não mudam
+
+    @staticmethod
+    def _perguntar(rotulo: str, converter: Callable[[str], Any]) -&gt; Any:
+        """Repete a pergunta até a conversão aceitar a resposta."""
+        while True:
+            try:
+                return converter(input(rotulo))
+            except DadoInvalido as erro:
+                print(f"  {erro}")
+
+    def _salvar(self) -&gt; None:
+        """Grava a carteira. Se falhar, avisa e deixa a gravação pendente."""
+        self._pendente = True
+        try:
+            self._arquivo.salvar(self._carteira)
+        except OSError as erro:
+            print(f"ATENÇÃO: não foi possível salvar ({type(erro).__name__}). Os dados estão só na memória.")
+        else:
+            self._pendente = False
+
+    def executar(self) -&gt; None:
+        """Repete o menu até a pessoa sair. Ctrl+C também encerra, mas antes grava o que estiver pendente."""
+        try:
+            self._repetir_menu()
+        except (KeyboardInterrupt, EOFError):
+            print("\nInterrompido.")
+            if self._pendente:
+                self._salvar()
+
+    def _repetir_menu(self) -&gt; None:
+        opcoes: dict[str, tuple[str, Callable[[], None]]] = {
+            "1": ("Receita", lambda: self._lancar(1)),
+            "2": ("Despesa", lambda: self._lancar(-1)),
+            "3": ("Extrato", self._mostrar_extrato),
+            "4": ("Resumo", self._resumir),
+            "5": ("Excluir", self._excluir),
+            "6": ("Exportar", self._exportar),
+        }
+        menu = "  ".join(f"{tecla} {titulo}" for tecla, (titulo, _) in opcoes.items())
+        print("=== GERENCIAMENTO FINANCEIRO ===")
+        print(f"{len(self._carteira)} lançamento(s) carregado(s).")
+        while True:
+            print(f"\n{menu}  0 Sair")
+            opcao = input("Opção: ").strip()
+            if opcao == "0":
+                if self._pode_sair():
+                    break
+                continue
+            if opcao not in opcoes:
+                print("Opção inexistente.")
+                continue
+            _, acao = opcoes[opcao]
+            try:
+                acao()
+            except ErroFinanceiro as erro:
+                print(erro)
+            except OSError as erro:
+                print(f"Não foi possível gravar ({type(erro).__name__}). O arquivo está aberto em outro programa?")
+        print("Até logo!")
+</pre>
+<p>Por que ligar <code>_pendente</code> antes? Se a interrupção acontecer <strong>durante</strong> a gravação, nenhuma linha depois dela executa. Na versão anterior, a pendência só era ligada no <code>except OSError</code>, e um <kbd>Ctrl</kbd> + <kbd>C</kbd> naquele instante passaria sem registro. Quando uma variável descreve um risco, ligue-a antes de correr o risco.</p>
+<p>Repita a terceira situação da sondagem. O defeito agora escapa do menu:</p>
+<pre data-lang="python" data-arquivo="defeito.py" data-pular="1" data-entrada="3|03/2026">from pathlib import Path
+
+from financas import ArquivoJson, Carteira, Terminal
+
+
+class CarteiraComDefeito(Carteira):
+    def do_periodo(self, periodo):
+        return max([])
+
+
+try:
+    Terminal(CarteiraComDefeito(), ArquivoJson(Path("financas.json"))).executar()
+except ValueError as erro:
+    print("O programa parou:", erro)
+</pre>
+<pre data-lang="saida">=== GERENCIAMENTO FINANCEIRO ===
+0 lançamento(s) carregado(s).
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 3
+Mês (vazio = atual): 03/2026
+Extrato de 01/03/2026 a 31/03/2026
+  Saldo anterior                                                    R$ 0,00
+O programa parou: max() iterable argument is empty
+</pre>
+</details>
+<h3 id="etapa-5">Etapa 5: não deixar restos</h3>
+<p>Se a gravação falhar no meio, o arquivo temporário fica na pasta. Não causa perda de dados, mas é lixo, e pode confundir quem o encontrar. Garanta que ele seja apagado em qualquer caso, <strong>sem</strong> esconder a falha original.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p><code>try</code> com <code>finally</code>, sem <code>except</code>. Depois de um <code>replace</code> bem-sucedido, o temporário já não existe, e a tentativa de apagá-lo não pode gerar outro erro: <code>suppress(OSError)</code> cuida disso.</p>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 5</summary>
+<pre data-lang="python" data-arquivo="financas.py" data-pular="1">from contextlib import suppress
+
+
+class ArquivoJson:
+    def salvar(self, carteira: Carteira) -&gt; None:
+        """Substitui o arquivo de uma vez: ou o antigo permanece, ou o novo está completo."""
+        dados = {"versao": self.VERSAO, "lancamentos": [item.para_dict() for item in carteira]}
+        texto = json.dumps(dados, ensure_ascii=False, indent=2)
+        temporario = self.caminho.with_name(self.caminho.name + ".tmp")
+        try:
+            temporario.write_text(texto + "\n", encoding="utf-8")
+            temporario.replace(self.caminho)
+        finally:
+            # Depois do replace, o temporário já não existe. Só há o que apagar se algo falhou.
+            with suppress(OSError):
+                temporario.unlink()
+</pre>
+<p>Aqui o <code>suppress</code> é justificado: a falha que importa é a da gravação, e ela continua a caminho. Uma exceção ao apagar o temporário ocuparia o lugar dela.</p>
+<p>Para simular a falha, a conferência coloca uma <strong>pasta</strong> onde deveria estar o arquivo, e a troca se torna impossível:</p>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">with TemporaryDirectory() as pasta:
+    arquivo = ArquivoJson(Path(pasta) / "financas.json")
+    arquivo.caminho.mkdir()
+    assert recusa(lambda: arquivo.salvar(Carteira()), OSError)
+    assert [item.name for item in Path(pasta).iterdir()] == ["financas.json"]
+</pre>
+</details>
+<h3 id="etapa-6">Etapa 6: cortar o vínculo com ValueError</h3>
+<p>A herança de <code>ValueError</code> foi um andaime: manteve o programa de pé enquanto cada <code>except</code> era ajustado. Agora ela pode sair. Mude só a primeira linha da classe base:</p>
+<pre data-lang="python" data-arquivo="financas.py" data-pular="1">class ErroFinanceiro(Exception):
+    """Base do que o programa sabe explicar à pessoa."""
+</pre>
+<p>Se algum <code>except ValueError</code> ainda dependesse do vínculo, a conferência revelaria agora. Procure por <code>ValueError</code> no arquivo: devem sobrar três ocorrências, uma em <code>converter_data</code> e duas em <code>carregar</code>, todas para erros gerados pelo próprio Python.</p>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">assert not issubclass(ErroFinanceiro, ValueError)
+for texto in ("", "0", "1,999"):
+    assert recusa(lambda: para_centavos(texto), DadoInvalido), texto
+</pre>
+<p>Como as conferências anteriores continuam no arquivo, todas são repetidas com a base nova. Essa é a vantagem de acumulá-las.</p>
+<h2 id="solucao">Programa completo</h2>
+<details class="solucao"><summary>Ver o programa refatorado</summary>
+<pre data-lang="python" data-arquivo="financas.py" data-entrada="1|5/3/26|Salário|trabalho|3,500|3.500,00|5|9">"""Controle de receitas e despesas pessoais, guardado em JSON. Os valores são em centavos."""
+
+import csv
+import json
+import re
+import sys
+import unicodedata
+from calendar import monthrange
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import suppress
+from dataclasses import dataclass
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any, Self
+
+VALOR = re.compile(r"(\d{1,3}(?:\.\d{3}){1,2}|\d{1,9})(?:,(\d{1,2}))?", re.ASCII)
+
+
+# ---------- Erros ----------
+
+class ErroFinanceiro(Exception):
+    """Base do que o programa sabe explicar à pessoa."""
+
+
+class DadoInvalido(ErroFinanceiro):
+    """Algo digitado, ou lido de um arquivo, não atende às regras."""
+
+
+class ArquivoIlegivel(ErroFinanceiro):
+    """O arquivo existe, mas não contém uma carteira que se possa usar."""
+
+
+class VersaoIncompativel(ErroFinanceiro):
+    """O arquivo está em ordem, mas foi gravado por outra versão do programa."""
+
+
+# ---------- Textos, dinheiro e datas ----------
+
+def limpar(texto: str) -&gt; str:
+    """Remove espaços extras e recusa um texto vazio."""
+    limpo = " ".join(texto.split())
+    if not limpo:
+        raise DadoInvalido("Este campo não pode ficar em branco.")
+    return limpo
+
+
+def simplificar(texto: str) -&gt; str:
+    """Devolve o texto sem acentos e sem diferença de maiúsculas, para comparar."""
+    separado = unicodedata.normalize("NFD", " ".join(texto.casefold().split()))
+    return "".join(c for c in separado if not unicodedata.combining(c))
+
+
+def para_centavos(texto: str) -&gt; int:
+    """Converte '1.234,56', '1234,5' ou '12' em centavos. O valor deve ser positivo."""
+    achado = VALOR.fullmatch(texto.strip())
+    if not achado:
+        raise DadoInvalido("Digite um valor como 1.234,56.")
+    reais, centavos = achado[1].replace(".", ""), (achado[2] or "").ljust(2, "0")
+    total = int(reais) * 100 + int(centavos)
+    if total == 0:
+        raise DadoInvalido("O valor deve ser maior que zero.")
+    return total
+
+
+def em_reais(centavos: int) -&gt; str:
+    """Converte -123456 em '-R$ 1.234,56'."""
+    reais, resto = divmod(abs(centavos), 100)
+    milhares = f"{reais:,}".replace(",", ".")
+    return f"{'-' if centavos &lt; 0 else ''}R$ {milhares},{resto:02d}"
+
+
+def converter_data(texto: str, *formatos: str) -&gt; date | None:
+    """Tenta cada formato, na ordem. Devolve None se nenhum servir."""
+    for formato in formatos:
+        try:
+            return datetime.strptime(texto, formato).date()
+        except ValueError:
+            continue
+    return None
+
+
+def ler_data(texto: str, hoje: date) -&gt; date:
+    """Aceita 25/12/2026, 25/12/26, 25/12 (do ano atual) e vazio (hoje)."""
+    texto = texto.strip()
+    if not texto:
+        return hoje
+    if texto.count("/") == 1:
+        texto += f"/{hoje.year}"
+    data = converter_data(texto, "%d/%m/%Y", "%d/%m/%y")
+    if data is None:
+        raise DadoInvalido("Data inválida. Digite como 25/12/2026.")
+    return data
+
+
+# ---------- Lançamentos e períodos ----------
+
+@dataclass(frozen=True)
+class Lancamento:
+    """Uma receita, com valor positivo, ou uma despesa, com valor negativo."""
+
+    codigo: int
+    data: date
+    descricao: str
+    categoria: str
+    centavos: int
+
+    def __post_init__(self) -&gt; None:
+        if self.centavos == 0:
+            raise DadoInvalido("O valor não pode ser zero.")
+        if not self.descricao.strip() or not self.categoria.strip():
+            raise DadoInvalido("Informe a descrição e a categoria.")
+
+    def para_dict(self) -&gt; dict[str, Any]:
+        """Converte em dados que o JSON aceita."""
+        return {
+            "codigo": self.codigo,
+            "data": self.data.isoformat(),
+            "descricao": self.descricao,
+            "categoria": self.categoria,
+            "centavos": self.centavos,
+        }
+
+    @classmethod
+    def de_dict(cls, dados: Any) -&gt; Self:
+        """É o inverso de para_dict. Gera DadoInvalido se faltar um campo ou o tipo estiver errado."""
+        tipos = {"codigo": int, "data": str, "descricao": str, "categoria": str, "centavos": int}
+        if not isinstance(dados, dict):
+            raise DadoInvalido(f"lançamento inválido: {dados!r}")
+        for campo, tipo in tipos.items():
+            if type(dados.get(campo)) is not tipo:
+                raise DadoInvalido(f"campo {campo!r} ausente ou inválido em {dados!r}")
+        return cls(
+            codigo=dados["codigo"],
+            data=date.fromisoformat(dados["data"]),
+            descricao=dados["descricao"],
+            categoria=dados["categoria"],
+            centavos=dados["centavos"],
+        )
+
+
+@dataclass(frozen=True)
+class Periodo:
+    """Intervalo de datas. O primeiro e o último dia fazem parte."""
+
+    inicio: date
+    fim: date
+
+    def __post_init__(self) -&gt; None:
+        if self.fim &lt; self.inicio:
+            raise DadoInvalido("O fim do período não pode ser antes do início.")
+
+    @classmethod
+    def do_mes(cls, ano: int, mes: int) -&gt; Self:
+        return cls(date(ano, mes, 1), date(ano, mes, monthrange(ano, mes)[1]))
+
+    @classmethod
+    def de_texto(cls, texto: str, hoje: date) -&gt; Self:
+        """Aceita um mês como 03/2026. Vazio significa o mês atual."""
+        texto = texto.strip()
+        dia = converter_data(f"1/{texto}", "%d/%m/%Y") if texto else hoje
+        if dia is None:
+            raise DadoInvalido("Mês inválido. Digite como 03/2026.")
+        return cls.do_mes(dia.year, dia.month)
+
+    def __contains__(self, data: date) -&gt; bool:
+        return self.inicio &lt;= data &lt;= self.fim
+
+    def __str__(self) -&gt; str:
+        return f"{self.inicio:%d/%m/%Y} a {self.fim:%d/%m/%Y}"
+
+
+# ---------- Carteira e resumo ----------
+
+class Carteira:
+    """Reúne os lançamentos. Cada um tem um código único."""
+
+    def __init__(self, lancamentos: Iterable[Lancamento] = ()) -&gt; None:
+        self._lancamentos: dict[int, Lancamento] = {}
+        for lancamento in lancamentos:
+            self._guardar(lancamento)
+
+    def _guardar(self, lancamento: Lancamento) -&gt; None:
+        if lancamento.codigo in self._lancamentos:
+            raise DadoInvalido(f"código {lancamento.codigo} repetido")
+        self._lancamentos[lancamento.codigo] = lancamento
+
+    def lancar(self, data: date, descricao: str, categoria: str, centavos: int) -&gt; Lancamento:
+        """Cria um lançamento com o próximo código livre."""
+        codigo = max(self._lancamentos, default=0) + 1
+        lancamento = Lancamento(codigo, data, descricao, categoria, centavos)
+        self._guardar(lancamento)
+        return lancamento
+
+    def buscar(self, texto: str) -&gt; Lancamento:
+        """Encontra pelo código digitado."""
+        texto = texto.strip()
+        for lancamento in self:
+            if str(lancamento.codigo) == texto:
+                return lancamento
+        raise DadoInvalido(f"Não há lançamento com o código {texto or 'vazio'}.")
+
+    def excluir(self, lancamento: Lancamento) -&gt; None:
+        del self._lancamentos[lancamento.codigo]
+
+    def __iter__(self) -&gt; Iterator[Lancamento]:
+        """Percorre em ordem de data e, no mesmo dia, de código."""
+        return iter(sorted(self._lancamentos.values(), key=lambda item: (item.data, item.codigo)))
+
+    def __len__(self) -&gt; int:
+        return len(self._lancamentos)
+
+    def do_periodo(self, periodo: Periodo) -&gt; list[Lancamento]:
+        return [lancamento for lancamento in self if lancamento.data in periodo]
+
+    def saldo_antes_de(self, data: date) -&gt; int:
+        """Soma tudo que foi lançado antes da data."""
+        return sum(lancamento.centavos for lancamento in self if lancamento.data &lt; data)
+
+    @property
+    def categorias(self) -&gt; list[str]:
+        return sorted({lancamento.categoria for lancamento in self}, key=simplificar)
+
+    def nome_da_categoria(self, texto: str) -&gt; str:
+        """Devolve a categoria já usada que corresponde ao texto, ou uma nova, padronizada."""
+        for categoria in self.categorias:
+            if simplificar(categoria) == simplificar(texto):
+                return categoria
+        return limpar(texto).capitalize()
+
+
+@dataclass(frozen=True)
+class Resumo:
+    """Totais de um conjunto de lançamentos."""
+
+    receitas: int
+    despesas: int
+    gastos: dict[str, int]
+
+    @classmethod
+    def de(cls, lancamentos: Iterable[Lancamento]) -&gt; Self:
+        receitas = despesas = 0
+        gastos: dict[str, int] = {}
+        for item in lancamentos:
+            if item.centavos &gt; 0:
+                receitas += item.centavos
+            else:
+                despesas += item.centavos
+                gastos[item.categoria] = gastos.get(item.categoria, 0) + item.centavos
+        return cls(receitas, despesas, dict(sorted(gastos.items(), key=lambda par: par[1])))
+
+    @property
+    def saldo(self) -&gt; int:
+        return self.receitas + self.despesas
+
+
+# ---------- Arquivos ----------
+
+class ArquivoJson:
+    """Guarda e recupera uma carteira em um arquivo JSON."""
+
+    VERSAO = 1
+
+    def __init__(self, caminho: Path) -&gt; None:
+        self.caminho = caminho
+
+    def carregar(self) -&gt; Carteira:
+        """Lê a carteira. Se o arquivo não existir, devolve uma vazia.
+
+        Gera ArquivoIlegivel se o conteúdo não servir e VersaoIncompativel se ele for de outra versão.
+        """
+        try:
+            dados = json.loads(self.caminho.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return Carteira()
+        except ValueError as erro:
+            raise ArquivoIlegivel("o conteúdo não é um JSON válido") from erro
+        if not isinstance(dados, dict) or type(dados.get("versao")) is not int:
+            raise ArquivoIlegivel("o conteúdo não é o de uma carteira")
+        if dados["versao"] != self.VERSAO:
+            raise VersaoIncompativel(f"o arquivo é da versão {dados['versao']}, e este programa só lê a {self.VERSAO}")
+        if not isinstance(dados.get("lancamentos"), list):
+            raise ArquivoIlegivel("a lista de lançamentos não foi encontrada")
+        try:
+            return Carteira(Lancamento.de_dict(item) for item in dados["lancamentos"])
+        except (DadoInvalido, ValueError) as erro:
+            raise ArquivoIlegivel("há um lançamento inválido") from erro
+
+    def salvar(self, carteira: Carteira) -&gt; None:
+        """Substitui o arquivo de uma vez: ou o antigo permanece, ou o novo está completo."""
+        dados = {"versao": self.VERSAO, "lancamentos": [item.para_dict() for item in carteira]}
+        texto = json.dumps(dados, ensure_ascii=False, indent=2)
+        temporario = self.caminho.with_name(self.caminho.name + ".tmp")
+        try:
+            temporario.write_text(texto + "\n", encoding="utf-8")
+            temporario.replace(self.caminho)
+        finally:
+            # Depois do replace, o temporário já não existe. Só há o que apagar se algo falhou.
+            with suppress(OSError):
+                temporario.unlink()
+
+    def isolar(self) -&gt; Path:
+        """Renomeia um arquivo ilegível, para que nunca seja sobrescrito."""
+        numero = 1
+        while True:
+            copia = self.caminho.with_stem(f"{self.caminho.stem}-ilegivel-{numero}")
+            if not copia.exists():
+                return self.caminho.rename(copia)
+            numero += 1
+
+
+def exportar_csv(lancamentos: Iterable[Lancamento], caminho: Path) -&gt; None:
+    """Grava uma planilha que o Excel em português abre com dois cliques."""
+    with open(caminho, "w", encoding="utf-8-sig", newline="") as arquivo:
+        escritor = csv.writer(arquivo, delimiter=";")
+        escritor.writerow(["Código", "Data", "Descrição", "Categoria", "Valor"])
+        for item in lancamentos:
+            valor = em_reais(item.centavos).replace("R$ ", "").replace(".", "")
+            escritor.writerow([item.codigo, f"{item.data:%d/%m/%Y}", item.descricao, item.categoria, valor])
+
+
+# ---------- Terminal ----------
+
+class Terminal:
+    """Opera a carteira pelo teclado. É a única classe que usa input e print."""
+
+    def __init__(self, carteira: Carteira, arquivo: ArquivoJson, hoje: Callable[[], date] = date.today) -&gt; None:
+        self._carteira = carteira
+        self._arquivo = arquivo
+        self._hoje = hoje
+        self._pendente = False
+
+    @staticmethod
+    def _perguntar(rotulo: str, converter: Callable[[str], Any]) -&gt; Any:
+        """Repete a pergunta até a conversão aceitar a resposta."""
+        while True:
+            try:
+                return converter(input(rotulo))
+            except DadoInvalido as erro:
+                print(f"  {erro}")
+
+    @staticmethod
+    def _confirmar(pergunta: str) -&gt; bool:
+        return input(f"{pergunta} (s/n) ").strip().lower() in ("s", "sim")
+
+    def _perguntar_mes(self) -&gt; Periodo:
+        return self._perguntar("Mês (vazio = atual): ", lambda texto: Periodo.de_texto(texto, self._hoje()))
+
+    def _salvar(self) -&gt; None:
+        """Grava a carteira. Se falhar, avisa e deixa a gravação pendente."""
+        self._pendente = True
+        try:
+            self._arquivo.salvar(self._carteira)
+        except OSError as erro:
+            print(f"ATENÇÃO: não foi possível salvar ({type(erro).__name__}). Os dados estão só na memória.")
+        else:
+            self._pendente = False
+
+    def _lancar(self, sinal: int) -&gt; None:
+        data = self._perguntar("Data (vazio = hoje): ", lambda texto: ler_data(texto, self._hoje()))
+        descricao = self._perguntar("Descrição: ", limpar)
+        usadas = ", ".join(self._carteira.categorias)
+        rotulo = f"Categoria ({usadas}): " if usadas else "Categoria: "
+        categoria = self._perguntar(rotulo, self._carteira.nome_da_categoria)
+        centavos = self._perguntar("Valor: ", para_centavos)
+        novo = self._carteira.lancar(data, descricao, categoria, sinal * centavos)
+        print(f"Lançamento {novo.codigo} registrado em {data:%d/%m/%Y}: {em_reais(novo.centavos)}.")
+        self._salvar()
+
+    def _mostrar_extrato(self) -&gt; None:
+        periodo = self._perguntar_mes()
+        saldo = self._carteira.saldo_antes_de(periodo.inicio)
+        print(f"Extrato de {periodo}")
+        print(f"  {'Saldo anterior':&lt;58}{em_reais(saldo):&gt;15}")
+        for item in self._carteira.do_periodo(periodo):
+            saldo += item.centavos
+            print(
+                f"  {item.data:%d/%m} {item.codigo:&gt;4}  {item.descricao[:18]:&lt;18} {item.categoria[:12]:&lt;12}"
+                f"{em_reais(item.centavos):&gt;15}{em_reais(saldo):&gt;15}"
+            )
+
+    def _resumir(self) -&gt; None:
+        periodo = self._perguntar_mes()
+        resumo = Resumo.de(self._carteira.do_periodo(periodo))
+        print(f"Resumo de {periodo}")
+        for titulo, valor in (("Receitas", resumo.receitas), ("Despesas", resumo.despesas), ("Saldo", resumo.saldo)):
+            print(f"  {titulo:&lt;16}{em_reais(valor):&gt;15}")
+        for categoria, valor in resumo.gastos.items():
+            print(f"    {categoria[:14]:&lt;14}{em_reais(valor):&gt;15} {valor / resumo.despesas:&gt;5.0%}")
+
+    def _excluir(self) -&gt; None:
+        item = self._carteira.buscar(input("Código do lançamento: "))
+        if self._confirmar(f"Excluir {item.descricao}, de {item.data:%d/%m/%Y}, {em_reais(item.centavos)}?"):
+            self._carteira.excluir(item)
+            print("Excluído.")
+            self._salvar()
+
+    def _exportar(self) -&gt; None:
+        periodo = self._perguntar_mes()
+        lancamentos = self._carteira.do_periodo(periodo)
+        if not lancamentos:
+            raise DadoInvalido("Não há lançamentos nesse mês.")
+        caminho = self._arquivo.caminho.with_name(f"financas-{periodo.inicio:%Y-%m}.csv")
+        exportar_csv(lancamentos, caminho)
+        print(f"{len(lancamentos)} lançamento(s) em {caminho.name}.")
+
+    def _pode_sair(self) -&gt; bool:
+        """Tenta gravar o que estiver pendente antes de sair."""
+        if self._pendente:
+            self._salvar()
+        return not self._pendente or self._confirmar("Sair e perder o que não foi salvo?")
+
+    def executar(self) -&gt; None:
+        """Repete o menu até a pessoa sair. Ctrl+C também encerra, mas antes grava o que estiver pendente."""
+        try:
+            self._repetir_menu()
+        except (KeyboardInterrupt, EOFError):
+            print("\nInterrompido.")
+            if self._pendente:
+                self._salvar()
+
+    def _repetir_menu(self) -&gt; None:
+        opcoes: dict[str, tuple[str, Callable[[], None]]] = {
+            "1": ("Receita", lambda: self._lancar(1)),
+            "2": ("Despesa", lambda: self._lancar(-1)),
+            "3": ("Extrato", self._mostrar_extrato),
+            "4": ("Resumo", self._resumir),
+            "5": ("Excluir", self._excluir),
+            "6": ("Exportar", self._exportar),
+        }
+        menu = "  ".join(f"{tecla} {titulo}" for tecla, (titulo, _) in opcoes.items())
+        print("=== GERENCIAMENTO FINANCEIRO ===")
+        print(f"{len(self._carteira)} lançamento(s) carregado(s).")
+        while True:
+            print(f"\n{menu}  0 Sair")
+            opcao = input("Opção: ").strip()
+            if opcao == "0":
+                if self._pode_sair():
+                    break
+                continue
+            if opcao not in opcoes:
+                print("Opção inexistente.")
+                continue
+            _, acao = opcoes[opcao]
+            try:
+                acao()
+            except ErroFinanceiro as erro:
+                print(erro)
+            except OSError as erro:
+                print(f"Não foi possível gravar ({type(erro).__name__}). O arquivo está aberto em outro programa?")
+        print("Até logo!")
+
+
+# ---------- Programa principal ----------
+
+def abrir(arquivo: ArquivoJson) -&gt; Carteira:
+    """Carrega os dados. Se estiverem ilegíveis, preserva o original e começa do zero.
+
+    Deixa passar VersaoIncompativel: o arquivo está em ordem, e não deve ser renomeado.
+    """
+    try:
+        return arquivo.carregar()
+    except ArquivoIlegivel as erro:
+        copia = arquivo.isolar()
+        print(f"Não foi possível ler {arquivo.caminho.name}: {erro}.")
+        print(f"O original foi guardado como {copia.name}.")
+        return Carteira()
+
+
+def main() -&gt; int:
+    arquivo = ArquivoJson(Path(__file__).resolve().parent / "financas.json")
+    try:
+        carteira = abrir(arquivo)
+    except VersaoIncompativel as erro:
+        print(f"{arquivo.caminho.name} não foi aberto: {erro}.", file=sys.stderr)
+        return 1
+    except OSError as erro:
+        print(f"Não foi possível usar {arquivo.caminho.name} ({type(erro).__name__}).", file=sys.stderr)
+        return 1
+    Terminal(carteira, arquivo).executar()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+</pre>
+<pre data-lang="saida">=== GERENCIAMENTO FINANCEIRO ===
+0 lançamento(s) carregado(s).
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 1
+Data (vazio = hoje): 5/3/26
+Descrição: Salário
+Categoria: trabalho
+Valor: 3,500
+  Digite um valor como 1.234,56.
+Valor: 3.500,00
+Lançamento 1 registrado em 05/03/2026: R$ 3.500,00.
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 5
+Código do lançamento: 9
+Não há lançamento com o código 9.
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção:
+Interrompido.
+</pre>
+</details>
+<p>A última linha é o resultado de uma interrupção no menu.</p>
+<h2 id="antes-e-depois">Antes e depois</h2>
+<div class="tabela"><table><thead><tr><th></th><th>Antes</th><th>Depois</th></tr></thead>
+<tbody>
+<tr><td>Mensagem de um JSON cortado</td><td><code>Unterminated string starting at...</code></td><td><code>o conteúdo não é um JSON válido</code>, com a causa em <code>__cause__</code></td></tr>
+<tr><td>Arquivo de outra versão</td><td>Renomeado como ilegível</td><td>Intacto, e o programa avisa e encerra</td></tr>
+<tr><td>Defeito no código</td><td>Disfarçado de mensagem</td><td>Traceback</td></tr>
+<tr><td><kbd>Ctrl</kbd> + <kbd>C</kbd></td><td>Traceback, e pendências perdidas</td><td>Despedida, depois de gravar</td></tr>
+<tr><td>Gravação interrompida</td><td>Um <code>.tmp</code> esquecido na pasta</td><td>Nenhum resto</td></tr>
+<tr><td>Código de saída com um arquivo de outra versão</td><td>0, como se tudo estivesse certo</td><td>1</td></tr>
+<tr><td>Tamanho</td><td>432 linhas</td><td>484 linhas</td></tr>
+</tbody></table></div>
+<p>As linhas a mais são, quase todas, as quatro classes e o tratamento da interrupção, que não existia. O ganho principal é a <strong>precisão</strong>: cada <code>except</code> captura uma situação, no lugar que sabe o que fazer.</p>
+<h2 id="testes">Testes</h2>
+<p>O <code>testes.py</code> do projeto 4 precisa de ajustes, porque ele afirmava que as recusas eram <code>ValueError</code> e que uma versão 2 era "ilegível". Não é um defeito dos testes: o comportamento mudou de propósito, e os testes registram a decisão nova.</p>
+<details class="solucao"><summary>Ver os testes atualizados</summary>
+<pre data-lang="python" data-arquivo="testes.py" data-pular="1">import json
+from contextlib import redirect_stdout
+from datetime import date
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from financas import (
+    ArquivoIlegivel, ArquivoJson, Carteira, DadoInvalido, Periodo, Resumo, VersaoIncompativel,
+    abrir, em_reais, exportar_csv, ler_data, para_centavos,
+)
+
+
+def recusa(acao, tipo: type[Exception] = DadoInvalido) -&gt; bool:
+    """Executa a ação e informa se ela foi recusada com o tipo esperado."""
+    try:
+        acao()
+    except tipo:
+        return True
+    return False
+
+
+hoje = date(2026, 3, 10)
+
+# Dinheiro: ida e volta
+for centavos in (1, 99, 100, 123_456, 100_000_000, 99_999_999_999):
+    assert para_centavos(em_reais(centavos).removeprefix("R$ ")) == centavos, centavos
+for texto in ("", "0", "0,00", ",50", "1e3", "12.50", "1.23,4", "1,999", "-5", "٣", "9" * 10):
+    assert recusa(lambda: para_centavos(texto)), texto
+
+# Datas
+assert ler_data(" 29/2/2024 ", hoje) == date(2024, 2, 29)
+for texto in ("29/2", "31/04/2026", "5-3-2026", "ontem", "1/2/3/4"):
+    assert recusa(lambda: ler_data(texto, hoje)), texto
+assert Periodo.de_texto("12/2026", hoje).fim == date(2026, 12, 31)
+assert recusa(lambda: Periodo(date(2026, 3, 2), date(2026, 3, 1)))
+
+# Carteira: ordem, códigos e totais
+carteira = Carteira()
+salario = carteira.lancar(date(2026, 3, 5), "Salário", "Trabalho", 350_000)
+feira = carteira.lancar(date(2026, 2, 28), 'Feira "do bairro"; sábado', "Alimentação", -9_990)
+assert list(carteira) == [feira, salario]
+assert carteira.buscar(" 1 ") is salario
+assert Resumo.de(carteira).saldo == 340_010
+
+with TemporaryDirectory() as pasta:
+    arquivo = ArquivoJson(Path(pasta) / "financas.json")
+
+    # Ida e volta, sem deixar o temporário
+    arquivo.salvar(carteira)
+    assert list(arquivo.carregar()) == list(carteira)
+    assert [item.name for item in Path(pasta).iterdir()] == ["financas.json"]
+    exportar_csv(carteira, Path(pasta) / "saida.csv")
+    assert '"Feira ""do bairro""; sábado"' in (Path(pasta) / "saida.csv").read_text(encoding="utf-8-sig")
+
+    # Conteúdo ilegível: preservado com outro nome
+    certo = json.loads(arquivo.caminho.read_text(encoding="utf-8"))
+    item = certo["lancamentos"][0]
+    ruins = [
+        "", "[]", "{", '{"versao": 1}', '{"versao": null, "lancamentos": []}',
+        json.dumps({**certo, "lancamentos": [item, item]}),
+        json.dumps({**certo, "lancamentos": [{**item, "centavos": 1.5}]}),
+        json.dumps({**certo, "lancamentos": [{**item, "data": "2026-02-30"}]}),
+    ]
+    for numero, conteudo in enumerate(ruins, start=1):
+        arquivo.caminho.write_text(conteudo, encoding="utf-8")
+        assert recusa(arquivo.carregar, ArquivoIlegivel), conteudo
+        with redirect_stdout(StringIO()):  # oculta os avisos esperados
+            assert len(abrir(arquivo)) == 0
+        copia = Path(pasta) / f"financas-ilegivel-{numero}.json"
+        assert copia.read_text(encoding="utf-8") == conteudo
+
+    # Outra versão: recusada, e o arquivo fica onde está
+    arquivo.caminho.write_text(json.dumps({**certo, "versao": 2}), encoding="utf-8")
+    assert recusa(lambda: abrir(arquivo), VersaoIncompativel)
+    assert json.loads(arquivo.caminho.read_text(encoding="utf-8"))["versao"] == 2
+
+print("Todos os testes passaram.")
+</pre>
+<pre data-lang="saida">Todos os testes passaram.
+</pre>
+</details>
+<p>Confira à mão:</p>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Como testar</th><th>Resultado esperado</th></tr></thead>
+<tbody>
+<tr><td>Interrupção</td><td><kbd>Ctrl</kbd> + <kbd>C</kbd> no menu e no meio de uma pergunta</td><td><code>Interrompido.</code>, sem traceback</td></tr>
+<tr><td>Versão futura</td><td>Mudar <code>"versao"</code> para 2 no editor e abrir</td><td>Aviso, código de saída 1 e arquivo inalterado</td></tr>
+<tr><td>Planilha aberta</td><td>Exportar com o CSV aberto no Excel</td><td>Mensagem, e o programa continua</td></tr>
+</tbody></table></div>
+<h2 id="erros-comuns">Erros comuns nesta refatoração</h2>
+<ul>
+<li><strong>Mudar tudo de uma vez.</strong> Com trinta alterações simultâneas, um teste que falha não diz qual delas é a culpada.</li>
+<li><strong>Trocar também os <code>except ValueError</code> de <code>converter_data</code> e de <code>carregar</code>.</strong> Quem lança ali é o Python, que não conhece <code>DadoInvalido</code>.</li>
+<li><strong>Acrescentar funcionalidades no meio.</strong> Refatorar muda a estrutura, e uma funcionalidade nova muda o comportamento. Faça uma coisa por vez, em versões separadas no Git.</li>
+<li><strong>Alterar um teste só para que passe.</strong> Antes, responda: o comportamento antigo estava errado ou você o quebrou?</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="de-quem-e-esta-excecao">De quem é esta exceção? <span class="nivel">Básico</span></h3>
+<p>No programa refatorado, diga que exceção surge e quem a captura: (1) valor <code>12,345</code>; (2) exportar um mês vazio; (3) <code>financas.json</code> com uma data <code>2026-02-30</code>; (4) exportar com a planilha aberta no Excel; (5) um nome de variável errado em <code>_resumir</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>DadoInvalido</code>, capturada por <code>_perguntar</code>, que repete a pergunta.</li>
+<li><code>DadoInvalido</code>, capturada pelo menu como <code>ErroFinanceiro</code>. Não há pergunta a repetir.</li>
+<li><code>ValueError</code>, de <code>date.fromisoformat</code>, traduzida por <code>carregar</code> em <code>ArquivoIlegivel</code>, que <code>abrir</code> captura.</li>
+<li><code>PermissionError</code>, capturada pelo menu como <code>OSError</code>.</li>
+<li><code>NameError</code>, que ninguém captura. O traceback mostra a linha a corrigir.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="registrar-o-imprevisto">Registrar o imprevisto <span class="nivel">Intermediário</span></h3>
+<p>O programa agora para quando há um defeito, e isso é bom durante o desenvolvimento. Para entregá-lo a outra pessoa, falta a <a href="08-boas-praticas.html#ultima-fronteira">última fronteira</a>. Sem alterar <code>financas.py</code>, escreva <code>principal.py</code>, com a função <code>executar_com_registro(programa, registro)</code>: executa o programa, devolve o código dele e, se houver um <code>Exception</code>, guarda o traceback no arquivo, avisa em uma linha e devolve 1. Teste com uma função que falha.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="principal.py" data-pular="1">import traceback
+from collections.abc import Callable
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from financas import para_centavos
+
+
+def executar_com_registro(programa: Callable[[], int], registro: Path) -&gt; int:
+    """Executa o programa. Um defeito vai para o arquivo de registro."""
+    try:
+        return programa()
+    except Exception as erro:
+        with open(registro, "a", encoding="utf-8") as arquivo:
+            arquivo.writelines(traceback.format_exception(erro))
+        print(f"Algo deu errado. Envie o arquivo {registro.name} para quem cuida do programa.")
+        return 1
+
+
+with TemporaryDirectory() as pasta:
+    registro = Path(pasta) / "erros.log"
+    print(executar_com_registro(lambda: 0, registro), registro.exists())
+    print(executar_com_registro(lambda: para_centavos(None), registro))
+    print(registro.read_text(encoding="utf-8").splitlines()[-1])
+</pre>
+<pre data-lang="saida">0 False
+Algo deu errado. Envie o arquivo erros.log para quem cuida do programa.
+1
+AttributeError: 'NoneType' object has no attribute 'strip'
+</pre>
+<p>Para usar de verdade, substitua o bloco de teste por <code>sys.exit(executar_com_registro(main, Path("erros.log")))</code>, importando <code>main</code> de <code>financas</code>. <code>Ctrl+C</code> e <code>sys.exit</code> não são <code>Exception</code> e passam direto.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="levar-a-ideia-ao-estoque">Levar a ideia ao estoque <span class="nivel">Desafiador</span></h3>
+<p>Aplique o mesmo método ao <a href="../../modulos/05-poo/23-projeto-estoque.html">Controle de estoque</a>: encontre os <code>raise ValueError</code>, planeje a tabela de exceções, e refatore em etapas. Inclua uma reação que hoje não existe: ao pedir mais unidades do que há, o terminal oferece retirar só o que resta.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p>Só uma das recusas do estoque merece um tipo próprio com dados: a de quantidade insuficiente. Ela precisa levar a quantidade disponível. Todas as outras são "dado inválido", com a mesma reação.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Duas classes e a base bastam:</p>
+<pre data-lang="python" data-pular="1">class ErroDeEstoque(Exception):
+    """Base do que o programa sabe explicar à pessoa."""
+
+
+class DadoInvalido(ErroDeEstoque):
+    """Um valor digitado não atende às regras."""
+
+
+class EstoqueInsuficiente(ErroDeEstoque):
+    """A saída pedida é maior que a quantidade existente."""
+
+    def __init__(self, produto: str, disponivel: int) -&gt; None:
+        super().__init__(f"Estoque insuficiente. {produto} tem {disponivel}.")
+        self.disponivel = disponivel
+</pre>
+<p>Em <code>Produto</code>, só a linha do <code>raise</code> muda:</p>
+<pre data-lang="python" data-pular="1">def registrar(self, movimentacao: Movimentacao) -&gt; None:
+    """Acrescenta a movimentação. Gera EstoqueInsuficiente se não houver unidades."""
+    if self.quantidade + movimentacao.efeito &lt; 0:
+        raise EstoqueInsuficiente(str(self), self.quantidade)
+    self._historico.append(movimentacao)
+</pre>
+<p>E o terminal ganha a reação nova:</p>
+<pre data-lang="python" data-pular="1">def _movimentar(self, tipo: type[Movimentacao]) -&gt; None:
+    produto = self._estoque.buscar(input("Código: "))
+    quantidade = self._perguntar(f"Quantidade de {produto.nome}: ", para_inteiro)
+    motivo = self._perguntar("Motivo: ", limpar)
+    try:
+        produto.registrar(tipo(quantidade, motivo))
+    except EstoqueInsuficiente as erro:
+        if not erro.disponivel:
+            raise
+        if input(f"{erro} Retirar tudo que resta? (s/n) ").strip().lower() != "s":
+            return
+        produto.registrar(tipo(erro.disponivel, motivo))
+    print(f"{tipo.ROTULO} registrada. {produto} tem {produto.quantidade}.")
+    if produto.precisa_repor:
+        print(f"ATENÇÃO: abaixo do mínimo, que é {produto.minimo}.")
+</pre>
+<ul>
+<li>Sem nada em estoque, não há o que oferecer: a exceção é relançada, e o menu mostra a mensagem.</li>
+<li>Os demais <code>raise ValueError</code> viram <code>DadoInvalido</code>. O programa só tem dois <code>except ValueError</code>: o de <code>_perguntar</code> passa a capturar <code>DadoInvalido</code>, e o do menu, <code>ErroDeEstoque</code>.</li>
+<li>Use o andaime da etapa 1 enquanto troca os <code>except</code>. Até a hora de retirá-lo, os testes do projeto 3 devem passar sem mudanças. Depois, a função <code>recusa</code> deles precisa esperar <code>ErroDeEstoque</code>.</li>
+</ul>
+</details>
+</section>
+<h2 id="conclusao">Lista de conclusão</h2>
+<ul>
+<li>As três situações da sondagem se comportam como a tabela pede.</li>
+<li>Nenhum <code>except ValueError</code> captura algo que o seu próprio código lançou.</li>
+<li>Você sabe dizer, para cada <code>except</code> do programa, por que ele está ali e não uma função acima ou abaixo.</li>
+<li>O histórico do Git mostra uma versão por etapa.</li>
+</ul>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/06-strings-datas-arquivos/17-projeto-financeiro.html">Projeto 4: Gerenciamento financeiro</a></li>
+<li><a href="07-capturar-ou-propagar.html">Quando capturar e quando propagar</a></li>
+<li>Próximo passo: <a href="10-exercicios.html">exercícios do módulo 7</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

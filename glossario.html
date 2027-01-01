@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="glossario.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossário | Python Learning</title>
+<meta name="description" content="Termos usados na documentação, em definições curtas. Cresce a cada módulo.">
+<link rel="stylesheet" href="assets/css/estilo.css">
+<script src="assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Glossário</h1>
+<p class="resumo">Termos usados na documentação, em definições curtas. Cresce a cada módulo.</p>
+<div class="tabela"><table><thead><tr><th>Termo</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td><strong>Abstração</strong></td><td>Separar o que algo faz de como faz, para usá-lo sem conhecer os detalhes. Veja <a href="modulos/04-funcoes/01-o-que-sao-funcoes.html#contrato">O que são funções</a>.</td></tr>
+<tr><td><strong>Acumulador</strong></td><td>Variável que guarda um total parcial enquanto um laço avança. Veja <a href="modulos/02-fundamentos/22-contadores-e-acumuladores.html">Contadores e acumuladores</a>.</td></tr>
+<tr><td><strong>Algoritmo</strong></td><td>Sequência finita de passos claros que resolve um problema. Veja <a href="modulos/01-introducao/07-algoritmos-e-logica.html">Algoritmos e lógica</a>.</td></tr>
+<tr><td><strong>Ambiente virtual</strong></td><td>Pasta com um Python e pacotes próprios de um projeto. Veja <a href="modulos/08-modulos-pacotes/10-ambientes-virtuais.html">Ambientes virtuais</a>.</td></tr>
+<tr><td><strong>Aninhamento</strong></td><td>Uma estrutura dentro do bloco de outra, como um laço dentro de outro. Veja <a href="modulos/02-fundamentos/21-aninhadas.html">Estruturas aninhadas</a>.</td></tr>
+<tr><td><strong>Argumento</strong></td><td>Valor entregue a uma função na chamada. Em <code>print("Olá")</code>, o argumento é <code>"Olá"</code>. Veja <a href="modulos/04-funcoes/02-def-e-parametros.html#parametro-e-argumento">Parâmetro e argumento</a>.</td></tr>
+<tr><td><strong>Argumento de linha de comando</strong></td><td>Informação escrita depois do nome do programa, no próprio comando. Veja <a href="modulos/08-modulos-pacotes/08-linha-de-comando.html">Argumentos de linha de comando</a>.</td></tr>
+<tr><td><strong>assert</strong></td><td>Instrução que interrompe o programa se uma condição for falsa. Serve para conferir o próprio código. Veja <a href="modulos/04-funcoes/03-return.html#assert">return</a>.</td></tr>
+<tr><td><strong>Assinatura</strong></td><td>A primeira linha de uma função: nome, parâmetros e tipos. Veja <a href="modulos/04-funcoes/02-def-e-parametros.html">Definição com def</a>.</td></tr>
+<tr><td><strong>Atribuição</strong></td><td>Fazer um nome se referir a um valor, com o sinal <code>=</code>. Veja <a href="modulos/02-fundamentos/02-variaveis.html">Variáveis</a>.</td></tr>
+<tr><td><strong>Atributo</strong></td><td>Dado que pertence a um objeto ou a uma classe, lido com ponto, como <code>conta.titular</code>. Veja <a href="modulos/05-poo/06-atributos-de-classe.html">Atributos de instância e de classe</a>.</td></tr>
+<tr><td><strong>Biblioteca padrão</strong></td><td>Conjunto de módulos que acompanha o Python. Veja <a href="modulos/08-modulos-pacotes/05-biblioteca-padrao.html">Biblioteca padrão</a>.</td></tr>
+<tr><td><strong>Bloco</strong></td><td>Grupo de linhas com o mesmo recuo, subordinado a uma linha terminada em dois-pontos. Veja <a href="modulos/01-introducao/10-estrutura-e-indentacao.html">Estrutura e indentação</a>.</td></tr>
+<tr><td><strong>BOM</strong></td><td>Marca invisível no início de alguns arquivos UTF-8, comum em programas da Microsoft. Veja <a href="modulos/06-strings-datas-arquivos/09-arquivos-txt.html#bom">Arquivos TXT</a>.</td></tr>
+<tr><td><strong>Booleano</strong></td><td>Valor lógico: <code>True</code> ou <code>False</code>. Veja <a href="modulos/02-fundamentos/08-booleanos.html">Booleanos</a>.</td></tr>
+<tr><td><strong>Bug</strong></td><td>Defeito no código que faz o programa se comportar de forma diferente da esperada.</td></tr>
+<tr><td><strong>Bytecode</strong></td><td>Instruções intermediárias que o Python gera a partir do código-fonte e que sua máquina virtual executa. Veja <a href="modulos/01-introducao/08-compiladas-e-interpretadas.html">Compiladas e interpretadas</a>.</td></tr>
+<tr><td><strong>Bytes</strong></td><td>Números de 0 a 255, a forma em que todo dado é guardado ou transmitido. Veja <a href="modulos/06-strings-datas-arquivos/01-strings-avancadas.html#bytes">De texto para bytes</a>.</td></tr>
+<tr><td><strong>Caminho</strong></td><td>Localização de um arquivo ou pasta. O absoluto parte da raiz do disco, e o relativo, da pasta de trabalho. Veja <a href="modulos/06-strings-datas-arquivos/13-pathlib.html">Caminhos com pathlib</a>.</td></tr>
+<tr><td><strong>Caso base</strong></td><td>Em uma função recursiva, a situação resolvida sem nova chamada. É o que encerra a recursão. Veja <a href="modulos/04-funcoes/10-recursao.html#partes">Funções recursivas</a>.</td></tr>
+<tr><td><strong>Caso-limite</strong></td><td>Entrada na fronteira de uma regra, como zero, vazio ou o valor máximo. É onde os defeitos mais aparecem.</td></tr>
+<tr><td><strong>Chave</strong></td><td>Em um dicionário, o que identifica cada valor. É única e precisa ser <em>hashable</em>.</td></tr>
+<tr><td><strong>Classe</strong></td><td>Modelo que define os dados e as operações de um tipo de objeto. Veja <a href="modulos/05-poo/03-classes-e-objetos.html">Classes, objetos e instâncias</a>.</td></tr>
+<tr><td><strong>Classe abstrata</strong></td><td>Classe que não gera objetos e declara métodos que as subclasses precisam implementar. Veja <a href="modulos/05-poo/14-classes-abstratas.html">Classes abstratas</a>.</td></tr>
+<tr><td><strong>Closure</strong></td><td>Função que conserva acesso às variáveis da função em que foi criada. Veja <a href="modulos/04-funcoes/07-escopo.html#nonlocal">Escopo</a>.</td></tr>
+<tr><td><strong>Codificação</strong></td><td>Regra que converte caracteres em bytes e bytes em caracteres, como UTF-8. Veja <a href="modulos/06-strings-datas-arquivos/01-strings-avancadas.html#bytes">De texto para bytes</a>.</td></tr>
+<tr><td><strong>Código de saída</strong></td><td>Número que um programa entrega ao terminar. Zero significa sucesso. Veja <a href="modulos/07-excecoes/07-capturar-ou-propagar.html#codigo-de-saida">Avisar quem chamou o programa</a>.</td></tr>
+<tr><td><strong>Código-fonte</strong></td><td>Texto do programa escrito por pessoas em uma linguagem de programação.</td></tr>
+<tr><td><strong>Coesão</strong></td><td>Qualidade de um módulo ou de uma classe cujas partes tratam do mesmo assunto. Veja <a href="modulos/08-modulos-pacotes/03-modulos-proprios.html#dividir">Como dividir</a>.</td></tr>
+<tr><td><strong>Coleção</strong></td><td>Objeto que reúne vários valores, como lista, tupla, conjunto ou dicionário. Veja <a href="modulos/03-estruturas-de-dados/01-visao-geral.html">Visão geral</a>.</td></tr>
+<tr><td><strong>Commit</strong></td><td>Versão de um projeto gravada pelo Git, com uma mensagem que diz o que mudou. Veja <a href="modulos/04-funcoes/15-projeto-cadastro.html#git">Projeto 2</a>.</td></tr>
+<tr><td><strong>Compilador</strong></td><td>Programa que traduz código de uma linguagem para outra, normalmente antes da execução.</td></tr>
+<tr><td><strong>Composição</strong></td><td>Formar um objeto a partir de outros, em uma relação do tipo "tem um". Veja <a href="modulos/05-poo/15-composicao.html">Composição</a>.</td></tr>
+<tr><td><strong>Concatenar</strong></td><td>Unir textos, como em <code>"a" + "b"</code>.</td></tr>
+<tr><td><strong>Condicional</strong></td><td>Estrutura que executa um bloco só quando uma condição é verdadeira. Veja <a href="modulos/02-fundamentos/16-condicionais.html">Condicionais</a>.</td></tr>
+<tr><td><strong>Conjunto</strong></td><td>Coleção sem repetição e sem ordem definida (<code>set</code>). Veja <a href="modulos/03-estruturas-de-dados/06-conjuntos.html">Conjuntos</a>.</td></tr>
+<tr><td><strong>Constante</strong></td><td>Valor que não deve mudar durante a execução. Em Python, é uma convenção escrita em maiúsculas. Veja <a href="modulos/02-fundamentos/03-constantes-e-nomes.html">Constantes</a>.</td></tr>
+<tr><td><strong>Construtor</strong></td><td>Operação que cria e prepara um objeto. Em Python, a preparação é feita por <code>__init__</code>. Veja <a href="modulos/05-poo/04-init-e-self.html">Construtores</a>.</td></tr>
+<tr><td><strong>Contador</strong></td><td>Variável que registra quantas vezes algo ocorreu.</td></tr>
+<tr><td><strong>Context manager</strong></td><td>Objeto que prepara e finaliza um recurso em torno de um bloco <code>with</code>. Veja <a href="modulos/06-strings-datas-arquivos/08-with-e-context-managers.html">with e context managers</a>.</td></tr>
+<tr><td><strong>Cópia profunda</strong></td><td>Cópia que duplica também os itens internos, em todos os níveis. Veja <a href="modulos/03-estruturas-de-dados/16-copias.html">Cópias</a>.</td></tr>
+<tr><td><strong>Cópia rasa</strong></td><td>Cópia só da camada externa. Os itens internos continuam compartilhados. Veja <a href="modulos/03-estruturas-de-dados/16-copias.html">Cópias</a>.</td></tr>
+<tr><td><strong>CPU</strong></td><td>Processador: o componente que busca e executa instruções.</td></tr>
+<tr><td><strong>CPython</strong></td><td>Implementação de referência do Python, a que se instala a partir de python.org.</td></tr>
+<tr><td><strong>CRUD</strong></td><td>Criar, consultar, alterar e excluir: as quatro operações básicas sobre registros.</td></tr>
+<tr><td><strong>CSV</strong></td><td>Formato de texto para tabelas, com os campos separados por vírgula ou ponto e vírgula. Veja <a href="modulos/06-strings-datas-arquivos/10-csv.html">Arquivos CSV</a>.</td></tr>
+<tr><td><strong>Curto-circuito</strong></td><td>Interrupção da avaliação de <code>and</code> ou <code>or</code> assim que o resultado está definido. Veja <a href="modulos/02-fundamentos/11-operadores-relacionais-e-logicos.html#curto-circuito">Operadores lógicos</a>.</td></tr>
+<tr><td><strong>Dataclass</strong></td><td>Classe de dados em que o Python gera o construtor, a exibição e a comparação. Veja <a href="modulos/05-poo/18-dataclasses.html">Dataclasses</a>.</td></tr>
+<tr><td><strong>Decorador</strong></td><td>Marca iniciada por <code>@</code>, escrita acima de uma função ou classe, que muda ou registra o modo como ela funciona. Veja exemplos em <a href="modulos/05-poo/08-properties.html">Properties</a>.</td></tr>
+<tr><td><strong>Dependência</strong></td><td>Pacote de que um programa precisa para funcionar. Veja <a href="modulos/08-modulos-pacotes/11-dependencias.html">Dependências</a>.</td></tr>
+<tr><td><strong>Depurar</strong></td><td>Investigar o comportamento de um programa para encontrar e corrigir um defeito.</td></tr>
+<tr><td><strong>Desempacotamento</strong></td><td>Distribuir os itens de uma sequência em várias variáveis de uma vez. Veja <a href="modulos/03-estruturas-de-dados/05-tuplas.html#desempacotamento">Tuplas</a>.</td></tr>
+<tr><td><strong>Dicionário</strong></td><td>Coleção de pares de chave e valor (<code>dict</code>). Veja <a href="modulos/03-estruturas-de-dados/07-dicionarios.html">Dicionários</a>.</td></tr>
+<tr><td><strong>Diretório</strong></td><td>Pasta: recipiente para arquivos e outras pastas. Veja <a href="modulos/06-strings-datas-arquivos/14-diretorios.html">Manipulação de diretórios</a>.</td></tr>
+<tr><td><strong>Docstring</strong></td><td>Texto na primeira linha do corpo de uma função, módulo ou classe que explica como usá-lo. Veja <a href="modulos/04-funcoes/11-docstrings.html">Docstrings</a>.</td></tr>
+<tr><td><strong>Duck typing</strong></td><td>Aceitar qualquer objeto que tenha os métodos necessários, sem exigir uma classe. Veja <a href="modulos/05-poo/19-duck-typing.html">Duck typing e protocolos</a>.</td></tr>
+<tr><td><strong>Efeito colateral</strong></td><td>Mudança que uma função causa fora dela, como alterar uma lista recebida ou uma variável global. Veja <a href="modulos/04-funcoes/07-escopo.html#global">Escopo</a>.</td></tr>
+<tr><td><strong>Encadeamento de exceções</strong></td><td>Ligação entre uma exceção e a que a causou, feita com <code>raise ... from</code>. Veja <a href="modulos/07-excecoes/05-raise-e-encadeamento.html#from">raise e encadeamento</a>.</td></tr>
+<tr><td><strong>Encapsulamento</strong></td><td>Deixar o objeto responsável pelo próprio estado e separar o que é público do que é interno. Veja <a href="modulos/05-poo/07-encapsulamento.html">Encapsulamento</a>.</td></tr>
+<tr><td><strong>Escopo</strong></td><td>Região do programa em que um nome pode ser usado. Veja <a href="modulos/04-funcoes/07-escopo.html">Escopo local e global</a>.</td></tr>
+<tr><td><strong>Espaço de nomes</strong></td><td>Conjunto de nomes que não se confunde com outros, como os de um módulo. Veja <a href="modulos/08-modulos-pacotes/01-o-que-sao-modulos.html">O que são módulos</a>.</td></tr>
+<tr><td><strong>Exceção</strong></td><td>Sinal de que algo deu errado durante a execução. Se não for tratada, encerra o programa. Veja <a href="modulos/07-excecoes/01-o-que-voce-ja-sabe.html">O que você já sabe</a>.</td></tr>
+<tr><td><strong>Expressão</strong></td><td>Trecho de código que produz um valor, como <code>2 + 3</code>.</td></tr>
+<tr><td><strong>Expressão regular</strong></td><td>Texto que descreve um padrão a ser procurado em outros textos. Veja <a href="modulos/06-strings-datas-arquivos/03-expressoes-regulares.html">Expressões regulares</a>.</td></tr>
+<tr><td><strong>f-string</strong></td><td>String iniciada por <code>f</code>, que insere e formata valores entre chaves. Veja <a href="modulos/02-fundamentos/15-f-strings.html">f-strings</a>.</td></tr>
+<tr><td><strong>Fila de prioridade</strong></td><td>Estrutura em que o próximo a sair é sempre o de maior prioridade. Em Python, feita com <code>heapq</code>. Veja <a href="modulos/08-modulos-pacotes/06-collections-heapq.html#heapq">heapq</a>.</td></tr>
+<tr><td><strong>Função</strong></td><td>Trecho de código com nome que executa uma tarefa quando é chamado.</td></tr>
+<tr><td><strong>Função de ordem superior</strong></td><td>Função que recebe ou devolve outra, como <code>sorted</code> com <code>key</code>. Veja <a href="modulos/04-funcoes/08-primeira-classe.html">Objetos de primeira classe</a>.</td></tr>
+<tr><td><strong>Função pura</strong></td><td>Função que só depende dos parâmetros e não altera nada fora dela. Veja <a href="modulos/04-funcoes/03-return.html#separar">return</a>.</td></tr>
+<tr><td><strong>Fuso horário</strong></td><td>Diferença entre o horário local e o de referência mundial, o UTC. Veja <a href="modulos/06-strings-datas-arquivos/04-date-time-datetime.html#fusos">date, time e datetime</a>.</td></tr>
+<tr><td><strong>Git</strong></td><td>Programa que registra as versões de um projeto e permite voltar a qualquer uma. Veja <a href="modulos/04-funcoes/15-projeto-cadastro.html#git">Projeto 2</a>.</td></tr>
+<tr><td><strong>Hash</strong></td><td>Número calculado a partir do conteúdo de um objeto, usado por dicionários e conjuntos para localizar itens rapidamente.</td></tr>
+<tr><td><strong>Hashable</strong></td><td>Que tem um hash que nunca muda. Na prática, os valores imutáveis até o último nível. Veja <a href="modulos/03-estruturas-de-dados/06-conjuntos.html#hashable">Conjuntos</a>.</td></tr>
+<tr><td><strong>Herança</strong></td><td>Criar uma classe a partir de outra, em uma relação do tipo "é um". Veja <a href="modulos/05-poo/10-heranca.html">Herança e super()</a>.</td></tr>
+<tr><td><strong>IDE / editor</strong></td><td>Programa usado para escrever código. Nesta documentação, o VS Code.</td></tr>
+<tr><td><strong>Idempotência</strong></td><td>Propriedade de uma operação que pode ser repetida sem mudar o resultado. Veja <a href="modulos/06-strings-datas-arquivos/14-diretorios.html#exemplo-pratico">Manipulação de diretórios</a>.</td></tr>
+<tr><td><strong>Importação circular</strong></td><td>Situação em que dois módulos precisam um do outro para terminar de carregar. Veja <a href="modulos/08-modulos-pacotes/03-modulos-proprios.html#circular">Quando dois módulos se importam</a>.</td></tr>
+<tr><td><strong>Imutável</strong></td><td>Que não pode ser alterado depois de criado, como números e strings.</td></tr>
+<tr><td><strong>Indentação</strong></td><td>Recuo no início da linha. Em Python ele define a estrutura do programa.</td></tr>
+<tr><td><strong>Índice</strong></td><td>Posição de um item em uma sequência, contada a partir de zero.</td></tr>
+<tr><td><strong>Injeção de dependência</strong></td><td>Entregar a um objeto aquilo de que ele precisa, em vez de deixá-lo criar. Veja <a href="modulos/05-poo/20-solid.html#d">Princípios SOLID</a>.</td></tr>
+<tr><td><strong>Instância</strong></td><td>Objeto criado a partir de uma classe. Veja <a href="modulos/05-poo/03-classes-e-objetos.html">Classes, objetos e instâncias</a>.</td></tr>
+<tr><td><strong>Instrução</strong></td><td>Linha ou construção que manda o programa fazer algo, como <code>import</code> ou <code>if</code>.</td></tr>
+<tr><td><strong>Interface</strong></td><td>Conjunto de operações que um objeto oferece a quem o usa. Veja <a href="modulos/05-poo/09-abstracao.html">Abstração</a>.</td></tr>
+<tr><td><strong>Interpretador</strong></td><td>Programa que lê código e o executa. O comando <code>python</code> inicia o interpretador.</td></tr>
+<tr><td><strong>Invariante</strong></td><td>Condição que precisa ser sempre verdadeira, como "o saldo nunca é negativo". Veja <a href="modulos/05-poo/07-encapsulamento.html#por-que-existe">Encapsulamento</a>.</td></tr>
+<tr><td><strong>ISO 8601</strong></td><td>Padrão internacional de datas, como <code>2026-12-31</code>, em que a ordem alfabética é a cronológica. Veja <a href="modulos/06-strings-datas-arquivos/04-date-time-datetime.html#iso">date, time e datetime</a>.</td></tr>
+<tr><td><strong>Iteração</strong></td><td>Cada execução do bloco de um laço.</td></tr>
+<tr><td><strong>Iterável</strong></td><td>Objeto que pode ser percorrido por um <code>for</code>.</td></tr>
+<tr><td><strong>JSON</strong></td><td>Formato de texto para dados com níveis, feito de objetos, listas e valores simples. Veja <a href="modulos/06-strings-datas-arquivos/11-json.html">Arquivos JSON</a>.</td></tr>
+<tr><td><strong>Laço</strong></td><td>Estrutura de repetição, também chamada de <em>loop</em>. Veja <a href="modulos/02-fundamentos/18-while.html">while</a> e <a href="modulos/02-fundamentos/19-for-e-range.html">for</a>.</td></tr>
+<tr><td><strong>Lambda</strong></td><td>Função sem nome, formada por uma única expressão. Veja <a href="modulos/04-funcoes/09-lambda.html">Funções lambda</a>.</td></tr>
+<tr><td><strong>List comprehension</strong></td><td>Expressão que cria uma lista a partir de outra sequência. Veja <a href="modulos/03-estruturas-de-dados/10-list-comprehension.html">List comprehension</a>.</td></tr>
+<tr><td><strong>Lista</strong></td><td>Sequência ordenada e alterável de valores (<code>list</code>). Veja <a href="modulos/03-estruturas-de-dados/02-listas.html">Listas</a>.</td></tr>
+<tr><td><strong>Matriz</strong></td><td>Dados em linhas e colunas, representados em Python por uma lista de listas. Veja <a href="modulos/03-estruturas-de-dados/12-estruturas-aninhadas.html#matrizes">Estruturas aninhadas</a>.</td></tr>
+<tr><td><strong>Memoização</strong></td><td>Guardar resultados já calculados para não repetir o trabalho. Veja <a href="modulos/04-funcoes/10-recursao.html#custo">Funções recursivas</a>.</td></tr>
+<tr><td><strong>Memória RAM</strong></td><td>Onde ficam os dados e o programa enquanto ele executa. O conteúdo se perde ao desligar.</td></tr>
+<tr><td><strong>Método</strong></td><td>Função que pertence a um valor e é chamada com ponto, como <code>texto.upper()</code>.</td></tr>
+<tr><td><strong>Método especial</strong></td><td>Método com dois sublinhados de cada lado, chamado pelo próprio Python, como <code>__len__</code>. Veja <a href="modulos/05-poo/16-str-e-repr.html#metodos-especiais">Métodos especiais</a>.</td></tr>
+<tr><td><strong>Módulo</strong></td><td>Arquivo <code>.py</code> cujo conteúdo pode ser usado por outros arquivos. Veja <a href="modulos/08-modulos-pacotes/01-o-que-sao-modulos.html">O que são módulos</a>.</td></tr>
+<tr><td><strong>MRO</strong></td><td><em>Method resolution order</em>: a ordem das classes em que o Python procura um atributo ou método. Veja <a href="modulos/05-poo/10-heranca.html#como-funciona">Herança</a>.</td></tr>
+<tr><td><strong>Mutável</strong></td><td>Que pode ser alterado depois de criado, como listas e dicionários. Veja <a href="modulos/03-estruturas-de-dados/14-mutabilidade.html">Mutabilidade</a>.</td></tr>
+<tr><td><strong>Número mágico</strong></td><td>Valor escrito no meio do código sem um nome que explique o que significa.</td></tr>
+<tr><td><strong>Objeto</strong></td><td>Valor que reúne dados e operações. Em Python, todo valor é um objeto. Veja <a href="modulos/05-poo/01-o-que-e-poo.html">O que é POO</a>.</td></tr>
+<tr><td><strong>Operador</strong></td><td>Símbolo ou palavra que realiza uma operação, como <code>+</code> ou <code>and</code>. Os valores envolvidos são os operandos.</td></tr>
+<tr><td><strong>Pacote</strong></td><td>Pasta de módulos com um <code>__init__.py</code>. Também é o nome do que o pip instala. Veja <a href="modulos/08-modulos-pacotes/04-pacotes.html">Pacotes</a>.</td></tr>
+<tr><td><strong>Parâmetro</strong></td><td>Nome, na definição de uma função, que receberá o valor enviado na chamada. Veja <a href="modulos/04-funcoes/02-def-e-parametros.html#parametro-e-argumento">Parâmetro e argumento</a>.</td></tr>
+<tr><td><strong>Pasta de trabalho</strong></td><td>Pasta em que o terminal está ao executar o programa, e da qual partem os caminhos relativos. Veja <a href="modulos/06-strings-datas-arquivos/06-leitura-de-arquivos.html#onde">Leitura de arquivos</a>.</td></tr>
+<tr><td><strong>PATH</strong></td><td>Lista de pastas em que o sistema procura os comandos digitados no terminal.</td></tr>
+<tr><td><strong>PEP</strong></td><td><em>Python Enhancement Proposal</em>: documento que propõe ou descreve uma decisão sobre a linguagem.</td></tr>
+<tr><td><strong>Pilha</strong></td><td>Coleção em que o último item a entrar é o primeiro a sair.</td></tr>
+<tr><td><strong>pip</strong></td><td>Programa que baixa e instala pacotes do PyPI. Veja <a href="modulos/08-modulos-pacotes/09-pip-pypi.html">pip e PyPI</a>.</td></tr>
+<tr><td><strong>Polimorfismo</strong></td><td>Usar objetos de tipos diferentes do mesmo modo, com cada um respondendo a seu modo. Veja <a href="modulos/05-poo/12-polimorfismo.html">Polimorfismo</a>.</td></tr>
+<tr><td><strong>Ponto de código</strong></td><td>Número que identifica um caractere no Unicode. Veja <a href="modulos/06-strings-datas-arquivos/01-strings-avancadas.html#por-que-existe">Manipulação avançada de strings</a>.</td></tr>
+<tr><td><strong>Ponto de parada</strong></td><td>Linha marcada no editor em que o depurador pausa o programa, para que se vejam as variáveis. Veja <a href="modulos/02-fundamentos/24-desenvolvimento-de-algoritmos.html#depurador">Depurar com o VS Code</a>.</td></tr>
+<tr><td><strong>Ponto flutuante</strong></td><td>Forma de representar números com parte fracionária e precisão limitada, usada pelo tipo <code>float</code>. Veja <a href="modulos/02-fundamentos/06-decimais.html">Decimais</a>.</td></tr>
+<tr><td><strong>Precedência</strong></td><td>Ordem em que os operadores de uma expressão são avaliados. Veja <a href="modulos/02-fundamentos/12-precedencia.html">Precedência</a>.</td></tr>
+<tr><td><strong>Prompt</strong></td><td>Texto que indica que o terminal ou o interpretador espera um comando, como <code>&gt;&gt;&gt;</code>.</td></tr>
+<tr><td><strong>Propagação</strong></td><td>Caminho de uma exceção, de cada função para a que a chamou, até ser capturada ou encerrar o programa. Veja <a href="modulos/07-excecoes/07-capturar-ou-propagar.html">Quando capturar e quando propagar</a>.</td></tr>
+<tr><td><strong>Property</strong></td><td>Método acessado como se fosse um atributo, sem parênteses. Veja <a href="modulos/05-poo/08-properties.html">Properties</a>.</td></tr>
+<tr><td><strong>Protocolo</strong></td><td>Descrição dos métodos que um objeto precisa ter, sem exigir herança. Veja <a href="modulos/05-poo/19-duck-typing.html#protocolos">Duck typing e protocolos</a>.</td></tr>
+<tr><td><strong>PyPI</strong></td><td><em>Python Package Index</em>: o repositório público de pacotes de Python. Veja <a href="modulos/08-modulos-pacotes/09-pip-pypi.html">pip e PyPI</a>.</td></tr>
+<tr><td><strong>pyproject.toml</strong></td><td>Arquivo que descreve um projeto: nome, versão, dependências e configurações. Veja <a href="modulos/08-modulos-pacotes/11-dependencias.html#pyproject">pyproject.toml</a>.</td></tr>
+<tr><td><strong>Recursão</strong></td><td>Técnica em que uma função chama a si mesma para resolver uma versão menor do problema. Veja <a href="modulos/04-funcoes/10-recursao.html">Funções recursivas</a>.</td></tr>
+<tr><td><strong>Refatorar</strong></td><td>Melhorar a estrutura do código sem mudar o que ele faz. Veja <a href="modulos/04-funcoes/13-organizacao.html#exemplo-pratico">Organização de funções</a>.</td></tr>
+<tr><td><strong>Referência</strong></td><td>Ligação entre um nome e um objeto na memória. Veja <a href="modulos/03-estruturas-de-dados/15-referencias.html">Referências de objetos</a>.</td></tr>
+<tr><td><strong>REPL</strong></td><td>Modo interativo que lê uma instrução, executa, mostra o resultado e repete.</td></tr>
+<tr><td><strong>Script</strong></td><td>Programa em um arquivo, executado diretamente do começo ao fim.</td></tr>
+<tr><td><strong>self</strong></td><td>Nome do primeiro parâmetro dos métodos, que se refere ao objeto em que foram chamados. Veja <a href="modulos/05-poo/04-init-e-self.html">Construtores e self</a>.</td></tr>
+<tr><td><strong>Sentinela</strong></td><td>Valor especial que indica o fim de uma sequência de leituras.</td></tr>
+<tr><td><strong>Serialização</strong></td><td>Conversão de um objeto em uma sequência que pode ser gravada ou transmitida. O inverso é a desserialização. Veja <a href="modulos/06-strings-datas-arquivos/12-serializacao.html">Serialização e desserialização</a>.</td></tr>
+<tr><td><strong>Sinalizador</strong></td><td>Variável booleana que registra se algo aconteceu. Também chamada de <em>flag</em>.</td></tr>
+<tr><td><strong>Sintaxe</strong></td><td>Regras de escrita de uma linguagem.</td></tr>
+<tr><td><strong>Slicing</strong></td><td>Extração de parte de uma sequência, como em <code>texto[0:3]</code>.</td></tr>
+<tr><td><strong>Sobrescrita</strong></td><td>Definir, na subclasse, a própria versão de um método herdado. Veja <a href="modulos/05-poo/11-sobrescrita.html">Sobrescrita de métodos</a>.</td></tr>
+<tr><td><strong>String</strong></td><td>Valor de texto, escrito entre aspas.</td></tr>
+<tr><td><strong>Subclasse</strong></td><td>Classe que herda de outra, chamada de superclasse. Veja <a href="modulos/05-poo/10-heranca.html">Herança e super()</a>.</td></tr>
+<tr><td><strong>Terminal</strong></td><td>Janela em que se controla o computador digitando comandos.</td></tr>
+<tr><td><strong>timedelta</strong></td><td>Tipo que representa uma duração, resultado da subtração de duas datas. Veja <a href="modulos/06-strings-datas-arquivos/05-timedelta.html">timedelta e cálculos com datas</a>.</td></tr>
+<tr><td><strong>Tipo</strong></td><td>Classificação de um valor, que define o que ele representa e quais operações aceita. Veja <a href="modulos/02-fundamentos/04-tipos-de-dados.html">Tipos de dados</a>.</td></tr>
+<tr><td><strong>TOML</strong></td><td>Formato de texto para configurações, com seções, tipos e comentários. Veja <a href="modulos/08-modulos-pacotes/11-dependencias.html#toml">TOML</a>.</td></tr>
+<tr><td><strong>Traceback</strong></td><td>Relatório de erro do Python, com o caminho até a linha que falhou. Veja <a href="modulos/01-introducao/12-erros.html">Erros</a>.</td></tr>
+<tr><td><strong>Tupla</strong></td><td>Sequência ordenada e imutável de valores (<code>tuple</code>). Veja <a href="modulos/03-estruturas-de-dados/05-tuplas.html">Tuplas</a>.</td></tr>
+<tr><td><strong>Type hint</strong></td><td>Anotação que informa o tipo esperado de um parâmetro, resultado ou variável. Não é verificada na execução. Veja <a href="modulos/04-funcoes/12-type-hints.html">Type hints</a>.</td></tr>
+<tr><td><strong>Unicode</strong></td><td>Tabela que atribui um número a cada caractere de quase todas as escritas. Veja <a href="modulos/06-strings-datas-arquivos/01-strings-avancadas.html#por-que-existe">Manipulação avançada de strings</a>.</td></tr>
+<tr><td><strong>UTF-8</strong></td><td>Codificação padrão da atualidade, que representa todo o Unicode com 1 a 4 bytes por caractere. Veja <a href="modulos/06-strings-datas-arquivos/01-strings-avancadas.html#bytes">De texto para bytes</a>.</td></tr>
+<tr><td><strong>Validação</strong></td><td>Verificação de que um dado atende às condições necessárias antes do uso. Veja <a href="modulos/02-fundamentos/23-validacao.html">Validação</a>.</td></tr>
+<tr><td><strong>Variável</strong></td><td>Nome que se refere a um valor na memória.</td></tr>
+<tr><td><strong>Variável de ambiente</strong></td><td>Par de nome e texto que o sistema operacional entrega a um programa quando ele começa. Veja <a href="modulos/08-modulos-pacotes/13-variaveis-de-ambiente.html">Variáveis de ambiente</a>.</td></tr>
+<tr><td><strong>Variável global</strong></td><td>Variável criada fora de todas as funções. Veja <a href="modulos/04-funcoes/07-escopo.html">Escopo local e global</a>.</td></tr>
+<tr><td><strong>Variável local</strong></td><td>Variável criada dentro de uma função, que existe só durante a chamada. Veja <a href="modulos/04-funcoes/07-escopo.html">Escopo local e global</a>.</td></tr>
+<tr><td><strong>Versionamento semântico</strong></td><td>Convenção em que cada número da versão diz o tipo da mudança: maior, menor ou correção. Veja <a href="modulos/08-modulos-pacotes/09-pip-pypi.html#versoes">Versões</a>.</td></tr>
+</tbody></table></div>
+</article>
+</main>
+<script src="assets/js/conteudo.js"></script>
+<script src="assets/js/destaque.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/13-classmethod-e-staticmethod.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métodos de classe e métodos estáticos | Python Learning</title>
+<meta name="description" content="Métodos que não pertencem a um objeto em particular, e a forma idiomática de criar construtores alternativos.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Métodos de classe e métodos estáticos</h1>
+<p class="resumo">Métodos que não pertencem a um objeto em particular, e a forma idiomática de criar construtores alternativos.</p>
+<h2 id="o-que-e">O que é</h2>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Decorador</th><th>Primeiro parâmetro</th><th>Acesso</th></tr></thead>
+<tbody>
+<tr><td>De instância</td><td>nenhum</td><td><code>self</code>, o objeto</td><td>Ao objeto e à classe</td></tr>
+<tr><td>De classe</td><td><code>@classmethod</code></td><td><code>cls</code>, a classe</td><td>Só à classe</td></tr>
+<tr><td>Estático</td><td><code>@staticmethod</code></td><td>nenhum especial</td><td>Nem um, nem outro</td></tr>
+</tbody></table></div>
+<pre data-lang="python">class Demonstracao:
+    def de_instancia(self) -&gt; str:
+        return f"recebi um objeto {type(self).__name__}"
+
+    @classmethod
+    def de_classe(cls) -&gt; str:
+        return f"recebi a classe {cls.__name__}"
+
+    @staticmethod
+    def estatico(x: int) -&gt; int:
+        return x * 2
+
+
+print(Demonstracao().de_instancia())
+print(Demonstracao.de_classe())
+print(Demonstracao.estatico(4))
+</pre>
+<pre data-lang="saida">recebi um objeto Demonstracao
+recebi a classe Demonstracao
+8
+</pre>
+<p>Os dois últimos podem ser chamados pela classe, sem criar um objeto.</p>
+<h2 id="classmethod">Métodos de classe</h2>
+<h3 id="construtores">Construtores alternativos</h3>
+<p>É o uso mais importante. Uma classe tem um só <code>__init__</code>, mas pode haver várias origens para os dados. Cada uma ganha um método com nome próprio:</p>
+<pre data-lang="python">from typing import Self
+
+
+class Horario:
+    """Um momento do dia, de 0:00 a 23:59."""
+
+    def __init__(self, hora: int, minuto: int = 0) -&gt; None:
+        if not (0 &lt;= hora &lt;= 23 and 0 &lt;= minuto &lt;= 59):
+            raise ValueError(f"Horário inválido: {hora}:{minuto:02d}")
+        self.hora = hora
+        self.minuto = minuto
+
+    @classmethod
+    def de_texto(cls, texto: str) -&gt; Self:
+        """Cria a partir de um texto como '14:35'."""
+        hora, minuto = texto.split(":")
+        return cls(int(hora), int(minuto))
+
+    @classmethod
+    def de_minutos(cls, total: int) -&gt; Self:
+        """Cria a partir dos minutos desde a meia-noite."""
+        return cls(*divmod(total, 60))
+
+    def formatar(self) -&gt; str:
+        return f"{self.hora:02d}:{self.minuto:02d}"
+
+
+print(Horario(9).formatar())
+print(Horario.de_texto("14:35").formatar())
+print(Horario.de_minutos(615).formatar())
+</pre>
+<pre data-lang="saida">09:00
+14:35
+10:15
+</pre>
+<p>Compare com o <a href="04-init-e-self.html#exercicios">desafio do capítulo 4</a>, em que um único construtor tentava adivinhar o formato. Aqui o <code>__init__</code> recebe dados prontos e valida. Os demais convertem e terminam chamando <code>cls(...)</code>, passando pela mesma validação.</p>
+<p>A biblioteca padrão segue o mesmo modelo: <code>dict.fromkeys(...)</code>, <code>datetime.fromisoformat(...)</code>, <code>int.from_bytes(...)</code>.</p>
+<h3 id="cls">Por que cls, e não o nome da classe</h3>
+<p><code>cls</code> é a classe <strong>usada na chamada</strong>, que pode ser uma subclasse:</p>
+<pre data-lang="python">class Documento:
+    def __init__(self, texto: str) -&gt; None:
+        self.texto = texto
+
+    @classmethod
+    def em_branco(cls):
+        return cls("")
+
+
+class Contrato(Documento):
+    pass
+
+
+print(type(Documento.em_branco()).__name__, type(Contrato.em_branco()).__name__)
+</pre>
+<pre data-lang="saida">Documento Contrato
+</pre>
+<p>Com <code>return Documento("")</code>, a segunda chamada criaria o tipo errado. A anotação <code>Self</code> expressa exatamente isso: "devolve um objeto da classe em que foi chamado".</p>
+<h3 id="estado-da-classe">Alterar o estado da classe</h3>
+<p>O segundo uso é trabalhar com <a href="06-atributos-de-classe.html">atributos de classe</a>, como uma configuração comum:</p>
+<pre data-lang="python">class Loja:
+    _frete_gratis_acima_de = 200.0
+
+    @classmethod
+    def definir_frete_gratis(cls, valor: float) -&gt; None:
+        cls._frete_gratis_acima_de = valor
+
+    def frete(self, total: float) -&gt; float:
+        return 0.0 if total &gt;= self._frete_gratis_acima_de else 19.9
+
+
+Loja.definir_frete_gratis(100)
+print(Loja().frete(150))
+</pre>
+<pre data-lang="saida">0.0
+</pre>
+<p>Use com moderação, porque é um estado global.</p>
+<h2 id="staticmethod">Métodos estáticos</h2>
+<p>Um método estático é uma função comum que mora dentro da classe por ter relação com ela:</p>
+<pre data-lang="python">class Placa:
+    """Placa de veículo no padrão Mercosul: ABC1D23."""
+
+    def __init__(self, texto: str) -&gt; None:
+        texto = texto.strip().upper()
+        if not self.valida(texto):
+            raise ValueError(f"Placa inválida: {texto}")
+        self.texto = texto
+
+    @staticmethod
+    def valida(texto: str) -&gt; bool:
+        modelo = "LLLNLNN"
+        return len(texto) == len(modelo) and texto.isascii() and all(
+            c.isalpha() if tipo == "L" else c.isdigit() for c, tipo in zip(texto, modelo)
+        )
+
+
+print(Placa.valida("ABC1D23"), Placa.valida("ABC1234"))
+print(Placa(" xyz9k87 ").texto)
+</pre>
+<pre data-lang="saida">True False
+XYZ9K87
+</pre>
+<p><code>Placa.valida</code> pode ser usada antes de criar o objeto, por exemplo, em um formulário.</p>
+<h3 id="estatico-ou-funcao">Estático ou função solta?</h3>
+<p>Em Python, uma função no mesmo arquivo cumpre o mesmo papel, e muitas equipes a preferem. O método estático se justifica quando a função só faz sentido <strong>junto</strong> da classe ou quando as subclasses podem querer sobrescrevê-la.</p>
+<h2 id="exemplo-pratico">Exemplo prático: cores</h2>
+<pre data-lang="python" data-arquivo="cores.py">from typing import Self
+
+
+class Cor:
+    """Cor formada por vermelho, verde e azul, de 0 a 255."""
+
+    def __init__(self, vermelho: int, verde: int, azul: int) -&gt; None:
+        if not all(self._no_intervalo(c) for c in (vermelho, verde, azul)):
+            raise ValueError("Cada componente deve estar entre 0 e 255.")
+        self.vermelho = vermelho
+        self.verde = verde
+        self.azul = azul
+
+    @classmethod
+    def de_hexadecimal(cls, codigo: str) -&gt; Self:
+        """Cria a partir de um código como '#1F6FEB'."""
+        codigo = codigo.removeprefix("#")
+        if len(codigo) != 6:
+            raise ValueError(f"Código inválido: {codigo}")
+        return cls(*(int(codigo[i : i + 2], 16) for i in (0, 2, 4)))
+
+    @classmethod
+    def cinza(cls, nivel: int) -&gt; Self:
+        return cls(nivel, nivel, nivel)
+
+    @staticmethod
+    def _no_intervalo(valor: int) -&gt; bool:
+        return 0 &lt;= valor &lt;= 255
+
+    @property
+    def hexadecimal(self) -&gt; str:
+        return f"#{self.vermelho:02X}{self.verde:02X}{self.azul:02X}"
+
+
+azul = Cor.de_hexadecimal("#1f6feb")
+print(azul.vermelho, azul.verde, azul.azul)
+print(azul.hexadecimal, Cor.cinza(128).hexadecimal)
+</pre>
+<pre data-lang="saida">31 111 235
+#1F6FEB #808080
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Três formas de criar uma cor, cada uma com um nome que explica a origem.</li>
+<li><code>int(texto, 16)</code> interpreta o texto na base 16, e <code>:02X</code> faz o caminho inverso, com dois dígitos.</li>
+<li>Não importa o caminho: todos passam pelo <code>__init__</code> e pela validação.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Usar <code>self</code> em um método estático.</strong> Ele não recebe o objeto. Se você precisou de <code>self</code>, o método é de instância.</p>
+<p><strong>Esquecer o decorador.</strong> Sem <code>@classmethod</code>, <code>Horario.de_texto("14:35")</code> coloca o texto no lugar de <code>cls</code> e falha por falta de argumento.</p>
+<p><strong>Fazer tudo estático.</strong> Uma classe só com métodos estáticos é um módulo disfarçado. Use funções em um arquivo.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Dê aos construtores alternativos nomes que comecem com <code>de_</code>, ou <code>from_</code> em código em inglês.</li>
+<li>Use <code>cls</code>, e não o nome da classe.</li>
+<li>Mantenha o <code>__init__</code> simples e deixe as conversões para os métodos de classe.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="escolha-o-tipo">Escolha o tipo <span class="nivel">Básico</span></h3>
+<p>De instância, de classe ou estático? (1) <code>conta.sacar(50)</code>; (2) criar um <code>Produto</code> a partir de uma linha <code>"café;12.5"</code>; (3) verificar se um texto é um CPF válido, sem ter um cliente; (4) <code>pedido.total()</code>; (5) quantos pedidos já foram criados.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>De instância.</li>
+<li>De classe: é um construtor alternativo.</li>
+<li>Estático, ou uma função solta.</li>
+<li>De instância.</li>
+<li>De classe: usa só um atributo da classe.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="produto-a-partir-de-texto">Produto a partir de texto <span class="nivel">Intermediário</span></h3>
+<p>Crie <code>Produto(nome, preco)</code> com <code>Produto.de_linha("café;12,50")</code> e <code>Produto.de_dicionario({...})</code>. Recuse preços negativos nas três formas, sem repetir a verificação.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from typing import Self
+
+
+class Produto:
+    def __init__(self, nome: str, preco: float) -&gt; None:
+        if preco &lt; 0:
+            raise ValueError(f"Preço inválido: {preco}")
+        self.nome = nome
+        self.preco = preco
+
+    @classmethod
+    def de_linha(cls, linha: str) -&gt; Self:
+        nome, preco = linha.split(";")
+        return cls(nome.strip(), float(preco.replace(",", ".")))
+
+    @classmethod
+    def de_dicionario(cls, dados: dict) -&gt; Self:
+        return cls(dados["nome"], dados["preco"])
+
+
+print(vars(Produto.de_linha("café;12,50")))
+print(vars(Produto.de_dicionario({"nome": "chá", "preco": 8})))
+try:
+    Produto.de_linha("erro;-1")
+except ValueError as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">{'nome': 'café', 'preco': 12.5}
+{'nome': 'chá', 'preco': 8}
+Preço inválido: -1.0
+</pre>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="06-atributos-de-classe.html">Atributos de instância e de classe</a></li>
+<li><a href="04-init-e-self.html">Construtores: <code>__init__</code> e self</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/functions.html#classmethod"><code>classmethod</code></a>, <a href="https://docs.python.org/pt-br/3/library/functions.html#staticmethod"><code>staticmethod</code></a> e <a href="https://docs.python.org/pt-br/3/library/typing.html#typing.Self"><code>typing.Self</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

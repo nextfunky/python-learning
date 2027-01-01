@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/17-operador-ternario.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operador ternário | Python Learning</title>
+<meta name="description" content="Escolher entre dois valores em uma única expressão, e reconhecer quando um if comum é melhor.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Operador ternário</h1>
+<p class="resumo">Escolher entre dois valores em uma única expressão, e reconhecer quando um if comum é melhor.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>O <strong>operador ternário</strong>, chamado oficialmente de <em>expressão condicional</em>, produz um de dois valores, conforme uma condição.</p>
+<pre data-lang="python">idade = 20
+situacao = "adulto" if idade &gt;= 18 else "menor"
+print(situacao)
+</pre>
+<pre data-lang="saida">adulto
+</pre>
+<p>O nome "ternário" vem das três partes: o valor se verdadeiro, a condição e o valor se falso.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Quando o <code>if</code> serve só para decidir <strong>qual valor</strong> guardar, a versão tradicional usa quatro linhas e repete o nome da variável:</p>
+<pre data-lang="python">idade = 20
+
+if idade &gt;= 18:
+    situacao = "adulto"
+else:
+    situacao = "menor"
+print(situacao)
+</pre>
+<pre data-lang="saida">adulto
+</pre>
+<p>O ternário diz o mesmo em uma linha e deixa claro que <code>situacao</code> sempre recebe um valor.</p>
+<h2 id="sintaxe">Sintaxe</h2>
+<pre data-lang="texto">valor_se_verdadeiro if condição else valor_se_falso
+</pre>
+<p>A ordem acompanha a fala: "adulto, se tiver 18 ou mais, senão menor". Quem conhece C# ou JavaScript usará o <code>condição ? a : b</code>. Em Python a condição fica no meio.</p>
+<div class="tabela"><table><thead><tr><th></th><th><code>if</code> tradicional</th><th>Ternário</th></tr></thead>
+<tbody>
+<tr><td>É</td><td>Uma instrução: executa blocos</td><td>Uma expressão: produz um valor</td></tr>
+<tr><td><code>else</code></td><td>Opcional</td><td>Obrigatório</td></tr>
+<tr><td>Pode ser usado dentro de outra expressão</td><td>Não</td><td>Sim</td></tr>
+<tr><td>Várias linhas por caso</td><td>Sim</td><td>Não</td></tr>
+</tbody></table></div>
+<h2 id="como-funciona">Como funciona</h2>
+<p>A condição é avaliada primeiro. Depois, <strong>apenas um</strong> dos lados é calculado:</p>
+<pre data-lang="python">total = 100
+pessoas = 0
+media = total / pessoas if pessoas &gt; 0 else 0
+print(media)
+</pre>
+<pre data-lang="saida">0
+</pre>
+<p>A divisão por zero não acontece, porque aquele lado nunca é avaliado.</p>
+<h2 id="exemplos-praticos">Exemplos práticos</h2>
+<p>Por ser uma expressão, o ternário cabe dentro de uma f-string ou de uma chamada:</p>
+<pre data-lang="python">for quantidade in [0, 1, 5]:
+    plural = "item" if quantidade == 1 else "itens"
+    print(f"Seu carrinho tem {quantidade} {plural}")
+</pre>
+<pre data-lang="saida">Seu carrinho tem 0 itens
+Seu carrinho tem 1 item
+Seu carrinho tem 5 itens
+</pre>
+<pre data-lang="python">compra = 230
+assinante = False
+
+taxa = 0 if assinante or compra &gt;= 200 else 14.90
+print(f"Entrega: {'grátis' if taxa == 0 else f'R$ {taxa:.2f}'}")
+</pre>
+<pre data-lang="saida">Entrega: grátis
+</pre>
+<p><strong>Análise.</strong> O primeiro ternário escolhe um número, e o segundo escolhe um texto. O segundo está no limite do aceitável: já há uma f-string dentro da outra. Uma variável intermediária melhoraria a leitura.</p>
+<h2 id="quando-nao-usar">Quando não usar</h2>
+<p>É possível encadear ternários, mas não é boa ideia:</p>
+<pre data-lang="python">media = 6
+resultado = "aprovado" if media &gt;= 7 else "recuperação" if media &gt;= 5 else "reprovado"
+print(resultado)
+</pre>
+<pre data-lang="saida">recuperação
+</pre>
+<p>Funciona, mas exige releitura. Com três ou mais alternativas, use <code>if</code>, <code>elif</code> e <code>else</code>. Evite também usar o ternário para <strong>executar ações</strong>, como em <code>print("a") if x else print("b")</code>. Ele serve para escolher valores.</p>
+<h2 id="alternativas">Alternativas sem condição</h2>
+<p>Alguns ternários são dispensáveis:</p>
+<div class="tabela"><table><thead><tr><th>Em vez de</th><th>Escreva</th></tr></thead>
+<tbody>
+<tr><td><code>True if x &gt; 5 else False</code></td><td><code>x &gt; 5</code></td></tr>
+<tr><td><code>a if a &gt; b else b</code></td><td><code>max(a, b)</code></td></tr>
+<tr><td><code>nome if nome else "Visitante"</code></td><td><code>nome or "Visitante"</code></td></tr>
+</tbody></table></div>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Omitir o <code>else</code>.</strong> <code>x = 1 if ativo</code> gera <code>SyntaxError: expected 'else' after 'if' expression</code>.</p>
+<p><strong>Esquecer a precedência.</strong> O ternário é avaliado por último na expressão:</p>
+<pre data-lang="python">bonus = True
+print(100 + 50 if bonus else 0)
+bonus = False
+print(100 + 50 if bonus else 0)
+print(100 + (50 if bonus else 0))
+</pre>
+<pre data-lang="saida">150
+0
+100
+</pre>
+<p>A segunda linha significa <code>(100 + 50) if bonus else 0</code>, e por isso resulta em 0. Use parênteses ao combinar.</p>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="converta">Converta <span class="nivel">Básico</span></h3>
+<p>Reescreva com o operador ternário:</p>
+<pre data-lang="python">temperatura = 31
+if temperatura &gt; 30:
+    aviso = "calor"
+else:
+    aviso = "normal"
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">temperatura = 31
+aviso = "calor" if temperatura &gt; 30 else "normal"
+print(aviso)
+</pre>
+<pre data-lang="saida">calor
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="vale-a-pena">Vale a pena? <span class="nivel">Intermediário</span></h3>
+<p>Diga se cada caso fica melhor com ternário ou com <code>if</code>: (1) escolher entre "Sr." e "Sra."; (2) registrar uma venda ou exibir uma mensagem de erro; (3) definir a cor de um semáforo com três estados; (4) usar 0 quando a lista de notas está vazia.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><strong>Ternário</strong>: dois valores curtos.</li>
+<li><strong><code>if</code></strong>: são ações, e não valores.</li>
+<li><strong><code>if</code> / <code>elif</code></strong>: três alternativas.</li>
+<li><strong>Ternário</strong>: <code>media = sum(notas) / len(notas) if notas else 0</code>.</li>
+</ol>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="16-condicionais.html">Condicionais: if, elif e else</a></li>
+<li><a href="12-precedencia.html">Precedência de operadores</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/expressions.html#conditional-expressions">expressões condicionais</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

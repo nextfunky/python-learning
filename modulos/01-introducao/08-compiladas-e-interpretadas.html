@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/01-introducao/08-compiladas-e-interpretadas.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linguagens compiladas e interpretadas | Python Learning</title>
+<meta name="description" content="Como o texto que você escreve vira algo executável, e por que dizer apenas que &quot;Python é interpretado&quot; conta metade da história.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Linguagens compiladas e interpretadas</h1>
+<p class="resumo">Como o texto que você escreve vira algo executável, e por que dizer apenas que "Python é interpretado" conta metade da história.</p>
+<h2 id="problema">O problema: o processador não lê Python</h2>
+<p>O processador só executa código de máquina. O código-fonte é texto. Alguma coisa precisa transformar um no outro, e há duas estratégias básicas para isso.</p>
+<h2 id="compilacao">Compilação</h2>
+<p>Um <strong>compilador</strong> traduz o programa inteiro <em>antes</em> da execução e gera um arquivo executável. Depois disso, o compilador não é mais necessário. C, C++, Rust e Go costumam funcionar assim.</p>
+<h2 id="interpretacao">Interpretação</h2>
+<p>Um <strong>interpretador</strong> é um programa que lê o código e realiza as ações correspondentes <em>durante</em> a execução. Ele precisa estar presente toda vez que o programa roda.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 300" role="img" aria-label="Comparação entre compilação antecipada, interpretação e o modelo do CPython">
+<text class="forte" x="10" y="22">Compilação antecipada (por exemplo, C)</text>
+<rect class="d-caixa" x="10" y="34" width="130" height="44" rx="6"/><text class="meio" x="75" y="61">código-fonte</text><path class="d-seta" d="M140 56H187"/><rect class="d-azul" x="190" y="34" width="120" height="44" rx="6"/><text class="meio" x="250" y="61">compilador</text><path class="d-seta" d="M310 56H357"/><rect class="d-caixa" x="360" y="34" width="150" height="44" rx="6"/><text class="meio" x="435" y="61">código de máquina</text><path class="d-seta" d="M510 56H557"/><rect class="d-verde" x="560" y="34" width="130" height="44" rx="6"/><text class="meio" x="625" y="61">processador</text>
+<text class="forte" x="10" y="122">Interpretação pura</text>
+<rect class="d-caixa" x="10" y="134" width="130" height="44" rx="6"/><text class="meio" x="75" y="161">código-fonte</text><path class="d-seta" d="M140 156H187"/><rect class="d-azul" x="190" y="134" width="320" height="44" rx="6"/><text class="meio" x="350" y="161">interpretador lê e age, trecho a trecho</text><path class="d-seta" d="M510 156H557"/><rect class="d-verde" x="560" y="134" width="130" height="44" rx="6"/><text class="meio" x="625" y="161">processador</text>
+<text class="forte" x="10" y="222">Python (CPython)</text>
+<rect class="d-caixa" x="10" y="234" width="130" height="44" rx="6"/><text class="meio" x="75" y="261">programa.py</text><path class="d-seta" d="M140 256H187"/><rect class="d-azul" x="190" y="234" width="120" height="44" rx="6"/><text class="meio" x="250" y="261">compilador</text><path class="d-seta" d="M310 256H337"/><rect class="d-aqui" x="340" y="234" width="80" height="44" rx="6"/><text class="meio" x="380" y="261">bytecode</text><path class="d-seta" d="M420 256H447"/><rect class="d-azul" x="450" y="234" width="80" height="44" rx="6"/><text class="meio" x="490" y="254">máquina</text><text class="meio" x="490" y="270">virtual</text><path class="d-seta" d="M530 256H557"/><rect class="d-verde" x="560" y="234" width="130" height="44" rx="6"/><text class="meio" x="625" y="261">processador</text>
+</svg><figcaption>O CPython combina as duas estratégias: compila para uma forma intermediária e interpreta essa forma.</figcaption></figure>
+<aside class="caixa analogia"><p class="caixa-titulo">Comparação: tradutor e intérprete</p>
+<p>Compilar é traduzir um livro: dá trabalho uma vez, e depois qualquer pessoa lê sem o tradutor. Interpretar é ter um intérprete ao seu lado durante a conversa: começa na hora, mas ele precisa estar presente sempre.</p>
+</aside>
+<h2 id="como-funciona">Como o Python funciona</h2>
+<p>O interpretador que se baixa em python.org chama-se <strong>CPython</strong>. Ele trabalha em duas etapas:</p>
+<ol>
+<li><strong>Compila</strong> o arquivo inteiro para <strong>bytecode</strong>, um conjunto de instruções simples que não pertence a nenhum processador real.</li>
+<li><strong>Executa</strong> o bytecode em sua <strong>máquina virtual</strong>, um programa que percorre essas instruções e realiza cada uma.</li>
+</ol>
+<p>Isso explica um comportamento importante. Se houver um erro de sintaxe em qualquer ponto do arquivo, <em>nada</em> é executado, nem as linhas corretas anteriores, porque a falha acontece na etapa 1:</p>
+<pre data-lang="python" data-arquivo="programa.py" data-erro="SyntaxError">print("Primeira linha")
+print("Segunda linha"
+</pre>
+<pre data-lang="saida">  File "C:\estudos\programa.py", line 2
+    print("Segunda linha"
+         ^
+SyntaxError: '(' was never closed
+</pre>
+<p>A mensagem "Primeira linha" não aparece. Já um erro que só se manifesta ao executar, como uma divisão por zero, permite que as linhas anteriores rodem. Veja <a href="12-erros.html">Erros de sintaxe e erros de execução</a>.</p>
+<h3 id="bytecode">Vendo o bytecode</h3>
+<aside class="caixa nota"><p class="caixa-titulo">Opcional na primeira leitura</p>
+<p>Esta parte satisfaz a curiosidade e não é pré-requisito de nenhum capítulo. Se preferir, siga direto para a <a href="#comparacao">comparação</a>.</p>
+</aside>
+<p>O módulo <code>dis</code> mostra as instruções geradas:</p>
+<pre data-lang="python">import dis
+
+codigo = compile("total = preco * 3", "exemplo", "exec")
+dis.dis(codigo)
+</pre>
+<pre data-lang="saida">  0           RESUME                   0
+
+  1           LOAD_NAME                0 (preco)
+              LOAD_SMALL_INT           3
+              BINARY_OP                5 (*)
+              STORE_NAME               1 (total)
+              LOAD_COMMON_CONSTANT     7 (None)
+              RETURN_VALUE
+</pre>
+<p><strong>Análise.</strong> Leia de cima para baixo: carregue o valor de <code>preco</code>, carregue o número 3, multiplique, guarde o resultado em <code>total</code>. Uma única linha de Python virou várias instruções menores. As duas últimas encerram o trecho. Os nomes exatos são detalhes internos e mudam entre versões do Python, portanto não precisam ser decorados.</p>
+<h3 id="pycache">A pasta <code>__pycache__</code></h3>
+<p>Quando um arquivo Python é <em>importado</em> por outro, o bytecode é guardado em uma pasta <code>__pycache__</code>, em arquivos <code>.pyc</code>. Na próxima execução, se o arquivo original não mudou, a compilação é dispensada. Você pode apagar essa pasta sem medo, pois ela é recriada. Não a inclua no Git.</p>
+<h2 id="comparacao">Comparação</h2>
+<div class="tabela"><table><thead><tr><th>Aspecto</th><th>Compilação antecipada</th><th>Python (CPython)</th></tr></thead>
+<tbody>
+<tr><td>Para executar em outra máquina</td><td>Basta o executável, compatível com aquele sistema</td><td>É preciso ter o Python instalado</td></tr>
+<tr><td>Mesmo código em vários sistemas</td><td>Costuma exigir compilar para cada um</td><td>Em geral, o mesmo <code>.py</code> funciona</td></tr>
+<tr><td>Ciclo de desenvolvimento</td><td>Alterar, compilar, executar</td><td>Alterar, executar</td></tr>
+<tr><td>Velocidade em cálculo intenso</td><td>Normalmente maior</td><td>Normalmente menor</td></tr>
+<tr><td>Erros de tipo</td><td>Muitos aparecem na compilação</td><td>Aparecem ao executar a linha, ou antes, com ferramentas de análise</td></tr>
+</tbody></table></div>
+<p>Compilado ou interpretado é uma característica da <strong>implementação</strong>, e não da linguagem. O <strong>PyPy</strong>, por exemplo, é outra implementação de Python, que compila para código de máquina durante a execução (técnica chamada <strong>JIT</strong>, <em>just-in-time</em>). C# e Java também usam uma forma intermediária combinada com JIT.</p>
+<h2 id="desempenho">Isso torna o Python lento?</h2>
+<p>Para cálculo puro, sim, em comparação com C ou Rust. Na prática, três fatores reduzem o problema:</p>
+<ul>
+<li>Muitos programas passam a maior parte do tempo esperando rede, disco ou banco de dados, e ali a linguagem pouco influencia.</li>
+<li>Bibliotecas como NumPy fazem o trabalho pesado em código compilado e são apenas <em>comandadas</em> pelo Python.</li>
+<li>O tempo de desenvolvimento também custa, e costuma ser menor em Python.</li>
+</ul>
+<p>O capítulo de performance, no módulo 9, mostra como medir antes de concluir que algo é lento.</p>
+<h2 id="exemplo-pratico">Exemplo prático</h2>
+<p>Imagine que você precise entregar um programa a um cliente. A diferença entre os modelos deixa de ser teórica:</p>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Consequência com Python</th></tr></thead>
+<tbody>
+<tr><td>Script interno, equipe técnica</td><td>Cada pessoa instala o Python e executa o <code>.py</code></td></tr>
+<tr><td>Aplicação web</td><td>Só o servidor precisa do Python, e o cliente usa o navegador</td></tr>
+<tr><td>Programa de desktop para leigos</td><td>Usa-se uma ferramenta que empacota o programa com o interpretador, como o PyInstaller</td></tr>
+</tbody></table></div>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>"Python executa linha por linha, então o erro da linha 50 só aparece quando chegar lá."</strong> Vale para erros de execução. Erros de sintaxe aparecem antes de tudo.</li>
+<li><strong>"O arquivo <code>.pyc</code> protege meu código."</strong> Bytecode pode ser convertido de volta para algo legível. Não guarde segredos nele.</li>
+<li><strong>"Linguagem interpretada é inferior."</strong> São escolhas com vantagens e custos diferentes.</li>
+</ul>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Escolha a linguagem pelo problema, pela equipe e pelas bibliotecas disponíveis, e não pelo rótulo.</li>
+<li>Não otimize por suposição. Meça primeiro.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="o-que-sera-exibido">O que será exibido? <span class="nivel">Básico</span></h3>
+<p>Sem executar, diga o que cada programa mostra antes do erro.</p>
+<pre data-lang="python" data-erro="ZeroDivisionError">print("A")
+print(10 / 0)
+print("B")
+</pre>
+<pre data-lang="python" data-erro="SyntaxError">print("A")
+print("B"
+print("C")
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>O <strong>primeiro</strong> mostra <code>A</code> e depois <code>ZeroDivisionError</code>. A sintaxe está correta, então o programa começa a executar e só falha na linha 2. O <code>B</code> nunca aparece.</p>
+<p>O <strong>segundo</strong> não mostra nada além do <code>SyntaxError</code>. Falta fechar um parêntese, o arquivo não pode ser compilado e nenhuma linha executa.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="explique-com-suas-palavras">Explique com suas palavras <span class="nivel">Intermediário</span></h3>
+<p>Um colega afirma: "Python não tem compilador". Em até quatro frases, corrija a afirmação.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Uma resposta possível: o CPython tem um compilador, que traduz o código-fonte para bytecode sempre que um programa é executado. O que ele não faz, por padrão, é gerar um executável em código de máquina antes da execução. O bytecode é interpretado pela máquina virtual do Python. Por isso é mais preciso dizer que o Python compila para bytecode e interpreta o bytecode.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="06-como-o-computador-executa.html">Como o computador executa instruções</a></li>
+<li><a href="12-erros.html">Erros de sintaxe e erros de execução</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/dis.html">módulo <code>dis</code></a> e o verbete <a href="https://docs.python.org/pt-br/3/glossary.html#term-bytecode">bytecode</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

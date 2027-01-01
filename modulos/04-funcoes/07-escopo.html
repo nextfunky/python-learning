@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/04-funcoes/07-escopo.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escopo local e global | Python Learning</title>
+<meta name="description" content="Onde cada nome existe, por quanto tempo, e por que uma função não deve depender de variáveis de fora.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Escopo local e global</h1>
+<p class="resumo">Onde cada nome existe, por quanto tempo, e por que uma função não deve depender de variáveis de fora.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>Escopo</strong> é a região do programa em que um nome pode ser usado. Uma variável criada dentro de uma função é <strong>local</strong>: nasce na chamada, só é visível ali e desaparece no fim. Uma variável criada fora de todas as funções é <strong>global</strong>: existe durante todo o programa.</p>
+<pre data-lang="python" data-erro="NameError">def calcular():
+    resultado = 42
+    print("dentro:", resultado)
+
+
+calcular()
+print("fora:", resultado)
+</pre>
+<p>A função mostra 42. A última linha falha, porque <code>resultado</code> não existe fora dela.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Imagine que todos os nomes fossem compartilhados. Para usar uma função, você precisaria conferir se ela não sobrescreve alguma variável sua. Com escopos separados, a sua função pode usar <code>i</code>, <code>total</code> ou <code>nome</code> sem interferir em nenhuma outra parte. É isso que permite combinar código de pessoas que nunca se falaram.</p>
+<div class="rastreador">
+<pre data-lang="python">taxa = 10
+
+def calcular(valor):
+    taxa = 5
+    return valor + taxa
+
+print(calcular(100))
+print(taxa)
+</pre>
+<script type="application/json">[{"l": 1, "v": {"taxa": "10"}, "s": "", "t": "Cria a variável global taxa."}, {"l": 3, "v": {"taxa": "10"}, "s": "", "t": "Registra a função."}, {"l": 7, "v": {"taxa": "10", "calcular: valor": "100"}, "s": "", "t": "Chama a função com 100."}, {"l": 4, "v": {"taxa": "10", "calcular: valor": "100", "calcular: taxa": "5"}, "s": "", "t": "Dentro da função, a atribuição cria outra variável taxa, local. A global continua valendo 10."}, {"l": 5, "v": {"taxa": "10"}, "s": "105", "t": "O cálculo usa a local: 105. Em seguida, valor e taxa locais desaparecem."}, {"l": 8, "v": {"taxa": "10"}, "s": "105\n10", "t": "A global nunca foi alterada."}]</script>
+</div>
+<h2 id="legb">Como o Python procura um nome</h2>
+<p>Ao encontrar um nome, o Python procura em até quatro lugares, nesta ordem, e usa o primeiro que achar. A regra é conhecida pela sigla <strong>LEGB</strong>:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 290" role="img" aria-label="Quatro escopos, um dentro do outro: local, envolvente, global e embutido. A busca vai de dentro para fora">
+<rect class="d-caixa" x="10" y="10" width="430" height="270" rx="8"/><text class="forte" x="26" y="34">B, embutido</text><text class="mono peq" x="26" y="54">print, len, range, sum</text>
+<rect class="d-caixa" x="40" y="68" width="370" height="198" rx="8"/><text class="forte" x="56" y="92">G, global</text><text class="mono peq" x="56" y="112">nomes criados no arquivo</text>
+<rect class="d-azul" x="70" y="126" width="310" height="126" rx="8"/><text class="forte" x="86" y="150">E, envolvente</text><text class="peq" x="86" y="169">função que contém outra função</text>
+<rect class="d-aqui" x="100" y="182" width="250" height="56" rx="8"/><text class="forte" x="116" y="205">L, local</text><text class="peq" x="116" y="225">a função em execução</text>
+<path class="d-seta" d="M350 210H500V48"/><text class="peq" x="515" y="205">1. começa aqui</text><text class="peq" x="515" y="150">2. depois, aqui</text><text class="peq" x="515" y="98">3. em seguida, aqui</text><text class="peq" x="515" y="50">4. por último, aqui</text>
+</svg><figcaption>A busca vai de dentro para fora e nunca no sentido contrário. Se o nome não estiver em nenhum dos quatro, ocorre NameError.</figcaption></figure>
+<p>Por isso uma função <strong>enxerga</strong> as globais e as funções embutidas, mas o programa principal não enxerga o que é local.</p>
+<pre data-lang="python">MOEDA = "R$"
+
+
+def formatar(valor):
+    return f"{MOEDA} {valor:.2f}"
+
+
+print(formatar(9.9))
+</pre>
+<pre data-lang="saida">R$ 9.90
+</pre>
+<h3 id="o-que-cria">O que cria um escopo</h3>
+<p>Funções criam. <code>if</code>, <code>for</code>, <code>while</code> e <code>with</code> <strong>não</strong> criam: uma variável definida dentro deles continua existindo depois. As comprehensions têm a própria variável de repetição, que não vaza.</p>
+<pre data-lang="python">for numero in range(3):
+    ultimo = numero
+
+print(numero, ultimo)
+</pre>
+<pre data-lang="saida">2 2
+</pre>
+<h2 id="ler-e-atribuir">Ler é diferente de atribuir</h2>
+<p>Uma função pode ler uma global. Mas, se houver <strong>qualquer atribuição</strong> ao nome dentro da função, ele é considerado local na função <strong>inteira</strong>, até nas linhas anteriores à atribuição:</p>
+<pre data-lang="python" data-erro="UnboundLocalError">total = 0
+
+
+def somar(valor):
+    total = total + valor
+
+
+somar(5)
+</pre>
+<p>A mensagem é <code>cannot access local variable 'total' where it is not associated with a value</code>. Por causa da atribuição, <code>total</code> é local. O lado direito tenta ler essa local, que ainda não tem valor. A global não é consultada.</p>
+<p>A regra vale para a <strong>reatribuição</strong>. Alterar um objeto global com um método não é atribuir, e funciona:</p>
+<pre data-lang="python">historico = []
+
+
+def registrar(evento):
+    historico.append(evento)
+
+
+registrar("login")
+print(historico)
+</pre>
+<pre data-lang="saida">['login']
+</pre>
+<p>Funciona, mas esconde uma dependência. A próxima seção trata disso.</p>
+<h2 id="global">A instrução global</h2>
+<p><code>global</code> declara que a atribuição deve afetar a variável de fora:</p>
+<pre data-lang="python">contador = 0
+
+
+def contar():
+    global contador
+    contador += 1
+
+
+contar()
+contar()
+print(contador)
+</pre>
+<pre data-lang="saida">2
+</pre>
+<p>É importante reconhecê-la, e quase sempre é melhor evitá-la.</p>
+<div class="tabela"><table><thead><tr><th>Problema de depender de globais</th><th>Consequência</th></tr></thead>
+<tbody>
+<tr><td>A assinatura mente</td><td><code>contar()</code> não revela que altera algo</td></tr>
+<tr><td>O resultado depende do passado</td><td>A mesma chamada dá respostas diferentes</td></tr>
+<tr><td>Difícil de testar</td><td>É preciso preparar e limpar as globais a cada teste</td></tr>
+<tr><td>Difícil de investigar</td><td>Qualquer função pode ter mudado o valor</td></tr>
+</tbody></table></div>
+<p>A alternativa é tornar a dependência visível: <strong>receber por parâmetro e devolver com <code>return</code></strong>.</p>
+<pre data-lang="python">def contar(contador):
+    return contador + 1
+
+
+visitas = 0
+visitas = contar(visitas)
+visitas = contar(visitas)
+print(visitas)
+</pre>
+<pre data-lang="saida">2
+</pre>
+<aside class="caixa nota"><p class="caixa-titulo">Constantes globais são bem-vindas</p>
+<p>O problema são as globais que <strong>mudam</strong>. Valores fixos, em maiúsculas no topo do arquivo, como <code>MOEDA</code> ou <code>TAXA_DE_ENTREGA</code>, são lidos por qualquer função sem risco.</p>
+</aside>
+<h2 id="nonlocal">Funções dentro de funções e nonlocal</h2>
+<p>Uma função pode ser definida dentro de outra. A interna enxerga as variáveis da externa, e isso continua valendo mesmo <strong>depois</strong> de a externa terminar. Uma função que carrega variáveis consigo é chamada de <strong>closure</strong>:</p>
+<div class="rastreador">
+<pre data-lang="python">def criar_contador():
+    total = 0
+    def contar():
+        nonlocal total
+        total += 1
+        return total
+    return contar
+
+visitas = criar_contador()
+a = visitas()
+b = visitas()
+print(a, b)
+</pre>
+<script type="application/json">[{"l": 1, "v": {}, "s": "", "t": "Registra criar_contador."}, {"l": 9, "v": {}, "s": "", "t": "Chama a função e guardará o que ela devolver em visitas."}, {"l": 2, "v": {"criar_contador: total": "0"}, "s": "", "t": "Cria a variável total, local de criar_contador."}, {"l": 3, "v": {"criar_contador: total": "0"}, "s": "", "t": "Registra a função interna contar. Ela tem acesso a total."}, {"l": 7, "v": {}, "s": "", "t": "Devolve a própria função contar, sem executá-la. criar_contador termina."}, {"l": 10, "v": {"contar: total": "0"}, "s": "", "t": "visitas é a função contar. A chamada a executa."}, {"l": 5, "v": {"contar: total": "1"}, "s": "", "t": "total ainda existe, porque contar precisa dela. nonlocal permite reatribuí-la."}, {"l": 6, "v": {"a": "1"}, "s": "", "t": "Devolve 1."}, {"l": 11, "v": {"a": "1", "contar: total": "1"}, "s": "", "t": "Segunda chamada."}, {"l": 5, "v": {"a": "1", "contar: total": "2"}, "s": "", "t": "O valor foi conservado: total passa de 1 para 2."}, {"l": 6, "v": {"a": "1", "b": "2"}, "s": "", "t": "Devolve 2."}, {"l": 12, "v": {"a": "1", "b": "2"}, "s": "1 2", "t": "Mostra 1 2. Nenhuma variável global foi usada para a contagem."}]</script>
+</div>
+<p><code>nonlocal</code> faz pela função externa o que <code>global</code> faz pelo arquivo. Sem ela, <code>total += 1</code> geraria <code>UnboundLocalError</code>. Para escrever a sua, siga sempre o mesmo molde, em três passos:</p>
+<ol>
+<li>a função externa recebe ou cria as variáveis;</li>
+<li>a função interna é definida ali dentro e usa essas variáveis;</li>
+<li>a externa devolve a interna <strong>sem parênteses</strong>, para entregar a função, e não o resultado dela.</li>
+</ol>
+<p>Esse molde basta para os exercícios deste módulo. No módulo 9, ele será a base dos decorators.</p>
+<h2 id="exemplo-pratico">Exemplo prático: remover as globais</h2>
+<p>Um programa que funciona, mas em que tudo depende de tudo:</p>
+<pre data-lang="python">saldo = 100.0
+extrato = []
+
+
+def sacar(valor):
+    global saldo
+    if valor &lt;= saldo:
+        saldo -= valor
+        extrato.append(-valor)
+
+
+sacar(30)
+print(saldo, extrato)
+</pre>
+<pre data-lang="saida">70.0 [-30]
+</pre>
+<p>Com duas contas, ele já não serve. Reescrito com dependências explícitas:</p>
+<pre data-lang="python" data-arquivo="conta.py">def criar_conta(titular, saldo=0.0):
+    return {"titular": titular, "saldo": saldo, "extrato": []}
+
+
+def sacar(conta, valor):
+    """Retira o valor, se houver saldo. Devolve True se o saque foi feito."""
+    if valor &lt;= 0 or valor &gt; conta["saldo"]:
+        return False
+    conta["saldo"] -= valor
+    conta["extrato"].append(-valor)
+    return True
+
+
+ana = criar_conta("Ana", 100.0)
+rui = criar_conta("Rui", 20.0)
+print(sacar(ana, 30), sacar(rui, 50))
+print(ana)
+print(rui)
+</pre>
+<pre data-lang="saida">True False
+{'titular': 'Ana', 'saldo': 70.0, 'extrato': [-30]}
+{'titular': 'Rui', 'saldo': 20.0, 'extrato': []}
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>sacar(ana, 30)</code> mostra na própria chamada qual conta será alterada.</li>
+<li>As mesmas funções servem para quantas contas houver.</li>
+<li><code>sacar</code> <strong>altera</strong> o dicionário recebido. Aqui esse é o propósito da função, e a docstring informa isso.</li>
+<li>O retorno <code>True</code> ou <code>False</code> permite que quem chama decida o que mostrar.</li>
+<li>Dados e funções que andam sempre juntos são exatamente o que uma <strong>classe</strong> organiza. É o assunto do <a href="../../modulos/05-poo/01-o-que-e-poo.html">módulo 5</a>.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Usar por engano uma variável de fora.</strong> Uma função que esqueceu um parâmetro pode funcionar por acaso, porque existe uma global de mesmo nome. Ela quebra ao ser usada em outro arquivo.</p>
+<p><strong>Esconder uma função embutida.</strong> <code>lista = [1, 2]</code> não causa problema, mas <code>list = [1, 2]</code> faz <code>list("abc")</code> falhar com <code>'list' object is not callable</code>. A global foi encontrada antes da embutida.</p>
+<p><strong>Achar que <code>if</code> cria escopo.</strong> Se a condição for falsa, a variável criada dentro dele não existe, e a leitura posterior falha.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Uma função deve depender só dos parâmetros e de constantes.</li>
+<li>Coloque o programa principal dentro de uma função <code>main()</code>. Assim, as variáveis dele deixam de ser globais. O capítulo sobre <a href="13-organizacao.html#main">organização</a> mostra como.</li>
+<li>Se você precisou de <code>global</code>, considere um dicionário recebido por parâmetro ou um <a href="../../modulos/05-poo/02-procedural-e-oo.html">objeto</a>, assunto do módulo 5.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="qual-valor-e-exibido">Qual valor é exibido? <span class="nivel">Básico</span></h3>
+<pre data-lang="python">x = 1
+
+def f():
+    x = 2
+    g()
+
+def g():
+    print(x)
+
+f()
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Mostra <code>1</code>. O escopo de <code>g</code> é determinado por onde ela foi <strong>escrita</strong>, e não por quem a chamou. O <code>x</code> de <code>f</code> é local de <code>f</code> e não é visível em <code>g</code>, que encontra o global.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="saudacao-sob-medida">Saudação sob medida <span class="nivel">Básico</span></h3>
+<p>Complete a função para que ela devolva outra função, já com o cumprimento escolhido:</p>
+<pre data-lang="texto">def criar_saudacao(cumprimento):
+    def saudar(nome):
+        ...
+    ...
+
+bom_dia = criar_saudacao("Bom dia")
+print(bom_dia("Ana"))
+</pre>
+<p>O resultado esperado é <code>Bom dia, Ana!</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def criar_saudacao(cumprimento):
+    def saudar(nome):
+        return f"{cumprimento}, {nome}!"
+    return saudar
+
+
+bom_dia = criar_saudacao("Bom dia")
+boa_noite = criar_saudacao("Boa noite")
+print(bom_dia("Ana"))
+print(boa_noite("Rui"))
+</pre>
+<pre data-lang="saida">Bom dia, Ana!
+Boa noite, Rui!
+</pre>
+<p><code>cumprimento</code> só é lido, e por isso não precisa de <code>nonlocal</code>. Se a última linha da função fosse <code>return saudar()</code>, ocorreria <code>TypeError</code>, porque faltaria o nome.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="elimine-a-global">Elimine a global <span class="nivel">Intermediário</span></h3>
+<p>Reescreva sem <code>global</code>, de modo que a função sirva para qualquer carrinho:</p>
+<pre data-lang="python">carrinho = []
+total = 0
+
+def adicionar(nome, preco):
+    global total
+    carrinho.append(nome)
+    total += preco
+
+adicionar("Livro", 40)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def adicionar(carrinho, nome, preco):
+    carrinho.append({"nome": nome, "preco": preco})
+
+
+def total(carrinho):
+    return sum(item["preco"] for item in carrinho)
+
+
+compras = []
+adicionar(compras, "Livro", 40)
+adicionar(compras, "Caneta", 5)
+print(total(compras))
+</pre>
+<pre data-lang="saida">45
+</pre>
+<p>Além de remover a global, a solução deixou de <strong>guardar</strong> o total. Ele é calculado a partir dos itens, e nunca fica desatualizado.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="limitador-de-tentativas">Limitador de tentativas <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>criar_limitador(maximo)</code>, que devolve uma função. Cada chamada dela devolve <code>True</code> enquanto o limite não for ultrapassado e <code>False</code> depois disso. Dois limitadores devem ser independentes.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def criar_limitador(maximo):
+    usadas = 0
+
+    def tentar():
+        nonlocal usadas
+        if usadas &gt;= maximo:
+            return False
+        usadas += 1
+        return True
+
+    return tentar
+
+
+login = criar_limitador(2)
+envio = criar_limitador(1)
+print(login(), login(), login())
+print(envio(), envio())
+</pre>
+<pre data-lang="saida">True True False
+True False
+</pre>
+<p>Cada chamada a <code>criar_limitador</code> cria uma variável <code>usadas</code> nova. <code>login</code> e <code>envio</code> são funções diferentes, cada uma com a própria contagem.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="02-def-e-parametros.html#referencias">Definição com def, parâmetros e argumentos</a></li>
+<li><a href="08-primeira-classe.html">Funções como objetos de primeira classe</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/executionmodel.html#naming-and-binding">nomes e ligações</a> e <a href="https://docs.python.org/pt-br/3/faq/programming.html#what-are-the-rules-for-local-and-global-variables-in-python">regras para variáveis locais e globais</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

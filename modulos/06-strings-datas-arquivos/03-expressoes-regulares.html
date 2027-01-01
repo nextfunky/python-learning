@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/03-expressoes-regulares.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expressões regulares e o módulo re | Python Learning</title>
+<meta name="description" content="Descrever o formato de um texto em uma linha e encontrar, conferir, extrair ou trocar tudo que se encaixa nele.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Expressões regulares e o módulo re</h1>
+<p class="resumo">Descrever o formato de um texto em uma linha e encontrar, conferir, extrair ou trocar tudo que se encaixa nele.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>expressão regular</strong> (<em>regex</em>) é um texto que descreve um <strong>padrão</strong>: "dois dígitos, uma barra, dois dígitos, uma barra, quatro dígitos". O módulo <code>re</code> procura trechos que se encaixem nele.</p>
+<pre data-lang="python">import re
+
+texto = "Pedido feito em 05/03/2026, com entrega em 12/03/2026."
+print(re.findall(r"\d{2}/\d{2}/\d{4}", texto))
+</pre>
+<pre data-lang="saida">['05/03/2026', '12/03/2026']
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Os métodos de string procuram um texto <strong>exato</strong>. Quando o que se conhece é só o <strong>formato</strong> (uma data, um CEP, um código como <code>AB-1234</code>), seria preciso escrever um laço que conferisse caractere por caractere. A expressão regular é uma linguagem pequena, criada para isso e presente em quase todas as linguagens e editores de código.</p>
+<p>Há um custo: ela é densa e difícil de ler. Por isso, a primeira pergunta deve ser sempre: um método de string resolve?</p>
+<div class="tabela"><table><thead><tr><th>Tarefa</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>Trocar um texto fixo, dividir por vírgula, conferir o final</td><td>Métodos de string</td></tr>
+<tr><td>Encontrar ou conferir um <strong>formato</strong></td><td><code>re</code></td></tr>
+<tr><td>Ler CSV, JSON ou HTML</td><td>O módulo próprio do formato</td></tr>
+</tbody></table></div>
+<h2 id="linguagem">A linguagem dos padrões</h2>
+<h3 id="caracteres">Que caractere</h3>
+<div class="tabela"><table><thead><tr><th>Padrão</th><th>Combina com</th></tr></thead>
+<tbody>
+<tr><td><code>a</code></td><td>A própria letra</td></tr>
+<tr><td><code>.</code></td><td>Qualquer caractere, exceto quebra de linha</td></tr>
+<tr><td><code>\d</code></td><td>Um dígito</td></tr>
+<tr><td><code>\w</code></td><td>Letra, dígito ou <code>_</code>. Inclui letras acentuadas</td></tr>
+<tr><td><code>\s</code></td><td>Espaço, tabulação ou quebra de linha</td></tr>
+<tr><td><code>\D</code>, <code>\W</code>, <code>\S</code></td><td>O contrário de cada um</td></tr>
+<tr><td><code>[abc]</code></td><td>Um dos caracteres listados</td></tr>
+<tr><td><code>[a-z0-9]</code></td><td>Um caractere dentro dos intervalos</td></tr>
+<tr><td><code>[^0-9]</code></td><td>Um caractere que <strong>não</strong> esteja na lista</td></tr>
+<tr><td><code>\.</code></td><td>Um ponto de verdade. A barra tira o significado especial</td></tr>
+</tbody></table></div>
+<p><code>re.findall(padrão, texto)</code> devolve todos os trechos que combinam. É a melhor função para experimentar:</p>
+<pre data-lang="python">import re
+
+texto = "Sala 7B, dia 3, das 9h às 12h"
+print(re.findall(r"\d", texto))
+print(re.findall(r"[A-Z]", texto))
+print(re.findall(r"\dh", texto))
+</pre>
+<pre data-lang="saida">['7', '3', '9', '1', '2']
+['S', 'B']
+['9h', '2h']
+</pre>
+<p>Cada símbolo da tabela vale por <strong>um</strong> caractere. Por isso <code>12</code> saiu separado, e de <code>12h</code> só se encontrou <code>2h</code>.</p>
+<h3 id="quantidade">Quantas vezes</h3>
+<div class="tabela"><table><thead><tr><th>Padrão</th><th>Repetições do item anterior</th></tr></thead>
+<tbody>
+<tr><td><code>?</code></td><td>Zero ou uma</td></tr>
+<tr><td><code>*</code></td><td>Zero ou mais</td></tr>
+<tr><td><code>+</code></td><td>Uma ou mais</td></tr>
+<tr><td><code>{3}</code></td><td>Exatamente três</td></tr>
+<tr><td><code>{2,4}</code></td><td>De duas a quatro</td></tr>
+</tbody></table></div>
+<pre data-lang="python">import re
+
+texto = "Sala 7B, dia 3, das 9h às 12h"
+print(re.findall(r"\d+h", texto))
+print(re.findall(r"carros?", "um carro, dois carros"))
+print(re.findall(r"\d{2}", "9, 12 e 2026"))
+</pre>
+<pre data-lang="saida">['9h', '12h']
+['carro', 'carros']
+['12', '20', '26']
+</pre>
+<p>A quantidade vale só para o item <strong>imediatamente</strong> anterior: em <code>carros?</code>, o opcional é o <code>s</code>. No último caso, <code>2026</code> forneceu dois pares, porque nada no padrão exige que o número termine ali.</p>
+<h3 id="grupos-e-posicoes">Onde, e em que grupos</h3>
+<div class="tabela"><table><thead><tr><th>Padrão</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td><code>^</code> e <code>$</code></td><td>Início e fim do texto</td></tr>
+<tr><td><code>\b</code></td><td>Fronteira de palavra</td></tr>
+<tr><td><code>( )</code></td><td>Grupo: captura o trecho para uso posterior</td></tr>
+<tr><td><code>(?: )</code></td><td>Agrupa sem capturar</td></tr>
+<tr><td><code>a|b</code></td><td>Um ou outro</td></tr>
+<tr><td><code>(?&lt;!\w)</code></td><td>Aqui, desde que o caractere anterior <strong>não</strong> seja de palavra</td></tr>
+</tbody></table></div>
+<pre data-lang="python">import re
+
+print(re.findall(r"sol", "sol, girassol"))
+print(re.findall(r"\bsol\b", "sol, girassol"))
+print(re.findall(r"(\d+)h", "das 9h às 12h"))
+print(re.findall(r"gato|gata", "gato, gata e gatil"))
+print(re.findall(r"(?&lt;!\w)@\w+", "Fale com @lia ou ana@site.com"))
+</pre>
+<pre data-lang="saida">['sol', 'sol']
+['sol']
+['9', '12']
+['gato', 'gata']
+['@lia']
+</pre>
+<ul>
+<li><code>\b</code> e <code>(?&lt;!\w)</code> não consomem nenhum caractere. Só impõem uma condição à posição.</li>
+<li>Quando o padrão tem um grupo, <code>findall</code> devolve o <strong>grupo</strong>, e não o trecho inteiro. Por isso o <code>h</code> não aparece.</li>
+<li>No último caso, o <code>@</code> de <code>ana@site.com</code> vem depois de uma letra e é ignorado.</li>
+</ul>
+<p>A figura mostra os grupos em ação:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 200" role="img" aria-label="O padrão (\d{2})/(\d{2})/(\d{4}) alinhado com o texto 05/03/2026: grupo 1 captura 05, grupo 2 captura 03, grupo 3 captura 2026">
+<text class="peq" x="10" y="42">padrão</text><text class="peq" x="10" y="122">texto</text>
+<rect class="d-azul" x="110" y="18" width="130" height="40" rx="6"/><text class="meio mono" x="175" y="43">(\d{2})</text><text class="meio mono" x="260" y="43">/</text><rect class="d-azul" x="280" y="18" width="130" height="40" rx="6"/><text class="meio mono" x="345" y="43">(\d{2})</text><text class="meio mono" x="430" y="43">/</text><rect class="d-azul" x="450" y="18" width="190" height="40" rx="6"/><text class="meio mono" x="545" y="43">(\d{4})</text>
+<path class="d-seta" d="M175 58V95"/><path class="d-seta" d="M260 52V100"/><path class="d-seta" d="M345 58V95"/><path class="d-seta" d="M430 52V100"/><path class="d-seta" d="M545 58V95"/>
+<rect class="d-aqui" x="110" y="98" width="130" height="40" rx="6"/><text class="meio mono" x="175" y="123">05</text><text class="meio mono" x="260" y="123">/</text><rect class="d-aqui" x="280" y="98" width="130" height="40" rx="6"/><text class="meio mono" x="345" y="123">03</text><text class="meio mono" x="430" y="123">/</text><rect class="d-aqui" x="450" y="98" width="190" height="40" rx="6"/><text class="meio mono" x="545" y="123">2026</text>
+<text class="meio peq" x="175" y="162">grupo 1</text><text class="meio peq" x="345" y="162">grupo 2</text><text class="meio peq" x="545" y="162">grupo 3</text><text class="meio peq" x="375" y="188">grupo 0 é tudo que combinou: 05/03/2026</text>
+</svg><figcaption>Os parênteses não fazem parte do texto procurado. Eles marcam o que você quer recuperar.</figcaption></figure>
+<aside class="caixa importante"><p class="caixa-titulo">Use sempre strings brutas</p>
+<p>Escreva os padrões com <code>r</code> antes das aspas: <code>r"\d+"</code>. Sem ele, o Python interpreta a barra antes de o módulo <code>re</code> a receber. <code>"\b"</code>, por exemplo, seria o caractere de retrocesso, e não uma fronteira de palavra.</p>
+</aside>
+<h2 id="funcoes">As funções do módulo</h2>
+<div class="tabela"><table><thead><tr><th>Função</th><th>O que faz</th><th>Devolve</th></tr></thead>
+<tbody>
+<tr><td><code>re.search(p, t)</code></td><td>Procura a primeira ocorrência em qualquer posição</td><td>Um objeto de correspondência, ou <code>None</code></td></tr>
+<tr><td><code>re.fullmatch(p, t)</code></td><td>Exige que o texto <strong>inteiro</strong> combine</td><td>Idem</td></tr>
+<tr><td><code>re.match(p, t)</code></td><td>Exige que o <strong>começo</strong> combine</td><td>Idem</td></tr>
+<tr><td><code>re.findall(p, t)</code></td><td>Todas as ocorrências</td><td>Lista de textos, ou de tuplas se houver grupos</td></tr>
+<tr><td><code>re.finditer(p, t)</code></td><td>Todas, uma a uma</td><td>Objetos de correspondência</td></tr>
+<tr><td><code>re.sub(p, novo, t)</code></td><td>Troca todas</td><td>O novo texto</td></tr>
+<tr><td><code>re.split(p, t)</code></td><td>Divide onde o padrão aparece</td><td>Lista de textos</td></tr>
+</tbody></table></div>
+<h3 id="conferir">Conferir um formato</h3>
+<p>Para validar, use <code>fullmatch</code>. Com <code>search</code>, um texto com lixo antes ou depois seria aceito:</p>
+<pre data-lang="python">import re
+
+CEP = r"\d{5}-?\d{3}"
+for texto in ("80010-000", "80010000", "8001-000", "CEP 80010-000!"):
+    print(f"{texto:&lt;16}", bool(re.fullmatch(CEP, texto)), bool(re.search(CEP, texto)))
+</pre>
+<pre data-lang="saida">80010-000        True True
+80010000         True True
+8001-000         False False
+CEP 80010-000!   False True
+</pre>
+<h3 id="extrair">Extrair partes</h3>
+<p><code>search</code> devolve um objeto com os grupos capturados, ou <code>None</code>. É preciso testar antes de usar. Grupos com nome, na forma <code>(?P&lt;nome&gt;...)</code>, tornam o código legível:</p>
+<pre data-lang="python">import re
+
+padrao = r"(?P&lt;dia&gt;\d{2})/(?P&lt;mes&gt;\d{2})/(?P&lt;ano&gt;\d{4})"
+achado = re.search(padrao, "Vence em 12/03/2026.")
+if achado:
+    print(achado.group(), achado.start(), achado.end())
+    print(achado["ano"], achado.groupdict())
+print(re.search(padrao, "Sem data"))
+</pre>
+<pre data-lang="saida">12/03/2026 9 19
+2026 {'dia': '12', 'mes': '03', 'ano': '2026'}
+None
+</pre>
+<p>Procurar e testar é tão comum que existe uma forma curta, o <a href="https://docs.python.org/pt-br/3/whatsnew/3.8.html#assignment-expressions">operador morsa</a> <code>:=</code>. Ele guarda o resultado em uma variável <strong>e</strong> o usa na condição, na mesma linha:</p>
+<pre data-lang="python">import re
+
+for linha in ["Vence em 12/03/2026.", "Sem data"]:
+    if achado := re.search(r"\d{2}/\d{2}/\d{4}", linha):
+        print("Encontrada:", achado.group())
+    else:
+        print("Nenhuma data em:", linha)
+</pre>
+<pre data-lang="saida">Encontrada: 12/03/2026
+Nenhuma data em: Sem data
+</pre>
+<p>Equivale a escrever <code>achado = re.search(...)</code> em uma linha e <code>if achado:</code> na seguinte. Use a forma que achar mais clara.</p>
+<h3 id="trocar">Trocar</h3>
+<p>No texto novo, <code>\1</code> ou <code>\g&lt;nome&gt;</code> se refere ao grupo capturado. Também é possível enviar uma <strong>função</strong>, chamada para cada ocorrência:</p>
+<pre data-lang="python">import re
+
+texto = "De 05/03/2026 a 12/03/2026."
+print(re.sub(r"(\d{2})/(\d{2})/(\d{4})", r"\3-\2-\1", texto))
+
+precos = "Café 12, chá 8 e pão 1"
+print(re.sub(r"\d+", lambda achado: str(int(achado.group()) * 2), precos))
+print(re.sub(r"\s+", " ", "espaços    demais\n\n aqui"))
+print(re.split(r"\s*[,;]\s*", "a, b;c ;  d"))
+</pre>
+<pre data-lang="saida">De 2026-03-05 a 2026-03-12.
+Café 24, chá 16 e pão 2
+espaços demais aqui
+['a', 'b', 'c', 'd']
+</pre>
+<h2 id="guloso">Guloso ou preguiçoso</h2>
+<p><code>*</code>, <code>+</code> e <code>{}</code> são <strong>gulosos</strong>: tentam combinar com o máximo possível. Com <code>?</code> depois, tornam-se <strong>preguiçosos</strong> e param assim que puderem:</p>
+<pre data-lang="python">import re
+
+texto = "&lt;b&gt;um&lt;/b&gt; e &lt;b&gt;dois&lt;/b&gt;"
+print(re.findall(r"&lt;b&gt;.*&lt;/b&gt;", texto))
+print(re.findall(r"&lt;b&gt;.*?&lt;/b&gt;", texto))
+print(re.findall(r"&lt;b&gt;([^&lt;]*)&lt;/b&gt;", texto))
+</pre>
+<pre data-lang="saida">['&lt;b&gt;um&lt;/b&gt; e &lt;b&gt;dois&lt;/b&gt;']
+['&lt;b&gt;um&lt;/b&gt;', '&lt;b&gt;dois&lt;/b&gt;']
+['um', 'dois']
+</pre>
+<p>A terceira forma, "qualquer coisa que não seja <code>&lt;</code>", costuma ser a mais clara e a mais rápida. Para páginas inteiras, porém, não use expressões regulares: HTML tem estruturas aninhadas que elas não conseguem descrever. A biblioteca padrão tem um leitor próprio, no módulo <code>html.parser</code>.</p>
+<h2 id="opcoes">Opções e padrões legíveis</h2>
+<div class="tabela"><table><thead><tr><th>Opção</th><th>Efeito</th></tr></thead>
+<tbody>
+<tr><td><code>re.IGNORECASE</code></td><td>Não diferencia maiúsculas</td></tr>
+<tr><td><code>re.MULTILINE</code></td><td><code>^</code> e <code>$</code> valem para cada linha</td></tr>
+<tr><td><code>re.DOTALL</code></td><td>O ponto inclui quebras de linha</td></tr>
+<tr><td><code>re.VERBOSE</code></td><td>Ignora espaços e permite comentários no padrão</td></tr>
+</tbody></table></div>
+<p><code>re.compile</code> guarda um padrão que será usado muitas vezes. Com <code>re.VERBOSE</code>, um padrão longo pode ser explicado parte por parte:</p>
+<pre data-lang="python">import re
+
+PLACA = re.compile(
+    r"""
+    [A-Z]{3}        # três letras
+    -?              # hífen opcional, do modelo antigo
+    \d              # um dígito
+    [A-Z\d]         # letra no padrão Mercosul, dígito no antigo
+    \d{2}           # dois dígitos
+    """,
+    re.VERBOSE | re.IGNORECASE,
+)
+for placa in ("ABC1D23", "abc-1234", "AB12345"):
+    print(placa, bool(PLACA.fullmatch(placa)))
+</pre>
+<pre data-lang="saida">ABC1D23 True
+abc-1234 True
+AB12345 False
+</pre>
+<h2 id="exemplo-pratico">Exemplo prático: interpretar mensagens do banco</h2>
+<pre data-lang="python" data-arquivo="mensagens.py">import re
+
+MENSAGENS = [
+    "Compra de R$ 45,90 em PADARIA CENTRAL dia 05/03 as 08:12.",
+    "Compra de R$ 1.250,00 em ELETRO MAIS dia 06/03 as 19:40.",
+    "Seu codigo de acesso e 482913.",
+    "PIX recebido de R$ 300,00 de ANA LIMA dia 07/03.",
+]
+
+COMPRA = re.compile(r"Compra de R\$ (?P&lt;valor&gt;[\d.]+,\d{2}) em (?P&lt;local&gt;.+?) dia (?P&lt;dia&gt;\d{2}/\d{2})")
+
+
+def para_centavos(texto: str) -&gt; int:
+    """Converte '1.250,00' em 125000."""
+    return int(re.sub(r"\D", "", texto))
+
+
+def extrair_compras(mensagens: list[str]) -&gt; list[dict]:
+    """Devolve só as mensagens de compra, com os dados separados."""
+    compras = []
+    for mensagem in mensagens:
+        if achado := COMPRA.search(mensagem):
+            compras.append({
+                "local": achado["local"].title(),
+                "dia": achado["dia"],
+                "centavos": para_centavos(achado["valor"]),
+            })
+    return compras
+
+
+compras = extrair_compras(MENSAGENS)
+for compra in compras:
+    print(compra)
+print("Total:", sum(compra["centavos"] for compra in compras) / 100)
+</pre>
+<pre data-lang="saida">{'local': 'Padaria Central', 'dia': '05/03', 'centavos': 4590}
+{'local': 'Eletro Mais', 'dia': '06/03', 'centavos': 125000}
+Total: 1295.9
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>\$</code> é um cifrão de verdade. Sem a barra, <code>$</code> significaria "fim do texto", e nada seria encontrado.</li>
+<li><code>.+?</code> é preguiçoso e para no primeiro <code> dia </code> seguido de uma data.</li>
+<li>As partes fixas (<code>Compra de R$</code>, <code>em</code>, <code>dia</code>) fazem o código numérico e o PIX serem ignorados.</li>
+<li><code>\D</code> remove tudo que não é dígito. Funciona porque o padrão já garantiu exatamente duas casas decimais.</li>
+<li>Se o banco mudar o texto, as compras deixarão de ser reconhecidas <strong>em silêncio</strong>. Um programa real contaria e mostraria as mensagens não reconhecidas.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Usar o resultado sem testar:</strong></p>
+<pre data-lang="python" data-erro="AttributeError">import re
+
+print(re.search(r"\d+", "sem números").group())
+</pre>
+<p>A mensagem é <code>'NoneType' object has no attribute 'group'</code>.</p>
+<p><strong>Esquecer a barra no ponto.</strong> <code>r"3.14"</code> combina com <code>3x14</code>. O correto é <code>r"3\.14"</code>. A função <code>re.escape(texto)</code> coloca as barras necessárias em um texto qualquer.</p>
+<p><strong>Validar com <code>search</code> ou <code>match</code>.</strong> <code>re.match(r"\d{3}", "123abc")</code> combina, porque só o começo é exigido. Use <code>fullmatch</code>.</p>
+<p><strong>Querer validar tudo.</strong> Um padrão que aceite todos os e-mails válidos e nenhum inválido tem centenas de caracteres. Confira o básico e envie uma confirmação. E <code>\d{2}/\d{2}/\d{4}</code> aceita <code>99/99/9999</code>: o <strong>formato</strong> está certo, e a data, não.</p>
+<p><strong>Repetições dentro de repetições.</strong> Padrões como <code>(a+)+b</code> podem levar um tempo enorme em certos textos. Evite-os, sobretudo com textos enviados por desconhecidos.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Teste cada padrão com exemplos que devem combinar <strong>e</strong> com outros que não devem.</li>
+<li>Dê nomes aos grupos e guarde padrões importantes em constantes.</li>
+<li>Acima de uma linha, use <code>re.VERBOSE</code> ou divida o problema.</li>
+</ul>
+<aside class="caixa nota"><p class="caixa-titulo">Um nome novo para match</p>
+<p>O nome <code>match</code> confunde, porque em outras linguagens significa procurar em qualquer posição. O Python 3.15 acrescentou <code>re.prefixmatch</code>, que faz exatamente o mesmo com um nome mais claro. <code>re.match</code> continua funcionando.</p>
+</aside>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="somar-o-que-estiver-no-texto">Somar o que estiver no texto <span class="nivel">Básico</span></h3>
+<p>Encontre todos os números inteiros de <code>"3 maçãs, 12 peras e 1 melão"</code> e mostre a soma.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import re
+
+numeros = re.findall(r"\d+", "3 maçãs, 12 peras e 1 melão")
+print(numeros)
+print(sum(int(numero) for numero in numeros))
+</pre>
+<pre data-lang="saida">['3', '12', '1']
+16
+</pre>
+<p><code>findall</code> devolve textos. Sem o <code>+</code>, <code>12</code> viraria <code>1</code> e <code>2</code>, e a soma seria 7.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="horario">Horário <span class="nivel">Básico</span></h3>
+<p>Escreva <code>parece_horario(texto)</code>, que devolve <code>True</code> para textos no formato <code>14:05</code>. Teste também com <code>9:30</code>, <code>14h05</code> e <code>99:99</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import re
+
+
+def parece_horario(texto: str) -&gt; bool:
+    return re.fullmatch(r"\d{2}:\d{2}", texto) is not None
+
+
+for texto in ["14:05", "9:30", "14h05", "99:99"]:
+    print(texto, parece_horario(texto))
+</pre>
+<pre data-lang="saida">14:05 True
+9:30 False
+14h05 False
+99:99 True
+</pre>
+<p>O último resultado mostra o limite da técnica: a expressão confere o <strong>formato</strong>, e não o significado. Os limites de 0 a 23 e de 0 a 59 são conferidos depois, com <code>int</code> e comparações.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="placa-de-carro">Placa de carro <span class="nivel">Básico</span></h3>
+<p>As placas brasileiras atuais têm três letras, um número, uma letra e dois números, como <code>ABC1D23</code>. Escreva o padrão e encontre todas as placas em <code>"Entraram ABC1D23 e XYZ9K87. Saiu ABC1234."</code></p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import re
+
+texto = "Entraram ABC1D23 e XYZ9K87. Saiu ABC1234."
+print(re.findall(r"\b[A-Z]{3}\d[A-Z]\d{2}\b", texto))
+</pre>
+<pre data-lang="saida">['ABC1D23', 'XYZ9K87']
+</pre>
+<p>Monte o padrão da esquerda para a direita, lendo a descrição em voz alta. <code>ABC1234</code>, do modelo antigo, não combina, porque depois do primeiro número vem outro.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="leia-o-padrao">Leia o padrão <span class="nivel">Básico</span></h3>
+<p>Diga, sem executar, quais textos combinam por inteiro com <code>r"[A-Z]{2}-\d{3,4}"</code>: (1) <code>AB-123</code>; (2) <code>ab-123</code>; (3) <code>AB-12345</code>; (4) <code>AB1234</code>; (5) <code>XY-9876</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Combinam o 1 e o 5. O 2 tem letras minúsculas, o 3 tem cinco dígitos, e no 4 falta o hífen.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="hashtags-e-mencoes">Hashtags e menções <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>marcadores(texto)</code>, que devolve um dicionário com as listas de hashtags e menções, sem o símbolo, em minúsculas e sem repetição, na ordem em que aparecem. Endereços de e-mail não são menções.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import re
+
+
+def marcadores(texto: str) -&gt; dict[str, list[str]]:
+    def achar(simbolo: str) -&gt; list[str]:
+        achados = re.findall(rf"(?&lt;!\w){simbolo}(\w+)", texto.lower())
+        return list(dict.fromkeys(achados))
+
+    return {"hashtags": achar("#"), "mencoes": achar("@")}
+
+
+print(marcadores("Aula de #Python com @lia e @rui! #python #programação. Dúvidas: ana@site.com"))
+</pre>
+<pre data-lang="saida">{'hashtags': ['python', 'programação'], 'mencoes': ['lia', 'rui']}
+</pre>
+<p>É <code>(?&lt;!\w)</code>, da <a href="#grupos-e-posicoes">tabela de posições</a>, que exclui <code>ana@site.com</code>. O prefixo <code>rf</code> combina string bruta e f-string.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="trocar-por-uma-funcao">Trocar por uma função <span class="nivel">Desafiador</span></h3>
+<p>Um texto tem marcas como <code>{nome}</code> e <code>{total:moeda}</code>. Escreva <code>preencher(modelo, dados)</code>, que as substitui pelos valores. O formato <code>moeda</code> mostra <code>R$ 12,50</code>. Uma marca desconhecida deve permanecer no texto.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import re
+
+MARCA = re.compile(r"\{(?P&lt;nome&gt;\w+)(?::(?P&lt;formato&gt;\w+))?\}")
+
+
+def preencher(modelo: str, dados: dict) -&gt; str:
+    """Substitui as marcas {nome} e {nome:moeda} pelos valores."""
+
+    def trocar(achado: re.Match) -&gt; str:
+        nome = achado["nome"]
+        if nome not in dados:
+            return achado.group()
+        valor = dados[nome]
+        if achado["formato"] == "moeda":
+            return f"R$ {valor:.2f}".replace(".", ",")
+        return str(valor)
+
+    return MARCA.sub(trocar, modelo)
+
+
+print(preencher("Olá, {nome}. Total: {total:moeda}. Código {codigo}.", {"nome": "Ana", "total": 12.5}))
+</pre>
+<pre data-lang="saida">Olá, Ana. Total: R$ 12,50. Código {codigo}.
+</pre>
+<p>O grupo <code>(?::(?P&lt;formato&gt;\w+))?</code> é opcional por inteiro: os dois-pontos só são aceitos com um formato depois. Quando não participa, <code>achado["formato"]</code> é <code>None</code>. Enviar uma função a <code>sub</code> permite qualquer regra de substituição.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="02-metodos-de-strings.html">Métodos de strings</a></li>
+<li><a href="../../modulos/02-fundamentos/07-strings.html#escapes">Sequências de escape</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/re.html">módulo <code>re</code></a> e <a href="https://docs.python.org/pt-br/3/howto/regex.html">Expressões Regulares HOWTO</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

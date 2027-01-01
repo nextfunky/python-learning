@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/08-booleanos.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booleanos (bool) | Python Learning</title>
+<meta name="description" content="Verdadeiro ou falso: o tipo que sustenta toda decisão e toda repetição.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Booleanos (bool)</h1>
+<p class="resumo">Verdadeiro ou falso: o tipo que sustenta toda decisão e toda repetição.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>O tipo <code>bool</code> tem apenas dois valores: <code>True</code> (verdadeiro) e <code>False</code> (falso), sempre com a inicial maiúscula e sem aspas.</p>
+<pre data-lang="python">cadastro_ativo = True
+pagamento_atrasado = False
+print(cadastro_ativo, pagamento_atrasado)
+print(type(cadastro_ativo))
+</pre>
+<pre data-lang="saida">True False
+&lt;class 'bool'&gt;
+</pre>
+<p>O nome homenageia o matemático George Boole, que no século XIX mostrou que o raciocínio lógico podia ser tratado como cálculo.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Programas tomam decisões, e toda decisão se reduz a uma pergunta de sim ou não. O saldo é suficiente? A senha confere? Ainda há itens na lista? O booleano é a resposta.</p>
+<h2 id="como-funciona">Como funciona: vem de comparações</h2>
+<p>Raramente se escreve <code>True</code> ou <code>False</code> à mão. Eles costumam ser o resultado de uma expressão:</p>
+<pre data-lang="repl">&gt;&gt;&gt; 10 &gt; 5
+True
+&gt;&gt;&gt; 10 == 5
+False
+&gt;&gt;&gt; "a" in "banana"
+True
+&gt;&gt;&gt; "abc".isdecimal()
+False
+</pre>
+<p>E o resultado pode ser guardado em uma variável:</p>
+<pre data-lang="python">idade = 20
+tem_ingresso = True
+
+maior_de_idade = idade &gt;= 18
+pode_entrar = maior_de_idade and tem_ingresso
+
+print("Maior de idade:", maior_de_idade)
+print("Pode entrar:", pode_entrar)
+</pre>
+<pre data-lang="saida">Maior de idade: True
+Pode entrar: True
+</pre>
+<p>Dar nome a uma condição explica o motivo da decisão. Quem lê <code>if pode_entrar:</code> não precisa decifrar a regra. Os operadores <code>and</code>, <code>or</code> e <code>not</code> são o assunto de <a href="11-operadores-relacionais-e-logicos.html">Operadores relacionais e lógicos</a>.</p>
+<h2 id="verdade">Valores que contam como falso</h2>
+<p>Em uma condição, o Python aceita qualquer valor e o interpreta como verdadeiro ou falso. A regra é: <strong>o que é zero ou vazio conta como falso. O resto conta como verdadeiro.</strong></p>
+<div class="tabela"><table><thead><tr><th>Contam como falso</th><th>Contam como verdadeiro</th></tr></thead>
+<tbody>
+<tr><td><code>False</code>, <code>None</code></td><td><code>True</code></td></tr>
+<tr><td><code>0</code>, <code>0.0</code></td><td>Qualquer outro número, inclusive negativos</td></tr>
+<tr><td><code>""</code> (texto vazio)</td><td>Qualquer texto com ao menos um caractere</td></tr>
+<tr><td><code>[]</code>, <code>{}</code> e outras coleções vazias</td><td>Coleções com ao menos um item</td></tr>
+</tbody></table></div>
+<p>A função <code>bool</code> mostra a interpretação:</p>
+<pre data-lang="repl">&gt;&gt;&gt; bool("")
+False
+&gt;&gt;&gt; bool(" ")
+True
+&gt;&gt;&gt; bool("False")
+True
+&gt;&gt;&gt; bool(-1)
+True
+</pre>
+<p><code>" "</code> tem um caractere, o espaço. <code>"False"</code> é um texto não vazio, e o conteúdo não importa.</p>
+<p>O uso mais comum é testar se algo foi preenchido:</p>
+<pre data-lang="python" data-entrada=" ">nome = input("Nome: ").strip()
+if nome:
+    print("Olá,", nome)
+else:
+    print("Nome não informado")
+</pre>
+<pre data-lang="saida">Nome:  
+Nome não informado
+</pre>
+<h2 id="exemplo-pratico">Exemplo prático: liberação de empréstimo</h2>
+<pre data-lang="python" data-arquivo="emprestimo.py">RENDA_MINIMA = 2000
+COMPROMETIMENTO_MAXIMO = 0.30
+
+renda = 4500
+parcela = 1200
+nome_negativado = False
+cliente_ha_meses = 14
+
+renda_suficiente = renda &gt;= RENDA_MINIMA
+parcela_cabe_na_renda = parcela &lt;= renda * COMPROMETIMENTO_MAXIMO
+relacionamento_minimo = cliente_ha_meses &gt;= 12
+
+aprovado = (
+    renda_suficiente
+    and parcela_cabe_na_renda
+    and relacionamento_minimo
+    and not nome_negativado
+)
+
+print("Renda suficiente:", renda_suficiente)
+print("Parcela cabe na renda:", parcela_cabe_na_renda)
+print("Tempo de relacionamento:", relacionamento_minimo)
+print("Aprovado:", aprovado)
+</pre>
+<pre data-lang="saida">Renda suficiente: True
+Parcela cabe na renda: True
+Tempo de relacionamento: True
+Aprovado: True
+</pre>
+<p><strong>Análise.</strong> Cada regra virou uma variável com nome. Se o cliente perguntar por que foi recusado, basta olhar qual delas é falsa. Uma única expressão com todas as contas daria o mesmo resultado, mas responderia apenas "não".</p>
+<h2 id="bool-e-int">bool é um tipo de inteiro</h2>
+<p>Por razões históricas, <code>True</code> vale 1 e <code>False</code> vale 0 em contas:</p>
+<pre data-lang="python">respostas_certas = (4 &gt; 3) + (2 == 5) + (10 != 7)
+print(respostas_certas)
+print(isinstance(True, int))
+</pre>
+<pre data-lang="saida">2
+True
+</pre>
+<p>Isso permite contar condições satisfeitas. Tem também um efeito inesperado: <code>isinstance(True, int)</code> é <code>True</code>, o que importa ao verificar se um valor é numérico.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Minúsculas.</strong> <code>true</code> gera <code>NameError</code>, com a sugestão <code>Did you mean: 'True'?</code>.</p>
+<p><strong>Aspas.</strong> <code>ativo = "False"</code> é um texto, e conta como verdadeiro.</p>
+<p><strong>Comparar com True.</strong> <code>if ativo == True:</code> funciona, mas é redundante. Escreva <code>if ativo:</code> e, para o contrário, <code>if not ativo:</code>.</p>
+<p><strong>Escrever um <code>if</code> só para devolver o booleano.</strong></p>
+<pre data-lang="python">idade = 20
+
+# Mais longo do que o necessário
+if idade &gt;= 18:
+    adulto = True
+else:
+    adulto = False
+
+# Equivalente
+adulto = idade &gt;= 18
+print(adulto)
+</pre>
+<pre data-lang="saida">True
+</pre>
+<p><strong>Confundir "vazio" com "zero" quando zero é válido.</strong> Se <code>desconto = 0</code> é uma informação legítima, <code>if desconto:</code> a trata como ausente. Use <code>if desconto is not None:</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Nomeie como uma afirmação: <code>esta_ativo</code>, <code>tem_estoque</code>, <code>pode_editar</code>.</li>
+<li>Prefira nomes positivos. <code>if not nao_disponivel</code> cansa quem lê.</li>
+<li>Quebre condições longas em variáveis com nome.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="verdadeiro-ou-falso">Verdadeiro ou falso? <span class="nivel">Básico</span></h3>
+<p>Preveja o resultado de <code>bool(x)</code> para: <code>0</code>, <code>"0"</code>, <code>0.0</code>, <code>"  "</code>, <code>None</code>, <code>-5</code> e <code>""</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<div class="tabela"><table><thead><tr><th>Valor</th><th><code>bool(valor)</code></th><th>Motivo</th></tr></thead>
+<tbody>
+<tr><td><code>0</code></td><td><code>False</code></td><td>zero</td></tr>
+<tr><td><code>"0"</code></td><td><code>True</code></td><td>texto com um caractere</td></tr>
+<tr><td><code>0.0</code></td><td><code>False</code></td><td>zero</td></tr>
+<tr><td><code>"  "</code></td><td><code>True</code></td><td>texto com dois espaços</td></tr>
+<tr><td><code>None</code></td><td><code>False</code></td><td>ausência de valor</td></tr>
+<tr><td><code>-5</code></td><td><code>True</code></td><td>número diferente de zero</td></tr>
+<tr><td><code>""</code></td><td><code>False</code></td><td>texto vazio</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="contar-requisitos">Contar requisitos <span class="nivel">Intermediário</span></h3>
+<p>Uma vaga tem quatro requisitos: Python, SQL, Git e inglês. Com quatro booleanos, mostre quantos a pessoa atende e se ela é chamada para a entrevista (é preciso atender pelo menos três, e Python é obrigatório).</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">sabe_python = True
+sabe_sql = True
+sabe_git = False
+fala_ingles = True
+
+atendidos = sabe_python + sabe_sql + sabe_git + fala_ingles
+chamar = sabe_python and atendidos &gt;= 3
+
+print("Requisitos atendidos:", atendidos)
+print("Chamar para entrevista:", chamar)
+</pre>
+<pre data-lang="saida">Requisitos atendidos: 3
+Chamar para entrevista: True
+</pre>
+<p>Teste também com <code>sabe_python = False</code> e os outros três verdadeiros: são três requisitos, mas o resultado deve ser <code>False</code>.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="11-operadores-relacionais-e-logicos.html">Operadores relacionais e lógicos</a></li>
+<li><a href="16-condicionais.html">Condicionais: if, elif e else</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/stdtypes.html#truth-value-testing">teste do valor verdade</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

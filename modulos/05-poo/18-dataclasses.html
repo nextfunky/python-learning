@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/18-dataclasses.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dataclasses | Python Learning</title>
+<meta name="description" content="Classes de dados sem repetição: declare os campos e receba pronto o construtor, a exibição e a comparação.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Dataclasses</h1>
+<p class="resumo">Classes de dados sem repetição: declare os campos e receba pronto o construtor, a exibição e a comparação.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>dataclass</strong> é uma classe comum em que o Python escreve por você os métodos repetitivos. Você declara os campos, com os tipos:</p>
+<pre data-lang="python">from dataclasses import dataclass
+
+
+@dataclass
+class Produto:
+    nome: str
+    preco: float
+    estoque: int = 0
+
+
+cafe = Produto("Café", 12.5)
+print(cafe)
+print(cafe == Produto("Café", 12.5), cafe.estoque)
+</pre>
+<pre data-lang="saida">Produto(nome='Café', preco=12.5, estoque=0)
+True 0
+</pre>
+<p>O decorador gerou <code>__init__</code>, <code>__repr__</code> e <code>__eq__</code>.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Sem ela, a mesma classe exigiria repetir cada campo várias vezes:</p>
+<pre data-lang="python">class Produto:
+    def __init__(self, nome: str, preco: float, estoque: int = 0) -&gt; None:
+        self.nome = nome
+        self.preco = preco
+        self.estoque = estoque
+
+    def __repr__(self) -&gt; str:
+        return f"Produto(nome={self.nome!r}, preco={self.preco!r}, estoque={self.estoque!r})"
+
+    def __eq__(self, outro: object) -&gt; bool:
+        if not isinstance(outro, Produto):
+            return NotImplemented
+        return (self.nome, self.preco, self.estoque) == (outro.nome, outro.preco, outro.estoque)
+
+
+print(Produto("Café", 12.5))
+</pre>
+<pre data-lang="saida">Produto(nome='Café', preco=12.5, estoque=0)
+</pre>
+<p>O nome <code>preco</code> aparece sete vezes. Ao acrescentar um campo, é fácil esquecer um dos lugares.</p>
+<h2 id="sintaxe">Sintaxe</h2>
+<pre data-lang="texto">@dataclass
+class Nome:
+    obrigatorio: tipo
+    opcional: tipo = valor
+    lista: list[tipo] = field(default_factory=list)
+</pre>
+<ul>
+<li>As anotações de tipo são <strong>obrigatórias</strong>: é por elas que os campos são reconhecidos. Um <code>x = 5</code> sem anotação é um atributo de classe comum.</li>
+<li>Os campos sem valor padrão vêm primeiro.</li>
+<li>Os tipos <strong>não são conferidos</strong>. <code>Produto("Café", "caro")</code> é aceito.</li>
+</ul>
+<h3 id="default-factory">Listas e outros mutáveis</h3>
+<pre data-lang="python" data-erro="ValueError">from dataclasses import dataclass
+
+
+@dataclass
+class Pedido:
+    cliente: str
+    itens: list[str] = []
+</pre>
+<p>A armadilha da lista compartilhada é detectada: <code>mutable default &lt;class 'list'&gt; for field itens is not allowed: use default_factory</code>. Com <code>field</code>, uma função cria um valor novo para cada objeto:</p>
+<pre data-lang="python">from dataclasses import dataclass, field
+
+
+@dataclass
+class Pedido:
+    cliente: str
+    itens: list[str] = field(default_factory=list)
+
+
+a, b = Pedido("Ana"), Pedido("Rui")
+a.itens.append("café")
+print(a, b)
+</pre>
+<pre data-lang="saida">Pedido(cliente='Ana', itens=['café']) Pedido(cliente='Rui', itens=[])
+</pre>
+<h2 id="post-init">Validar e calcular: __post_init__</h2>
+<p>O <code>__init__</code> é gerado, e não há onde escrever as verificações. Para isso, ele chama <code>__post_init__</code> no final, se existir:</p>
+<pre data-lang="python">from dataclasses import dataclass
+
+
+@dataclass
+class Reserva:
+    sala: str
+    inicio: int
+    fim: int
+
+    def __post_init__(self) -&gt; None:
+        if not 0 &lt;= self.inicio &lt; self.fim &lt;= 24:
+            raise ValueError(f"Horário inválido: {self.inicio}h às {self.fim}h")
+        self.sala = self.sala.strip().title()
+
+    @property
+    def duracao(self) -&gt; int:
+        return self.fim - self.inicio
+
+
+print(Reserva(" sala azul ", 9, 11))
+try:
+    Reserva("Verde", 15, 14)
+except ValueError as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">Reserva(sala='Sala Azul', inicio=9, fim=11)
+Horário inválido: 15h às 14h
+</pre>
+<p>Uma dataclass pode ter métodos e properties como qualquer classe.</p>
+<aside class="caixa atencao"><p class="caixa-titulo">A validação só ocorre na criação</p>
+<p><code>reserva.fim = 0</code> depois é aceito. Se o valor muda durante o programa e tem regras, use uma classe com <a href="08-properties.html">properties</a>, ou torne a dataclass imutável.</p>
+</aside>
+<h2 id="opcoes">Opções do decorador</h2>
+<div class="tabela"><table><thead><tr><th>Opção</th><th>Efeito</th></tr></thead>
+<tbody>
+<tr><td><code>frozen=True</code></td><td>Os campos não podem ser reatribuídos, e o objeto pode ser usado em conjuntos e como chave</td></tr>
+<tr><td><code>order=True</code></td><td>Gera <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> e <code>&gt;=</code>, comparando os campos na ordem em que foram declarados</td></tr>
+<tr><td><code>kw_only=True</code></td><td>Exige o nome dos campos na criação</td></tr>
+<tr><td><code>slots=True</code></td><td>Usa menos memória e impede criar atributos não declarados</td></tr>
+</tbody></table></div>
+<pre data-lang="python" data-erro="FrozenInstanceError">from dataclasses import dataclass, replace
+
+
+@dataclass(frozen=True, order=True)
+class Data:
+    ano: int
+    mes: int
+    dia: int
+
+
+natal = Data(2026, 12, 25)
+print(sorted([natal, Data(2026, 1, 31), Data(2025, 12, 31)])[0])
+print({natal: "feriado"}[Data(2026, 12, 25)])
+print(replace(natal, ano=2027))
+natal.ano = 2030
+</pre>
+<p><code>replace</code> cria uma cópia com alguns campos trocados. É o modo de "alterar" um objeto imutável. A última linha gera <code>FrozenInstanceError: cannot assign to field 'ano'</code>.</p>
+<p><strong>Prefira <code>frozen=True</code> para valores</strong>: dinheiro, data, coordenada, endereço. Um objeto que não muda pode ser compartilhado sem risco.</p>
+<h2 id="asdict">Converter em dicionário</h2>
+<p><code>asdict</code> transforma a dataclass, e as que estiverem dentro dela, em dicionários. É útil para gravar em JSON, assunto do <a href="../../modulos/06-strings-datas-arquivos/12-serializacao.html">módulo 6</a>:</p>
+<pre data-lang="python">from dataclasses import asdict, dataclass, field
+
+
+@dataclass(frozen=True)
+class Item:
+    produto: str
+    quantidade: int = 1
+
+
+@dataclass
+class Pedido:
+    cliente: str
+    itens: list[Item] = field(default_factory=list)
+
+
+dados = asdict(Pedido("Ana", [Item("café", 2), Item("pão")]))
+print(dados)
+print(Item(**dados["itens"][0]))
+</pre>
+<pre data-lang="saida">{'cliente': 'Ana', 'itens': [{'produto': 'café', 'quantidade': 2}, {'produto': 'pão', 'quantidade': 1}]}
+Item(produto='café', quantidade=2)
+</pre>
+<p>O caminho de volta usa o <code>**</code>, visto em <a href="../../modulos/04-funcoes/06-args-e-kwargs.html#espalhar"><code>*args</code> e <code>**kwargs</code></a>.</p>
+<h2 id="exemplo-pratico">Exemplo prático: placar de um torneio</h2>
+<pre data-lang="python" data-arquivo="torneio.py">from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class Partida:
+    casa: str
+    gols_casa: int
+    gols_fora: int
+    fora: str
+
+    @property
+    def vencedor(self) -&gt; str | None:
+        if self.gols_casa == self.gols_fora:
+            return None
+        return self.casa if self.gols_casa &gt; self.gols_fora else self.fora
+
+
+@dataclass
+class Torneio:
+    nome: str
+    partidas: list[Partida] = field(default_factory=list)
+
+    def registrar(self, texto: str) -&gt; None:
+        """Registra uma partida descrita como 'Azul 2 x 1 Verde'."""
+        casa, gols_casa, _, gols_fora, fora = texto.split()
+        self.partidas.append(Partida(casa, int(gols_casa), int(gols_fora), fora))
+
+    def pontos(self) -&gt; dict[str, int]:
+        tabela: dict[str, int] = {}
+        for partida in self.partidas:
+            for time in (partida.casa, partida.fora):
+                ganhos = 1 if partida.vencedor is None else 3 * (partida.vencedor == time)
+                tabela[time] = tabela.get(time, 0) + ganhos
+        return dict(sorted(tabela.items(), key=lambda par: (-par[1], par[0])))
+
+
+torneio = Torneio("Copa do Bairro")
+for resultado in ("Azul 2 x 1 Verde", "Verde 0 x 0 Branco", "Branco 1 x 3 Azul"):
+    torneio.registrar(resultado)
+print(torneio.partidas[0])
+print(torneio.pontos())
+</pre>
+<pre data-lang="saida">Partida(casa='Azul', gols_casa=2, gols_fora=1, fora='Verde')
+{'Azul': 6, 'Branco': 1, 'Verde': 1}
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Uma partida encerrada não muda, e por isso é <code>frozen</code>. O torneio cresce, e por isso não é.</li>
+<li><code>vencedor</code> e <code>pontos</code> são calculados. Não há risco de o placar e a tabela discordarem.</li>
+<li><code>3 * (condição)</code> aproveita que <code>True</code> vale 1. Um <code>if</code> seria igualmente correto e talvez mais claro.</li>
+</ul>
+<h2 id="qual-usar">Qual usar?</h2>
+<div class="tabela"><table><thead><tr><th></th><th>Dicionário</th><th>Dataclass</th><th>Classe comum</th></tr></thead>
+<tbody>
+<tr><td>Campos fixos, com tipos</td><td>Não</td><td><strong>Sim</strong></td><td>Sim</td></tr>
+<tr><td>Exibição e igualdade prontas</td><td>Sim</td><td><strong>Sim</strong></td><td>Não</td></tr>
+<tr><td>Regras a cada mudança</td><td>Não</td><td>Não</td><td><strong>Sim</strong></td></tr>
+<tr><td>Campos que variam conforme os dados</td><td><strong>Sim</strong></td><td>Não</td><td>Não</td></tr>
+</tbody></table></div>
+<p>Dataclasses são o padrão para registros em Python atual. Comece por elas e passe a uma classe comum quando as regras exigirem. Em relação às <a href="../../modulos/03-estruturas-de-dados/05-tuplas.html">tuplas nomeadas</a>, têm valores padrão, métodos e tipos de forma mais natural.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer a anotação.</strong> <code>estoque = 0</code> não vira campo: não entra no <code>__init__</code> nem na exibição.</p>
+<p><strong>Esquecer o <code>@dataclass</code>.</strong> <code>Produto("Café", 12.5)</code> gera <code>TypeError: Produto() takes no arguments</code>.</p>
+<p><strong>Escrever <code>field(default_factory=list())</code>.</strong> É preciso enviar a <strong>função</strong>, sem parênteses.</p>
+<p><strong>Achar que <code>frozen</code> congela o conteúdo.</strong> Uma lista dentro de uma dataclass imutável ainda pode ser alterada. Use tuplas.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Use <code>frozen=True</code> sempre que o objeto for um valor.</li>
+<li>Use <code>kw_only=True</code> com mais de quatro ou cinco campos.</li>
+<li>Mantenha no <code>__post_init__</code> só validação e normalização.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="converta-para-dataclass">Converta para dataclass <span class="nivel">Básico</span></h3>
+<p>Reescreva <code>Livro</code>, com título, autor, páginas e <code>lido</code>, que começa falso. Acrescente <code>marcar_como_lido()</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from dataclasses import dataclass
+
+
+@dataclass
+class Livro:
+    titulo: str
+    autor: str
+    paginas: int
+    lido: bool = False
+
+    def marcar_como_lido(self) -&gt; None:
+        self.lido = True
+
+
+livro = Livro("Vidas Secas", "Graciliano Ramos", 176)
+livro.marcar_como_lido()
+print(livro)
+</pre>
+<pre data-lang="saida">Livro(titulo='Vidas Secas', autor='Graciliano Ramos', paginas=176, lido=True)
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="dinheiro">Dinheiro <span class="nivel">Intermediário</span></h3>
+<p>Crie <code>Dinheiro</code>, imutável e ordenável, com o valor em centavos. Permita somar, criar a partir de reais com <code>Dinheiro.de_reais(12.34)</code> e exibir <code>R$ 12.34</code>. Recuse valores que não sejam inteiros.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from dataclasses import dataclass
+from typing import Self
+
+
+@dataclass(frozen=True, order=True)
+class Dinheiro:
+    centavos: int
+
+    def __post_init__(self) -&gt; None:
+        if not isinstance(self.centavos, int):
+            raise ValueError("Informe os centavos como inteiro.")
+
+    @classmethod
+    def de_reais(cls, valor: float) -&gt; Self:
+        return cls(round(valor * 100))
+
+    def __add__(self, outro: Self) -&gt; Self:
+        if not isinstance(outro, Dinheiro):
+            return NotImplemented
+        return type(self)(self.centavos + outro.centavos)
+
+    def __str__(self) -&gt; str:
+        return f"R$ {self.centavos / 100:.2f}"
+
+
+total = Dinheiro.de_reais(0.1) + Dinheiro.de_reais(0.2)
+print(total, total == Dinheiro(30), 0.1 + 0.2 == 0.3)
+print(max(Dinheiro(500), Dinheiro.de_reais(4.99)))
+</pre>
+<pre data-lang="saida">R$ 0.30 True False
+R$ 5.00
+</pre>
+<p>O <code>__str__</code> escrito por você convive com o <code>__repr__</code> gerado. A comparação na primeira linha mostra a vantagem dos centavos inteiros sobre <code>float</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="agenda-sem-conflitos">Agenda sem conflitos <span class="nivel">Desafiador</span></h3>
+<p>Com uma dataclass imutável <code>Compromisso(inicio, fim, titulo)</code> e uma classe <code>Agenda</code>, recuse compromissos que se sobreponham, informando com qual há conflito, e liste-os sempre em ordem.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from dataclasses import dataclass
+
+
+@dataclass(frozen=True, order=True)
+class Compromisso:
+    inicio: int
+    fim: int
+    titulo: str
+
+    def __post_init__(self) -&gt; None:
+        if self.inicio &gt;= self.fim:
+            raise ValueError("O fim deve vir depois do início.")
+
+    def conflita_com(self, outro: "Compromisso") -&gt; bool:
+        return self.inicio &lt; outro.fim and outro.inicio &lt; self.fim
+
+
+class Agenda:
+    """Compromissos de um dia, sem sobreposição."""
+
+    def __init__(self) -&gt; None:
+        self._compromissos: list[Compromisso] = []
+
+    def marcar(self, novo: Compromisso) -&gt; None:
+        for existente in self._compromissos:
+            if novo.conflita_com(existente):
+                raise ValueError(f"{novo.titulo} conflita com {existente.titulo}.")
+        self._compromissos.append(novo)
+        self._compromissos.sort()
+
+    def __iter__(self):
+        return iter(self._compromissos)
+
+
+agenda = Agenda()
+for dados in [(14, 16, "Aula"), (9, 10, "Café"), (15, 17, "Reunião"), (16, 17, "Leitura")]:
+    try:
+        agenda.marcar(Compromisso(*dados))
+    except ValueError as erro:
+        print(erro)
+print([f"{c.inicio}h {c.titulo}" for c in agenda])
+</pre>
+<pre data-lang="saida">Reunião conflita com Aula.
+['9h Café', '14h Aula', '16h Leitura']
+</pre>
+<p><code>order=True</code> compara pelo primeiro campo, <code>inicio</code>, e por isso ele foi declarado antes do título. A dataclass cuida do <strong>valor</strong>, e a classe comum, da <strong>regra</strong> entre vários valores.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="08-properties.html">Properties, getters e setters</a></li>
+<li><a href="../../modulos/04-funcoes/12-type-hints.html#funcoes-e-registros">Type hints: TypedDict</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/dataclasses.html">módulo <code>dataclasses</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/20-solid.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Princípios SOLID em Python | Python Learning</title>
+<meta name="description" content="Cinco orientações para classes que resistem a mudanças, com exemplos do antes e do depois.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Princípios SOLID em Python</h1>
+<p class="resumo">Cinco orientações para classes que resistem a mudanças, com exemplos do antes e do depois.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>SOLID</strong> reúne cinco princípios de projeto de classes, divulgados por Robert C. Martin a partir dos anos 2000. Eles aparecem em entrevistas, revisões de código e livros. O objetivo comum é um só: <strong>permitir mudanças com pouco risco</strong>.</p>
+<div class="tabela"><table><thead><tr><th>Letra</th><th>Princípio</th><th>Em uma frase</th></tr></thead>
+<tbody>
+<tr><td><strong>S</strong></td><td>Responsabilidade única</td><td>Uma classe deve ter um só motivo para mudar</td></tr>
+<tr><td><strong>O</strong></td><td>Aberto/fechado</td><td>Acrescente comportamento sem alterar o que já funciona</td></tr>
+<tr><td><strong>L</strong></td><td>Substituição de Liskov</td><td>Uma subclasse deve funcionar onde a superclasse funciona</td></tr>
+<tr><td><strong>I</strong></td><td>Segregação de interfaces</td><td>Não obrigue ninguém a depender do que não usa</td></tr>
+<tr><td><strong>D</strong></td><td>Inversão de dependência</td><td>Dependa de contratos, e não de detalhes</td></tr>
+</tbody></table></div>
+<aside class="caixa nota"><p class="caixa-titulo">São orientações, e não leis</p>
+<p>Seguir os cinco à risca em um programa de cem linhas produz mais classes que soluções. Aplique-os quando a dificuldade que eles resolvem aparecer.</p>
+</aside>
+<aside class="caixa nota"><p class="caixa-titulo">Opcional na primeira leitura</p>
+<p>O primeiro princípio, <strong>S</strong>, é útil desde já. Leia os outros quatro uma vez, sem tentar decorá-los, e volte a eles no módulo 11, quando os sistemas forem maiores.</p>
+</aside>
+<h2 id="s">S: responsabilidade única</h2>
+<p><strong>Sintoma:</strong> a classe muda por motivos sem relação entre si.</p>
+<pre data-lang="python">class Relatorio:
+    def __init__(self, vendas: list[float]) -&gt; None:
+        self.vendas = vendas
+
+    def total(self) -&gt; float:
+        return sum(self.vendas)
+
+    def em_html(self) -&gt; str:
+        return f"&lt;b&gt;Total: {self.total():.2f}&lt;/b&gt;"
+
+    def enviar_por_email(self, destino: str) -&gt; str:
+        return f"enviando para {destino}: {self.em_html()}"
+
+
+print(Relatorio([10, 20]).enviar_por_email("ana@site.com"))
+</pre>
+<pre data-lang="saida">enviando para ana@site.com: &lt;b&gt;Total: 30.00&lt;/b&gt;
+</pre>
+<p>São três motivos de mudança: a regra de cálculo, a aparência e o meio de envio. Separados, cada um pode mudar e ser testado sozinho:</p>
+<pre data-lang="python">class Relatorio:
+    def __init__(self, vendas: list[float]) -&gt; None:
+        self.vendas = vendas
+
+    def total(self) -&gt; float:
+        return sum(self.vendas)
+
+
+def em_html(relatorio: Relatorio) -&gt; str:
+    return f"&lt;b&gt;Total: {relatorio.total():.2f}&lt;/b&gt;"
+
+
+def em_texto(relatorio: Relatorio) -&gt; str:
+    return f"Total: {relatorio.total():.2f}"
+
+
+relatorio = Relatorio([10, 20])
+print(em_html(relatorio))
+print(em_texto(relatorio))
+</pre>
+<pre data-lang="saida">&lt;b&gt;Total: 30.00&lt;/b&gt;
+Total: 30.00
+</pre>
+<p>Em Python, a parte separada pode ser uma <strong>função</strong>. É a mesma divisão entre <a href="../../modulos/04-funcoes/13-organizacao.html#camadas">entrada, regras e saída</a> do módulo 4.</p>
+<h2 id="o">O: aberto para extensão, fechado para alteração</h2>
+<p><strong>Sintoma:</strong> cada novidade exige abrir a mesma função e acrescentar um <code>elif</code>.</p>
+<pre data-lang="python">def comissao(cargo: str, vendas: float) -&gt; float:
+    if cargo == "júnior":
+        return vendas * 0.02
+    elif cargo == "sênior":
+        return vendas * 0.05
+    return 0
+
+
+print(comissao("sênior", 1000))
+</pre>
+<pre data-lang="saida">50.0
+</pre>
+<p>Com <a href="12-polimorfismo.html">polimorfismo</a>, a novidade é uma classe nova:</p>
+<pre data-lang="python">from typing import Protocol
+
+
+class Comissao(Protocol):
+    def calcular(self, vendas: float) -&gt; float: ...
+
+
+class Percentual:
+    def __init__(self, percentual: float) -&gt; None:
+        self.percentual = percentual
+
+    def calcular(self, vendas: float) -&gt; float:
+        return vendas * self.percentual / 100
+
+
+class ComMeta:
+    """Paga o percentual só sobre o que passar da meta."""
+
+    def __init__(self, meta: float, percentual: float) -&gt; None:
+        self.meta = meta
+        self.percentual = percentual
+
+    def calcular(self, vendas: float) -&gt; float:
+        return max(vendas - self.meta, 0) * self.percentual / 100
+
+
+def folha(equipe: dict[str, tuple[Comissao, float]]) -&gt; dict[str, float]:
+    return {nome: regra.calcular(vendas) for nome, (regra, vendas) in equipe.items()}
+
+
+print(folha({"Ana": (Percentual(5), 1000), "Rui": (ComMeta(800, 10), 1000)}))
+</pre>
+<pre data-lang="saida">{'Ana': 50.0, 'Rui': 20.0}
+</pre>
+<p><code>ComMeta</code> foi acrescentada sem tocar em <code>folha</code> nem em <code>Percentual</code>.</p>
+<p><strong>Cuidado:</strong> não tente prever todas as extensões. Escreva o <code>if</code> e refatore quando o segundo ou terceiro caso aparecer.</p>
+<h2 id="l">L: substituição de Liskov</h2>
+<p><strong>Sintoma:</strong> o código precisa perguntar "é desta subclasse?" para não falhar.</p>
+<p>O exemplo clássico: matematicamente, um quadrado é um retângulo. Em código, com objetos que mudam, não é:</p>
+<pre data-lang="python">class Retangulo:
+    def __init__(self, base: float, altura: float) -&gt; None:
+        self.base = base
+        self.altura = altura
+
+    def mudar_base(self, base: float) -&gt; None:
+        self.base = base
+
+    def area(self) -&gt; float:
+        return self.base * self.altura
+
+
+class Quadrado(Retangulo):
+    def __init__(self, lado: float) -&gt; None:
+        super().__init__(lado, lado)
+
+    def mudar_base(self, base: float) -&gt; None:
+        self.base = base
+        self.altura = base          # os lados precisam continuar iguais
+
+
+def dobrar_base(r: Retangulo) -&gt; bool:
+    """Ao dobrar a base, a área também deve dobrar."""
+    antes = r.area()
+    r.mudar_base(r.base * 2)
+    return r.area() == antes * 2
+
+
+print(dobrar_base(Retangulo(3, 2)), dobrar_base(Quadrado(3)))
+</pre>
+<pre data-lang="saida">True False
+</pre>
+<p><code>Quadrado</code> sobrescreve <code>mudar_base</code> para manter os lados iguais, o que parece razoável. Mas a função <code>dobrar_base</code> está correta para qualquer retângulo e falha para o quadrado, porque ele não cumpre a promessa "mudar a base não muda a altura".</p>
+<p><strong>Soluções:</strong> tornar os dois imutáveis, com <code>frozen=True</code>, e o conflito desaparece. Ou fazê-los irmãos, ambos com o método <code>area</code>, sem herança entre si.</p>
+<p>A pergunta útil não é "X é um Y?", e sim "<strong>X se comporta como Y</strong> em todos os usos?".</p>
+<h2 id="i">I: segregação de interfaces</h2>
+<p><strong>Sintoma:</strong> classes com métodos vazios ou que só geram erro, porque a interface os exige.</p>
+<pre data-lang="python">from abc import ABC, abstractmethod
+
+
+class Aparelho(ABC):
+    @abstractmethod
+    def imprimir(self, texto: str) -&gt; str: ...
+
+    @abstractmethod
+    def digitalizar(self) -&gt; str: ...
+
+
+class ImpressoraSimples(Aparelho):
+    def imprimir(self, texto: str) -&gt; str:
+        return f"impresso: {texto}"
+
+    def digitalizar(self) -&gt; str:
+        raise ValueError("Este aparelho não digitaliza.")
+
+
+print(ImpressoraSimples().imprimir("oi"))
+</pre>
+<pre data-lang="saida">impresso: oi
+</pre>
+<p>Quem recebe um <code>Aparelho</code> acredita que ele digitaliza. Com protocolos pequenos, cada função pede só o que usa:</p>
+<pre data-lang="python">from typing import Protocol
+
+
+class Impressora(Protocol):
+    def imprimir(self, texto: str) -&gt; str: ...
+
+
+class Digitalizador(Protocol):
+    def digitalizar(self) -&gt; str: ...
+
+
+class ImpressoraSimples:
+    def imprimir(self, texto: str) -&gt; str:
+        return f"impresso: {texto}"
+
+
+class Multifuncional:
+    def imprimir(self, texto: str) -&gt; str:
+        return f"impresso: {texto}"
+
+    def digitalizar(self) -&gt; str:
+        return "página"
+
+
+def imprimir_todos(impressora: Impressora, textos: list[str]) -&gt; list[str]:
+    return [impressora.imprimir(texto) for texto in textos]
+
+
+def arquivar(digitalizador: Digitalizador) -&gt; str:
+    return f"arquivado: {digitalizador.digitalizar()}"
+
+
+print(imprimir_todos(ImpressoraSimples(), ["a", "b"]))
+print(arquivar(Multifuncional()))
+</pre>
+<pre data-lang="saida">['impresso: a', 'impresso: b']
+arquivado: página
+</pre>
+<h2 id="d">D: inversão de dependência</h2>
+<p><strong>Sintoma:</strong> não é possível testar a regra sem banco de dados, internet ou o relógio do sistema.</p>
+<pre data-lang="python">class BancoDeDados:
+    def salvar(self, registro: dict) -&gt; None:
+        print("conectando ao servidor e gravando", registro)
+
+
+class ServicoDePedidos:
+    def __init__(self) -&gt; None:
+        self.banco = BancoDeDados()          # preso a uma implementação
+
+    def fechar(self, cliente: str, total: float) -&gt; None:
+        self.banco.salvar({"cliente": cliente, "total": total})
+
+
+ServicoDePedidos().fechar("Ana", 50)
+</pre>
+<pre data-lang="saida">conectando ao servidor e gravando {'cliente': 'Ana', 'total': 50}
+</pre>
+<p>A regra, que é o importante, depende de um detalhe técnico. A correção é <strong>receber</strong> a dependência, descrita por um contrato:</p>
+<pre data-lang="python">from typing import Protocol
+
+
+class Repositorio(Protocol):
+    def salvar(self, registro: dict) -&gt; None: ...
+
+
+class ServicoDePedidos:
+    def __init__(self, repositorio: Repositorio) -&gt; None:
+        self.repositorio = repositorio
+
+    def fechar(self, cliente: str, total: float) -&gt; None:
+        if total &lt;= 0:
+            raise ValueError("O total deve ser positivo.")
+        self.repositorio.salvar({"cliente": cliente, "total": total})
+
+
+class RepositorioEmMemoria:
+    def __init__(self) -&gt; None:
+        self.registros: list[dict] = []
+
+    def salvar(self, registro: dict) -&gt; None:
+        self.registros.append(registro)
+
+
+memoria = RepositorioEmMemoria()
+ServicoDePedidos(memoria).fechar("Ana", 50)
+print(memoria.registros)
+</pre>
+<pre data-lang="saida">[{'cliente': 'Ana', 'total': 50}]
+</pre>
+<figure class="diagrama"><svg viewBox="0 0 700 215" role="img" aria-label="Antes, o serviço aponta para o banco de dados. Depois, o serviço aponta para o contrato Repositorio, e as implementações também">
+<text class="forte" x="10" y="22">Antes</text><rect class="d-azul" x="80" y="10" width="190" height="40" rx="6"/><text class="meio" x="175" y="35">ServicoDePedidos</text><path class="d-seta" d="M270 30H427"/><text class="meio peq" x="349" y="22">depende de</text><rect class="d-caixa" x="430" y="10" width="190" height="40" rx="6"/><text class="meio" x="525" y="35">BancoDeDados</text>
+<path class="d-guia" d="M10 75H690"/>
+<text class="forte" x="10" y="112">Depois</text><rect class="d-azul" x="80" y="95" width="190" height="40" rx="6"/><text class="meio" x="175" y="120">ServicoDePedidos</text><path class="d-seta" d="M270 115H427"/><text class="meio peq" x="349" y="107">depende de</text><rect class="d-aqui" x="430" y="95" width="190" height="40" rx="6"/><text class="meio" x="525" y="120">Repositorio</text>
+<rect class="d-caixa" x="330" y="168" width="170" height="36" rx="6"/><text class="meio" x="415" y="191">BancoDeDados</text><rect class="d-caixa" x="530" y="168" width="160" height="36" rx="6"/><text class="meio" x="610" y="191">EmMemoria</text>
+<path class="d-traco" d="M430 166L490 139"/><path class="d-traco" d="M600 166L560 139"/><text class="peq" x="90" y="190">as implementações cumprem</text><text class="peq" x="90" y="206">o contrato e são trocáveis</text>
+</svg><figcaption>Enviar as dependências pelo construtor se chama injeção de dependência. É a técnica que torna o código testável.</figcaption></figure>
+<p>Você já fez isso no <a href="09-abstracao.html#exemplo-pratico">cronômetro</a>, ao receber o relógio como parâmetro.</p>
+<h2 id="juntos">Como os princípios se ajudam</h2>
+<ul>
+<li>Classes com uma responsabilidade (<strong>S</strong>) têm interfaces pequenas (<strong>I</strong>).</li>
+<li>Interfaces pequenas são fáceis de cumprir por completo (<strong>L</strong>).</li>
+<li>Depender delas (<strong>D</strong>) permite acrescentar implementações sem alterar quem as usa (<strong>O</strong>).</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Fragmentar demais.</strong> "Uma responsabilidade" não é "um método". É um motivo de mudança.</p>
+<p><strong>Interfaces para tudo.</strong> Se existe uma implementação e não há previsão de outra, nem de testes que precisem substituí-la, use a classe diretamente.</p>
+<p><strong>Citar o princípio em vez do problema.</strong> Em uma revisão de código, "isto viola o S" ajuda menos que "se o formato do e-mail mudar, teremos que mexer no cálculo".</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Use os sintomas como guia. Sem sintoma, não há o que corrigir.</li>
+<li>Comece por <strong>S</strong> e <strong>D</strong>. São os que trazem mais retorno no dia a dia.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="qual-principio">Qual princípio? <span class="nivel">Básico</span></h3>
+<p>Identifique o princípio violado: (1) uma classe <code>Usuario</code> que também envia e-mails; (2) para aceitar um novo tipo de arquivo, é preciso editar um <code>if</code> de 40 linhas; (3) <code>Pinguim(Ave)</code>, em que <code>voar()</code> gera erro; (4) um serviço que cria a própria conexão com a internet no <code>__init__</code>; (5) uma classe que implementa seis métodos e deixa quatro vazios.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><strong>S</strong>, responsabilidade única.</li>
+<li><strong>O</strong>, aberto/fechado.</li>
+<li><strong>L</strong>, Liskov: nem toda ave voa, e a hierarquia prometeu o que não podia.</li>
+<li><strong>D</strong>, inversão de dependência.</li>
+<li><strong>I</strong>, segregação de interfaces.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="torne-testavel">Torne testável <span class="nivel">Intermediário</span></h3>
+<p>A função depende do sorteio e não pode ser testada. Aplique a inversão de dependência.</p>
+<pre data-lang="python">import random
+
+class Sorteio:
+    def __init__(self, participantes):
+        self.participantes = participantes
+
+    def realizar(self):
+        return random.choice(self.participantes)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import random
+from collections.abc import Callable, Sequence
+
+
+class Sorteio:
+    def __init__(
+        self,
+        participantes: Sequence[str],
+        escolher: Callable[[Sequence[str]], str] = random.choice,
+    ) -&gt; None:
+        if not participantes:
+            raise ValueError("Não há participantes.")
+        self.participantes = participantes
+        self._escolher = escolher
+
+    def realizar(self) -&gt; str:
+        return self._escolher(self.participantes)
+
+
+teste = Sorteio(["Ana", "Rui", "Bia"], escolher=lambda nomes: nomes[-1])
+print(teste.realizar())
+</pre>
+<pre data-lang="saida">Bia
+</pre>
+<p>O valor padrão mantém o uso simples: <code>Sorteio(nomes).realizar()</code>. Quando a dependência é uma única operação, uma <strong>função</strong> basta, e não é preciso um protocolo.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="15-composicao.html">Associação, agregação e composição</a></li>
+<li><a href="11-sobrescrita.html#contrato">Sobrescrita de métodos: respeitar o contrato</a></li>
+<li><a href="19-duck-typing.html">Duck typing e protocolos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/typing.html#typing.Protocol"><code>typing.Protocol</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

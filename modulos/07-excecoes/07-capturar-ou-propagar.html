@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/07-excecoes/07-capturar-ou-propagar.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quando capturar e quando propagar | Python Learning</title>
+<meta name="description" content="A decisão mais importante do assunto: em que ponto do programa reagir a uma falha.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Quando capturar e quando propagar</h1>
+<p class="resumo">A decisão mais importante do assunto: em que ponto do programa reagir a uma falha.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Até aqui, você viu <strong>como</strong> capturar. A pergunta que resta é <strong>onde</strong>. Um programa com um <code>try</code> em cada função é tão ruim quanto um sem nenhum: as falhas são tratadas cedo demais, por quem não sabe o que fazer com elas.</p>
+<p>A regra cabe em uma frase: <strong>captura quem pode fazer algo útil a respeito</strong>. Todos os outros deixam passar.</p>
+<h2 id="perguntas">Três perguntas</h2>
+<p>Diante de uma operação que pode falhar, pergunte nesta ordem:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 260" role="img" aria-label="Fluxo de decisão. Sei resolver aqui? Se sim, capture e resolva. Se não, sei explicar melhor do que a exceção original? Se sim, traduza com raise from. Se não, deixe passar">
+<rect class="d-caixa" x="10" y="20" width="290" height="50" rx="6"/><text class="meio forte" x="155" y="42">1. Sei resolver aqui?</text><text class="meio peq" x="155" y="60">repetir, usar um padrão, pular o item</text>
+<rect class="d-caixa" x="10" y="110" width="290" height="50" rx="6"/><text class="meio forte" x="155" y="132">2. Sei explicar melhor?</text><text class="meio peq" x="155" y="150">quem chama não entenderia o original</text>
+<rect class="d-aqui" x="10" y="200" width="290" height="46" rx="6"/><text class="meio forte" x="155" y="228">3. Deixe passar</text>
+<path class="d-seta" d="M155 70V107"/><path class="d-seta" d="M155 160V197"/><text class="peq" x="166" y="93">não</text><text class="peq" x="166" y="183">não</text>
+<path class="d-seta" d="M300 45H397"/><path class="d-seta" d="M300 135H397"/><text class="meio peq" x="348" y="36">sim</text><text class="meio peq" x="348" y="126">sim</text>
+<rect class="d-verde" x="400" y="20" width="290" height="50" rx="6"/><text class="meio forte" x="545" y="42">Capture e resolva</text><text class="meio peq" x="545" y="60">o programa segue com um valor correto</text>
+<rect class="d-azul" x="400" y="110" width="290" height="50" rx="6"/><text class="meio forte" x="545" y="132">Capture e traduza</text><text class="meio mono peq" x="545" y="150">raise Novo(...) from erro</text>
+<text class="peq" x="400" y="220">É a resposta mais comum. Não escreva nada:</text><text class="peq" x="400" y="238">alguém acima terá o que dizer.</text>
+</svg><figcaption>Um <code>except</code> que não resolve nem explica melhor não deveria existir.</figcaption></figure>
+<p>"Resolver" não é mostrar uma mensagem. É deixar o programa em condições corretas de continuar. Uma função de cálculo que exibe "erro" e devolve 0 não resolveu nada: passou adiante um número falso.</p>
+<h2 id="camadas">Cada camada tem um papel</h2>
+<p>Nos projetos 3 e 4, você separou o programa em partes: as regras, os arquivos e o terminal. O papel de cada uma diante de uma falha é diferente:</p>
+<div class="tabela"><table><thead><tr><th>Camada</th><th>Papel</th><th>Exemplo</th></tr></thead>
+<tbody>
+<tr><td>Arquivos e serviços</td><td><strong>Traduz</strong> o erro técnico para a linguagem do programa</td><td><code>JSONDecodeError</code> vira <code>ArquivoIlegivel</code></td></tr>
+<tr><td>Regras</td><td><strong>Lança</strong> quando uma regra é violada. Quase nunca captura</td><td><code>raise LugarOcupado(...)</code></td></tr>
+<tr><td>Terminal ou tela</td><td><strong>Captura</strong> e conversa com a pessoa</td><td><code>except ErroDeReserva as erro: print(erro)</code></td></tr>
+</tbody></table></div>
+<p>Uma consequência prática: se <code>print</code> e <code>except</code> aparecem dentro de uma regra, ela só serve para o terminal. Quando o mesmo cálculo for usado em um site, não haverá ninguém para ler a mensagem.</p>
+<h2 id="fronteira">Uma fronteira, um tratamento</h2>
+<p>Nos <a href="../../modulos/04-funcoes/14-exercicios.html#desafiador">exercícios do módulo 4</a>, o interpretador de comandos devolvia um texto para cada problema e ainda falhava com <code>somar dois 3</code>. Cada comando precisaria validar os próprios argumentos e inventar uma forma de avisar. Com uma exceção própria, todos lançam, e <strong>um único</strong> lugar responde:</p>
+<pre data-lang="python" data-arquivo="comandos.py">class ErroDeComando(Exception):
+    """Algo que quem digitou o comando pode corrigir."""
+
+
+def numero(texto: str) -&gt; float:
+    try:
+        return float(texto)
+    except ValueError:
+        raise ErroDeComando(f"{texto!r} não é um número") from None
+
+
+def somar(a: str, b: str) -&gt; str:
+    return f"{numero(a) + numero(b):g}"
+
+
+def inverter(texto: str) -&gt; str:
+    return texto[::-1]
+
+
+def repetir(texto: str, vezes: str) -&gt; str:
+    if not vezes.isdecimal() or len(vezes) &gt; 2:
+        raise ErroDeComando(f"a quantidade deve ser um inteiro de 0 a 99, e não {vezes!r}")
+    return texto * int(vezes)
+
+
+COMANDOS = {"somar": (somar, 2), "inverter": (inverter, 1), "repetir": (repetir, 2)}
+
+
+def executar(linha: str) -&gt; str:
+    """Interpreta 'comando arg1 arg2'. Gera ErroDeComando se algo estiver errado."""
+    if not linha.strip():
+        raise ErroDeComando("digite um comando")
+    nome, *argumentos = linha.split()
+    if nome not in COMANDOS:
+        raise ErroDeComando(f"comando desconhecido: {nome}. Use {', '.join(COMANDOS)}")
+    funcao, quantidade = COMANDOS[nome]
+    if len(argumentos) != quantidade:
+        raise ErroDeComando(f"{nome} precisa de {quantidade} argumento(s), e não de {len(argumentos)}")
+    return funcao(*argumentos)
+
+
+for linha in ("somar 2 3", "somar dois 3", "repetir ha 3", "repetir ha muitas", "inverter", "voar", ""):
+    try:
+        print(executar(linha))
+    except ErroDeComando as erro:
+        print("Erro:", erro)
+</pre>
+<pre data-lang="saida">5
+Erro: 'dois' não é um número
+hahaha
+Erro: a quantidade deve ser um inteiro de 0 a 99, e não 'muitas'
+Erro: inverter precisa de 1 argumento(s), e não de 0
+Erro: comando desconhecido: voar. Use somar, inverter, repetir
+Erro: digite um comando
+</pre>
+<p>O laço é uma <strong>fronteira</strong>: o ponto em que o programa encontra a pessoa. Um comando novo só precisa lançar <code>ErroDeComando</code>, e a resposta já está pronta. E, como o <code>except</code> não captura <code>ValueError</code>, um defeito em <code>somar</code> continuaria visível.</p>
+<h2 id="fronteiras">As fronteiras mais comuns</h2>
+<div class="tabela"><table><thead><tr><th>Fronteira</th><th>O que captura</th><th>O que faz</th></tr></thead>
+<tbody>
+<tr><td>A volta de um menu ou de um laço de comandos</td><td>Os erros do programa</td><td>Mostra a mensagem e espera a próxima opção</td></tr>
+<tr><td>Cada item de um lote</td><td>Os erros daquele item</td><td>Anota e passa ao seguinte</td></tr>
+<tr><td>A entrada de uma camada</td><td>O erro técnico</td><td>Traduz</td></tr>
+<tr><td><code>main</code></td><td>O que sobrou</td><td>Explica, registra e encerra com um código de falha</td></tr>
+</tbody></table></div>
+<p>Entre uma fronteira e outra, o código fica livre de <code>try</code>.</p>
+<h2 id="codigo-de-saida">Avisar quem chamou o programa</h2>
+<p>Muitos programas não conversam com ninguém. São executados por um agendador ou por outro programa, que precisa saber se deu certo. Há dois canais para isso.</p>
+<p><strong>O código de saída</strong> é um número que o processo entrega ao terminar. Zero significa sucesso, e qualquer outro valor, falha. Uma exceção não capturada encerra com 1, e <code>sys.exit(n)</code> encerra com o código que você escolher.</p>
+<p><strong>A saída de erros</strong> (<code>sys.stderr</code>) é um canal separado da saída normal. Se alguém gravar o resultado do programa em um arquivo, as mensagens de erro continuam aparecendo na tela, sem se misturar aos dados:</p>
+<pre data-lang="python" data-arquivo="conversor.py" data-erro="Use números">import sys
+
+
+def main(medidas: list[str]) -&gt; int:
+    """Converte polegadas em centímetros. Devolve o código de saída."""
+    try:
+        valores = [float(medida) * 2.54 for medida in medidas]
+    except ValueError:
+        print("Use números, como 15.6.", file=sys.stderr)
+        return 1
+    for valor in valores:
+        print(f"{valor:.1f} cm")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(["15.6", "grande"]))
+</pre>
+<pre data-lang="saida">Use números, como 15.6.
+</pre>
+<p>Para ver o código do último programa, no PowerShell:</p>
+<pre data-lang="terminal">python conversor.py
+echo $LASTEXITCODE
+</pre>
+<p>No macOS e no Linux, a segunda linha é <code>echo $?</code>.</p>
+<p><code>sys.exit</code> também aceita um texto: <code>sys.exit("Arquivo ausente.")</code> mostra a mensagem na saída de erros e encerra com código 1.</p>
+<h2 id="none-ou-excecao">None ou exceção?</h2>
+<p>Uma busca que não encontra nada deve devolver <code>None</code> ou lançar? Depende do que a função <strong>promete</strong>:</p>
+<div class="tabela"><table><thead><tr><th>Pergunta</th><th>Se sim</th><th>Exemplos no Python</th></tr></thead>
+<tbody>
+<tr><td>Não encontrar é um resultado normal e esperado?</td><td>Devolva <code>None</code> ou uma coleção vazia</td><td><code>dict.get</code>, <code>re.search</code>, <code>str.find</code> (que devolve -1)</td></tr>
+<tr><td>Quem chama pressupõe que existe?</td><td>Lance</td><td><code>dict[chave]</code>, <code>list.index</code>, <code>open</code></td></tr>
+</tbody></table></div>
+<p>O próprio Python oferece as duas versões para dicionários. Você pode fazer o mesmo, com nomes que deixem clara a promessa:</p>
+<pre data-lang="python">CONTATOS = {"Lia": "lia@exemplo.com"}
+
+
+def procurar_email(nome: str) -&gt; str | None:
+    """Devolve o e-mail, ou None se o contato não existir."""
+    return CONTATOS.get(nome)
+
+
+def email_de(nome: str) -&gt; str:
+    """Devolve o e-mail. Gera LookupError se o contato não existir."""
+    email = procurar_email(nome)
+    if email is None:
+        raise LookupError(f"não há contato chamado {nome!r}")
+    return email
+
+
+print(procurar_email("Rui"), email_de("Lia"))
+</pre>
+<pre data-lang="saida">None lia@exemplo.com
+</pre>
+<p>O que não pode acontecer é a função devolver um valor que <strong>parece</strong> correto, como <code>""</code>, <code>0</code> ou <code>-1</code>, sem que a documentação avise.</p>
+<h2 id="exemplo-pratico">Exemplo prático: processar uma pasta</h2>
+<p>Um programa sem menu: calcula a temperatura média registrada por cada sensor de uma casa, um arquivo por sensor. Dois arquivos têm problemas:</p>
+<pre data-lang="texto" data-arquivo="sensores/cozinha.txt">24.5
+26.1
+25.4
+</pre>
+<pre data-lang="texto" data-arquivo="sensores/porao.txt">17.2
+--
+16.8
+</pre>
+<pre data-lang="texto" data-arquivo="sensores/quarto.txt">21.0
+999
+</pre>
+<pre data-lang="texto" data-arquivo="sensores/sala.txt">22.8
+23.0
+</pre>
+<pre data-lang="python" data-arquivo="relatorio.py" data-erro="IGNORADO">"""Mostra a temperatura média de cada sensor da pasta 'sensores'."""
+import sys
+from pathlib import Path
+
+
+class LeituraInvalida(Exception):
+    """O arquivo de um sensor não pode ser usado."""
+
+
+def media_do_sensor(caminho: Path) -&gt; float:
+    """Calcula a média. Gera LeituraInvalida se o conteúdo não servir."""
+    try:
+        valores = [float(linha) for linha in caminho.read_text(encoding="utf-8").split()]
+    except ValueError as erro:
+        raise LeituraInvalida("há uma linha que não é número") from erro
+    if not valores:
+        raise LeituraInvalida("o arquivo está vazio")
+    if not all(-50 &lt;= valor &lt;= 60 for valor in valores):
+        raise LeituraInvalida("há uma temperatura impossível")
+    return sum(valores) / len(valores)
+
+
+def processar(pasta: Path) -&gt; tuple[dict[str, float], dict[str, str]]:
+    """Devolve as médias e, separadamente, o motivo de cada falha."""
+    medias, falhas = {}, {}
+    for caminho in sorted(pasta.glob("*.txt")):
+        try:
+            medias[caminho.stem] = media_do_sensor(caminho)
+        except (LeituraInvalida, OSError) as erro:
+            falhas[caminho.name] = str(erro)
+    return medias, falhas
+
+
+def main() -&gt; int:
+    medias, falhas = processar(Path("sensores"))
+    for sensor, media in medias.items():
+        print(f"{sensor:&lt;10}{media:&gt;6.1f} °C")
+    for nome, motivo in falhas.items():
+        print(f"IGNORADO {nome}: {motivo}", file=sys.stderr)
+    return 1 if falhas else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+</pre>
+<pre data-lang="saida">cozinha     25.3 °C
+sala        22.9 °C
+IGNORADO porao.txt: há uma linha que não é número
+IGNORADO quarto.txt: há uma temperatura impossível
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><strong>Três papéis.</strong> <code>media_do_sensor</code> traduz e lança. <code>processar</code> é a fronteira de cada item. <code>main</code> conversa com o mundo.</li>
+<li>Um sensor com problema não impede o relatório dos outros, e nada é omitido em silêncio: cada falha aparece, e o código de saída é 1.</li>
+<li>O <code>except</code> de <code>processar</code> lista exatamente o que se espera de um arquivo ruim. Um <code>NameError</code> em <code>media_do_sensor</code> interromperia tudo, como deve ser.</li>
+<li><code>processar</code> <strong>devolve</strong> as falhas em vez de exibi-las. Assim, pode ser testada sem examinar o que apareceu na tela.</li>
+<li>A comparação <code>-50 &lt;= valor &lt;= 60</code> recusa também <code>nan</code>, que <code>float</code> aceita e que arruinaria a média.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Capturar para exibir e devolver <code>None</code>.</strong> A mensagem aparece, e o programa quebra três funções depois, com <code>TypeError: 'NoneType'...</code>, longe da causa.</p>
+<p><strong>Capturar na camada que não conhece a situação.</strong> Uma função que lê um arquivo não sabe se ele é essencial. Quem a chamou sabe.</p>
+<p><strong>Capturar duas vezes.</strong> Se a função interna mostra a mensagem e relança, e a externa mostra de novo, a pessoa vê o mesmo erro repetido. Registre ou relance: escolha um.</p>
+<p><strong>Encerrar o programa dentro de uma regra.</strong> <code>sys.exit()</code> em uma função de cálculo derruba o site inteiro que a usar. O encerramento pertence a <code>main</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Escreva primeiro o código sem <code>try</code>. Depois, procure as fronteiras e acrescente ali.</li>
+<li>Em lotes, separe resultados e falhas, e informe os dois.</li>
+<li><code>main</code> devolve um número, e uma só linha chama <code>sys.exit(main())</code>.</li>
+<li>Ao escrever um <code>except</code>, complete a frase: "aqui eu sei que...". Se não conseguir, retire-o.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="onde-vai-o-try">Onde vai o try? <span class="nivel">Básico</span></h3>
+<p>Em cada situação, diga em que função o <code>except</code> deve ficar.</p>
+<ol>
+<li><code>main</code> chama <code>importar</code>, que chama <code>ler_planilha</code>. Sem a planilha, o programa não tem o que fazer.</li>
+<li><code>tela_de_login</code> chama <code>verificar_senha</code>, que lança <code>SenhaIncorreta</code>. A tela deve permitir outra tentativa.</li>
+<li><code>gerar_albuns</code> chama <code>reduzir_foto</code> para mil fotos. Uma foto danificada não deve impedir as outras.</li>
+<li><code>tocar</code> chama <code>baixar_capa</code>. Sem a capa do disco, a música toca do mesmo jeito, com uma imagem padrão.</li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Em <code>main</code>, que explica e encerra. As outras duas deixam passar.</li>
+<li>Em <code>tela_de_login</code>, dentro do laço de tentativas.</li>
+<li>Em <code>gerar_albuns</code>, dentro do laço, em volta da chamada de <code>reduzir_foto</code>.</li>
+<li>Em <code>tocar</code>. É ela que sabe que a capa é dispensável. Se <code>baixar_capa</code> capturasse, serviria mal a uma tela que exista só para mostrar capas.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="separar-o-que-serve">Separar o que serve <span class="nivel">Básico</span></h3>
+<p>Escreva <code>converter_todos(textos)</code>, que devolve duas listas: os números convertidos com <code>float</code> e os textos que não puderam ser convertidos. Teste com <code>["3.5", "abc", "10", ""]</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def converter_todos(textos: list[str]) -&gt; tuple[list[float], list[str]]:
+    """Separa os números válidos dos textos recusados."""
+    numeros, recusados = [], []
+    for texto in textos:
+        try:
+            numeros.append(float(texto))
+        except ValueError:
+            recusados.append(texto)
+    return numeros, recusados
+
+
+numeros, recusados = converter_todos(["3.5", "abc", "10", ""])
+print(numeros)
+print(recusados)
+</pre>
+<pre data-lang="saida">[3.5, 10.0]
+['abc', '']
+</pre>
+<p>Quem chama decide se os recusados são um aviso ou um motivo para parar. A função não tem como saber.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="faltou-algum-arquivo">Faltou algum arquivo? <span class="nivel">Básico</span></h3>
+<p>Escreva um programa com <code>main()</code>, que confere se existem <code>mapa.png</code>, <code>sons.zip</code> e <code>fases.json</code>. Mostre os ausentes na saída de erros e termine com código 1 se faltar algum, ou 0 se estiver tudo certo.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="conferir.py" data-erro="Faltam">import sys
+from pathlib import Path
+
+NECESSARIOS = ("mapa.png", "sons.zip", "fases.json")
+
+
+def main() -&gt; int:
+    ausentes = [nome for nome in NECESSARIOS if not Path(nome).exists()]
+    if ausentes:
+        print("Faltam:", ", ".join(ausentes), file=sys.stderr)
+        return 1
+    print("Tudo certo.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+</pre>
+<pre data-lang="saida">Faltam: mapa.png, sons.zip, fases.json
+</pre>
+<p>Aqui <code>exists()</code> é adequado, porque o objetivo é informar, e não abrir os arquivos em seguida.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="duas-promessas">Duas promessas <span class="nivel">Básico</span></h3>
+<p>Com <code>capitais = {"CE": "Fortaleza", "PA": "Belém"}</code>, escreva <code>procurar_capital(uf)</code>, que devolve <code>None</code> se não conhecer a sigla, e <code>capital_de(uf)</code>, que lança <code>ValueError</code> com a sigla recebida. Use a primeira dentro da segunda.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">capitais = {"CE": "Fortaleza", "PA": "Belém"}
+
+
+def procurar_capital(uf: str) -&gt; str | None:
+    return capitais.get(uf)
+
+
+def capital_de(uf: str) -&gt; str:
+    capital = procurar_capital(uf)
+    if capital is None:
+        raise ValueError(f"sigla desconhecida: {uf!r}")
+    return capital
+
+
+print(procurar_capital("XX"), capital_de("PA"))
+try:
+    capital_de("XX")
+except ValueError as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">None Belém
+sigla desconhecida: 'XX'
+</pre>
+<p>Use a primeira quando for conferir o resultado, e a segunda quando a sigla <strong>deveria</strong> existir.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="traduzir-na-borda">Traduzir na borda <span class="nivel">Intermediário</span></h3>
+<p>A classe abaixo guarda uma lista de compras em JSON. Hoje, quem a usa precisa conhecer <code>JSONDecodeError</code>, <code>OSError</code> e o formato interno. Crie <code>ListaIndisponivel</code> e faça <code>carregar</code> traduzir as falhas de leitura, mantendo a causa. Arquivo ausente continua significando lista vazia.</p>
+<pre data-lang="texto">class ListaDeCompras:
+    def __init__(self, caminho):
+        self._caminho = caminho
+
+    def carregar(self):
+        return json.loads(self._caminho.read_text(encoding="utf-8"))
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import json
+from pathlib import Path
+
+
+class ListaIndisponivel(Exception):
+    """A lista existe, mas não pôde ser lida."""
+
+
+class ListaDeCompras:
+    def __init__(self, caminho: Path) -&gt; None:
+        self._caminho = caminho
+
+    def carregar(self) -&gt; list[str]:
+        """Lê os itens. Gera ListaIndisponivel se o arquivo não puder ser usado."""
+        try:
+            itens = json.loads(self._caminho.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return []
+        except (OSError, ValueError) as erro:
+            raise ListaIndisponivel(f"não foi possível ler {self._caminho.name}") from erro
+        if not isinstance(itens, list):
+            raise ListaIndisponivel(f"{self._caminho.name} não contém uma lista")
+        return itens
+
+
+caminho = Path("compras.json")
+lista = ListaDeCompras(caminho)
+print(lista.carregar())
+for conteudo in ('["arroz", "uva"]', '["arroz", ', '{"arroz": 1}'):
+    caminho.write_text(conteudo, encoding="utf-8")
+    try:
+        print(lista.carregar())
+    except ListaIndisponivel as erro:
+        print(erro, "| causa:", type(erro.__cause__).__name__)
+</pre>
+<pre data-lang="saida">[]
+['arroz', 'uva']
+não foi possível ler compras.json | causa: JSONDecodeError
+compras.json não contém uma lista | causa: NoneType
+</pre>
+<p>Se amanhã a lista for guardada em um banco de dados, só esta classe muda. O terminal continuará capturando <code>ListaIndisponivel</code>.</p>
+<p>O <code>try</code> contém duas operações, a leitura e a interpretação, e isso não contraria a regra do <a href="03-try-e-except.html#tamanho">try pequeno</a>: a reação é a mesma e continua correta para as duas.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="try-demais">Try demais <span class="nivel">Intermediário</span></h3>
+<p>Este programa avisa duas vezes do mesmo problema e ainda termina com um erro diferente. Explique o motivo e reescreva com um só <code>except</code>.</p>
+<pre data-lang="python" data-erro="TypeError">def ler(texto):
+    try:
+        return int(texto)
+    except ValueError:
+        print("Erro ao ler.")
+
+
+def dobrar(texto):
+    try:
+        return ler(texto) * 2
+    except ValueError:
+        print("Erro ao dobrar.")
+
+
+try:
+    print(dobrar("dez"))
+except ValueError:
+    print("Erro no programa.")
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p><code>ler</code> captura, mostra uma mensagem e devolve <code>None</code>. Em <code>dobrar</code>, <code>None * 2</code> gera <code>TypeError</code>, que ninguém espera. Os dois <code>except</code> de fora estão prontos para um <code>ValueError</code> que nunca chegará até eles.</p>
+<pre data-lang="python">def ler(texto: str) -&gt; int:
+    return int(texto)
+
+
+def dobrar(texto: str) -&gt; int:
+    return ler(texto) * 2
+
+
+for texto in ("10", "dez"):
+    try:
+        print(dobrar(texto))
+    except ValueError:
+        print(f"{texto!r} não é um número inteiro.")
+</pre>
+<pre data-lang="saida">20
+'dez' não é um número inteiro.
+</pre>
+<p>O programa ficou menor e mais correto. Retirar um <code>except</code> costuma ser uma melhoria.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="tudo-ou-nada-com-arquivos">Tudo ou nada com arquivos <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>renomear_todos(trocas)</code>, que recebe pares <code>(antigo, novo)</code> de <code>Path</code> e renomeia cada arquivo. Se algum falhar, ou se o destino já existir, os que já foram renomeados <strong>voltam</strong> ao nome original, e a exceção segue para quem chamou. Mostre que, depois de uma falha no terceiro arquivo, a pasta está como no início.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p>Guarde em uma lista os pares que deram certo. No <code>except OSError</code>, percorra essa lista <strong>de trás para a frente</strong>, desfazendo, e termine com <code>raise</code>.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from pathlib import Path
+
+
+def renomear_todos(trocas: list[tuple[Path, Path]]) -&gt; None:
+    """Renomeia todos os arquivos ou nenhum. Gera OSError se não for possível."""
+    feitas = []
+    try:
+        for antigo, novo in trocas:
+            if novo.exists():
+                raise FileExistsError(f"{novo.name} já existe")
+            antigo.rename(novo)
+            feitas.append((antigo, novo))
+    except OSError:
+        for antigo, novo in reversed(feitas):
+            novo.rename(antigo)
+        raise
+
+
+pasta = Path("fotos")
+pasta.mkdir()
+for nome in ("a.jpg", "b.jpg", "c.jpg", "praia-3.jpg"):
+    (pasta / nome).touch()
+
+trocas = [(pasta / f"{letra}.jpg", pasta / f"praia-{n}.jpg") for n, letra in enumerate("abc", start=1)]
+try:
+    renomear_todos(trocas)
+except OSError as erro:
+    print("Nada foi alterado:", erro)
+print(sorted(caminho.name for caminho in pasta.iterdir()))
+
+(pasta / "praia-3.jpg").unlink()
+renomear_todos(trocas)
+print(sorted(caminho.name for caminho in pasta.iterdir()))
+</pre>
+<pre data-lang="saida">Nada foi alterado: praia-3.jpg já existe
+['a.jpg', 'b.jpg', 'c.jpg', 'praia-3.jpg']
+['praia-1.jpg', 'praia-2.jpg', 'praia-3.jpg']
+</pre>
+<ul>
+<li>O <code>except</code> com <code>raise</code> tem um trabalho útil: restaurar o estado. Não explica nem esconde.</li>
+<li>A ordem inversa importa quando um arquivo ocupa o nome que outro deixou livre.</li>
+<li>Desfazer também pode falhar, e nesse caso a pasta ficaria pela metade. Os bancos de dados resolvem isso com <strong>transações</strong>, assunto do módulo 10.</li>
+</ul>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/06-strings-datas-arquivos/15-erros-com-arquivos.html#onde-tratar">Erros em operações com arquivos</a></li>
+<li><a href="../../modulos/04-funcoes/13-organizacao.html#camadas">Organização do código em funções</a></li>
+<li>Próximo passo: <a href="08-boas-praticas.html">boas práticas e o que nunca capturar</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/sys.html#sys.exit"><code>sys.exit</code></a> e <a href="https://docs.python.org/pt-br/3/library/sys.html#sys.stderr"><code>sys.stderr</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

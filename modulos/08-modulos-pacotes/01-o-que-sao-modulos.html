@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/08-modulos-pacotes/01-o-que-sao-modulos.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que são módulos | Python Learning</title>
+<meta name="description" content="Um arquivo .py que outros programas podem usar, o que acontece no instante do import e por que dividir o código.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>O que são módulos</h1>
+<p class="resumo">Um arquivo .py que outros programas podem usar, o que acontece no instante do import e por que dividir o código.</p>
+<h2 id="antes-de-comecar">Antes de começar</h2>
+<p>Três problemas do módulo 7, para resolver sem consultar. Se dois deles travarem, revise os capítulos indicados antes de seguir.</p>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-nota-de-um-filme">Aquecimento: nota de um filme <span class="nivel">Básico</span></h3>
+<p>Escreva <code>ler_nota(texto)</code>, que converte o texto em um inteiro de 0 a 5. Se não for um número, lance <code>ValueError</code> com a mensagem <code>nota inválida: 'ótimo'</code>, mantendo a exceção original como causa. Fora da faixa, lance <code>ValueError</code> com a mensagem <code>a nota vai de 0 a 5, e não 9</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def ler_nota(texto: str) -&gt; int:
+    try:
+        nota = int(texto)
+    except ValueError as erro:
+        raise ValueError(f"nota inválida: {texto!r}") from erro
+    if not 0 &lt;= nota &lt;= 5:
+        raise ValueError(f"a nota vai de 0 a 5, e não {nota}")
+    return nota
+
+
+for texto in ("4", "ótimo", "9"):
+    try:
+        print(ler_nota(texto))
+    except ValueError as erro:
+        print(erro, "| causa:", type(erro.__cause__).__name__)
+</pre>
+<pre data-lang="saida">4
+nota inválida: 'ótimo' | causa: ValueError
+a nota vai de 0 a 5, e não 9 | causa: NoneType
+</pre>
+<p>Para revisar: <a href="../../modulos/07-excecoes/05-raise-e-encadeamento.html#from">raise e encadeamento</a>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-carona-cheia">Aquecimento: carona cheia <span class="nivel">Básico</span></h3>
+<p>Crie a exceção <code>CaronaCheia</code>, com o atributo <code>lugares</code>, e a função <code>embarcar(passageiros, nome, lugares)</code>, que acrescenta o nome à lista ou lança a exceção. Ao capturar, mostre <code>Não cabe: o carro leva 2</code>, usando o atributo.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class CaronaCheia(Exception):
+    """Não há lugar para mais uma pessoa."""
+
+    def __init__(self, lugares: int) -&gt; None:
+        super().__init__(f"todos os {lugares} lugares estão ocupados")
+        self.lugares = lugares
+
+
+def embarcar(passageiros: list[str], nome: str, lugares: int) -&gt; None:
+    if len(passageiros) &gt;= lugares:
+        raise CaronaCheia(lugares)
+    passageiros.append(nome)
+
+
+carro: list[str] = []
+try:
+    for nome in ("Lia", "Rui", "Ana"):
+        embarcar(carro, nome, 2)
+except CaronaCheia as erro:
+    print("Não cabe: o carro leva", erro.lugares)
+print(carro)
+</pre>
+<pre data-lang="saida">Não cabe: o carro leva 2
+['Lia', 'Rui']
+</pre>
+<p>Para revisar: <a href="../../modulos/07-excecoes/06-excecoes-personalizadas.html#dados">exceções personalizadas</a>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-um-lote-com-falhas">Aquecimento: um lote com falhas <span class="nivel">Básico</span></h3>
+<p>Escreva <code>duracoes(textos)</code>, que converte textos como <code>"3:25"</code> em segundos e devolve duas coisas: a lista dos valores convertidos e a lista dos textos recusados. Teste com <code>["3:25", "x", "0:40", "2:"]</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def duracoes(textos: list[str]) -&gt; tuple[list[int], list[str]]:
+    segundos, recusados = [], []
+    for texto in textos:
+        try:
+            minutos, resto = texto.split(":")
+            segundos.append(int(minutos) * 60 + int(resto))
+        except ValueError:
+            recusados.append(texto)
+    return segundos, recusados
+
+
+print(duracoes(["3:25", "x", "0:40", "2:"]))
+</pre>
+<pre data-lang="saida">([205, 40], ['x', '2:'])
+</pre>
+<p>Para revisar: <a href="../../modulos/07-excecoes/07-capturar-ou-propagar.html#fronteiras">quando capturar e quando propagar</a>.</p>
+</details>
+</section>
+<h2 id="o-que-e">O que é</h2>
+<p>Um <strong>módulo</strong> é um arquivo <code>.py</code> cujo conteúdo outros arquivos podem usar. Não existe uma marca especial: <strong>todo</strong> arquivo Python que você escreveu até hoje já é um módulo.</p>
+<p>Você usa módulos desde o começo, com <code>import random</code> e <code>import json</code>. E, no <a href="../../modulos/04-funcoes/13-organizacao.html#reutilizar">módulo 4</a>, criou o primeiro seu. Agora é hora de entender o que acontece por trás do <code>import</code> e de dividir um programa de verdade.</p>
+<aside class="caixa nota"><p class="caixa-titulo">Duas palavras iguais</p>
+<p>Este curso também é dividido em "módulos". Daqui em diante, sempre que o texto falar de código, módulo é um arquivo <code>.py</code>.</p>
+</aside>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>O Gerenciamento financeiro terminou com quase quinhentas linhas em um arquivo só. Ele funciona, mas já incomoda:</p>
+<div class="tabela"><table><thead><tr><th>Problema de um arquivo único</th><th>O que os módulos oferecem</th></tr></thead>
+<tbody>
+<tr><td>Encontrar uma função exige rolar a tela ou usar a busca</td><td>Cada assunto fica em um arquivo com nome próprio</td></tr>
+<tr><td>Duas funções não podem ter o mesmo nome</td><td>Cada módulo tem os próprios nomes</td></tr>
+<tr><td>Para reutilizar uma função, é preciso copiá-la</td><td>Basta importá-la</td></tr>
+<tr><td>Duas pessoas editam o mesmo arquivo e se atrapalham</td><td>Cada uma trabalha em um arquivo</td></tr>
+<tr><td>Um teste precisa carregar o programa inteiro</td><td>O teste importa só o que vai conferir</td></tr>
+</tbody></table></div>
+<h2 id="origens">De onde vêm os módulos</h2>
+<div class="tabela"><table><thead><tr><th>Origem</th><th>Exemplos</th><th>Como obter</th></tr></thead>
+<tbody>
+<tr><td><strong>Biblioteca padrão</strong></td><td><code>math</code>, <code>json</code>, <code>pathlib</code></td><td>Já vem com o Python</td></tr>
+<tr><td><strong>Terceiros</strong></td><td><code>emoji</code>, <code>requests</code></td><td>Instalação com o <code>pip</code>, no <a href="09-pip-pypi.html">capítulo 9</a></td></tr>
+<tr><td><strong>Seus</strong></td><td><code>formatos.py</code></td><td>Você escreve</td></tr>
+</tbody></table></div>
+<p>O <code>import</code> é igual para os três. Um módulo importado é um <strong>objeto</strong>, como tudo em Python, e mostra de onde veio:</p>
+<pre data-lang="python">import json
+import math
+
+print(type(json))
+print(json.__name__, json.__file__.endswith("__init__.py"))
+print(math.sqrt(81), math.__name__)
+</pre>
+<pre data-lang="saida">&lt;class 'module'&gt;
+json True
+9.0 math
+</pre>
+<p>O atributo <code>__file__</code> guarda o caminho do arquivo. Alguns módulos, como <code>math</code>, são escritos em C e podem não ter um arquivo <code>.py</code> para mostrar.</p>
+<h2 id="nomes">Cada módulo tem os próprios nomes</h2>
+<p>Um módulo funciona como uma caixa com etiqueta. Para pegar algo dentro dela, escreve-se o nome da caixa, um ponto e o nome do conteúdo:</p>
+<pre data-lang="python" data-arquivo="cozinha.py" data-modulo="1">"""Medidas de cozinha."""
+XICARA = 240
+
+
+def converter(xicaras: float) -&gt; float:
+    """Converte xícaras em mililitros."""
+    return xicaras * XICARA
+</pre>
+<pre data-lang="python" data-arquivo="estrada.py" data-modulo="1">"""Medidas de estrada."""
+MILHA = 1.609
+
+
+def converter(milhas: float) -&gt; float:
+    """Converte milhas em quilômetros."""
+    return milhas * MILHA
+</pre>
+<pre data-lang="python" data-arquivo="viagem.py">import cozinha
+import estrada
+
+print(cozinha.converter(2), "ml")
+print(estrada.converter(100), "km")
+</pre>
+<pre data-lang="saida">480 ml
+160.9 km
+</pre>
+<p>As duas funções se chamam <code>converter</code> e convivem sem conflito. A técnica tem um nome: cada módulo é um <strong>espaço de nomes</strong> (<em>namespace</em>). Repare que <code>converter</code>, dentro de <code>cozinha.py</code>, enxerga <code>XICARA</code> sem prefixo, porque os dois estão na mesma caixa.</p>
+<aside class="caixa pratica"><p class="caixa-titulo">Como ler os blocos deste módulo</p>
+<p>Quando um bloco de código tem um nome de arquivo no topo, grave-o com esse nome. Todos os arquivos de um exemplo ficam na <strong>mesma pasta</strong>, e você executa o último. Crie uma pasta nova para cada capítulo.</p>
+</aside>
+<h2 id="o-que-o-import-faz">O que o import faz</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 210" role="img" aria-label="Etapas do import cozinha. Primeiro, o Python verifica se o módulo já foi carregado. Se sim, usa o mesmo objeto. Se não, procura o arquivo, executa do começo ao fim e guarda o resultado. Nos dois casos, cria o nome no arquivo que importou">
+<text class="mono forte" x="10" y="22">import cozinha</text>
+<rect class="d-aqui" x="10" y="40" width="150" height="56" rx="6"/><text class="meio forte" x="85" y="64">Já carregado?</text><text class="meio mono peq" x="85" y="83">sys.modules</text>
+<path class="d-seta" d="M160 68H197"/><text class="meio peq" x="178" y="60">não</text>
+<rect class="d-azul" x="200" y="40" width="140" height="56" rx="6"/><text class="meio forte" x="270" y="64">1. Procura</text><text class="meio peq" x="270" y="83">o arquivo</text>
+<path class="d-seta" d="M340 68H367"/>
+<rect class="d-azul" x="370" y="40" width="150" height="56" rx="6"/><text class="meio forte" x="445" y="64">2. Executa</text><text class="meio peq" x="445" y="83">do começo ao fim</text>
+<path class="d-seta" d="M520 68H547"/>
+<rect class="d-azul" x="550" y="40" width="140" height="56" rx="6"/><text class="meio forte" x="620" y="64">3. Guarda</text><text class="meio peq" x="620" y="83">o objeto pronto</text>
+<path class="d-linha" d="M85 96V165"/><path class="d-seta" d="M85 165H247"/><text class="peq" x="96" y="125">sim</text>
+<path class="d-linha" d="M620 96V165"/><path class="d-seta" d="M620 165H453"/>
+<rect class="d-verde" x="250" y="140" width="200" height="50" rx="6"/><text class="meio forte" x="350" y="161">Cria o nome</text><text class="meio peq" x="350" y="180">no arquivo que importou</text>
+</svg><figcaption>O conteúdo de um módulo só é executado na primeira vez. Depois, todos recebem o mesmo objeto.</figcaption></figure>
+<p>Dois detalhes desse desenho explicam quase todas as surpresas com módulos. Veja-os acontecer:</p>
+<pre data-lang="python" data-arquivo="farol.py" data-modulo="1">print("farol.py está sendo executado")
+luz = "apagada"
+</pre>
+<pre data-lang="python" data-arquivo="porto.py">print("antes do import")
+import farol
+import farol
+
+print("a luz está", farol.luz)
+farol.luz = "acesa"
+
+import farol
+
+print("a luz está", farol.luz)
+</pre>
+<pre data-lang="saida">antes do import
+farol.py está sendo executado
+a luz está apagada
+a luz está acesa
+</pre>
+<ol>
+<li><strong>Importar é executar.</strong> O <code>print</code> dentro de <code>farol.py</code> apareceu. Um <code>def</code> ou um <code>class</code> também é executado: é isso que cria a função ou a classe. O corpo da função, não, até que alguém a chame.</li>
+<li><strong>Só uma vez por programa.</strong> Os outros dois <code>import</code> encontraram o módulo pronto. Por isso <code>luz</code> continuou <code>"acesa"</code>.</li>
+</ol>
+<p>A segunda regra traz uma consequência agradável: dez arquivos podem importar <code>json</code> sem custo nem repetição.</p>
+<h3 id="pycache">A pasta __pycache__</h3>
+<p>Depois do primeiro <code>import</code> de um módulo seu, aparece uma pasta <code>__pycache__</code>. Nela o Python guarda uma versão já traduzida do módulo, com extensão <code>.pyc</code>, para começar mais rápido na próxima vez. Se o arquivo <code>.py</code> mudar, a versão é refeita. Você pode apagar a pasta sem medo e deve deixá-la fora do Git.</p>
+<h2 id="explorar">Explorar um módulo</h2>
+<p><code>dir</code> lista os nomes de um módulo, e <code>help</code> mostra a documentação. Os dois funcionam com qualquer módulo, inclusive os seus:</p>
+<pre data-lang="python" data-arquivo="explorar.py">import cozinha
+
+print([nome for nome in dir(cozinha) if not nome.startswith("_")])
+print(cozinha.__doc__)
+print(cozinha.converter.__doc__)
+</pre>
+<pre data-lang="saida">['XICARA', 'converter']
+Medidas de cozinha.
+Converte xícaras em mililitros.
+</pre>
+<p>No terminal, <code>python -m pydoc cozinha</code> mostra a mesma documentação, já organizada. É uma boa razão para escrever docstrings.</p>
+<h2 id="exemplo-pratico">Exemplo prático: um módulo, dois programas</h2>
+<p>Uma professora de música tem dois programas: um mostra a agenda da semana, e o outro calcula quanto tempo cada aluno estudou. Os dois precisam converter horários. Em vez de copiar as funções, ela criou um módulo:</p>
+<pre data-lang="python" data-arquivo="horas.py" data-modulo="1">"""Conversão entre textos como '1h30' e minutos."""
+
+
+def para_minutos(texto: str) -&gt; int:
+    """Converte '1h30' em 90. Gera ValueError se o formato estiver errado."""
+    horas, minutos = texto.split("h")
+    return int(horas) * 60 + int(minutos or 0)
+
+
+def para_texto(minutos: int) -&gt; str:
+    """Converte 90 em '1h30'."""
+    return f"{minutos // 60}h{minutos % 60:02}"
+</pre>
+<pre data-lang="python" data-arquivo="agenda.py">import horas
+
+inicio = horas.para_minutos("14h")
+for aluno, duracao in {"Lia": "0h45", "Rui": "1h"}.items():
+    fim = inicio + horas.para_minutos(duracao)
+    print(f"{aluno}: das {horas.para_texto(inicio)} às {horas.para_texto(fim)}")
+    inicio = fim
+</pre>
+<pre data-lang="saida">Lia: das 14h00 às 14h45
+Rui: das 14h45 às 15h45
+</pre>
+<pre data-lang="python" data-arquivo="estudo.py">import horas
+
+sessoes = ["0h40", "1h15", "0h50"]
+total = sum(horas.para_minutos(sessao) for sessao in sessoes)
+print("Total da semana:", horas.para_texto(total))
+</pre>
+<pre data-lang="saida">Total da semana: 2h45
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Se um dia for preciso aceitar <code>14:30</code>, a mudança acontece em um arquivo, e os dois programas ganham o recurso.</li>
+<li><code>horas.py</code> não usa <code>print</code> nem <code>input</code>. Isso permite que uma agenda no terminal e um relatório usem a mesma função.</li>
+<li>O nome do módulo completa o da função: <code>horas.para_minutos</code> se lê quase como uma frase. Uma função chamada <code>horas.converter_horas_para_minutos</code> repetiria a informação.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Escrever a extensão.</strong> <code>import horas.py</code> gera <code>ModuleNotFoundError: No module named 'horas.py'; 'horas' is not a package</code>. O nome é <code>horas</code>.</p>
+<p><strong>Usar hífen, espaço ou número no começo do nome.</strong> <code>minhas-horas.py</code> não pode ser importado, porque o Python leria uma subtração. Use <code>minhas_horas.py</code>.</p>
+<p><strong>Editar o módulo com o interpretador aberto.</strong> O interativo continua com a versão antiga, por causa da regra "só uma vez". Feche-o e abra de novo.</p>
+<p><strong>Dar a um arquivo o nome de um módulo do Python.</strong> Um <code>random.py</code> seu esconde o original. O <a href="02-import-from-alias.html#sombra">próximo capítulo</a> mostra como reconhecer o problema.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Nomes de módulo curtos, em minúsculas, com <code>_</code> se necessário.</li>
+<li>Um assunto por módulo. Se o nome precisar de "e", talvez sejam dois.</li>
+<li>Comece o arquivo com uma docstring que diga o que há nele.</li>
+<li>Não divida cedo demais. Um programa de cem linhas vive bem em um arquivo.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="preveja-a-saida">Preveja a saída <span class="nivel">Básico</span></h3>
+<p>Há dois arquivos na mesma pasta. O que aparece ao executar <code>festa.py</code>?</p>
+<pre data-lang="python" data-arquivo="bolo.py" data-modulo="1">print("assando")
+
+
+def cortar():
+    print("cortando")
+
+
+fatias = 8
+</pre>
+<pre data-lang="python" data-arquivo="festa.py" data-pular="1">import bolo
+
+print(bolo.fatias)
+bolo.cortar()
+import bolo
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="festa.py">import bolo
+
+print(bolo.fatias)
+bolo.cortar()
+import bolo
+</pre>
+<pre data-lang="saida">assando
+8
+cortando
+</pre>
+<p>O <code>print</code> solto executa no <code>import</code>. O que está dentro da função, só na chamada. O segundo <code>import</code> não executa nada.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="um-modulo-de-textos">Um módulo de textos <span class="nivel">Básico</span></h3>
+<p>Crie <code>textos.py</code>, com a função <code>encurtar(texto, limite)</code>, que corta o texto e acrescenta <code>...</code> quando ele passa do limite, e <code>iniciais(nome)</code>, que devolve <code>"L. R."</code> para <code>"Lia Reis"</code>. Em outro arquivo, importe o módulo e use as duas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="textos.py" data-modulo="1">"""Funções para exibir textos em pouco espaço."""
+
+
+def encurtar(texto: str, limite: int) -&gt; str:
+    """Corta o texto e marca o corte com reticências."""
+    if len(texto) &lt;= limite:
+        return texto
+    return texto[: limite - 3].rstrip() + "..."
+
+
+def iniciais(nome: str) -&gt; str:
+    """Converte 'Lia Reis' em 'L. R.'."""
+    return " ".join(f"{parte[0].upper()}." for parte in nome.split())
+</pre>
+<pre data-lang="python" data-arquivo="cartaz.py">import textos
+
+print(textos.encurtar("O Auto da Compadecida", 12))
+print(textos.encurtar("Central", 12))
+print(textos.iniciais("Lia Reis"))
+</pre>
+<pre data-lang="saida">O Auto da...
+Central
+L. R.
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="de-onde-veio">De onde veio? <span class="nivel">Básico</span></h3>
+<p>Sem executar, diga a origem de cada módulo: biblioteca padrão, terceiros ou seu. Depois, descreva como confirmar. <code>statistics</code>, <code>cozinha</code>, <code>requests</code>, <code>csv</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p><code>statistics</code> e <code>csv</code> são da biblioteca padrão, <code>requests</code> é de terceiros, e <code>cozinha</code> é seu.</p>
+<p>Para confirmar, há a <a href="https://docs.python.org/pt-br/3/library/index.html">lista oficial</a>, e também um conjunto com todos os nomes da biblioteca padrão:</p>
+<pre data-lang="python">import sys
+
+for nome in ("statistics", "cozinha", "requests", "csv"):
+    print(nome, nome in sys.stdlib_module_names)
+</pre>
+<pre data-lang="saida">statistics True
+cozinha False
+requests False
+csv True
+</pre>
+<p>Se o módulo estiver instalado, <code>nome.__file__</code> mostra a pasta: os de terceiros ficam em <code>site-packages</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="ficha-de-um-modulo">Ficha de um módulo <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>ficha(modulo)</code>, que recebe um módulo já importado e mostra a primeira linha da docstring dele e, para cada <strong>função</strong> pública, o nome e a primeira linha da documentação. Teste com <code>horas</code> e com <code>textwrap</code>, da biblioteca padrão.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p><code>vars(modulo)</code> devolve um dicionário com os nomes e os valores do módulo. <code>inspect.isfunction(valor)</code>, da biblioteca padrão, diz se um valor é uma função escrita em Python.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="ficha.py">import inspect
+import textwrap
+
+import horas
+
+
+def primeira_linha(documentacao: str | None) -&gt; str:
+    return documentacao.strip().splitlines()[0] if documentacao else "(sem documentação)"
+
+
+def ficha(modulo) -&gt; None:
+    """Mostra um resumo do módulo e das funções públicas."""
+    print(f"{modulo.__name__}: {primeira_linha(modulo.__doc__)}")
+    for nome, valor in sorted(vars(modulo).items()):
+        if inspect.isfunction(valor) and not nome.startswith("_"):
+            print(f"  {nome}: {primeira_linha(valor.__doc__)}")
+
+
+ficha(horas)
+ficha(textwrap)
+</pre>
+<pre data-lang="saida">horas: Conversão entre textos como '1h30' e minutos.
+  para_minutos: Converte '1h30' em 90. Gera ValueError se o formato estiver errado.
+  para_texto: Converte 90 em '1h30'.
+textwrap: Text wrapping and filling.
+  dedent: Remove any common leading whitespace from every line in `text`.
+  fill: Fill a single paragraph of text, returning a new string.
+  indent: Adds 'prefix' to the beginning of selected lines in 'text'.
+  shorten: Collapse and truncate the given text to fit in the given width.
+  wrap: Wrap a single paragraph of text, returning a list of wrapped lines.
+</pre>
+<p>Uma função recebeu um <strong>módulo</strong> como argumento. Ele é um objeto como outro qualquer, e é isso que ferramentas como o <code>pydoc</code> e o seu editor aproveitam.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/04-funcoes/13-organizacao.html#reutilizar">Organização do código em funções</a></li>
+<li>Próximo passo: <a href="02-import-from-alias.html">import, from e alias</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/modules.html">módulos</a>, do tutorial</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

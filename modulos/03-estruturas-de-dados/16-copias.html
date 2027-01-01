@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/16-copias.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cópias rasas e profundas | Python Learning</title>
+<meta name="description" content="Copiar uma coleção pode duplicar tudo ou só a primeira camada. A diferença aparece quando há estruturas aninhadas.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Cópias rasas e profundas</h1>
+<p class="resumo">Copiar uma coleção pode duplicar tudo ou só a primeira camada. A diferença aparece quando há estruturas aninhadas.</p>
+<h2 id="o-que-e">O que é</h2>
+<ul>
+<li><strong>Cópia rasa</strong> (<em>shallow copy</em>): cria uma coleção nova, preenchida com referências aos <strong>mesmos</strong> itens.</li>
+<li><strong>Cópia profunda</strong> (<em>deep copy</em>): cria uma coleção nova e copia também os itens, os itens dos itens e assim por diante.</li>
+</ul>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Como a atribuição nunca copia, é preciso pedir uma cópia quando se quer alterar dados sem afetar os originais. Copiar tudo sempre seria seguro, mas lento e, às vezes, errado: nem todo objeto compartilhado deve ser duplicado. Por isso há duas opções.</p>
+<h2 id="tres-situacoes">As três situações</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 270" role="img" aria-label="Atribuição: uma lista externa e uma interna. Cópia rasa: duas externas e uma interna. Cópia profunda: duas de cada">
+<text class="meio forte" x="112" y="20">b = a</text><text class="meio forte" x="350" y="20">b = a.copy()</text><text class="meio forte" x="588" y="20">b = deepcopy(a)</text>
+<path class="d-guia" d="M231 8V255M469 8V255"/>
+<rect class="d-azul" x="25" y="42" width="50" height="34" rx="6"/><text class="meio mono" x="50" y="64">a</text><rect class="d-azul" x="145" y="42" width="50" height="34" rx="6"/><text class="meio mono" x="170" y="64">b</text>
+<path class="d-seta" d="M55 76L96 116"/><path class="d-seta" d="M165 76L124 116"/><rect class="d-caixa" x="60" y="119" width="100" height="38"/><text class="meio peq" x="110" y="143">externa</text><path class="d-seta" d="M110 157V192"/><rect class="d-aqui" x="60" y="195" width="100" height="38"/><text class="meio peq" x="110" y="219">interna</text>
+<rect class="d-azul" x="268" y="42" width="50" height="34" rx="6"/><text class="meio mono" x="293" y="64">a</text><rect class="d-azul" x="383" y="42" width="50" height="34" rx="6"/><text class="meio mono" x="408" y="64">b</text>
+<path class="d-seta" d="M293 76V116"/><path class="d-seta" d="M408 76V116"/><rect class="d-caixa" x="248" y="119" width="90" height="38"/><rect class="d-caixa" x="363" y="119" width="90" height="38"/><text class="meio peq" x="293" y="143">externa</text><text class="meio peq" x="408" y="143">externa</text>
+<path class="d-seta" d="M293 157L334 192"/><path class="d-seta" d="M408 157L367 192"/><rect class="d-aqui" x="300" y="195" width="100" height="38"/><text class="meio peq" x="350" y="219">interna</text>
+<rect class="d-azul" x="508" y="42" width="50" height="34" rx="6"/><text class="meio mono" x="533" y="64">a</text><rect class="d-azul" x="618" y="42" width="50" height="34" rx="6"/><text class="meio mono" x="643" y="64">b</text>
+<path class="d-seta" d="M533 76V116"/><path class="d-seta" d="M643 76V116"/><rect class="d-caixa" x="488" y="119" width="90" height="38"/><rect class="d-caixa" x="598" y="119" width="90" height="38"/><text class="meio peq" x="533" y="143">externa</text><text class="meio peq" x="643" y="143">externa</text>
+<path class="d-seta" d="M533 157V192"/><path class="d-seta" d="M643 157V192"/><rect class="d-aqui" x="488" y="195" width="90" height="38"/><rect class="d-aqui" x="598" y="195" width="90" height="38"/><text class="meio peq" x="533" y="219">interna</text><text class="meio peq" x="643" y="219">interna</text>
+</svg><figcaption>Siga as setas até a lista interna. Só no terceiro caso alterar a interna de b não afeta a de a.</figcaption></figure>
+<div class="tabela"><table><thead><tr><th></th><th>Coleção externa</th><th>Itens internos</th><th>Custo</th></tr></thead>
+<tbody>
+<tr><td><code>b = a</code></td><td>A mesma</td><td>Os mesmos</td><td>Nenhum</td></tr>
+<tr><td>Cópia rasa</td><td>Nova</td><td>Os mesmos</td><td>Proporcional à quantidade de itens</td></tr>
+<tr><td>Cópia profunda</td><td>Nova</td><td>Novos</td><td>Proporcional a <strong>tudo</strong> que existe dentro</td></tr>
+</tbody></table></div>
+<h2 id="rasa">Cópia rasa</h2>
+<p>Várias formas, todas com o mesmo resultado:</p>
+<div class="tabela"><table><thead><tr><th>Estrutura</th><th>Formas</th></tr></thead>
+<tbody>
+<tr><td>Lista</td><td><code>v.copy()</code>, <code>v[:]</code>, <code>list(v)</code></td></tr>
+<tr><td>Dicionário</td><td><code>d.copy()</code>, <code>dict(d)</code>, <code>d | {}</code></td></tr>
+<tr><td>Conjunto</td><td><code>s.copy()</code>, <code>set(s)</code></td></tr>
+</tbody></table></div>
+<p>Veja até onde vai a independência:</p>
+<div class="rastreador">
+<pre data-lang="python">original = [1, [2, 3]]
+rasa = original.copy()
+original[0] = 99
+original[1].append(4)
+print(original)
+print(rasa)
+</pre>
+<script type="application/json">[{"l": 1, "v": {"original": "[1, [2, 3]]"}, "s": "", "t": "Uma lista com um número e uma lista interna."}, {"l": 2, "v": {"original": "[1, [2, 3]]", "rasa": "[1, [2, 3]]"}, "s": "", "t": "Outra lista externa, com referências aos mesmos dois itens."}, {"l": 3, "v": {"original": "[99, [2, 3]]", "rasa": "[1, [2, 3]]"}, "s": "", "t": "Troca a referência da posição 0 só na original. A cópia continua com 1."}, {"l": 4, "v": {"original": "[99, [2, 3, 4]]", "rasa": "[1, [2, 3, 4]]"}, "s": "", "t": "A lista interna é a mesma nas duas. O 4 aparece em ambas."}, {"l": 5, "v": {"original": "[99, [2, 3, 4]]", "rasa": "[1, [2, 3, 4]]"}, "s": "[99, [2, 3, 4]]", "t": "A original mudou nas duas posições."}, {"l": 6, "v": {"original": "[99, [2, 3, 4]]", "rasa": "[1, [2, 3, 4]]"}, "s": "[99, [2, 3, 4]]\n[1, [2, 3, 4]]", "t": "A cópia rasa protegeu a primeira camada e não protegeu a segunda."}]</script>
+</div>
+<p>Se todos os itens são imutáveis (números, textos, tuplas simples), a cópia rasa basta, porque não há segunda camada que possa mudar. É a situação mais comum.</p>
+<h2 id="profunda">Cópia profunda</h2>
+<p>A função está no módulo <code>copy</code>, da biblioteca padrão:</p>
+<pre data-lang="python">import copy
+
+original = {"nome": "Lia", "notas": [8, 9]}
+profunda = copy.deepcopy(original)
+
+original["notas"].append(10)
+print(original)
+print(profunda)
+</pre>
+<pre data-lang="saida">{'nome': 'Lia', 'notas': [8, 9, 10]}
+{'nome': 'Lia', 'notas': [8, 9]}
+</pre>
+<p><code>deepcopy</code> percorre todos os níveis. Tem custo proporcional ao volume de dados, e com estruturas grandes a diferença é perceptível.</p>
+<h3 id="reconstruir">Uma alternativa: reconstruir</h3>
+<p>Quando a estrutura tem forma conhecida, uma comprehension copia exatamente as camadas necessárias:</p>
+<pre data-lang="python">matriz = [[1, 2], [3, 4]]
+copia = [linha.copy() for linha in matriz]
+copia[0][0] = 100
+print(matriz)
+print(copia)
+</pre>
+<pre data-lang="saida">[[1, 2], [3, 4]]
+[[100, 2], [3, 4]]
+</pre>
+<h2 id="qual-usar">Qual usar?</h2>
+<ol>
+<li><strong>Vai só ler?</strong> Não copie.</li>
+<li><strong>Vai alterar, e os itens são imutáveis?</strong> Cópia rasa.</li>
+<li><strong>Vai alterar os itens internos?</strong> Cópia profunda, ou reconstrução das camadas alteradas.</li>
+<li><strong>Vai produzir uma versão transformada?</strong> Uma comprehension cria a coleção nova diretamente, sem copiar antes.</li>
+</ol>
+<h2 id="exemplo-pratico">Exemplo prático: simular antes de confirmar</h2>
+<p>Uma loja quer testar um reajuste e só aplicá-lo se o valor médio não passar de um limite:</p>
+<pre data-lang="python" data-arquivo="simulacao.py">import copy
+
+catalogo = {
+    "caneta": {"preco": 2.0, "tags": ["escola"]},
+    "caderno": {"preco": 20.0, "tags": ["escola", "papel"]},
+}
+LIMITE_MEDIA = 12.0
+
+for percentual in (15, 5):
+    simulado = copy.deepcopy(catalogo)
+    for dados in simulado.values():
+        dados["preco"] = round(dados["preco"] * (1 + percentual / 100), 2)
+        dados["tags"].append("reajustado")
+
+    media = sum(d["preco"] for d in simulado.values()) / len(simulado)
+    if media &lt;= LIMITE_MEDIA:
+        catalogo = simulado
+        print(f"{percentual}%: aplicado, média {media:.2f}")
+    else:
+        print(f"{percentual}%: recusado, média {media:.2f}")
+
+print(catalogo["caneta"])
+</pre>
+<pre data-lang="saida">15%: recusado, média 12.65
+5%: aplicado, média 11.55
+{'preco': 2.1, 'tags': ['escola', 'reajustado']}
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Com <code>catalogo.copy()</code>, os dicionários internos seriam os mesmos. O reajuste recusado de 15% ficaria gravado, e o de 5% seria aplicado sobre ele. As tags teriam <code>"reajustado"</code> duas vezes.</li>
+<li><code>catalogo = simulado</code> não copia nada: só passa o nome para a versão aprovada. A antiga é descartada.</li>
+<li>O padrão "copiar, alterar a cópia, trocar se der certo" garante que nunca exista um estado pela metade. Bancos de dados fazem algo semelhante com transações, no módulo 10.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Confiar em <code>.copy()</code> com dados aninhados.</strong> É o erro mais frequente, porque os testes simples passam.</p>
+<p><strong>Usar <code>deepcopy</code> por precaução em todo lugar.</strong> Deixa o programa lento e esconde a falta de clareza sobre quem pode alterar o quê.</p>
+<p><strong>Copiar dentro de um laço sem necessidade.</strong> Copiar uma lista de mil itens mil vezes são um milhão de operações.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Escreva a cópia de forma visível, com <code>.copy()</code> ou <code>deepcopy</code>. <code>v[:]</code> funciona, mas comunica menos.</li>
+<li>Confirme com <code>is</code>: <code>copia["notas"] is original["notas"]</code> responde se a camada é compartilhada.</li>
+<li>Prefira produzir dados novos a copiar e alterar.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="rasa-ou-profunda">Rasa ou profunda? <span class="nivel">Básico</span></h3>
+<p>Qual cópia é suficiente para alterar a versão nova sem afetar a original? (1) uma lista de preços, para trocar um deles; (2) uma lista de listas, para mudar um valor interno; (3) um dicionário de nomes e idades, para incluir uma pessoa; (4) uma lista de dicionários, para <strong>ordenar</strong>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Rasa: números são imutáveis.</li>
+<li>Profunda, ou <code>[linha.copy() for linha in m]</code>.</li>
+<li>Rasa: só a camada externa muda.</li>
+<li>Rasa: ordenar muda as posições, e não os dicionários. <code>sorted</code> já devolve uma lista nova.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="preveja">Preveja <span class="nivel">Intermediário</span></h3>
+<pre data-lang="python">a = {"x": 1, "y": [1]}
+b = a.copy()
+b["x"] = 2
+b["y"].append(2)
+b["y"] = [0]
+print(a, b)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">a = {"x": 1, "y": [1]}
+b = a.copy()
+b["x"] = 2
+b["y"].append(2)
+b["y"] = [0]
+print(a, b)
+</pre>
+<pre data-lang="saida">{'x': 1, 'y': [1, 2]} {'x': 2, 'y': [0]}
+</pre>
+<p><code>b["x"] = 2</code> só afeta a cópia. O <code>append</code> age sobre a lista compartilhada e aparece em <code>a</code>. A última linha troca a referência de <code>b["y"]</code>, sem tocar na lista antiga.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="jogo-com-desfazer">Jogo com desfazer <span class="nivel">Desafiador</span></h3>
+<p>Um tabuleiro 2×2 é uma lista de listas. Aplique as jogadas <code>(0, 0, "X")</code>, <code>(1, 1, "O")</code> e <code>(0, 1, "X")</code>, guardando o estado <strong>antes</strong> de cada uma. Depois, desfaça as duas últimas e mostre o tabuleiro.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">tabuleiro = [["-", "-"], ["-", "-"]]
+historico = []
+
+for linha, coluna, simbolo in [(0, 0, "X"), (1, 1, "O"), (0, 1, "X")]:
+    historico.append([fileira.copy() for fileira in tabuleiro])
+    tabuleiro[linha][coluna] = simbolo
+print("Depois das jogadas:", tabuleiro)
+
+for _ in range(2):
+    tabuleiro = historico.pop()
+print("Depois de desfazer:", tabuleiro)
+</pre>
+<pre data-lang="saida">Depois das jogadas: [['X', 'X'], ['-', 'O']]
+Depois de desfazer: [['X', '-'], ['-', '-']]
+</pre>
+<p>Com <code>historico.append(tabuleiro.copy())</code>, as fileiras seriam compartilhadas, e desfazer não teria efeito. Uma alternativa mais econômica é guardar só a jogada <code>(linha, coluna, valor_anterior)</code> e restaurar aquela casa. Para tabuleiros pequenos, a cópia é mais simples.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="15-referencias.html">Referências de objetos</a></li>
+<li><a href="12-estruturas-aninhadas.html">Estruturas aninhadas</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/copy.html">módulo <code>copy</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

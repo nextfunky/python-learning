@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/15-referencias.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Referências de objetos | Python Learning</title>
+<meta name="description" content="Nomes e coleções não contêm valores: apontam para eles. Dois nomes podem apontar para o mesmo objeto.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Referências de objetos</h1>
+<p class="resumo">Nomes e coleções não contêm valores: apontam para eles. Dois nomes podem apontar para o mesmo objeto.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>referência</strong> é a ligação entre um nome e um objeto na memória. No módulo 2, a comparação foi com <a href="../../modulos/02-fundamentos/02-variaveis.html#como-funciona">etiquetas</a>: a variável não é uma caixa que contém o valor, e sim uma etiqueta presa a ele. Com objetos mutáveis, essa diferença passa a ter consequências.</p>
+<pre data-lang="python">time_a = ["Ana", "Rui"]
+time_b = time_a
+time_b.append("Lia")
+print(time_a)
+</pre>
+<pre data-lang="saida">['Ana', 'Rui', 'Lia']
+</pre>
+<p>Nada foi acrescentado a <code>time_a</code>, e mesmo assim ele mudou. Só existe <strong>uma</strong> lista, com duas etiquetas.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Se cada atribuição copiasse o valor, <code>b = a</code> com uma lista de um milhão de itens levaria tempo e dobraria a memória. Com referências, atribuir é sempre instantâneo, seja qual for o tamanho. Copiar passa a ser uma decisão explícita de quem programa.</p>
+<h2 id="como-funciona">Como funciona</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 235" role="img" aria-label="Dois nomes apontam para a mesma lista, cujas posições apontam para outros objetos">
+<text class="meio forte" x="60" y="22">nomes</text><text class="meio forte" x="320" y="22">a lista</text><text class="meio forte" x="600" y="22">os itens</text>
+<rect class="d-azul" x="10" y="60" width="100" height="42" rx="6"/><text class="meio mono" x="60" y="86">time_a</text><rect class="d-azul" x="10" y="140" width="100" height="42" rx="6"/><text class="meio mono" x="60" y="166">time_b</text>
+<rect class="d-aqui" x="270" y="46" width="100" height="50"/><rect class="d-aqui" x="270" y="96" width="100" height="50"/><rect class="d-aqui" x="270" y="146" width="100" height="50"/><text class="meio mono" x="320" y="76">[0]</text><text class="meio mono" x="320" y="126">[1]</text><text class="meio mono" x="320" y="176">[2]</text>
+<path class="d-seta" d="M110 81L267 112"/><path class="d-seta" d="M110 161L267 130"/>
+<path class="d-seta" d="M370 71H537"/><path class="d-seta" d="M370 121H537"/><path class="d-seta" d="M370 171H537"/>
+<rect class="d-caixa" x="540" y="51" width="120" height="40" rx="20"/><rect class="d-caixa" x="540" y="101" width="120" height="40" rx="20"/><rect class="d-caixa" x="540" y="151" width="120" height="40" rx="20"/><text class="meio mono" x="600" y="76">"Ana"</text><text class="meio mono" x="600" y="126">"Rui"</text><text class="meio mono" x="600" y="176">"Lia"</text>
+<text class="meio peq" x="350" y="224">Uma lista também não contém seus itens: cada posição é uma referência.</text>
+</svg><figcaption>Alterar a lista por um nome é alterar a única lista que existe. O outro nome mostra o mesmo resultado.</figcaption></figure>
+<p>Três fatos resumem o modelo:</p>
+<ol>
+<li><strong>Atribuir liga um nome a um objeto.</strong> Nunca copia.</li>
+<li><strong>Posições de listas, valores de dicionários e itens de tuplas também são referências.</strong></li>
+<li><strong>Alterar um objeto é visível por todos os caminhos</strong> que levam a ele.</li>
+</ol>
+<p>Acompanhe a diferença entre alterar e reatribuir:</p>
+<div class="rastreador">
+<pre data-lang="python">a = [1, 2]
+b = a
+b.append(3)
+b = [9]
+b.append(10)
+print(a, b)
+</pre>
+<script type="application/json">[{"l": 1, "v": {"a": "[1, 2]"}, "s": "", "t": "Uma lista é criada, e a aponta para ela."}, {"l": 2, "v": {"a": "[1, 2]", "b": "[1, 2]"}, "s": "", "t": "b passa a apontar para a mesma lista. Nada foi copiado."}, {"l": 3, "v": {"a": "[1, 2, 3]", "b": "[1, 2, 3]"}, "s": "", "t": "A lista ganha um item. Os dois nomes mostram a mudança."}, {"l": 4, "v": {"a": "[1, 2, 3]", "b": "[9]"}, "s": "", "t": "Reatribuição: b passa a apontar para outra lista. a não é afetado."}, {"l": 5, "v": {"a": "[1, 2, 3]", "b": "[9, 10]"}, "s": "", "t": "Agora a alteração só aparece em b."}, {"l": 6, "v": {"a": "[1, 2, 3]", "b": "[9, 10]"}, "s": "[1, 2, 3] [9, 10]", "t": "Duas listas independentes, a partir da linha 4."}]</script>
+</div>
+<h2 id="is">Igualdade e identidade</h2>
+<p>Duas perguntas diferentes, dois operadores:</p>
+<div class="tabela"><table><thead><tr><th>Operador</th><th>Pergunta</th><th>Compara</th></tr></thead>
+<tbody>
+<tr><td><code>==</code></td><td>Têm o mesmo valor?</td><td>O conteúdo</td></tr>
+<tr><td><code>is</code></td><td>São o mesmo objeto?</td><td>A identidade</td></tr>
+</tbody></table></div>
+<pre data-lang="python">original = [1, 2, 3]
+apelido = original
+gemea = [1, 2, 3]
+
+print(original == gemea, original is gemea)
+print(original == apelido, original is apelido)
+</pre>
+<pre data-lang="saida">True False
+True True
+</pre>
+<aside class="caixa analogia"><p class="caixa-titulo">Comparação: o livro</p>
+<p>Dois exemplares do mesmo livro são <strong>iguais</strong>: têm as mesmas palavras. Mas não são <strong>o mesmo</strong> livro: uma anotação em um não aparece no outro. <code>==</code> compara as palavras. <code>is</code> pergunta se é o mesmo exemplar.</p>
+</aside>
+<h3 id="quando-is">Quando usar is</h3>
+<p>Praticamente só com <code>None</code>: <code>if resultado is None:</code>. Existe um único objeto <code>None</code> em todo o programa, e a comparação por identidade é exata.</p>
+<aside class="caixa atencao"><p class="caixa-titulo">is com números e textos</p>
+<p>Às vezes <code>a is b</code> é <code>True</code> para números pequenos ou textos curtos iguais, porque o Python reaproveita alguns objetos imutáveis para economizar memória. Isso é um detalhe interno, que varia entre versões e situações. Para comparar valores, use sempre <code>==</code>.</p>
+</aside>
+<h2 id="em-colecoes">Referências dentro de coleções</h2>
+<p>O fato 2 explica três armadilhas já vistas neste módulo. Em todas, um único objeto foi referenciado várias vezes:</p>
+<div class="tabela"><table><thead><tr><th>Código</th><th>Quantas listas existem</th><th>Correção</th></tr></thead>
+<tbody>
+<tr><td><code>[[0] * 3] * 2</code></td><td>Uma linha, referenciada 2 vezes</td><td><code>[[0] * 3 for _ in range(2)]</code></td></tr>
+<tr><td><code>dict.fromkeys("AB", [])</code></td><td>Uma, para as duas chaves</td><td><code>{c: [] for c in "AB"}</code></td></tr>
+<tr><td>Mesmo dicionário em <code>append</code> dentro do laço</td><td>Um registro repetido</td><td>Criar o dicionário dentro do laço</td></tr>
+</tbody></table></div>
+<p>O teste com <code>is</code> confirma o diagnóstico:</p>
+<pre data-lang="python">errado = [[0] * 3] * 2
+certo = [[0] * 3 for _ in range(2)]
+print(errado[0] is errado[1])
+print(certo[0] is certo[1])
+</pre>
+<pre data-lang="saida">True
+False
+</pre>
+<p>E por que <code>[0] * 3</code>, que também repete a referência, não causa problema? Porque <code>0</code> é imutável. <code>linha[0] = 5</code> não altera o zero: troca a referência daquela posição.</p>
+<h2 id="fim">Quando um objeto deixa de existir</h2>
+<p><code>del nome</code> remove a <strong>etiqueta</strong>, e não o objeto. Quando não resta nenhuma referência, o Python libera a memória automaticamente. Você não precisa se preocupar com isso no dia a dia, mas explica este resultado:</p>
+<pre data-lang="python">a = [1, 2]
+b = a
+del a
+print(b)
+</pre>
+<pre data-lang="saida">[1, 2]
+</pre>
+<h2 id="exemplo-pratico">Exemplo prático: o carrinho compartilhado</h2>
+<p>Um defeito real, difícil de encontrar para quem não conhece referências. Cada cliente deveria ter o próprio carrinho:</p>
+<pre data-lang="python" data-arquivo="carrinhos.py">CARRINHO_VAZIO = {"itens": [], "total": 0}
+
+carrinhos = {}
+for cliente in ["Ana", "Rui"]:
+    carrinhos[cliente] = CARRINHO_VAZIO
+
+carrinhos["Ana"]["itens"].append("livro")
+carrinhos["Ana"]["total"] = 45
+print("Rui:", carrinhos["Rui"])
+print("É o mesmo objeto?", carrinhos["Ana"] is carrinhos["Rui"])
+
+# Correção: um dicionário novo a cada volta
+carrinhos = {}
+for cliente in ["Ana", "Rui"]:
+    carrinhos[cliente] = {"itens": [], "total": 0}
+
+carrinhos["Ana"]["itens"].append("livro")
+print("Rui:", carrinhos["Rui"])
+</pre>
+<pre data-lang="saida">Rui: {'itens': ['livro'], 'total': 45}
+É o mesmo objeto? True
+Rui: {'itens': [], 'total': 0}
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>O sintoma típico é "alterei um, e o outro mudou sozinho". Ao ouvir essa frase, pense em referência compartilhada e confirme com <code>is</code>.</li>
+<li>Com um cliente só, o defeito não aparece. Por isso os testes devem ter sempre <strong>pelo menos dois</strong> registros.</li>
+<li>Usar <code>CARRINHO_VAZIO.copy()</code> parece resolver, mas não resolve: a lista interna continuaria compartilhada. O <a href="16-copias.html">próximo capítulo</a> mostra por quê.</li>
+</ul>
+<h2 id="util">Compartilhar pode ser útil</h2>
+<p>Nem toda referência compartilhada é um defeito. Um mesmo registro pode aparecer em vários índices, e uma alteração vale para todos:</p>
+<pre data-lang="python">produto = {"nome": "Caneta", "preco": 2.5}
+por_codigo = {"C1": produto}
+promocoes = [produto]
+
+produto["preco"] = 2.0
+print(por_codigo["C1"]["preco"], promocoes[0]["preco"])
+</pre>
+<pre data-lang="saida">2.0 2.0
+</pre>
+<p>O problema nunca é compartilhar. É compartilhar <strong>sem saber</strong>.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Usar <code>=</code> para "guardar o valor antigo".</strong> <code>antes = lista</code> não guarda nada. Depois das alterações, <code>antes</code> mostra a lista nova.</p>
+<p><strong>Comparar com <code>is</code> em vez de <code>==</code>.</strong> Pode funcionar nos testes e falhar com outros valores.</p>
+<p><strong>Culpar a função.</strong> Uma lista entregue a uma função é a mesma lista, e pode ser alterada lá dentro. O <a href="../../modulos/04-funcoes/02-def-e-parametros.html#referencias">módulo 4</a> mostra como projetar funções para evitar surpresas.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Crie objetos mutáveis no lugar onde serão usados, e não uma vez para todos.</li>
+<li>Se precisar manter o estado anterior, copie de forma explícita.</li>
+<li>Diante de um comportamento estranho, desenhe os nomes, os objetos e as setas no papel.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="quantas-listas">Quantas listas? <span class="nivel">Básico</span></h3>
+<p>Quantos objetos lista existem ao final?</p>
+<pre data-lang="python">a = []
+b = a
+c = []
+d = [a, c, a]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Três: a de <code>a</code> (que também é <code>b</code>, <code>d[0]</code> e <code>d[2]</code>), a de <code>c</code> (que também é <code>d[1]</code>) e a própria <code>d</code>. Conte quantas vezes <code>[...]</code> foi executado, e não quantos nomes há.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="preveja-e-explique">Preveja e explique <span class="nivel">Intermediário</span></h3>
+<pre data-lang="python">base = ["x"]
+grade = [base, base, ["x"]]
+grade[0].append("y")
+grade[1] = ["z"]
+print(grade, base)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">base = ["x"]
+grade = [base, base, ["x"]]
+grade[0].append("y")
+grade[1] = ["z"]
+print(grade, base)
+</pre>
+<pre data-lang="saida">[['x', 'y'], ['z'], ['x']] ['x', 'y']
+</pre>
+<p>A terceira linha <strong>altera</strong> a lista <code>base</code>, vista nas posições 0 e 1. A quarta <strong>troca a referência</strong> da posição 1 por outra lista e não afeta <code>base</code>. A posição 2 sempre foi outro objeto.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="historico-quebrado">Histórico quebrado <span class="nivel">Desafiador</span></h3>
+<p>O programa deveria guardar o estado do placar a cada rodada, mas mostra o mesmo placar três vezes. Encontre a causa e corrija.</p>
+<pre data-lang="python">placar = {"azul": 0, "verde": 0}
+historico = []
+for vencedor in ["azul", "verde", "azul"]:
+    placar[vencedor] += 1
+    historico.append(placar)
+print(historico)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p><code>historico</code> recebe três referências ao <strong>mesmo</strong> dicionário, que termina com 2 a 1. É preciso guardar uma cópia do momento:</p>
+<pre data-lang="python">placar = {"azul": 0, "verde": 0}
+historico = []
+for vencedor in ["azul", "verde", "azul"]:
+    placar[vencedor] += 1
+    historico.append(placar.copy())
+print(historico)
+</pre>
+<pre data-lang="saida">[{'azul': 1, 'verde': 0}, {'azul': 1, 'verde': 1}, {'azul': 2, 'verde': 1}]
+</pre>
+<p>Os valores são números, imutáveis, então a cópia rasa é suficiente.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="14-mutabilidade.html">Mutabilidade e imutabilidade</a></li>
+<li><a href="16-copias.html">Cópias rasas e profundas</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/faq/programming.html#why-did-changing-list-y-also-change-list-x">por que alterar a lista "y" também altera a lista "x"?</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

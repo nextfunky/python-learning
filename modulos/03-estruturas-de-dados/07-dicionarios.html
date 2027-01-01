@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/07-dicionarios.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dicionários | Python Learning</title>
+<meta name="description" content="Encontrar um valor a partir de uma chave, em vez de uma posição. É a estrutura por trás de cadastros, configurações e dados da internet.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Dicionários</h1>
+<p class="resumo">Encontrar um valor a partir de uma chave, em vez de uma posição. É a estrutura por trás de cadastros, configurações e dados da internet.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Um <strong>dicionário</strong> (<code>dict</code>) guarda pares de <strong>chave</strong> e <strong>valor</strong>. Você informa a chave e recebe o valor associado.</p>
+<pre data-lang="python">produto = {"nome": "Teclado", "preco": 149.90, "estoque": 12}
+print(produto["nome"])
+print(produto["preco"])
+</pre>
+<pre data-lang="saida">Teclado
+149.9
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Em uma lista, a posição é o único endereço. Para saber o preço do café, seria preciso percorrer tudo até achá-lo, ou decorar que ele está na posição 7. Com um dicionário, a pergunta é direta: <code>precos["café"]</code>.</p>
+<p>Dicionários também dão <strong>significado</strong> aos dados. Compare <code>cliente[2]</code> com <code>cliente["telefone"]</code>: no segundo, o código explica a si mesmo.</p>
+<aside class="caixa analogia"><p class="caixa-titulo">Comparação: o guarda-volumes</p>
+<p>Você entrega a mochila e recebe uma ficha com um número. Na saída, mostra a ficha, e a mochila vem direto, sem que ninguém precise olhar as outras. A ficha é a chave, e a mochila é o valor. Cada ficha serve para uma mochila só, mas duas mochilas podem ser iguais.</p>
+</aside>
+<h2 id="criar">Criar</h2>
+<pre data-lang="python">vazio = {}
+precos = {"café": 18.90, "arroz": 27.50}
+por_nome = dict(nome="Lia", idade=31)
+de_pares = dict([("a", 1), ("b", 2)])
+de_listas = dict(zip(["SP", "RJ"], ["São Paulo", "Rio de Janeiro"]))
+
+print(vazio, len(precos))
+print(por_nome)
+print(de_pares)
+print(de_listas)
+</pre>
+<pre data-lang="saida">{} 2
+{'nome': 'Lia', 'idade': 31}
+{'a': 1, 'b': 2}
+{'SP': 'São Paulo', 'RJ': 'Rio de Janeiro'}
+</pre>
+<p>A última forma une duas listas paralelas: a primeira traz as chaves, e a segunda, os valores.</p>
+<h2 id="operacoes">Consultar, incluir, alterar e remover</h2>
+<div class="rastreador">
+<pre data-lang="python">estoque = {"caneta": 40, "lápis": 25}
+estoque["caderno"] = 10
+estoque["lápis"] = 30
+estoque["caneta"] -= 5
+del estoque["caderno"]
+print(estoque)
+</pre>
+<script type="application/json">[{"l": 1, "v": {"estoque": "{'caneta': 40, 'lápis': 25}"}, "s": "", "t": "O dicionário começa com dois pares."}, {"l": 2, "v": {"estoque": "{'caneta': 40, 'lápis': 25, 'caderno': 10}"}, "s": "", "t": "A chave \"caderno\" não existia. O par é incluído."}, {"l": 3, "v": {"estoque": "{'caneta': 40, 'lápis': 30, 'caderno': 10}"}, "s": "", "t": "A chave \"lápis\" já existia. O valor é substituído."}, {"l": 4, "v": {"estoque": "{'caneta': 35, 'lápis': 30, 'caderno': 10}"}, "s": "", "t": "Lê o valor atual (40), subtrai 5 e guarda 35 na mesma chave."}, {"l": 5, "v": {"estoque": "{'caneta': 35, 'lápis': 30}"}, "s": "", "t": "Remove o par inteiro, chave e valor."}, {"l": 6, "v": {"estoque": "{'caneta': 35, 'lápis': 30}"}, "s": "{'caneta': 35, 'lápis': 30}", "t": "Sobram dois pares, na ordem em que foram incluídos."}]</script>
+</div>
+<p>A mesma notação inclui e altera. O Python não avisa que uma chave já existia, e por isso um erro de digitação cria um par novo: <code>estoque["canteta"] = 0</code> não corrige a caneta.</p>
+<h3 id="ausentes">Chaves ausentes</h3>
+<p>Consultar uma chave que não existe interrompe o programa:</p>
+<pre data-lang="python" data-erro="KeyError">precos = {"café": 18.90, "arroz": 27.50}
+print(precos["feijão"])
+</pre>
+<p>Há três formas de lidar com isso:</p>
+<pre data-lang="python">precos = {"café": 18.90, "arroz": 27.50}
+
+# 1. Verificar antes
+if "feijão" in precos:
+    print(precos["feijão"])
+else:
+    print("Produto não cadastrado")
+
+# 2. Pedir com um valor padrão
+print(precos.get("feijão", 0))
+print(precos.get("feijão"))
+
+# 3. Tratar a exceção
+try:
+    print(precos["feijão"])
+except KeyError:
+    print("Produto não cadastrado")
+</pre>
+<pre data-lang="saida">Produto não cadastrado
+0
+None
+Produto não cadastrado
+</pre>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>A chave <strong>deve</strong> existir, e a ausência é um defeito</td><td><code>d[chave]</code>, para que o erro apareça</td></tr>
+<tr><td>A ausência é normal, e há um valor padrão razoável</td><td><code>d.get(chave, padrao)</code></td></tr>
+<tr><td>A ausência exige outra ação</td><td><code>if chave in d</code></td></tr>
+</tbody></table></div>
+<p>Usar <code>get</code> em tudo parece mais seguro, mas esconde defeitos: um preço ausente que vira 0 gera uma venda de graça.</p>
+<h2 id="chaves">O que pode ser chave</h2>
+<p>Chaves precisam ser <strong>únicas</strong> e <strong>hashable</strong>, o que, na prática, significa imutáveis: textos, números, booleanos e tuplas. Os valores podem ser qualquer coisa, inclusive listas e outros dicionários.</p>
+<pre data-lang="python">tabuleiro = {(0, 0): "torre", (0, 1): "cavalo", (7, 4): "rei"}
+print(tabuleiro[(0, 1)])
+print(tabuleiro.get((3, 3), "casa vazia"))
+
+repetida = {"a": 1, "a": 2}
+print(repetida)
+</pre>
+<pre data-lang="saida">cavalo
+casa vazia
+{'a': 2}
+</pre>
+<p>Com a tupla <code>(linha, coluna)</code> como chave, só as casas ocupadas precisam ser guardadas. Uma lista como chave geraria <code>TypeError: cannot use 'list' as a dict key (unhashable type: 'list')</code>.</p>
+<p>Maiúsculas, espaços e tipos contam: <code>"Café"</code>, <code>"café"</code>, <code>"café "</code> são três chaves diferentes, assim como <code>1</code> e <code>"1"</code>. Normalize os textos antes de usá-los como chave.</p>
+<h2 id="como-funciona">Como funciona: por que é tão rápido</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 235" role="img" aria-label="A chave passa pela função hash, que indica diretamente a gaveta onde o valor está">
+<text class="meio forte" x="75" y="22">chave</text><text class="meio forte" x="255" y="22">função hash</text><text class="meio forte" x="540" y="22">posições na memória</text>
+<rect class="d-azul" x="15" y="88" width="120" height="44" rx="6"/><text class="meio mono" x="75" y="115">"arroz"</text><path class="d-seta" d="M135 110H187"/>
+<rect class="d-caixa" x="190" y="80" width="130" height="60" rx="6"/><text class="meio peq" x="255" y="106">transforma a chave</text><text class="meio peq" x="255" y="124">em um número</text><path class="d-seta" d="M320 110H417"/><text class="meio peq" x="367" y="101">posição 2</text>
+<rect class="d-caixa" x="420" y="38" width="240" height="36"/><rect class="d-caixa" x="420" y="74" width="240" height="18"/><rect class="d-aqui" x="420" y="92" width="240" height="36"/><rect class="d-caixa" x="420" y="128" width="240" height="18"/><rect class="d-caixa" x="420" y="146" width="240" height="36"/>
+<text class="meio mono" x="540" y="61">"café": 18.90</text><text class="meio mono" x="540" y="115">"arroz": 27.50</text><text class="meio mono" x="540" y="169">"leite": 6.20</text>
+<text class="meio peq" x="350" y="218">As outras posições não são examinadas.</text>
+</svg><figcaption>A partir da chave, calcula-se onde o par está. O tempo não depende de quantos pares existem.</figcaption></figure>
+<ol>
+<li>O Python calcula o <strong>hash</strong> da chave, um número inteiro obtido do seu conteúdo.</li>
+<li>Esse número indica a posição em que o par deve estar.</li>
+<li>O Python vai direto até lá e confere se a chave é mesmo aquela. Duas chaves diferentes podem apontar para o mesmo lugar, e nesse caso ele tenta a posição seguinte de uma sequência definida.</li>
+</ol>
+<p>É por isso que a chave precisa ser imutável. Se o conteúdo mudasse, o hash mudaria, e o par ficaria perdido em uma posição que ninguém mais consultaria. O preço da velocidade é a memória: há posições vazias de reserva.</p>
+<h2 id="ordem">A ordem</h2>
+<p>Dicionários mantêm a <strong>ordem de inserção</strong>, garantia da linguagem desde o Python 3.7. Alterar um valor não muda a posição. Remover e incluir de novo leva o par para o fim.</p>
+<p>Na comparação, porém, a ordem não conta: <code>{"a": 1, "b": 2} == {"b": 2, "a": 1}</code> é <code>True</code>.</p>
+<h2 id="exemplo-pratico">Exemplo prático: contar palavras</h2>
+<p>Contar ocorrências é o uso mais clássico de um dicionário. A chave é o que se conta, e o valor é o contador:</p>
+<div class="rastreador">
+<pre data-lang="python">texto = "sol lua sol"
+contagem = {}
+for palavra in texto.split():
+    if palavra in contagem:
+        contagem[palavra] += 1
+    else:
+        contagem[palavra] = 1
+print(contagem)
+</pre>
+<script type="application/json">[{"l": 1, "v": {"texto": "'sol lua sol'"}, "s": "", "t": "O texto a analisar."}, {"l": 2, "v": {"texto": "'sol lua sol'", "contagem": "{}"}, "s": "", "t": "O dicionário começa vazio. Ninguém precisa saber de antemão quais palavras existem."}, {"l": 3, "v": {"texto": "'sol lua sol'", "contagem": "{}", "palavra": "'sol'"}, "s": "", "t": "Primeira palavra: \"sol\"."}, {"l": 4, "v": {"texto": "'sol lua sol'", "contagem": "{}", "palavra": "'sol'"}, "s": "", "t": "\"sol\" ainda não é uma chave. A condição é falsa."}, {"l": 7, "v": {"texto": "'sol lua sol'", "contagem": "{'sol': 1}", "palavra": "'sol'"}, "s": "", "t": "A chave é criada, com contador 1."}, {"l": 3, "v": {"texto": "'sol lua sol'", "contagem": "{'sol': 1}", "palavra": "'lua'"}, "s": "", "t": "Segunda palavra: \"lua\"."}, {"l": 4, "v": {"texto": "'sol lua sol'", "contagem": "{'sol': 1}", "palavra": "'lua'"}, "s": "", "t": "Também é nova."}, {"l": 7, "v": {"texto": "'sol lua sol'", "contagem": "{'sol': 1, 'lua': 1}", "palavra": "'lua'"}, "s": "", "t": "Criada com 1."}, {"l": 3, "v": {"texto": "'sol lua sol'", "contagem": "{'sol': 1, 'lua': 1}", "palavra": "'sol'"}, "s": "", "t": "Terceira palavra: \"sol\" outra vez."}, {"l": 4, "v": {"texto": "'sol lua sol'", "contagem": "{'sol': 1, 'lua': 1}", "palavra": "'sol'"}, "s": "", "t": "Agora a chave existe."}, {"l": 5, "v": {"texto": "'sol lua sol'", "contagem": "{'sol': 2, 'lua': 1}", "palavra": "'sol'"}, "s": "", "t": "O contador de \"sol\" passa de 1 para 2."}, {"l": 3, "v": {"texto": "'sol lua sol'", "contagem": "{'sol': 2, 'lua': 1}", "palavra": "'sol'"}, "s": "", "t": "As palavras acabaram."}, {"l": 8, "v": {"texto": "'sol lua sol'", "contagem": "{'sol': 2, 'lua': 1}", "palavra": "'sol'"}, "s": "{'sol': 2, 'lua': 1}", "t": "Um contador para cada palavra diferente."}]</script>
+</div>
+<p>Com <code>get</code>, as quatro linhas da decisão viram uma. Eis uma versão completa, aplicada a uma pesquisa:</p>
+<pre data-lang="python" data-arquivo="pesquisa.py">respostas = "ônibus, carro, Ônibus, bicicleta, a pé, carro,ônibus, bicicleta, ônibus"
+
+contagem = {}
+for resposta in respostas.split(","):
+    resposta = resposta.strip().lower()
+    contagem[resposta] = contagem.get(resposta, 0) + 1
+
+total = sum(contagem.values())
+for transporte in sorted(contagem):
+    quantidade = contagem[transporte]
+    print(f"{transporte:&lt;10}{quantidade:&gt;3}{quantidade / total:&gt;7.0%} {'#' * quantidade}")
+</pre>
+<pre data-lang="saida">a pé        1    11% #
+bicicleta   2    22% ##
+carro       2    22% ##
+ônibus      4    44% ####
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>contagem.get(resposta, 0) + 1</code> significa "o que havia até agora, ou zero, mais um".</li>
+<li>A limpeza com <code>strip</code> e <code>lower</code> une <code>Ônibus</code>, <code>ônibus</code> e <code> ônibus</code> na mesma chave.</li>
+<li><code>sum(contagem.values())</code> soma os contadores.</li>
+<li><code>sorted(contagem)</code> percorre as chaves em ordem alfabética. Ordenar pela quantidade é assunto do <a href="08-metodos-de-dicionarios.html#ordenar">próximo capítulo</a>.</li>
+</ul>
+<p>A biblioteca padrão tem uma classe pronta para isso, <a href="../../modulos/08-modulos-pacotes/06-collections-heapq.html#counter"><code>collections.Counter</code></a>, vista no módulo 8. Saber fazer à mão ensina o padrão, que serve também para somar e agrupar.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Usar a posição.</strong> <code>produto[0]</code> procura a <strong>chave</strong> 0 e gera <code>KeyError: 0</code>.</p>
+<p><strong>Esquecer as aspas na chave.</strong> <code>produto[nome]</code> procura pelo valor da variável <code>nome</code>. Se ela não existir, o erro é <code>NameError</code>.</p>
+<p><strong>Esperar que <code>in</code> procure nos valores.</strong> <code>18.90 in precos</code> é <code>False</code>. Para procurar nos valores, use <code>18.90 in precos.values()</code>.</p>
+<p><strong>Aspas iguais dentro de f-strings.</strong> <code>f"{produto["nome"]}"</code> funciona desde o Python 3.12. Em versões anteriores, use aspas simples por dentro.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Use textos curtos, em minúsculas e sem acento como chaves de registros: <code>"preco"</code>, <code>"data_nascimento"</code>.</li>
+<li>Todos os registros do mesmo tipo devem ter as mesmas chaves.</li>
+<li>Se as chaves são 0, 1, 2, 3..., uma lista é mais simples.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="ficha-de-um-filme">Ficha de um filme <span class="nivel">Básico</span></h3>
+<p>Crie um dicionário com <code>titulo</code> "Central do Brasil" e <code>ano</code> 1997. Corrija o ano para 1998, acrescente a chave <code>duracao</code> com 110 e mostre o dicionário.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">filme = {"titulo": "Central do Brasil", "ano": 1997}
+filme["ano"] = 1998
+filme["duracao"] = 110
+print(filme)
+</pre>
+<pre data-lang="saida">{'titulo': 'Central do Brasil', 'ano': 1998, 'duracao': 110}
+</pre>
+<p>A mesma sintaxe altera e inclui. A diferença é só a chave já existir ou não.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="ramais">Ramais <span class="nivel">Básico</span></h3>
+<p>Com <code>ramais = {"Ana": 201, "Rui": 305}</code>, leia um nome. Se ele existir, mostre o ramal. Se não, mostre <code>Sem ramal</code>. Use <code>in</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="Lia">ramais = {"Ana": 201, "Rui": 305}
+
+nome = input("Nome: ")
+if nome in ramais:
+    print("Ramal:", ramais[nome])
+else:
+    print("Sem ramal")
+</pre>
+<pre data-lang="saida">Nome: Lia
+Sem ramal
+</pre>
+<p><code>in</code> procura nas chaves. Sem o teste, <code>ramais["Lia"]</code> geraria <code>KeyError</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="contar-votos">Contar votos <span class="nivel">Básico</span></h3>
+<p>Com <code>votos = ["praia", "serra", "praia", "praia", "serra"]</code>, conte quantos votos cada destino recebeu.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">votos = ["praia", "serra", "praia", "praia", "serra"]
+
+contagem = {}
+for voto in votos:
+    contagem[voto] = contagem.get(voto, 0) + 1
+
+print(contagem)
+</pre>
+<pre data-lang="saida">{'praia': 3, 'serra': 2}
+</pre>
+<p>Escreva a linha do <code>get</code> algumas vezes, até sair sem consulta. É o padrão mais usado com dicionários.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="pontuacao-minima">Pontuação mínima <span class="nivel">Básico</span></h3>
+<p>Com <code>pontos = {"Ana": 12, "Davi": 7, "Lia": 15}</code>, mostre o nome de quem tem 10 pontos ou mais.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">pontos = {"Ana": 12, "Davi": 7, "Lia": 15}
+
+for nome in pontos:
+    if pontos[nome] &gt;= 10:
+        print(nome)
+</pre>
+<pre data-lang="saida">Ana
+Lia
+</pre>
+<p>Percorrer um dicionário com <code>for</code> entrega as chaves. O valor vem de <code>pontos[nome]</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="tradutor">Tradutor <span class="nivel">Básico</span></h3>
+<p>Com <code>{"casa": "house", "livro": "book", "água": "water"}</code>, leia uma palavra e mostre a tradução ou "não encontrada". Aceite maiúsculas e espaços extras.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada=" Livro ">traducoes = {"casa": "house", "livro": "book", "água": "water"}
+
+palavra = input("Palavra: ").strip().lower()
+print(traducoes.get(palavra, "não encontrada"))
+</pre>
+<pre data-lang="saida">Palavra:  Livro 
+book
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="carrinho">Carrinho <span class="nivel">Intermediário</span></h3>
+<p>Os preços estão em um dicionário. O carrinho é uma lista de tuplas <code>(produto, quantidade)</code>. Calcule o total e avise sobre produtos que não existem, sem interromper o cálculo.</p>
+<pre data-lang="python">precos = {"café": 18.90, "leite": 6.20, "pão": 9.50}
+carrinho = [("leite", 4), ("manteiga", 1), ("café", 2)]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">precos = {"café": 18.90, "leite": 6.20, "pão": 9.50}
+carrinho = [("leite", 4), ("manteiga", 1), ("café", 2)]
+
+total = 0
+for produto, quantidade in carrinho:
+    if produto not in precos:
+        print(f"Aviso: {produto} não está cadastrado")
+        continue
+    subtotal = precos[produto] * quantidade
+    total += subtotal
+    print(f"{quantidade} x {produto}: R$ {subtotal:.2f}")
+print(f"Total: R$ {total:.2f}")
+</pre>
+<pre data-lang="saida">4 x leite: R$ 24.80
+Aviso: manteiga não está cadastrado
+2 x café: R$ 37.80
+Total: R$ 62.60
+</pre>
+<p><code>precos.get(produto, 0)</code> deixaria o código menor e venderia manteiga de graça, sem que ninguém percebesse.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="primeiro-caractere-unico">Primeiro caractere único <span class="nivel">Desafiador</span></h3>
+<p>Dada uma palavra, encontre a primeira letra que aparece uma única vez. Para "abacate", é "b". Se não houver, informe. Resolva percorrendo a palavra no máximo duas vezes.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">for palavra in ["abacate", "arara", "ovo"]:
+    contagem = {}
+    for letra in palavra:
+        contagem[letra] = contagem.get(letra, 0) + 1
+
+    for letra in palavra:
+        if contagem[letra] == 1:
+            print(palavra, "-&gt;", letra)
+            break
+    else:
+        print(palavra, "-&gt; nenhuma")
+</pre>
+<pre data-lang="saida">abacate -&gt; b
+arara -&gt; nenhuma
+ovo -&gt; v
+</pre>
+<p>A primeira passagem conta, e a segunda procura na <strong>ordem da palavra</strong>. Usar <code>palavra.count(letra)</code> dentro do laço também acerta, mas percorre a palavra inteira de novo para cada letra. Com um texto de um milhão de caracteres, a diferença é enorme.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="08-metodos-de-dicionarios.html">Métodos de dicionários</a></li>
+<li><a href="13-listas-de-dicionarios.html">Listas de dicionários e dicionários com listas</a></li>
+<li><a href="06-conjuntos.html">Conjuntos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/datastructures.html#dictionaries">dicionários no tutorial</a>, <a href="https://docs.python.org/pt-br/3/library/stdtypes.html#typesmapping">o tipo <code>dict</code></a> e <a href="https://docs.python.org/pt-br/3/glossary.html#term-hashable">o termo <em>hashable</em></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/07-escrita-e-modos.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escrita e modos de abertura | Python Learning</title>
+<meta name="description" content="Criar, acrescentar e substituir arquivos, sabendo exatamente quando o conteúdo anterior é apagado.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Escrita e modos de abertura</h1>
+<p class="resumo">Criar, acrescentar e substituir arquivos, sabendo exatamente quando o conteúdo anterior é apagado.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Escrever em um arquivo é copiar um texto da memória para o disco. O segundo argumento de <code>open</code>, o <strong>modo</strong>, diz o que você pretende fazer:</p>
+<pre data-lang="python">with open("lista.txt", "w", encoding="utf-8") as arquivo:
+    arquivo.write("café\n")
+    arquivo.write("pão\n")
+</pre>
+<pre data-lang="texto" data-gerado="lista.txt">café
+pão
+</pre>
+<p><code>write</code> grava exatamente o que recebe. Ao contrário de <code>print</code>, <strong>não</strong> acrescenta uma quebra de linha.</p>
+<h2 id="modos">Os modos</h2>
+<div class="tabela"><table><thead><tr><th>Modo</th><th>Para</th><th>Se o arquivo existir</th><th>Se não existir</th></tr></thead>
+<tbody>
+<tr><td><code>"r"</code></td><td>Ler (é o padrão)</td><td>Lê do começo</td><td><code>FileNotFoundError</code></td></tr>
+<tr><td><code>"w"</code></td><td>Escrever</td><td><strong>Apaga tudo</strong> ao abrir</td><td>Cria</td></tr>
+<tr><td><code>"a"</code></td><td>Acrescentar</td><td>Escreve depois do fim</td><td>Cria</td></tr>
+<tr><td><code>"x"</code></td><td>Criar</td><td><code>FileExistsError</code></td><td>Cria</td></tr>
+<tr><td><code>"r+"</code></td><td>Ler e escrever</td><td>Mantém, e escreve por cima</td><td><code>FileNotFoundError</code></td></tr>
+</tbody></table></div>
+<p>Acrescentar <code>b</code> ao modo, como em <code>"rb"</code>, trabalha com <a href="#binario">bytes</a> em vez de texto.</p>
+<aside class="caixa importante"><p class="caixa-titulo">O modo w apaga no momento em que abre</p>
+<p>O conteúdo anterior some na linha do <code>open</code>, e não na do <code>write</code>. Se o programa falhar entre as duas, o arquivo fica vazio. Não há lixeira nem confirmação.</p>
+</aside>
+<figure class="diagrama"><svg viewBox="0 0 700 200" role="img" aria-label="Arquivo com A e B. Depois de escrever C: com w resta só C; com a fica A, B e C; com x ocorre erro e A e B permanecem">
+<text class="peq" x="20" y="24">antes</text><rect class="d-caixa" x="20" y="34" width="120" height="120" rx="6"/><text class="meio mono" x="80" y="66">A</text><text class="meio mono" x="80" y="92">B</text>
+<text class="meio peq" x="80" y="176">arquivo existente</text>
+<path class="d-seta" d="M150 94H205"/><text class="meio peq" x="178" y="84">grava C</text>
+<text class="mono forte" x="230" y="24">"w"</text><rect class="d-verm" x="230" y="34" width="120" height="120" rx="6"/><text class="meio mono" x="290" y="66">C</text><text class="meio peq" x="290" y="176">A e B perdidos</text>
+<text class="mono forte" x="390" y="24">"a"</text><rect class="d-verde" x="390" y="34" width="120" height="120" rx="6"/><text class="meio mono" x="450" y="66">A</text><text class="meio mono" x="450" y="92">B</text><text class="meio mono" x="450" y="118">C</text><text class="meio peq" x="450" y="176">acrescenta no fim</text>
+<text class="mono forte" x="550" y="24">"x"</text><rect class="d-aqui" x="550" y="34" width="120" height="120" rx="6"/><text class="meio mono" x="610" y="66">A</text><text class="meio mono" x="610" y="92">B</text><text class="meio peq" x="610" y="176">FileExistsError</text>
+</svg><figcaption>Na dúvida, use "x": se o arquivo já existir, ele não é tocado.</figcaption></figure>
+<h2 id="formas">Formas de escrever</h2>
+<pre data-lang="python">itens = ["arroz", "feijão", "sal"]
+
+with open("compras.txt", "w", encoding="utf-8") as arquivo:
+    print("Lista de compras", file=arquivo)
+    print("-" * 16, file=arquivo)
+    for numero, item in enumerate(itens, start=1):
+        arquivo.write(f"{numero}. {item}\n")
+    arquivo.writelines(["a\n", "b\n"])
+</pre>
+<pre data-lang="texto" data-gerado="compras.txt">Lista de compras
+----------------
+1. arroz
+2. feijão
+3. sal
+a
+b
+</pre>
+<ul>
+<li><code>print(..., file=arquivo)</code> escreve no arquivo com as facilidades de <code>print</code>: converte valores e quebra a linha.</li>
+<li><code>write</code> só aceita <code>str</code>. Números precisam ser convertidos, e a f-string faz isso.</li>
+<li><code>writelines</code>, apesar do nome, <strong>não</strong> acrescenta quebras de linha.</li>
+</ul>
+<p>Para gravar um texto inteiro de uma vez, <code>Path</code> faz tudo em uma chamada, sempre substituindo o conteúdo:</p>
+<pre data-lang="python">from pathlib import Path
+
+linhas = ["um", "dois"]
+Path("numeros.txt").write_text("\n".join(linhas) + "\n", encoding="utf-8")
+print(Path("numeros.txt").read_text(encoding="utf-8").splitlines())
+</pre>
+<pre data-lang="saida">['um', 'dois']
+</pre>
+<p>Termine arquivos de texto com uma quebra de linha. É a convenção, e evita que o próximo acréscimo fique grudado na última linha.</p>
+<h2 id="acrescentar">Acrescentar: um diário</h2>
+<p>O modo <code>"a"</code> é ideal para registros, que só crescem:</p>
+<pre data-lang="python" data-arquivo="diario.py">from datetime import datetime
+from pathlib import Path
+
+
+def registrar(caminho: Path, mensagem: str, momento: datetime) -&gt; None:
+    """Acrescenta uma linha com data e hora ao diário."""
+    with open(caminho, "a", encoding="utf-8") as arquivo:
+        arquivo.write(f"{momento:%Y-%m-%d %H:%M} {mensagem}\n")
+
+
+diario = Path("diario.txt")
+registrar(diario, "Comecei o módulo 6", datetime(2026, 3, 5, 19, 30))
+registrar(diario, "Terminei as datas", datetime(2026, 3, 6, 21, 5))
+</pre>
+<pre data-lang="texto" data-gerado="diario.txt">2026-03-05 19:30 Comecei o módulo 6
+2026-03-06 21:05 Terminei as datas
+</pre>
+<p>Executado de novo, o programa acrescentaria mais duas linhas. Nada do que foi escrito se perde.</p>
+<h2 id="buffer">Quando o texto chega de fato ao disco</h2>
+<p>Gravar no disco é lento. Por isso, <code>write</code> acumula o texto em uma área temporária da memória, o <em>buffer</em>, e o envia em blocos. O restante é gravado quando o arquivo é <strong>fechado</strong>. Duas consequências:</p>
+<ul>
+<li>Sem <code>with</code> e sem <code>close()</code>, parte do conteúdo pode se perder se o programa for interrompido.</li>
+<li>Outro programa que leia o arquivo enquanto ele está aberto pode não ver as últimas linhas. <code>arquivo.flush()</code> força o envio.</li>
+</ul>
+<h2 id="alterar">Alterar um arquivo existente</h2>
+<p>Não existe "trocar a linha 3" em um arquivo de texto: os bytes estão em sequência, e uma linha maior invadiria a seguinte. O caminho é <strong>ler, alterar na memória e gravar de novo</strong>:</p>
+<pre data-lang="texto" data-arquivo="precos.txt">café 12
+chá 8
+pão 1
+</pre>
+<pre data-lang="python">from pathlib import Path
+
+caminho = Path("precos.txt")
+linhas = caminho.read_text(encoding="utf-8").splitlines()
+novas = ["chá 9" if linha.startswith("chá ") else linha for linha in linhas]
+caminho.write_text("\n".join(novas) + "\n", encoding="utf-8")
+</pre>
+<pre data-lang="texto" data-gerado="precos.txt">café 12
+chá 9
+pão 1
+</pre>
+<h3 id="gravacao-segura">Gravar sem risco de perder</h3>
+<p>Se o programa for interrompido no meio do <code>write_text</code>, por um erro ou porque alguém fechou a janela, o arquivo antigo já foi apagado, e o novo está incompleto. Para dados importantes, grave em um arquivo <strong>temporário</strong> e só depois troque os nomes:</p>
+<pre data-lang="python" data-arquivo="gravacao.py">from pathlib import Path
+
+
+def gravar_com_seguranca(caminho: Path, texto: str) -&gt; None:
+    """Substitui o arquivo de uma vez: ou o antigo permanece, ou o novo está completo."""
+    temporario = caminho.with_name(caminho.name + ".tmp")
+    temporario.write_text(texto, encoding="utf-8")
+    temporario.replace(caminho)
+
+
+destino = Path("dados.txt")
+gravar_com_seguranca(destino, "versão 1\n")
+gravar_com_seguranca(destino, "versão 2\n")
+print(destino.read_text(encoding="utf-8").strip())
+print(Path("dados.txt.tmp").exists())
+</pre>
+<pre data-lang="saida">versão 2
+False
+</pre>
+<p><code>replace</code> troca o nome em uma única operação do sistema. Um programa interrompido nunca deixa um <code>dados.txt</code> pela metade. O projeto deste módulo usa essa técnica.</p>
+<aside class="caixa nota"><p class="caixa-titulo">E se faltar energia?</p>
+<p>O sistema operacional pode guardar os dados na memória por alguns instantes antes de levá-los ao disco. Para resistir também a uma queda de energia, seria preciso pedir a gravação imediata do temporário, com <code>arquivo.flush()</code> e <a href="https://docs.python.org/pt-br/3/library/os.html#os.fsync"><code>os.fsync(arquivo.fileno())</code></a>, antes do <code>replace</code>. Os bancos de dados, no módulo 10, cuidam disso por você.</p>
+</aside>
+<h2 id="binario">Arquivos binários</h2>
+<p>Imagens, áudios, PDFs e planilhas não são texto. No modo <code>"b"</code>, nada é convertido, e você recebe <code>bytes</code>:</p>
+<pre data-lang="python">with open("amostra.bin", "wb") as arquivo:
+    arquivo.write(bytes([80, 75, 3, 4, 255]))
+
+with open("amostra.bin", "rb") as arquivo:
+    dados = arquivo.read()
+print(dados, len(dados), dados[0])
+print(dados.startswith(b"PK"))
+</pre>
+<pre data-lang="saida">b'PK\x03\x04\xff' 5 80
+True
+</pre>
+<p>Os primeiros bytes costumam identificar o formato. <code>PK</code> é o começo de todo arquivo ZIP, inclusive de <code>.docx</code> e <code>.xlsx</code>. Para trabalhar com esses formatos, use bibliotecas próprias, e não bytes.</p>
+<p>No modo texto, o Python também traduz as quebras de linha: no Windows, <code>\n</code> é gravado como <code>\r\n</code> e volta a ser <code>\n</code> na leitura. Em um arquivo binário, essa troca estragaria os dados. Por isso os modos são separados.</p>
+<h2 id="exemplo-pratico">Exemplo prático: dividir um arquivo por categoria</h2>
+<pre data-lang="texto" data-arquivo="contatos.txt">trabalho;Ana;9999-0001
+família;Bia;9999-0002
+trabalho;Rui;9999-0003
+sem categoria
+</pre>
+<pre data-lang="python" data-arquivo="dividir.py">from pathlib import Path
+
+
+def agrupar(linhas: list[str]) -&gt; tuple[dict[str, list[str]], int]:
+    """Agrupa os contatos por categoria e conta as linhas ignoradas."""
+    grupos: dict[str, list[str]] = {}
+    ignoradas = 0
+    for linha in linhas:
+        partes = linha.strip().split(";")
+        if len(partes) != 3:
+            ignoradas += 1
+            continue
+        categoria, nome, telefone = partes
+        grupos.setdefault(categoria, []).append(f"{nome}: {telefone}")
+    return grupos, ignoradas
+
+
+linhas = Path("contatos.txt").read_text(encoding="utf-8").splitlines()
+grupos, ignoradas = agrupar(linhas)
+for categoria, contatos in grupos.items():
+    Path(f"{categoria}.txt").write_text("\n".join(contatos) + "\n", encoding="utf-8")
+    print(f"{categoria}.txt: {len(contatos)} contato(s)")
+print("Linhas ignoradas:", ignoradas)
+</pre>
+<pre data-lang="saida">trabalho.txt: 2 contato(s)
+família.txt: 1 contato(s)
+Linhas ignoradas: 1
+</pre>
+<pre data-lang="texto" data-gerado="trabalho.txt">Ana: 9999-0001
+Rui: 9999-0003
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Os dados são agrupados na memória, e cada arquivo é gravado uma vez. Abrir e fechar um arquivo a cada linha seria muito mais lento.</li>
+<li>O nome do arquivo vem dos <strong>dados</strong>. Se uma categoria contivesse <code>/</code> ou <code>..</code>, o programa poderia gravar fora da pasta. Com dados de desconhecidos, limpe o nome antes, com uma função como <a href="01-strings-avancadas.html#exercicios"><code>slug</code></a>.</li>
+<li>O original nunca é alterado. Se o resultado estiver errado, basta executar de novo.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Abrir com <code>"w"</code> para acrescentar.</strong> O conteúdo anterior se perde. Use <code>"a"</code>.</p>
+<p><strong>Abrir com <code>"w"</code> o mesmo arquivo que está sendo lido.</strong> Ele é apagado antes da leitura. Leia tudo e feche primeiro.</p>
+<p><strong>Esquecer o <code>\n</code>.</strong> Tudo fica em uma só linha.</p>
+<p><strong>Gravar um número.</strong> <code>write(5)</code> gera <code>TypeError: write() argument must be str, not int</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Antes de usar <code>"w"</code>, pergunte: o que acontece se o arquivo já existir?</li>
+<li>Nunca teste um programa que grava usando a única cópia dos dados.</li>
+<li>Para dados que não podem ser perdidos, grave em um temporário e substitua.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="diario-de-treino">Diário de treino <span class="nivel">Básico</span></h3>
+<p>Escreva <code>anotar(texto)</code>, que acrescenta uma linha ao arquivo <code>treinos.txt</code> sem apagar as anteriores. Chame-a duas vezes.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def anotar(texto: str) -&gt; None:
+    with open("treinos.txt", "a", encoding="utf-8") as arquivo:
+        arquivo.write(texto + "\n")
+
+
+anotar("segunda: corrida, 5 km")
+anotar("quarta: natação, 40 min")
+</pre>
+<pre data-lang="texto" data-gerado="treinos.txt">segunda: corrida, 5 km
+quarta: natação, 40 min
+</pre>
+<p>O modo <code>"a"</code> cria o arquivo na primeira vez. Se você executar o programa de novo, haverá quatro linhas.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="escolha-o-modo">Escolha o modo <span class="nivel">Básico</span></h3>
+<p>Que modo usar para: (1) acrescentar uma linha ao registro; (2) gerar um relatório que é refeito todo dia; (3) criar um arquivo de configuração só se ele ainda não existir; (4) copiar uma foto; (5) ler uma lista?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>(1) <code>"a"</code>. (2) <code>"w"</code>. (3) <code>"x"</code>, tratando <code>FileExistsError</code>. (4) <code>"rb"</code> para ler e <code>"wb"</code> para gravar. (5) <code>"r"</code>, ou nenhum, porque é o padrão.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="numerar-linhas">Numerar linhas <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>numerar(origem, destino)</code>, que copia um texto com as linhas numeradas e alinhadas. Recuse se o destino já existir.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from pathlib import Path
+
+
+def numerar(origem: str, destino: str) -&gt; int:
+    """Copia com as linhas numeradas e devolve quantas foram copiadas."""
+    linhas = Path(origem).read_text(encoding="utf-8").splitlines()
+    largura = len(str(len(linhas)))
+    with open(destino, "x", encoding="utf-8") as arquivo:
+        for numero, linha in enumerate(linhas, start=1):
+            arquivo.write(f"{numero:&gt;{largura}} | {linha}\n")
+    return len(linhas)
+
+
+print(numerar("precos.txt", "numerado.txt"))
+try:
+    numerar("precos.txt", "numerado.txt")
+except FileExistsError:
+    print("numerado.txt já existe.")
+</pre>
+<pre data-lang="saida">3
+numerado.txt já existe.
+</pre>
+<pre data-lang="texto" data-gerado="numerado.txt">1 | café 12
+2 | chá 8
+3 | pão 1
+</pre>
+<p>A origem é lida <strong>antes</strong> de criar o destino. Se ela não existir, nenhum arquivo vazio fica para trás.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="registro-com-limite">Registro com limite <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>registrar(caminho, mensagem, limite)</code>, que acrescenta uma linha e mantém no arquivo apenas as últimas <code>limite</code> linhas, sem risco de perder o registro se o programa for interrompido.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from pathlib import Path
+
+
+def registrar(caminho: Path, mensagem: str, limite: int) -&gt; None:
+    """Acrescenta a mensagem e descarta as linhas mais antigas."""
+    linhas = caminho.read_text(encoding="utf-8").splitlines() if caminho.exists() else []
+    linhas.append(mensagem.replace("\n", " "))
+    temporario = caminho.with_name(caminho.name + ".tmp")
+    temporario.write_text("\n".join(linhas[-limite:]) + "\n", encoding="utf-8")
+    temporario.replace(caminho)
+
+
+registro = Path("registro.txt")
+for numero in range(1, 6):
+    registrar(registro, f"evento {numero}", limite=3)
+registrar(registro, "duas\nlinhas", limite=3)
+</pre>
+<pre data-lang="texto" data-gerado="registro.txt">evento 4
+evento 5
+duas linhas
+</pre>
+<p>A mensagem tem as quebras trocadas por espaços, ou uma só mensagem ocuparia várias linhas e estragaria a contagem. Para registros grandes, regravar tudo a cada linha é lento. A biblioteca padrão tem o módulo <code>logging</code>, no módulo 11, que alterna entre vários arquivos.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="06-leitura-de-arquivos.html">Leitura de arquivos</a></li>
+<li><a href="08-with-e-context-managers.html">with e context managers</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/functions.html#open"><code>open</code> e os modos</a> e <a href="https://docs.python.org/pt-br/3/library/pathlib.html#pathlib.Path.replace"><code>Path.replace</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

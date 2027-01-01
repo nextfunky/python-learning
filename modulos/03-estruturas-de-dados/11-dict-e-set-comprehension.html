@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/11-dict-e-set-comprehension.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dictionary e set comprehension | Python Learning</title>
+<meta name="description" content="A mesma ideia das listas, agora para montar dicionários e conjuntos.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Dictionary e set comprehension</h1>
+<p class="resumo">A mesma ideia das listas, agora para montar dicionários e conjuntos.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Trocando os colchetes por chaves, a compreensão produz outra estrutura:</p>
+<div class="tabela"><table><thead><tr><th>Forma</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td><code>[expressão for x in v]</code></td><td>Lista</td></tr>
+<tr><td><code>{chave: valor for x in v}</code></td><td>Dicionário</td></tr>
+<tr><td><code>{expressão for x in v}</code></td><td>Conjunto</td></tr>
+</tbody></table></div>
+<p>O que distingue as duas últimas é o <code>:</code> entre chave e valor.</p>
+<pre data-lang="python">palavras = ["sol", "lua", "estrela"]
+print({palavra: len(palavra) for palavra in palavras})
+print(sorted({len(palavra) for palavra in palavras}))
+</pre>
+<pre data-lang="saida">{'sol': 3, 'lua': 3, 'estrela': 7}
+[3, 7]
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Montar um dicionário a partir de outros dados é tão comum quanto montar uma lista. As comprehensions tornam explícito o que é a chave, o que é o valor e quais itens entram.</p>
+<h2 id="dict">Dictionary comprehension</h2>
+<h3 id="de-sequencia">A partir de uma sequência</h3>
+<pre data-lang="python">codigos = ["P1", "P2", "P3"]
+estoque_inicial = {codigo: 0 for codigo in codigos}
+print(estoque_inicial)
+
+numeros = {n: n ** 2 for n in range(1, 5)}
+print(numeros)
+</pre>
+<pre data-lang="saida">{'P1': 0, 'P2': 0, 'P3': 0}
+{1: 1, 2: 4, 3: 9, 4: 16}
+</pre>
+<p>Se o valor for uma lista vazia, <code>{codigo: [] for codigo in codigos}</code> cria uma lista <strong>diferente</strong> para cada chave. É a forma correta do que <code>dict.fromkeys(codigos, [])</code> <a href="08-metodos-de-dicionarios.html#erros-comuns">faz errado</a>.</p>
+<h3 id="de-dicionario">A partir de outro dicionário</h3>
+<pre data-lang="python">precos = {"café": 18.90, "leite": 6.20, "azeite": 42.00}
+
+reajustados = {nome: round(preco * 1.05, 2) for nome, preco in precos.items()}
+baratos = {nome: preco for nome, preco in precos.items() if preco &lt; 20}
+invertido = {preco: nome for nome, preco in precos.items()}
+
+print(reajustados)
+print(baratos)
+print(invertido)
+</pre>
+<pre data-lang="saida">{'café': 19.84, 'leite': 6.51, 'azeite': 44.1}
+{'café': 18.9, 'leite': 6.2}
+{18.9: 'café', 6.2: 'leite', 42.0: 'azeite'}
+</pre>
+<p>Transformar, filtrar e inverter são os três usos mais frequentes. O arredondamento mostra um detalhe do <a href="../../modulos/02-fundamentos/06-decimais.html"><code>float</code></a>: 18,90 × 1,05 é exatamente 19,845, mas o <code>float</code> guarda um valor um pouco menor, e o resultado foi 19.84. Para dinheiro de verdade, use <code>Decimal</code> <strong>e</strong> escolha a regra de arredondamento: <code>quantize</code> com <code>ROUND_HALF_UP</code> dá 19.85, como no <a href="../../modulos/02-fundamentos/06-decimais.html">módulo 2</a>. Só trocar o tipo não basta, porque <code>round</code> com <code>Decimal</code> arredonda o empate para o algarismo par e também dá 19.84.</p>
+<h3 id="indexar">Indexar uma lista</h3>
+<p>Transformar uma lista de registros em um dicionário permite encontrá-los pelo identificador, sem percorrer tudo:</p>
+<pre data-lang="python">clientes = [
+    {"id": 101, "nome": "Ana"},
+    {"id": 102, "nome": "Rui"},
+]
+por_id = {cliente["id"]: cliente for cliente in clientes}
+print(por_id[102]["nome"])
+</pre>
+<pre data-lang="saida">Rui
+</pre>
+<h2 id="set">Set comprehension</h2>
+<p>Use quando interessa saber <strong>quais</strong> valores existem, sem repetição:</p>
+<pre data-lang="python">emails = ["ana@site.com", "rui@loja.com", "LIA@Site.com"]
+dominios = {email.split("@")[1].lower() for email in emails}
+print(sorted(dominios))
+</pre>
+<pre data-lang="saida">['loja.com', 'site.com']
+</pre>
+<h2 id="repetidas">Chaves repetidas</h2>
+<p>Em um dicionário, se duas voltas produzirem a mesma chave, <strong>a última vence</strong>, em silêncio:</p>
+<pre data-lang="python">vendas = [("Ana", 100), ("Rui", 80), ("Ana", 50)]
+print({nome: valor for nome, valor in vendas})
+</pre>
+<pre data-lang="saida">{'Ana': 50, 'Rui': 80}
+</pre>
+<p>A venda de 100 desapareceu. Uma comprehension <strong>não serve para somar ou agrupar</strong>, porque cada volta não enxerga o resultado das anteriores. Para isso, use um laço com <a href="08-metodos-de-dicionarios.html#padroes"><code>get</code> ou <code>setdefault</code></a>.</p>
+<h2 id="exemplo-pratico">Exemplo prático: comparar cotações</h2>
+<p>Três fornecedores enviaram preços. Quer-se o melhor preço de cada produto e quem o oferece:</p>
+<pre data-lang="python" data-arquivo="cotacao.py">cotacoes = {
+    "Atacado Sul": {"papel": 24.0, "toner": 310.0, "pasta": 3.2},
+    "Papelaria Um": {"papel": 26.5, "toner": 289.0},
+    "Distribuidora": {"papel": 23.4, "pasta": 3.9, "clipe": 5.0},
+}
+
+produtos = {produto for tabela in cotacoes.values() for produto in tabela}
+
+ofertas = {
+    produto: {
+        fornecedor: tabela[produto]
+        for fornecedor, tabela in cotacoes.items()
+        if produto in tabela
+    }
+    for produto in sorted(produtos)
+}
+
+for produto, precos in ofertas.items():
+    melhor = min(precos, key=precos.get)
+    print(f"{produto:&lt;7}{precos[melhor]:&gt;8.2f}  {melhor} ({len(precos)} cotações)")
+</pre>
+<pre data-lang="saida">clipe      5.00  Distribuidora (1 cotações)
+papel     23.40  Distribuidora (3 cotações)
+pasta      3.20  Atacado Sul (2 cotações)
+toner    289.00  Papelaria Um (2 cotações)
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>produtos</code> é um conjunto obtido com dois <code>for</code>: cada tabela e cada produto dela. O mesmo produto em três tabelas aparece uma vez.</li>
+<li><code>ofertas</code> <strong>reorganiza</strong> os dados: de "fornecedor → produto" para "produto → fornecedor". Boa parte do trabalho com dados é trocar a chave principal conforme a pergunta.</li>
+<li>O <code>if produto in tabela</code> evita <code>KeyError</code>, pois nem todos cotaram tudo.</li>
+<li>Uma comprehension dentro da outra está no limite do razoável. Se a equipe tiver dificuldade em lê-la, dois laços são melhores.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer o valor.</strong> <code>{nome for nome in nomes}</code> é um conjunto, não um dicionário.</p>
+<p><strong>Percorrer um dicionário sem <code>items()</code>.</strong> <code>{k: v for k, v in d}</code> tenta desmontar cada chave e, em geral, gera <code>ValueError</code>.</p>
+<p><strong>Usar uma lista como chave.</strong> Continua valendo a regra: chaves e itens de conjuntos precisam ser <a href="06-conjuntos.html#hashable">hashable</a>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Verifique se a chave é mesmo única antes de montar um dicionário assim.</li>
+<li>Prefira <code>dict(zip(chaves, valores))</code> a <code>{k: v for k, v in zip(chaves, valores)}</code> quando não houver transformação.</li>
+<li>Quebre em várias linhas quando passar de uma: chave e valor, <code>for</code> e <code>if</code>, cada parte em uma.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="tabela-de-temperaturas">Tabela de temperaturas <span class="nivel">Básico</span></h3>
+<p>Crie um dicionário que leve de cada temperatura em Celsius de <code>[0, 10, 20, 30]</code> para a equivalente em Fahrenheit.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">tabela = {c: c * 9 / 5 + 32 for c in [0, 10, 20, 30]}
+print(tabela)
+</pre>
+<pre data-lang="saida">{0: 32.0, 10: 50.0, 20: 68.0, 30: 86.0}
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="limpar-um-formulario">Limpar um formulário <span class="nivel">Intermediário</span></h3>
+<p>Um formulário chegou como <code>{" Nome ": "Lia", "E-mail": "  lia@site.com ", "telefone": "", "Cidade": "Natal"}</code>. Produza outro dicionário com chaves em minúsculas, sem espaços nas pontas de chaves e valores e sem os campos vazios.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">formulario = {" Nome ": "Lia", "E-mail": "  lia@site.com ", "telefone": "", "Cidade": "Natal"}
+
+limpo = {
+    campo.strip().lower(): valor.strip()
+    for campo, valor in formulario.items()
+    if valor.strip()
+}
+print(limpo)
+</pre>
+<pre data-lang="saida">{'nome': 'Lia', 'e-mail': 'lia@site.com', 'cidade': 'Natal'}
+</pre>
+<p>O filtro usa <code>valor.strip()</code>, e não só <code>valor</code>, para eliminar também os campos preenchidos apenas com espaços.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="indice-invertido">Índice invertido <span class="nivel">Desafiador</span></h3>
+<p>Buscadores guardam, para cada palavra, os documentos em que ela aparece. Construa esse índice, com as palavras em minúsculas, e use-o para encontrar os documentos que contêm <strong>todas</strong> as palavras de <code>"python dados"</code>.</p>
+<pre data-lang="python">documentos = {
+    1: "Python para análise de dados",
+    2: "Estruturas de dados",
+    3: "Introdução ao Python",
+    4: "Dados e gráficos em Python",
+}
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">documentos = {
+    1: "Python para análise de dados",
+    2: "Estruturas de dados",
+    3: "Introdução ao Python",
+    4: "Dados e gráficos em Python",
+}
+
+palavras_por_doc = {n: set(texto.lower().split()) for n, texto in documentos.items()}
+vocabulario = {palavra for palavras in palavras_por_doc.values() for palavra in palavras}
+indice = {
+    palavra: {n for n, palavras in palavras_por_doc.items() if palavra in palavras}
+    for palavra in vocabulario
+}
+
+encontrados = set(documentos)
+for termo in "python dados".split():
+    encontrados &amp;= indice.get(termo, set())
+print(sorted(encontrados))
+</pre>
+<pre data-lang="saida">[1, 4]
+</pre>
+<p><code>encontrados</code> começa com todos os documentos e é reduzido a cada termo pela interseção. Um termo desconhecido resulta em conjunto vazio, e a busca não encontra nada, como deve ser. A pesquisa desta documentação trabalha com uma ideia parecida.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="10-list-comprehension.html">List comprehension</a></li>
+<li><a href="07-dicionarios.html">Dicionários</a> e <a href="06-conjuntos.html">Conjuntos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/expressions.html#dictionary-displays">exibições de dicionário</a> e <a href="https://docs.python.org/pt-br/3/reference/expressions.html#set-displays">exibições de conjunto</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

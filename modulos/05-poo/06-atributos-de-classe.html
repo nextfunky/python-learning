@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/06-atributos-de-classe.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atributos de instância e de classe | Python Learning</title>
+<meta name="description" content="O que pertence a cada objeto, o que é compartilhado por todos e a confusão que isso pode causar.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Atributos de instância e de classe</h1>
+<p class="resumo">O que pertence a cada objeto, o que é compartilhado por todos e a confusão que isso pode causar.</p>
+<h2 id="o-que-e">O que é</h2>
+<ul>
+<li>Um <strong>atributo de instância</strong> pertence a um objeto. É criado com <code>self.nome = ...</code>.</li>
+<li>Um <strong>atributo de classe</strong> pertence à classe e é compartilhado por todos os objetos dela. É criado no corpo da classe, fora dos métodos.</li>
+</ul>
+<pre data-lang="python">class Funcionario:
+    empresa = "Padaria Sol"          # de classe
+
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome             # de instância
+
+
+lia = Funcionario("Lia")
+rui = Funcionario("Rui")
+print(lia.nome, lia.empresa)
+print(rui.nome, rui.empresa)
+print(Funcionario.empresa)
+</pre>
+<pre data-lang="saida">Lia Padaria Sol
+Rui Padaria Sol
+Padaria Sol
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Alguns valores não variam entre objetos: a taxa de juros de um tipo de conta, o número máximo de itens de um carrinho, a unidade de uma medida. Repeti-los em cada objeto ocuparia memória e permitiria que um deles ficasse diferente dos outros.</p>
+<h2 id="busca">Como funciona a busca</h2>
+<p>Ao <strong>ler</strong> <code>objeto.nome</code>, o Python procura primeiro no objeto. Se não encontrar, procura na classe. Ao <strong>atribuir</strong> <code>objeto.nome = valor</code>, ele grava sempre no objeto:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 230" role="img" aria-label="Leitura: procura no objeto e depois na classe. Escrita: grava sempre no objeto">
+<rect class="d-aqui" x="250" y="60" width="180" height="110" rx="6"/><text class="meio forte" x="340" y="84">objeto lia</text><path class="d-linha" d="M250 96H430"/><text class="meio mono" x="340" y="125">nome = 'Lia'</text>
+<rect class="d-azul" x="510" y="60" width="180" height="110" rx="6"/><text class="meio forte" x="600" y="84">classe Funcionario</text><path class="d-linha" d="M510 96H690"/><text class="meio mono" x="600" y="125">empresa = '...'</text><text class="meio mono" x="600" y="150">__init__</text>
+<path class="d-seta" d="M160 95H247"/><text class="peq" x="10" y="90">ler</text><text class="mono" x="10" y="110">lia.empresa</text>
+<path class="d-seta" d="M430 115H507"/><text class="meio peq" x="470" y="100">não achou?</text>
+<path class="d-seta" d="M200 145H247"/><text class="peq" x="10" y="140">gravar</text><text class="mono" x="10" y="160">lia.empresa = "X"</text>
+<text class="meio peq" x="340" y="200">a gravação para aqui e nunca chega à classe</text>
+</svg><figcaption>Os métodos também são encontrados na classe. É assim que todos os objetos os compartilham.</figcaption></figure>
+<p>A assimetria tem uma consequência importante:</p>
+<pre data-lang="python">class Funcionario:
+    empresa = "Padaria Sol"
+
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+
+
+lia, rui = Funcionario("Lia"), Funcionario("Rui")
+
+lia.empresa = "Padaria Lua"
+print(lia.empresa, "|", rui.empresa)
+print(vars(lia))
+
+Funcionario.empresa = "Padaria Mar"
+print(lia.empresa, "|", rui.empresa)
+</pre>
+<pre data-lang="saida">Padaria Lua | Padaria Sol
+{'nome': 'Lia', 'empresa': 'Padaria Lua'}
+Padaria Lua | Padaria Mar
+</pre>
+<p><code>lia.empresa = ...</code> não alterou a classe. Criou um atributo <strong>no objeto</strong>, que passou a esconder o da classe. Para mudar o valor de todos, atribua à classe: <code>Funcionario.empresa = ...</code>.</p>
+<h2 id="armadilha">A armadilha: listas na classe</h2>
+<pre data-lang="python">class Turma:
+    alunos = []                      # defeito: uma lista só para todas as turmas
+
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+
+    def matricular(self, aluno: str) -&gt; None:
+        self.alunos.append(aluno)
+
+
+a, b = Turma("A"), Turma("B")
+a.matricular("Lia")
+print(b.alunos)
+</pre>
+<pre data-lang="saida">['Lia']
+</pre>
+<p><code>self.alunos.append(...)</code> <strong>lê</strong> <code>self.alunos</code>, encontra a lista da classe e altera aquele objeto. Não houve atribuição, e nada foi criado na instância. Lia apareceu em uma turma em que nunca se matriculou.</p>
+<p>A correção é criar a lista no <code>__init__</code>: <code>self.alunos = []</code>. A regra: <strong>tudo que varia entre objetos, e toda coleção mutável, vai no <code>__init__</code></strong>.</p>
+<h2 id="usos">Usos corretos</h2>
+<div class="tabela"><table><thead><tr><th>Uso</th><th>Exemplo</th></tr></thead>
+<tbody>
+<tr><td>Constante do conceito</td><td><code>IDADE_MINIMA = 18</code></td></tr>
+<tr><td>Valor padrão que subclasses podem trocar</td><td><code>taxa = 0.05</code></td></tr>
+<tr><td>Contador ou registro comum a todos</td><td><code>total_criados = 0</code></td></tr>
+</tbody></table></div>
+<p>Um contador precisa ser alterado <strong>pela classe</strong>:</p>
+<pre data-lang="python">class Pedido:
+    total_criados = 0
+
+    def __init__(self, cliente: str) -&gt; None:
+        Pedido.total_criados += 1
+        self.numero = Pedido.total_criados
+        self.cliente = cliente
+
+
+pedidos = [Pedido("Ana"), Pedido("Rui"), Pedido("Bia")]
+print([pedido.numero for pedido in pedidos], Pedido.total_criados)
+</pre>
+<pre data-lang="saida">[1, 2, 3] 3
+</pre>
+<p>Com <code>self.total_criados += 1</code>, cada objeto leria o zero da classe e gravaria 1 em si mesmo. Todos teriam o número 1.</p>
+<h2 id="exemplo-pratico">Exemplo prático: planos de assinatura</h2>
+<pre data-lang="python" data-arquivo="assinatura.py">class Assinatura:
+    """Assinatura de um serviço, com limite de telas simultâneas."""
+
+    PRECOS = {"básico": 19.90, "família": 39.90}
+    TELAS = {"básico": 1, "família": 4}
+
+    def __init__(self, cliente: str, plano: str = "básico") -&gt; None:
+        if plano not in self.PRECOS:
+            raise ValueError(f"Plano desconhecido: {plano}")
+        self.cliente = cliente
+        self.plano = plano
+        self.telas_em_uso = 0
+
+    def abrir_tela(self) -&gt; bool:
+        """Inicia uma transmissão, se o plano permitir."""
+        if self.telas_em_uso &gt;= self.TELAS[self.plano]:
+            return False
+        self.telas_em_uso += 1
+        return True
+
+    def mensalidade(self) -&gt; float:
+        return self.PRECOS[self.plano]
+
+
+lia = Assinatura("Lia")
+rui = Assinatura("Rui", "família")
+print(lia.abrir_tela(), lia.abrir_tela())
+print(rui.abrir_tela(), rui.abrir_tela())
+print(lia.mensalidade() + rui.mensalidade())
+</pre>
+<pre data-lang="saida">True False
+True True
+59.8
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>PRECOS</code> e <code>TELAS</code> são iguais para todos e ficam na classe, em maiúsculas, para sinalizar que são constantes.</li>
+<li><code>telas_em_uso</code> muda de cliente para cliente e fica na instância.</li>
+<li><code>self.PRECOS</code> funciona, pois a busca chega à classe. Também permite que uma <a href="10-heranca.html">subclasse</a> defina outra tabela.</li>
+<li>Um dicionário na classe é aceitável aqui, porque ninguém o altera durante o programa.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Declarar os atributos no corpo "por organização".</strong> Escrever <code>nome = ""</code> no corpo da classe cria um valor compartilhado por todos os objetos. Para só documentar o tipo, use a anotação sem valor: <code>nome: str</code>.</p>
+<p><strong>Achar que <code>self.x</code> é sempre do objeto.</strong> Na leitura, pode vir da classe. Em caso de dúvida, <code>vars(objeto)</code> mostra só o que é da instância.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Constantes na classe, em maiúsculas. Estado no <code>__init__</code>.</li>
+<li>Altere atributos de classe pelo nome da classe, nunca por <code>self</code>.</li>
+<li>Desconfie de contadores na classe. Eles são variáveis globais com outro nome e dificultam os testes. Um objeto que cria e numera os pedidos costuma ser melhor.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="limite-da-sala">Limite da sala <span class="nivel">Básico</span></h3>
+<p>Crie <code>Sala(nome)</code>, com o atributo de classe <code>LUGARES = 30</code> e o método <code>cabem(pessoas)</code>, que devolve <code>True</code> ou <code>False</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Sala:
+    LUGARES = 30
+
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+
+    def cabem(self, pessoas: int) -&gt; bool:
+        return pessoas &lt;= self.LUGARES
+
+
+sala = Sala("Azul")
+print(sala.cabem(30), sala.cabem(31))
+</pre>
+<pre data-lang="saida">True False
+</pre>
+<p>O limite é o mesmo para todas as salas, e por isso fica na classe.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="classe-ou-instancia">Classe ou instância? <span class="nivel">Básico</span></h3>
+<p>Para <code>ContaPoupanca</code>, decida onde fica cada atributo: titular, taxa de rendimento definida pelo banco, saldo, extrato, valor mínimo de abertura.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Na classe: a taxa de rendimento e o valor mínimo, iguais para todas as contas. Na instância: titular, saldo e extrato. O extrato é uma lista e, na classe, misturaria os lançamentos de todos os clientes.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="preveja-e-explique">Preveja e explique <span class="nivel">Intermediário</span></h3>
+<pre data-lang="python">class Jogador:
+    vidas = 3
+
+a, b = Jogador(), Jogador()
+a.vidas -= 1
+Jogador.vidas = 10
+print(a.vidas, b.vidas)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Mostra <code>2 10</code>. <code>a.vidas -= 1</code> equivale a <code>a.vidas = a.vidas - 1</code>: a leitura encontra 3 na classe, e a escrita grava 2 no objeto <code>a</code>. Depois, a classe muda para 10. <code>b</code> não tem atributo próprio e segue a classe. <code>a</code> tem e não é afetado.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="fabrica-de-codigos">Fábrica de códigos <span class="nivel">Desafiador</span></h3>
+<p>Crie <code>Etiqueta(prefixo)</code>, com um código no formato <code>ABC-001</code>. A numeração é <strong>separada por prefixo</strong>: duas etiquetas <code>ABC</code> recebem 001 e 002, e a primeira <code>XYZ</code> recebe 001.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Etiqueta:
+    """Etiqueta com código sequencial para cada prefixo."""
+
+    ultimos: dict[str, int] = {}
+
+    def __init__(self, prefixo: str) -&gt; None:
+        numero = Etiqueta.ultimos.get(prefixo, 0) + 1
+        Etiqueta.ultimos[prefixo] = numero
+        self.codigo = f"{prefixo}-{numero:03d}"
+
+
+print([Etiqueta(prefixo).codigo for prefixo in ("ABC", "XYZ", "ABC", "ABC")])
+</pre>
+<pre data-lang="saida">['ABC-001', 'XYZ-001', 'ABC-002', 'ABC-003']
+</pre>
+<p>Aqui o dicionário compartilhado é intencional. É o mesmo mecanismo da armadilha, usado de propósito e deixado explícito pelo nome da classe na alteração.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="04-init-e-self.html">Construtores: <code>__init__</code> e self</a></li>
+<li><a href="../../modulos/03-estruturas-de-dados/14-mutabilidade.html">Mutabilidade e imutabilidade</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/classes.html#class-and-instance-variables">variáveis de classe e instância</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

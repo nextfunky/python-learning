@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/22-exercicios.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercícios do módulo 5 | Python Learning</title>
+<meta name="description" content="Dezoito problemas sobre classes, do primeiro objeto ao projeto de pequenos sistemas.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Exercícios do módulo 5</h1>
+<p class="resumo">Dezoito problemas sobre classes, do primeiro objeto ao projeto de pequenos sistemas.</p>
+<h2 id="como-aproveitar">Como aproveitar</h2>
+<ul>
+<li>Escreva primeiro <strong>como a classe será usada</strong>, em duas ou três linhas. Depois, a classe.</li>
+<li>Anote as invariantes: o que precisa ser sempre verdadeiro? Tente quebrá-las de fora.</li>
+<li>Dê um <code>__repr__</code> às suas classes, ou use dataclasses. Fica muito mais fácil ver o que acontece.</li>
+<li>Várias soluções são possíveis. Ao comparar com a resolução, pergunte qual das duas aceitaria melhor uma mudança.</li>
+</ul>
+<h2 id="basico">Básico</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="1-preveja-a-saida">1. Preveja a saída <span class="nivel">Básico</span></h3>
+<pre data-lang="python">class Turma:
+    escola = "Central"
+
+    def __init__(self, nome):
+        self.nome = nome
+        self.alunos = []
+
+a = Turma("A")
+b = Turma("B")
+c = b
+c.alunos.append("Lia")
+c.nome = "C"
+b.escola = "Norte"
+print(a.alunos, b.alunos)
+print(b.nome, a.escola, c.escola)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto">[] ['Lia']
+C Central Norte
+</pre>
+<ul>
+<li>Cada turma cria a própria lista no <code>__init__</code>. A de <code>a</code> continua vazia.</li>
+<li><code>c</code> e <code>b</code> são o mesmo objeto. A aluna e o nome novo aparecem nos dois.</li>
+<li><code>b.escola = "Norte"</code> cria um atributo no objeto e não altera a classe.</li>
+</ul>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="2-lanterna">2. Lanterna <span class="nivel">Básico</span></h3>
+<p>Crie <code>Lanterna(bateria=100)</code>, com <code>ligar()</code>, <code>desligar()</code> e <code>passar_tempo(minutos)</code>. Ligada, gasta 2% por minuto. Sem bateria, apaga sozinha e não liga.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Lanterna:
+    """Lanterna que gasta bateria apenas enquanto está ligada."""
+
+    CONSUMO_POR_MINUTO = 2
+
+    def __init__(self, bateria: int = 100) -&gt; None:
+        self._bateria = max(0, min(100, bateria))
+        self._ligada = False
+
+    @property
+    def bateria(self) -&gt; int:
+        return self._bateria
+
+    @property
+    def ligada(self) -&gt; bool:
+        return self._ligada
+
+    def ligar(self) -&gt; None:
+        self._ligada = self._bateria &gt; 0
+
+    def desligar(self) -&gt; None:
+        self._ligada = False
+
+    def passar_tempo(self, minutos: int) -&gt; None:
+        if self._ligada:
+            self._bateria = max(0, self._bateria - minutos * self.CONSUMO_POR_MINUTO)
+            self._ligada = self._bateria &gt; 0
+
+
+lanterna = Lanterna(30)
+lanterna.passar_tempo(60)
+print(lanterna.bateria, lanterna.ligada)
+lanterna.ligar()
+lanterna.passar_tempo(10)
+print(lanterna.bateria, lanterna.ligada)
+lanterna.passar_tempo(10)
+lanterna.ligar()
+print(lanterna.bateria, lanterna.ligada)
+</pre>
+<pre data-lang="saida">30 False
+10 True
+0 False
+</pre>
+<p>As properties permitem consultar o estado sem permitir alterá-lo.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="3-ficha-de-filme">3. Ficha de filme <span class="nivel">Básico</span></h3>
+<p>Crie a dataclass <code>Filme</code>, com título, ano e duração em minutos. Acrescente a property <code>duracao_formatada</code> (<code>2h05</code>) e o construtor alternativo <code>Filme.de_texto("Central do Brasil; 1998; 113")</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from dataclasses import dataclass
+from typing import Self
+
+
+@dataclass
+class Filme:
+    titulo: str
+    ano: int
+    minutos: int
+
+    @classmethod
+    def de_texto(cls, texto: str) -&gt; Self:
+        titulo, ano, minutos = texto.split(";")
+        return cls(titulo.strip(), int(ano), int(minutos))
+
+    @property
+    def duracao_formatada(self) -&gt; str:
+        horas, minutos = divmod(self.minutos, 60)
+        return f"{horas}h{minutos:02d}"
+
+
+filme = Filme.de_texto("Central do Brasil; 1998; 113")
+print(filme)
+print(filme.duracao_formatada, Filme("Exemplo", 2020, 125).duracao_formatada)
+</pre>
+<pre data-lang="saida">Filme(titulo='Central do Brasil', ano=1998, minutos=113)
+1h53 2h05
+</pre>
+<p><code>int(" 1998")</code> funciona porque a conversão ignora espaços nas pontas.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="4-escolha-a-ferramenta">4. Escolha a ferramenta <span class="nivel">Básico</span></h3>
+<p>Função, dicionário, dataclass, classe comum ou classe abstrata?</p>
+<ol>
+<li>Converter milhas em quilômetros.</li>
+<li>Coordenadas de um ponto em um mapa.</li>
+<li>Quantas vezes cada palavra aparece em um texto.</li>
+<li>Um semáforo, que só pode mudar na ordem verde, amarelo, vermelho.</li>
+<li>Base para os exportadores CSV, HTML e texto, que compartilham o tratamento dos dados.</li>
+<li>Um elevador com chamadas, andar atual e estado das portas.</li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><strong>Função</strong>: não há estado.</li>
+<li><strong>Dataclass imutável</strong>: é um valor.</li>
+<li><strong>Dicionário</strong>: as chaves variam com os dados.</li>
+<li><strong>Classe comum</strong>: há um estado com regra de mudança.</li>
+<li><strong>Classe abstrata</strong>: há código comum e uma lacuna a preencher.</li>
+<li><strong>Classe comum</strong>: há estado, regras e operações.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="5-conserte-a-classe">5. Conserte a classe <span class="nivel">Básico</span></h3>
+<p>Há cinco defeitos. Encontre-os antes de executar.</p>
+<pre data-lang="python">class Conta:
+    movimentos = []
+
+    def _init_(self, titular, saldo=0):
+        self.titular = titular
+        saldo = saldo
+
+    def depositar(valor):
+        self.saldo += valor
+        self.movimentos.append(valor)
+
+    def __str__(self):
+        print(f"{self.titular}: {self.saldo}")
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>_init_</code> tem um sublinhado de cada lado. O Python não o reconhece, e a criação falha com argumentos.</li>
+<li><code>saldo = saldo</code> não guarda nada no objeto. Falta <code>self.</code>.</li>
+<li><code>depositar</code> não declara <code>self</code>.</li>
+<li><code>movimentos</code> é uma lista da classe, dividida por todas as contas.</li>
+<li><code>__str__</code> usa <code>print</code> em vez de <code>return</code>.</li>
+</ol>
+<pre data-lang="python">class Conta:
+    def __init__(self, titular: str, saldo: float = 0) -&gt; None:
+        self.titular = titular
+        self.saldo = saldo
+        self.movimentos: list[float] = []
+
+    def depositar(self, valor: float) -&gt; None:
+        self.saldo += valor
+        self.movimentos.append(valor)
+
+    def __str__(self) -&gt; str:
+        return f"{self.titular}: {self.saldo}"
+
+
+ana, rui = Conta("Ana"), Conta("Rui", 50)
+ana.depositar(10)
+print(ana, "|", rui, "|", rui.movimentos)
+</pre>
+<pre data-lang="saida">Ana: 10 | Rui: 50 | []
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="6-custo-margem-e-preco">6. Custo, margem e preço <span class="nivel">Básico</span></h3>
+<p>Crie <code>Produto(custo, margem)</code>, com a margem em porcentagem. <code>preco</code> é calculado. Ao <strong>atribuir</strong> um preço, a margem é recalculada. Um preço abaixo do custo deve ser recusado.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Produto:
+    def __init__(self, custo: float, margem: float) -&gt; None:
+        self.custo = custo
+        self.margem = margem
+
+    @property
+    def preco(self) -&gt; float:
+        return self.custo * (1 + self.margem / 100)
+
+    @preco.setter
+    def preco(self, valor: float) -&gt; None:
+        if valor &lt; self.custo:
+            raise ValueError("O preço não pode ficar abaixo do custo.")
+        self.margem = (valor / self.custo - 1) * 100
+
+
+caneca = Produto(custo=20, margem=50)
+print(caneca.preco)
+caneca.preco = 25
+print(caneca.margem)
+caneca.custo = 40
+print(caneca.preco)
+try:
+    caneca.preco = 39
+except ValueError as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">30.0
+25.0
+50.0
+O preço não pode ficar abaixo do custo.
+</pre>
+<p>O preço nunca é guardado. Por isso, uma mudança no custo se reflete nele na mesma hora.</p>
+</details>
+</section>
+<h2 id="intermediario">Intermediário</h2>
+<section class="exercicio" data-nivel="intermediario"><h3 id="7-lista-de-reproducao">7. Lista de reprodução <span class="nivel">Intermediário</span></h3>
+<p>Crie <code>ListaDeReproducao(nome)</code>, que aceite <code>adicionar(musica)</code>, <code>len(lista)</code>, <code>for musica in lista</code> e <code>"X" in lista</code>. <code>atual</code> informa a música corrente, ou <code>None</code>. <code>avancar()</code> passa à próxima e volta ao início depois da última.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class ListaDeReproducao:
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+        self._musicas: list[str] = []
+        self._posicao = 0
+
+    def adicionar(self, musica: str) -&gt; None:
+        self._musicas.append(musica)
+
+    @property
+    def atual(self) -&gt; str | None:
+        return self._musicas[self._posicao] if self._musicas else None
+
+    def avancar(self) -&gt; None:
+        if self._musicas:
+            self._posicao = (self._posicao + 1) % len(self._musicas)
+
+    def __len__(self) -&gt; int:
+        return len(self._musicas)
+
+    def __iter__(self):
+        return iter(self._musicas)
+
+
+lista = ListaDeReproducao("Estudo")
+lista.avancar()
+print(lista.atual, len(lista))
+for musica in ("Prelúdio", "Noturno", "Valsa"):
+    lista.adicionar(musica)
+for _ in range(4):
+    print(lista.atual, end=" ")
+    lista.avancar()
+print("Valsa" in lista, "Samba" in lista)
+</pre>
+<pre data-lang="saida">None 0
+Prelúdio Noturno Valsa Prelúdio True False
+</pre>
+<p>O resto da divisão faz a volta ao início. <code>in</code> funciona sem <code>__contains__</code>, por meio de <code>__iter__</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="8-assinatura-com-estados">8. Assinatura com estados <span class="nivel">Intermediário</span></h3>
+<p>Uma assinatura começa <strong>ativa</strong>. Pode ser pausada, retomada e cancelada. Uma assinatura cancelada não muda mais. Só uma pausada pode ser retomada. Implemente sem uma sequência de <code>if</code> para cada método.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>As transições permitidas são <strong>dados</strong> e cabem em um dicionário:</p>
+<pre data-lang="python">class Assinatura:
+    """Assinatura cuja situação só muda pelas transições previstas."""
+
+    _TRANSICOES = {
+        "ativa": {"pausar": "pausada", "cancelar": "cancelada"},
+        "pausada": {"retomar": "ativa", "cancelar": "cancelada"},
+        "cancelada": {},
+    }
+
+    def __init__(self) -&gt; None:
+        self._situacao = "ativa"
+
+    @property
+    def situacao(self) -&gt; str:
+        return self._situacao
+
+    def pausar(self) -&gt; None:
+        self._mudar("pausar")
+
+    def retomar(self) -&gt; None:
+        self._mudar("retomar")
+
+    def cancelar(self) -&gt; None:
+        self._mudar("cancelar")
+
+    def _mudar(self, acao: str) -&gt; None:
+        permitidas = self._TRANSICOES[self._situacao]
+        if acao not in permitidas:
+            raise ValueError(f"Não é possível {acao}: a assinatura está {self._situacao}.")
+        self._situacao = permitidas[acao]
+
+
+assinatura = Assinatura()
+for acao in ("retomar", "pausar", "retomar", "cancelar", "pausar"):
+    try:
+        getattr(assinatura, acao)()
+        print(acao, "-&gt;", assinatura.situacao)
+    except ValueError as erro:
+        print(erro)
+</pre>
+<pre data-lang="saida">Não é possível retomar: a assinatura está ativa.
+pausar -&gt; pausada
+retomar -&gt; ativa
+cancelar -&gt; cancelada
+Não é possível pausar: a assinatura está cancelada.
+</pre>
+<p>A tabela mostra todas as regras de uma vez. <code>getattr(objeto, "nome")</code> obtém um atributo a partir do nome em texto, e aqui serve só para testar em sequência. Esse modelo é conhecido como máquina de estados.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="9-vetor">9. Vetor <span class="nivel">Intermediário</span></h3>
+<p>Crie <code>Vetor(x, y)</code> imutável, com <code>+</code>, <code>-</code>, multiplicação por um número (<code>v * 3</code>), igualdade e <code>abs(v)</code>, que devolve o comprimento. O operador <code>*</code> chama <code>__mul__</code>, e <code>abs</code>, <code>__abs__</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import math
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Vetor:
+    x: float
+    y: float
+
+    def __add__(self, outro: "Vetor") -&gt; "Vetor":
+        if not isinstance(outro, Vetor):
+            return NotImplemented
+        return Vetor(self.x + outro.x, self.y + outro.y)
+
+    def __mul__(self, numero: float) -&gt; "Vetor":
+        if not isinstance(numero, (int, float)):
+            return NotImplemented
+        return Vetor(self.x * numero, self.y * numero)
+
+    def __sub__(self, outro: "Vetor") -&gt; "Vetor":
+        if not isinstance(outro, Vetor):
+            return NotImplemented
+        return self + outro * -1
+
+    def __abs__(self) -&gt; float:
+        return math.hypot(self.x, self.y)
+
+
+a, b = Vetor(3, 4), Vetor(1, 1)
+print(a + b, a - b)
+print(b * 3 == Vetor(3, 3), abs(a))
+</pre>
+<pre data-lang="saida">Vetor(x=4, y=5) Vetor(x=2, y=3)
+True 5.0
+</pre>
+<p>A subtração foi escrita com as duas outras operações. <code>3 * v</code>, com o número à esquerda, exigiria também <code>__rmul__</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="10-tarefa-que-se-repete">10. Tarefa que se repete <span class="nivel">Intermediário</span></h3>
+<p><code>Tarefa(titulo, dia)</code> tem <code>concluir()</code>, que a marca como concluída. <code>TarefaRecorrente(titulo, dia, intervalo)</code>, ao ser concluída, passa para o próximo dia e continua pendente. Uma função <code>concluir_do_dia(tarefas, dia)</code> deve servir às duas, sem perguntar o tipo.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Tarefa:
+    def __init__(self, titulo: str, dia: int) -&gt; None:
+        self.titulo = titulo
+        self.dia = dia
+        self.concluida = False
+
+    def concluir(self) -&gt; None:
+        self.concluida = True
+
+    def __repr__(self) -&gt; str:
+        situacao = "feita" if self.concluida else f"dia {self.dia}"
+        return f"&lt;{self.titulo}: {situacao}&gt;"
+
+
+class TarefaRecorrente(Tarefa):
+    def __init__(self, titulo: str, dia: int, intervalo: int) -&gt; None:
+        super().__init__(titulo, dia)
+        self.intervalo = intervalo
+
+    def concluir(self) -&gt; None:
+        self.dia += self.intervalo
+
+
+def concluir_do_dia(tarefas: list[Tarefa], dia: int) -&gt; None:
+    for tarefa in tarefas:
+        if not tarefa.concluida and tarefa.dia == dia:
+            tarefa.concluir()
+
+
+tarefas = [Tarefa("Pagar luz", 5), TarefaRecorrente("Regar plantas", 5, 3), Tarefa("Dentista", 9)]
+concluir_do_dia(tarefas, 5)
+print(tarefas)
+concluir_do_dia(tarefas, 8)
+print(tarefas)
+</pre>
+<pre data-lang="saida">[&lt;Pagar luz: feita&gt;, &lt;Regar plantas: dia 8&gt;, &lt;Dentista: dia 9&gt;]
+[&lt;Pagar luz: feita&gt;, &lt;Regar plantas: dia 11&gt;, &lt;Dentista: dia 9&gt;]
+</pre>
+<p>Há uma sutileza: quem ler <code>concluir()</code> em <code>Tarefa</code> pode esperar que <code>concluida</code> fique verdadeira depois, e a subclasse não cumpre isso. Vale documentar o contrato como "resolve a ocorrência atual". É o tipo de decisão que o <a href="20-solid.html#l">princípio de Liskov</a> ajuda a enxergar.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="11-desfazer-e-refazer">11. Desfazer e refazer <span class="nivel">Intermediário</span></h3>
+<p>Crie <code>Editor</code>, com <code>escrever(texto)</code>, <code>desfazer()</code> e <code>refazer()</code>. Escrever algo novo depois de desfazer elimina o que poderia ser refeito. Desfazer sem nada a desfazer não tem efeito.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Editor:
+    """Texto com histórico de alterações."""
+
+    def __init__(self) -&gt; None:
+        self._texto = ""
+        self._anteriores: list[str] = []
+        self._desfeitos: list[str] = []
+
+    @property
+    def texto(self) -&gt; str:
+        return self._texto
+
+    def escrever(self, texto: str) -&gt; None:
+        self._anteriores.append(self._texto)
+        self._desfeitos.clear()
+        self._texto += texto
+
+    def desfazer(self) -&gt; None:
+        if self._anteriores:
+            self._desfeitos.append(self._texto)
+            self._texto = self._anteriores.pop()
+
+    def refazer(self) -&gt; None:
+        if self._desfeitos:
+            self._anteriores.append(self._texto)
+            self._texto = self._desfeitos.pop()
+
+
+editor = Editor()
+editor.escrever("Olá")
+editor.escrever(", mundo")
+editor.desfazer()
+print(editor.texto)
+editor.refazer()
+print(editor.texto)
+editor.desfazer()
+editor.escrever(", Ana")
+editor.refazer()
+print(editor.texto)
+</pre>
+<pre data-lang="saida">Olá
+Olá, mundo
+Olá, Ana
+</pre>
+<p>As duas listas funcionam como <a href="../../modulos/03-estruturas-de-dados/02-listas.html">pilhas</a>: o último a entrar é o primeiro a sair. Quem usa o editor não sabe que elas existem.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="12-uma-pilha-que-nao-e-uma-lista">12. Uma pilha que não é uma lista <span class="nivel">Intermediário</span></h3>
+<p>A classe permite <code>pilha.insert(0, "x")</code> e <code>pilha[2] = "y"</code>, que não fazem sentido em uma pilha. Reescreva com composição, com <code>empilhar</code>, <code>desempilhar</code>, <code>topo</code> e <code>len</code>.</p>
+<pre data-lang="python">class Pilha(list):
+    def empilhar(self, item):
+        self.append(item)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Pilha:
+    """O último item a entrar é o primeiro a sair."""
+
+    def __init__(self) -&gt; None:
+        self._itens: list = []
+
+    def empilhar(self, item) -&gt; None:
+        self._itens.append(item)
+
+    def desempilhar(self):
+        if not self._itens:
+            raise ValueError("A pilha está vazia.")
+        return self._itens.pop()
+
+    @property
+    def topo(self):
+        return self._itens[-1] if self._itens else None
+
+    def __len__(self) -&gt; int:
+        return len(self._itens)
+
+
+pratos = Pilha()
+for prato in ("raso", "fundo"):
+    pratos.empilhar(prato)
+print(pratos.topo, pratos.desempilhar(), pratos.topo, len(pratos))
+print(hasattr(pratos, "insert"))
+</pre>
+<pre data-lang="saida">fundo fundo raso 1
+False
+</pre>
+<p><code>hasattr(pratos, "insert")</code> pergunta se o objeto tem um método <code>insert</code>. Não tem, e é o que se queria: uma pilha <strong>usa</strong> uma lista, mas não <strong>é</strong> uma lista, porque não aceita tudo que uma lista aceita.</p>
+</details>
+</section>
+<h2 id="desafiador">Desafiador</h2>
+<section class="exercicio" data-nivel="desafiador"><h3 id="13-mochila">13. Mochila <span class="nivel">Desafiador</span></h3>
+<p>Uma mochila suporta até 10 kg. Cada <code>Item</code> tem nome e peso. A mochila aceita <code>mochila + item</code>, que devolve uma <strong>nova</strong> mochila, <code>"corda" in mochila</code> e <code>len(mochila)</code>. Um item que excede o limite é recusado. Escreva também <code>mais_leves(itens)</code>, que devolve uma mochila com a maior quantidade possível de itens.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Item:
+    nome: str
+    peso: float
+
+
+@dataclass(frozen=True)
+class Mochila:
+    itens: tuple[Item, ...] = ()
+    capacidade: float = 10
+
+    def __post_init__(self) -&gt; None:
+        if self.peso &gt; self.capacidade:
+            raise ValueError(f"{self.peso} kg excedem o limite de {self.capacidade} kg.")
+
+    @property
+    def peso(self) -&gt; float:
+        return sum(item.peso for item in self.itens)
+
+    def __add__(self, item: Item) -&gt; "Mochila":
+        if not isinstance(item, Item):
+            return NotImplemented
+        return Mochila(self.itens + (item,), self.capacidade)
+
+    def __contains__(self, nome: str) -&gt; bool:
+        return any(item.nome == nome for item in self.itens)
+
+    def __len__(self) -&gt; int:
+        return len(self.itens)
+
+
+def mais_leves(itens: list[Item]) -&gt; Mochila:
+    """Devolve uma mochila com a maior quantidade possível de itens."""
+    mochila = Mochila()
+    for item in sorted(itens, key=lambda item: item.peso):
+        try:
+            mochila = mochila + item
+        except ValueError:
+            break
+    return mochila
+
+
+vazia = Mochila()
+com_corda = vazia + Item("corda", 3)
+print(len(vazia), len(com_corda), "corda" in com_corda)
+try:
+    com_corda + Item("barraca", 8)
+except ValueError as erro:
+    print(erro)
+equipamento = [Item("barraca", 8), Item("água", 2), Item("corda", 3), Item("fogareiro", 4)]
+print([item.nome for item in mais_leves(equipamento).itens])
+</pre>
+<pre data-lang="saida">0 1 True
+11 kg excedem o limite de 10 kg.
+['água', 'corda', 'fogareiro']
+</pre>
+<p>Por ser imutável, a mochila só precisa ser validada na criação. Começar pelos mais leves garante a maior <strong>quantidade</strong>. Se cada item tivesse um valor e o objetivo fosse o maior valor total, a solução seria bem mais difícil: é o clássico <em>problema da mochila</em>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="14-expressoes-matematicas">14. Expressões matemáticas <span class="nivel">Desafiador</span></h3>
+<p>Represente <code>(2 + 3) * 4</code> com objetos: <code>Numero(valor)</code>, <code>Soma(a, b)</code> e <code>Produto(a, b)</code>. Todos têm <code>calcular()</code> e uma exibição em texto. As partes podem ser outras expressões, em qualquer profundidade.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from abc import ABC, abstractmethod
+from dataclasses import dataclass
+
+
+class Expressao(ABC):
+    @abstractmethod
+    def calcular(self) -&gt; float: ...
+
+    def __add__(self, outra: "Expressao") -&gt; "Expressao":
+        return Soma(self, outra)
+
+    def __mul__(self, outra: "Expressao") -&gt; "Expressao":
+        return Produto(self, outra)
+
+
+@dataclass(frozen=True)
+class Numero(Expressao):
+    valor: float
+
+    def calcular(self) -&gt; float:
+        return self.valor
+
+    def __str__(self) -&gt; str:
+        return str(self.valor)
+
+
+@dataclass(frozen=True)
+class Soma(Expressao):
+    a: Expressao
+    b: Expressao
+
+    def calcular(self) -&gt; float:
+        return self.a.calcular() + self.b.calcular()
+
+    def __str__(self) -&gt; str:
+        return f"({self.a} + {self.b})"
+
+
+@dataclass(frozen=True)
+class Produto(Expressao):
+    a: Expressao
+    b: Expressao
+
+    def calcular(self) -&gt; float:
+        return self.a.calcular() * self.b.calcular()
+
+    def __str__(self) -&gt; str:
+        return f"{self.a} * {self.b}"
+
+
+conta = Produto(Soma(Numero(2), Numero(3)), Numero(4))
+print(conta, "=", conta.calcular())
+outra = (Numero(1) + Numero(2)) * (Numero(3) + Numero(4))
+print(outra, "=", outra.calcular())
+</pre>
+<pre data-lang="saida">(2 + 3) * 4 = 20
+(1 + 2) * (3 + 4) = 21
+</pre>
+<p><code>calcular</code> é recursivo, mas a recursão está distribuída: cada objeto pergunta às suas partes, e <code>Numero</code> é o caso base. Acrescentar <code>Divisao</code> não altera nenhuma classe existente. Os operadores definidos na superclasse são um bônus que torna a construção legível.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="15-quem-quiser-saber-que-se-inscreva">15. Quem quiser saber, que se inscreva <span class="nivel">Desafiador</span></h3>
+<p>Um <code>Sensor</code> mede temperaturas. Vários interessados querem ser avisados a cada medida: um guarda o histórico, outro alerta acima de um limite. O sensor não pode conhecer as classes deles. Deve ser possível cancelar a inscrição.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from collections.abc import Callable
+
+Ouvinte = Callable[[float], None]
+
+
+class Sensor:
+    """Avisa todos os inscritos a cada nova medida."""
+
+    def __init__(self) -&gt; None:
+        self._ouvintes: list[Ouvinte] = []
+
+    def inscrever(self, ouvinte: Ouvinte) -&gt; None:
+        if ouvinte not in self._ouvintes:
+            self._ouvintes.append(ouvinte)
+
+    def cancelar(self, ouvinte: Ouvinte) -&gt; None:
+        if ouvinte in self._ouvintes:
+            self._ouvintes.remove(ouvinte)
+
+    def medir(self, temperatura: float) -&gt; None:
+        for ouvinte in list(self._ouvintes):
+            ouvinte(temperatura)
+
+
+class Alarme:
+    def __init__(self, limite: float) -&gt; None:
+        self.limite = limite
+
+    def verificar(self, temperatura: float) -&gt; None:
+        if temperatura &gt; self.limite:
+            print(f"ALERTA: {temperatura} °C")
+
+
+historico: list[float] = []
+alarme = Alarme(limite=30)
+sensor = Sensor()
+sensor.inscrever(historico.append)
+sensor.inscrever(alarme.verificar)
+sensor.medir(25)
+sensor.medir(34)
+sensor.cancelar(alarme.verificar)
+sensor.medir(40)
+print(historico)
+</pre>
+<pre data-lang="saida">ALERTA: 34 °C
+[25, 34, 40]
+</pre>
+<p>O sensor recebe <strong>funções</strong>. Um método ligado a um objeto, como <code>alarme.verificar</code>, também serve, e até <code>historico.append</code>. O laço percorre uma cópia porque um ouvinte pode cancelar a própria inscrição durante o aviso. O padrão é conhecido como <em>Observer</em>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="16-maquina-de-venda">16. Máquina de venda <span class="nivel">Desafiador</span></h3>
+<p>Modele uma máquina com produtos (nome, preço em centavos e quantidade). A pessoa insere moedas, escolhe um produto e recebe o troco. Se cancelar, recebe tudo de volta. A quantidade só diminui se a venda ocorrer.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from dataclasses import dataclass
+
+
+@dataclass
+class Compartimento:
+    produto: str
+    preco: int
+    quantidade: int
+
+
+class MaquinaDeVenda:
+    """Valores em centavos."""
+
+    MOEDAS = (5, 10, 25, 50, 100)
+
+    def __init__(self, compartimentos: dict[str, Compartimento]) -&gt; None:
+        self._compartimentos = compartimentos
+        self._credito = 0
+        self._vendido = 0
+
+    @property
+    def credito(self) -&gt; int:
+        return self._credito
+
+    @property
+    def vendido(self) -&gt; int:
+        return self._vendido
+
+    def inserir(self, moeda: int) -&gt; None:
+        if moeda not in self.MOEDAS:
+            raise ValueError("Moeda recusada.")
+        self._credito += moeda
+
+    def cancelar(self) -&gt; int:
+        """Devolve todo o crédito."""
+        devolvido, self._credito = self._credito, 0
+        return devolvido
+
+    def comprar(self, codigo: str) -&gt; tuple[str, int]:
+        """Entrega o produto e devolve (nome, troco)."""
+        compartimento = self._compartimentos.get(codigo)
+        if compartimento is None:
+            raise ValueError("Código inexistente.")
+        if compartimento.quantidade == 0:
+            raise ValueError(f"{compartimento.produto} esgotado.")
+        if self._credito &lt; compartimento.preco:
+            falta = compartimento.preco - self._credito
+            raise ValueError(f"Faltam {falta} centavos.")
+        compartimento.quantidade -= 1
+        self._credito -= compartimento.preco
+        self._vendido += compartimento.preco
+        return compartimento.produto, self.cancelar()
+
+
+maquina = MaquinaDeVenda({"A1": Compartimento("Água", 250, 1), "B1": Compartimento("Suco", 400, 5)})
+for moeda in (100, 100, 100):
+    maquina.inserir(moeda)
+for codigo in ("B1", "A1", "A1"):
+    try:
+        print(maquina.comprar(codigo))
+    except ValueError as erro:
+        print(erro)
+maquina.inserir(50)
+print(maquina.cancelar(), maquina.credito, maquina.vendido)
+</pre>
+<pre data-lang="saida">Faltam 100 centavos.
+('Água', 50)
+Água esgotado.
+50 0 250
+</pre>
+<p>Em <code>comprar</code>, <strong>todas</strong> as verificações vêm antes da primeira alteração. Se algo falhar, nada mudou. É a regra mais importante para métodos que alteram mais de um valor. Devolver o troco é o mesmo que cancelar o crédito restante, e o método é reaproveitado.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="17-reorganize-o-programa">17. Reorganize o programa <span class="nivel">Desafiador</span></h3>
+<p>O código controla senhas de atendimento com variáveis globais. Reescreva com classes. Deve ser possível ter duas filas independentes e testar sem ler a tela.</p>
+<pre data-lang="python">senhas = []
+prioritarias = []
+numero = 0
+atendidos = 0
+
+def nova(prioritaria):
+    global numero
+    numero += 1
+    if prioritaria:
+        prioritarias.append("P" + str(numero))
+        print("Senha P" + str(numero))
+    else:
+        senhas.append("N" + str(numero))
+        print("Senha N" + str(numero))
+
+def chamar():
+    global atendidos
+    if len(prioritarias) &gt; 0:
+        print("Chamando", prioritarias.pop(0))
+        atendidos += 1
+    elif len(senhas) &gt; 0:
+        print("Chamando", senhas.pop(0))
+        atendidos += 1
+    else:
+        print("Ninguém na fila")
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from collections import deque
+
+
+class FilaDeAtendimento:
+    """Distribui senhas e chama primeiro as prioritárias."""
+
+    def __init__(self) -&gt; None:
+        self._prioritarias: deque[str] = deque()
+        self._comuns: deque[str] = deque()
+        self._emitidas = 0
+
+    def emitir(self, *, prioritaria: bool = False) -&gt; str:
+        self._emitidas += 1
+        fila, letra = (self._prioritarias, "P") if prioritaria else (self._comuns, "N")
+        senha = f"{letra}{self._emitidas}"
+        fila.append(senha)
+        return senha
+
+    def chamar(self) -&gt; str | None:
+        """Devolve a próxima senha, ou None se não houver ninguém."""
+        for fila in (self._prioritarias, self._comuns):
+            if fila:
+                return fila.popleft()
+        return None
+
+    def __len__(self) -&gt; int:
+        return len(self._prioritarias) + len(self._comuns)
+
+    @property
+    def atendidas(self) -&gt; int:
+        return self._emitidas - len(self)
+
+
+caixa, gerencia = FilaDeAtendimento(), FilaDeAtendimento()
+print(caixa.emitir(), caixa.emitir(prioritaria=True), caixa.emitir(), gerencia.emitir())
+print(caixa.chamar(), caixa.chamar(), len(caixa), caixa.atendidas)
+print(caixa.chamar(), caixa.chamar(), len(gerencia))
+</pre>
+<pre data-lang="saida">N1 P2 N3 N1
+P2 N1 1 2
+N3 None 1
+</pre>
+<ul>
+<li>As quatro variáveis globais viraram estado de cada objeto. Uma segunda fila não exige nada a mais.</li>
+<li>Os métodos <strong>devolvem</strong> o resultado, e quem os chama decide se exibe na tela ou em um painel.</li>
+<li><code>atendidas</code> é calculada: toda senha emitida ou está na fila ou foi atendida.</li>
+<li><code>deque</code>, citada no <a href="../../modulos/03-estruturas-de-dados/17-qual-estrutura.html">módulo 3</a>, funciona como uma lista com o método <code>popleft()</code>, que retira o primeiro item sem deslocar os demais. Com listas comuns e <code>pop(0)</code>, o resultado seria o mesmo.</li>
+</ul>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="18-encontre-os-defeitos">18. Encontre os defeitos <span class="nivel">Desafiador</span></h3>
+<p>O código executa sem erros e está errado em cinco pontos. Encontre-os, explique as consequências e corrija.</p>
+<pre data-lang="python">class Evento:
+    participantes = []
+
+    def __init__(self, nome, vagas):
+        self.nome = nome
+        self.vagas = vagas
+
+    def inscrever(self, pessoa):
+        self.participantes.append(pessoa)
+        if len(self.participantes) &gt; self.vagas:
+            raise ValueError("Lotado.")
+
+    def listar(self):
+        return self.participantes
+
+    def __eq__(self, outro):
+        return self.nome == outro.nome
+
+class EventoPago(Evento):
+    def __init__(self, nome, vagas, preco):
+        self.nome = nome
+        self.preco = preco
+
+    def arrecadado(self):
+        return self.vagas * self.preco
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>participantes</code> pertence à classe. Todos os eventos dividem os mesmos inscritos.</li>
+<li><code>inscrever</code> acrescenta <strong>antes</strong> de verificar. A pessoa recusada fica inscrita.</li>
+<li><code>listar</code> entrega a lista interna, que pode ser alterada por fora.</li>
+<li><code>EventoPago.__init__</code> não chama <code>super().__init__</code>, e o objeto fica sem <code>vagas</code>. O erro aparece longe, ao inscrever.</li>
+<li><code>arrecadado</code> multiplica pelas vagas, e não pelos inscritos.</li>
+</ol>
+<p>Além disso, <code>__eq__</code> falha com objetos de outro tipo e, por não haver <code>__hash__</code>, impede o uso em conjuntos. Dois eventos com o mesmo nome não são necessariamente o mesmo evento. O melhor é não o definir.</p>
+<pre data-lang="python">class Evento:
+    """Evento cujo número de inscritos nunca passa das vagas."""
+
+    def __init__(self, nome: str, vagas: int) -&gt; None:
+        self.nome = nome
+        self.vagas = vagas
+        self._participantes: list[str] = []
+
+    @property
+    def participantes(self) -&gt; tuple[str, ...]:
+        return tuple(self._participantes)
+
+    def inscrever(self, pessoa: str) -&gt; None:
+        if len(self._participantes) &gt;= self.vagas:
+            raise ValueError("Lotado.")
+        self._participantes.append(pessoa)
+
+
+class EventoPago(Evento):
+    def __init__(self, nome: str, vagas: int, preco: float) -&gt; None:
+        super().__init__(nome, vagas)
+        self.preco = preco
+
+    @property
+    def arrecadado(self) -&gt; float:
+        return len(self.participantes) * self.preco
+
+
+curso, palestra = EventoPago("Curso", 2, 80), Evento("Palestra", 1)
+for pessoa in ("Ana", "Rui", "Bia"):
+    try:
+        curso.inscrever(pessoa)
+    except ValueError as erro:
+        print(pessoa, erro)
+print(curso.participantes, curso.arrecadado, palestra.participantes)
+</pre>
+<pre data-lang="saida">Bia Lotado.
+('Ana', 'Rui') 160 ()
+</pre>
+</details>
+</section>
+<h2 id="autoavaliacao">O que você já deve saber</h2>
+<ul>
+<li>Escrever uma classe com <code>__init__</code>, métodos e um <code>__repr__</code>, sem consultar.</li>
+<li>Explicar o que é <code>self</code> e por que ele aparece em todo método.</li>
+<li>Dizer quais são as invariantes de uma classe e onde cada uma é garantida.</li>
+<li>Decidir entre atributo, property e método.</li>
+<li>Escolher entre herança e composição e justificar a escolha.</li>
+<li>Criar uma dataclass e saber quando ela deve ser imutável.</li>
+<li>Ler um diagrama de classes simples.</li>
+</ul>
+<p>Se a escolha entre herança e composição ainda parecer arbitrária, releia os capítulos <a href="10-heranca.html">10</a> e <a href="15-composicao.html">15</a>, que se completam, e depois o <a href="21-estudo-de-caso.html">estudo de caso</a>. O projeto a seguir usa tudo isso.</p>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="23-projeto-estoque.html">Projeto 3: Controle de estoque</a>, o próximo passo</li>
+<li><a href="../../trilha.html#etapa-4">Trilha de estudos</a></li>
+<li><a href="../../modulos/04-funcoes/14-exercicios.html">Exercícios do módulo 4</a>, para revisar as funções</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

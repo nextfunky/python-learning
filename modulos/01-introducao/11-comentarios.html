@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/01-introducao/11-comentarios.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comentários | Python Learning</title>
+<meta name="description" content="Texto para pessoas dentro do código: quando ajuda, quando atrapalha e como escrever comentários que continuam úteis.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Comentários</h1>
+<p class="resumo">Texto para pessoas dentro do código: quando ajuda, quando atrapalha e como escrever comentários que continuam úteis.</p>
+<h2 id="o-que-e">O que são</h2>
+<p>Um <strong>comentário</strong> é um trecho do arquivo que o Python ignora. Começa com <code>#</code> e vai até o fim da linha.</p>
+<pre data-lang="python"># Este é um comentário de linha inteira
+print("Olá")  # este fica ao lado do código
+print("O # dentro de aspas faz parte do texto")
+</pre>
+<pre data-lang="saida">Olá
+O # dentro de aspas faz parte do texto
+</pre>
+<h2 id="por-que">Por que existem</h2>
+<p>O código diz <em>o que</em> o programa faz. Nem sempre consegue dizer <em>por que</em> foi feito assim. Uma regra de negócio, uma limitação de outro sistema ou uma decisão que parece estranha precisam de explicação para a próxima pessoa que abrir o arquivo. Com frequência, essa pessoa é você, seis meses depois.</p>
+<h2 id="motivo">Explique o motivo, não a linha</h2>
+<p>Compare:</p>
+<pre data-lang="python">idade = 17
+total = 200.0
+
+# Ruim: repete o que o código já diz
+idade = idade + 1  # soma 1 à idade
+
+# Bom: traz informação que não está no código
+# A operadora cobra R$ 0,30 por transação, já incluídos no repasse (contrato de 2026).
+total = total - 0.30
+print(total)
+</pre>
+<pre data-lang="saida">199.7
+</pre>
+<p>O primeiro comentário só dá trabalho para ler. O segundo responde à pergunta que alguém certamente faria: de onde veio esse 0,30?</p>
+<h3 id="nomes">Antes de comentar, tente melhorar o nome</h3>
+<p>Muitas vezes o comentário compensa um nome ruim:</p>
+<pre data-lang="python"># Versão 1: precisa de comentário
+d = 5  # dias de atraso
+m = d * 2.5  # multa
+
+# Versão 2: o código se explica
+dias_de_atraso = 5
+MULTA_POR_DIA = 2.5
+multa = dias_de_atraso * MULTA_POR_DIA
+print(multa)
+</pre>
+<pre data-lang="saida">12.5
+</pre>
+<h2 id="quando">Quando comentar</h2>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Exemplo</th></tr></thead>
+<tbody>
+<tr><td>Regra que vem de fora do código</td><td><code># Isenção definida pela diretoria: clientes com mais de 65 anos</code></td></tr>
+<tr><td>Decisão que parece errada, mas não é</td><td><code># Começa em 1 porque a API numera as páginas a partir de 1</code></td></tr>
+<tr><td>Aviso de consequência</td><td><code># Não mudar a ordem: o banco exige o cliente antes do pedido</code></td></tr>
+<tr><td>Pendência</td><td><code># TODO: tratar pedidos sem endereço</code></td></tr>
+<tr><td>Fórmula ou algoritmo conhecido</td><td><code># Fórmula de Haversine: distância entre dois pontos do globo</code></td></tr>
+</tbody></table></div>
+<p><code>TODO</code> ("a fazer") é uma convenção que muitos editores conseguem localizar. Use com moderação e sempre dizendo o que falta.</p>
+<h2 id="varias-linhas">Comentários de várias linhas</h2>
+<p>Python não tem um símbolo próprio para isso. Coloque <code>#</code> em cada linha. No VS Code, selecione e pressione <kbd>Ctrl</kbd> + <kbd>/</kbd>.</p>
+<pre data-lang="python"># O desconto é aplicado antes do frete porque a transportadora
+# calcula o seguro sobre o valor final dos produtos.
+valor_produtos = 180
+print("Valor segurado:", valor_produtos)
+</pre>
+<pre data-lang="saida">Valor segurado: 180
+</pre>
+<h3 id="docstrings">E as três aspas?</h3>
+<p>Você verá textos entre três aspas usados como comentário. Tecnicamente eles são <strong>strings</strong>. Quando estão no início de um arquivo, função ou classe, viram uma <strong>docstring</strong>: documentação que ferramentas e a função <code>help</code> conseguem ler.</p>
+<pre data-lang="python">def area_retangulo(base, altura):
+    """Devolve a área de um retângulo, na unidade de medida ao quadrado."""
+    return base * altura
+
+
+print(area_retangulo(3, 4))
+print(area_retangulo.__doc__)
+</pre>
+<pre data-lang="saida">12
+Devolve a área de um retângulo, na unidade de medida ao quadrado.
+</pre>
+<div class="tabela"><table><thead><tr><th></th><th>Comentário (<code>#</code>)</th><th>Docstring (<code>"""</code>)</th></tr></thead>
+<tbody>
+<tr><td>Para quem</td><td>Quem altera o código</td><td>Quem usa a função ou o módulo</td></tr>
+<tr><td>Responde</td><td>Por que foi feito assim?</td><td>O que faz e como se usa?</td></tr>
+<tr><td>Disponível ao executar</td><td>Não</td><td>Sim, pela <code>help</code></td></tr>
+</tbody></table></div>
+<p>As docstrings têm um <a href="../../modulos/04-funcoes/11-docstrings.html">capítulo próprio</a> no módulo 4.</p>
+<h2 id="desativar">Desativar código temporariamente</h2>
+<p>Colocar <code>#</code> na frente de uma linha a desativa, o que é útil para testar uma hipótese:</p>
+<pre data-lang="python">preco = 100
+# preco = preco * 0.9
+print(preco)
+</pre>
+<pre data-lang="saida">100
+</pre>
+<p>Faça isso durante uma investigação e apague ao terminar. Código comentado que fica no arquivo gera dúvida: foi esquecido? Vai voltar? Para recuperar versões antigas existe o Git.</p>
+<h2 id="exemplo-pratico">Exemplo prático</h2>
+<pre data-lang="python" data-arquivo="frete.py">"""Calcula o frete dos pedidos da loja."""
+
+FRETE_BASE = 15.0
+VALOR_POR_KG_EXTRA = 2.0
+PESO_INCLUIDO = 5
+
+# Campanha aprovada até dezembro de 2027. Depois disso, confirmar com o comercial.
+MINIMO_FRETE_GRATIS = 300.0
+
+peso = 8
+valor_compra = 250.0
+
+# O frete grátis vem primeiro porque vale para qualquer peso.
+if valor_compra &gt;= MINIMO_FRETE_GRATIS:
+    frete = 0.0
+elif peso &lt;= PESO_INCLUIDO:
+    frete = FRETE_BASE
+else:
+    frete = FRETE_BASE + (peso - PESO_INCLUIDO) * VALOR_POR_KG_EXTRA
+
+print("Frete: R$", frete)
+</pre>
+<pre data-lang="saida">Frete: R$ 21.0
+</pre>
+<p><strong>Análise.</strong> São vinte linhas e só dois comentários, porque os nomes fazem o resto. Os dois trazem o que o código não conseguiria mostrar: o prazo da campanha e o motivo da ordem das condições.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Comentário desatualizado.</strong> Um comentário errado é pior que nenhum, porque engana. Ao mudar o código, releia os comentários próximos.</li>
+<li><strong>Comentar cada linha.</strong> Durante o estudo pode ajudar a fixar. Em um projeto, esconde o que importa.</li>
+<li><strong>Guardar senhas em comentários.</strong> O arquivo é compartilhado e o histórico do Git não esquece.</li>
+</ul>
+<h2 id="boas-praticas">Boas práticas</h2>
+<p>Seguindo a <a href="https://peps.python.org/pep-0008/#comments">PEP 8</a>:</p>
+<ul>
+<li>Coloque um espaço depois do <code>#</code> e escreva frases completas.</li>
+<li>Ao lado do código, deixe pelo menos dois espaços antes do <code>#</code>.</li>
+<li>Mantenha o comentário no mesmo recuo do código a que ele se refere.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="util-ou-dispensavel">Útil ou dispensável? <span class="nivel">Básico</span></h3>
+<p>Classifique cada comentário e justifique:</p>
+<pre data-lang="python">estoque = 40
+# imprime o estoque
+print(estoque)
+# O fornecedor só entrega às terças, por isso a margem de 7 dias
+estoque_minimo = 7 * 4
+contador = 0  # contador começa em zero
+</pre>
+<pre data-lang="saida">40
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ul>
+<li><code># imprime o estoque</code>: <strong>dispensável</strong>, repete o código.</li>
+<li><code># O fornecedor só entrega às terças...</code>: <strong>útil</strong>, explica a origem do número 7. Poderia melhorar informando o que é o 4 (a venda média por dia, por exemplo) ou dando um nome a ele.</li>
+<li><code># contador começa em zero</code>: <strong>dispensável</strong>.</li>
+</ul>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="troque-comentarios-por-nomes">Troque comentários por nomes <span class="nivel">Intermediário</span></h3>
+<p>Reescreva para que nenhum comentário seja necessário.</p>
+<pre data-lang="python">x = 1200  # salário
+y = 0.08  # percentual do FGTS
+z = x * y  # valor do depósito
+print(z)
+</pre>
+<pre data-lang="saida">96.0
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">salario = 1200
+PERCENTUAL_FGTS = 0.08
+
+deposito_fgts = salario * PERCENTUAL_FGTS
+print(deposito_fgts)
+</pre>
+<pre data-lang="saida">96.0
+</pre>
+<p>O nome em maiúsculas é a convenção para valores que não mudam durante a execução, tema do módulo 2.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="10-estrutura-e-indentacao.html">Estrutura de um programa e indentação</a></li>
+<li><a href="04-hello-world.html">Primeiro programa: Hello World</a></li>
+<li>Documentação oficial: <a href="https://peps.python.org/pep-0008/#comments">PEP 8, comentários</a> e <a href="https://peps.python.org/pep-0257/">PEP 257, docstrings</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

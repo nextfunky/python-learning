@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/04-funcoes/09-lambda.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funções lambda | Python Learning</title>
+<meta name="description" content="Funções de uma expressão só, escritas no lugar em que são usadas.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Funções lambda</h1>
+<p class="resumo">Funções de uma expressão só, escritas no lugar em que são usadas.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><code>lambda</code> cria uma função pequena, sem nome, formada por <strong>uma única expressão</strong>. O valor da expressão é devolvido automaticamente.</p>
+<pre data-lang="python">precos = [("Mouse", 80), ("Cabo", 25), ("Teclado", 140)]
+print(sorted(precos, key=lambda item: item[1]))
+</pre>
+<pre data-lang="saida">[('Cabo', 25), ('Mouse', 80), ('Teclado', 140)]
+</pre>
+<p>As duas formas abaixo são equivalentes:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 180" role="img" aria-label="A função def preco com parâmetro item e return item[1] corresponde a lambda item: item[1]">
+<text class="peq" x="10" y="42">com def</text><text class="mono" style="font-size:16px" x="110" y="34">def preco(</text><rect class="d-azul" x="208" y="14" width="52" height="28" rx="4"/><text class="meio mono" style="font-size:16px" x="234" y="34">item</text><text class="mono" style="font-size:16px" x="264" y="34">):</text>
+<text class="mono" style="font-size:16px" x="148" y="66">return</text><rect class="d-aqui" x="214" y="47" width="82" height="28" rx="4"/><text class="meio mono" style="font-size:16px" x="255" y="66">item[1]</text>
+<path class="d-guia" d="M10 96H690"/>
+<text class="peq" x="10" y="142">com lambda</text><text class="mono" style="font-size:16px" x="110" y="143">lambda</text><rect class="d-azul" x="180" y="123" width="52" height="28" rx="4"/><text class="meio mono" style="font-size:16px" x="206" y="143">item</text><text class="mono" style="font-size:16px" x="235" y="143">:</text><rect class="d-aqui" x="254" y="123" width="82" height="28" rx="4"/><text class="meio mono" style="font-size:16px" x="295" y="143">item[1]</text>
+<text class="peq" x="400" y="34">O parâmetro e a expressão</text><text class="peq" x="400" y="52">são os mesmos.</text><text class="peq" x="400" y="134">Desaparecem o nome,</text><text class="peq" x="400" y="152">os parênteses e o return.</text>
+</svg><figcaption>lambda não faz nada que def não faça. É uma forma mais curta para funções descartáveis.</figcaption></figure>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Algumas funções são usadas uma vez, em um só lugar, e são tão curtas que dar um nome a elas atrapalha. O critério de uma ordenação é o caso típico: com <code>lambda</code>, ele fica à vista, ao lado de <code>sorted</code>.</p>
+<p>O nome vem do cálculo lambda, um sistema matemático dos anos 1930 baseado em funções. Você não precisa conhecê-lo.</p>
+<h2 id="sintaxe">Sintaxe</h2>
+<pre data-lang="texto">lambda parâmetros: expressão
+</pre>
+<div class="tabela"><table><thead><tr><th>Permitido</th><th>Não permitido</th></tr></thead>
+<tbody>
+<tr><td>Nenhum, um ou vários parâmetros</td><td>Atribuição com <code>=</code></td></tr>
+<tr><td>Valores padrão, <code>*args</code> e <code>**kwargs</code></td><td><code>return</code>, <code>for</code>, <code>while</code>, <code>if</code> em bloco</td></tr>
+<tr><td>Expressão condicional: <code>a if x else b</code></td><td>Várias linhas de instruções</td></tr>
+<tr><td>Chamar outras funções</td><td>Docstring e anotações de tipo</td></tr>
+</tbody></table></div>
+<p>Escrever <code>lambda x: return x</code> gera <code>SyntaxError</code>: <code>return</code> é uma instrução, e só cabe uma expressão.</p>
+<h2 id="usos">Usos principais</h2>
+<h3 id="ordenacao">Critério de ordenação</h3>
+<pre data-lang="python">alunos = [
+    {"nome": "Rui", "nota": 8.5},
+    {"nome": "Ana", "nota": 9.0},
+    {"nome": "Bia", "nota": 8.5},
+]
+
+for aluno in sorted(alunos, key=lambda a: (-a["nota"], a["nome"])):
+    print(aluno["nome"], aluno["nota"])
+</pre>
+<pre data-lang="saida">Ana 9.0
+Bia 8.5
+Rui 8.5
+</pre>
+<p>A tupla define dois critérios. O sinal de menos inverte só a nota: da maior para a menor, e, no empate, por nome em ordem alfabética. É a solução prometida em <a href="../../modulos/03-estruturas-de-dados/04-metodos-de-listas.html">Métodos de listas</a>. O sinal só funciona com números. Para inverter textos, faça duas ordenações, da menos importante para a mais importante, pois <code>sorted</code> preserva a ordem dos empatados.</p>
+<h3 id="max-e-min">Com max, min e outras funções</h3>
+<pre data-lang="python">estoque = {"parafuso": 120, "porca": 45, "arruela": 300}
+print(max(estoque, key=lambda nome: estoque[nome]))
+print(min(estoque.items(), key=lambda par: par[1]))
+</pre>
+<pre data-lang="saida">arruela
+('porca', 45)
+</pre>
+<h3 id="dicionario">Ações curtas em um dicionário</h3>
+<pre data-lang="python">conversoes = {
+    "km para milhas": lambda km: km * 0.621371,
+    "celsius para fahrenheit": lambda c: c * 9 / 5 + 32,
+}
+for nome, converter in conversoes.items():
+    print(f"{nome}: {converter(100):.1f}")
+</pre>
+<pre data-lang="saida">km para milhas: 62.1
+celsius para fahrenheit: 212.0
+</pre>
+<h2 id="preferir-def">Quando preferir def</h2>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Motivo</th></tr></thead>
+<tbody>
+<tr><td>Vai dar um nome a ela: <code>dobro = lambda n: n * 2</code></td><td>A PEP 8 recomenda <code>def</code>. Nos erros, uma lambda aparece como <code>&lt;lambda&gt;</code>, sem nome</td></tr>
+<tr><td>Será usada em mais de um lugar</td><td>O nome evita repetir a regra</td></tr>
+<tr><td>Precisou de uma condição dentro de outra</td><td>A leitura fica difícil</td></tr>
+<tr><td>Merece explicação ou teste</td><td>Só <code>def</code> aceita docstring</td></tr>
+</tbody></table></div>
+<p>Regra prática: se você precisou parar para decifrar a lambda, escreva <code>def</code>.</p>
+<h2 id="alternativas">Alternativas</h2>
+<p>Nem sempre é preciso criar uma função. Se já existe uma que faz o trabalho, envie-a diretamente: <code>key=len</code> em vez de <code>key=lambda x: len(x)</code>. Para acessar campos, o módulo <code>operator</code> tem funções prontas:</p>
+<pre data-lang="python">from operator import itemgetter
+
+alunos = [{"nome": "Rui", "nota": 8.5}, {"nome": "Ana", "nota": 9.0}]
+print(max(alunos, key=itemgetter("nota"))["nome"])
+</pre>
+<pre data-lang="saida">Ana
+</pre>
+<p>E, no lugar de <code>map</code> e <code>filter</code> com lambda, prefira a comprehension:</p>
+<pre data-lang="python">numeros = [1, 2, 3, 4]
+print(list(map(lambda n: n ** 2, filter(lambda n: n % 2 == 0, numeros))))
+print([n ** 2 for n in numeros if n % 2 == 0])
+</pre>
+<pre data-lang="saida">[4, 16]
+[4, 16]
+</pre>
+<h2 id="exemplo-pratico">Exemplo prático: ranking com desempate</h2>
+<pre data-lang="python" data-arquivo="campeonato.py">times = [
+    {"nome": "Azul", "vitorias": 5, "empates": 2, "saldo": 7},
+    {"nome": "Verde", "vitorias": 5, "empates": 2, "saldo": 9},
+    {"nome": "Branco", "vitorias": 6, "empates": 0, "saldo": 4},
+]
+
+
+def pontos(time):
+    return time["vitorias"] * 3 + time["empates"]
+
+
+tabela = sorted(times, key=lambda t: (-pontos(t), -t["vitorias"], -t["saldo"], t["nome"]))
+for posicao, time in enumerate(tabela, start=1):
+    print(f"{posicao}. {time['nome']:&lt;7} {pontos(time)} pts  saldo {time['saldo']:+d}")
+</pre>
+<pre data-lang="saida">1. Branco  18 pts  saldo +4
+2. Verde   17 pts  saldo +9
+3. Azul    17 pts  saldo +7
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>O regulamento inteiro (pontos, vitórias, saldo, nome) está em uma linha, na ordem de importância.</li>
+<li><code>pontos</code> é usada em dois lugares e tem significado próprio. Por isso é uma função com nome, e a lambda a chama.</li>
+<li>Com a chave terminando no nome, a ordem nunca depende de como a lista estava antes.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Criar lambdas em um laço.</strong> A variável é consultada quando a função <strong>executa</strong>, e não quando é criada:</p>
+<pre data-lang="python">acoes = [lambda: numero for numero in range(3)]
+print([acao() for acao in acoes])
+
+acoes = [lambda numero=numero: numero for numero in range(3)]
+print([acao() for acao in acoes])
+</pre>
+<pre data-lang="saida">[2, 2, 2]
+[0, 1, 2]
+</pre>
+<p>Na primeira lista, as três funções olham para a mesma variável, que terminou em 2. Na segunda, o valor padrão é avaliado na criação e fica guardado em cada uma. É a característica dos <a href="05-parametros-padrao.html#armadilha">parâmetros padrão</a> trabalhando a seu favor. O mesmo aconteceria com <code>def</code> dentro do laço.</p>
+<p><strong>Usar o resultado em vez da função.</strong> <code>key=lambda</code> já é a função. Não a execute.</p>
+<p><strong>Ordenar com campos ausentes.</strong> <code>lambda p: p["preco"]</code> gera <code>KeyError</code> se algum registro não tiver o campo. Use <code>p.get("preco", 0)</code> se houver um padrão que faça sentido.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Uma lambda deve caber na linha e ser entendida de imediato.</li>
+<li>Dê ao parâmetro um nome que lembre o item: <code>lambda aluno: aluno["nota"]</code>. Uma letra é aceitável quando o contexto é óbvio.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="do-mais-novo-ao-mais-velho">Do mais novo ao mais velho <span class="nivel">Básico</span></h3>
+<p>Ordene <code>[("Ana", 31), ("Davi", 19), ("Lia", 25)]</code> pela idade, com <code>sorted</code> e uma lambda.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">pessoas = [("Ana", 31), ("Davi", 19), ("Lia", 25)]
+print(sorted(pessoas, key=lambda pessoa: pessoa[1]))
+</pre>
+<pre data-lang="saida">[('Davi', 19), ('Lia', 25), ('Ana', 31)]
+</pre>
+<p>A lambda recebe <strong>um</strong> item da lista, uma tupla, e devolve o valor que serve para comparar.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="ordene-de-tres-formas">Ordene de três formas <span class="nivel">Básico</span></h3>
+<p>Ordene <code>["Pera", "uva", "Abacaxi", "kiwi"]</code> por tamanho, pela última letra e em ordem alfabética sem diferenciar maiúsculas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">frutas = ["Pera", "uva", "Abacaxi", "kiwi"]
+print(sorted(frutas, key=len))
+print(sorted(frutas, key=lambda fruta: fruta[-1]))
+print(sorted(frutas, key=str.lower))
+</pre>
+<pre data-lang="saida">['uva', 'Pera', 'kiwi', 'Abacaxi']
+['Pera', 'uva', 'Abacaxi', 'kiwi']
+['Abacaxi', 'kiwi', 'Pera', 'uva']
+</pre>
+<p>Só a segunda precisa de lambda. Nas outras, já existe uma função pronta.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="agenda-do-dia">Agenda do dia <span class="nivel">Intermediário</span></h3>
+<p>Ordene as tarefas: primeiro as não concluídas, depois por prioridade (1 é a mais alta) e, por fim, por horário.</p>
+<pre data-lang="python">tarefas = [
+    {"titulo": "Relatório", "feita": False, "prioridade": 2, "hora": "09:00"},
+    {"titulo": "Café", "feita": True, "prioridade": 3, "hora": "08:00"},
+    {"titulo": "Reunião", "feita": False, "prioridade": 1, "hora": "14:00"},
+    {"titulo": "Revisão", "feita": False, "prioridade": 1, "hora": "10:30"},
+]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">tarefas = [
+    {"titulo": "Relatório", "feita": False, "prioridade": 2, "hora": "09:00"},
+    {"titulo": "Café", "feita": True, "prioridade": 3, "hora": "08:00"},
+    {"titulo": "Reunião", "feita": False, "prioridade": 1, "hora": "14:00"},
+    {"titulo": "Revisão", "feita": False, "prioridade": 1, "hora": "10:30"},
+]
+ordem = sorted(tarefas, key=lambda t: (t["feita"], t["prioridade"], t["hora"]))
+print([t["titulo"] for t in ordem])
+</pre>
+<pre data-lang="saida">['Revisão', 'Reunião', 'Relatório', 'Café']
+</pre>
+<p><code>False</code> vem antes de <code>True</code>, porque equivalem a 0 e 1. Horários com dois dígitos podem ser comparados como texto.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="quando-a-lambda-nao-serve">Quando a lambda não serve <span class="nivel">Desafiador</span></h3>
+<p>A expressão abaixo classifica temperaturas. Reescreva-a de forma legível e explique por que é melhor.</p>
+<pre data-lang="python">f = lambda t: "frio" if t &lt; 15 else "ameno" if t &lt; 25 else "quente" if t &lt; 35 else "extremo"
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def classificar_temperatura(graus):
+    """Descreve uma temperatura em graus Celsius."""
+    if graus &lt; 15:
+        return "frio"
+    if graus &lt; 25:
+        return "ameno"
+    if graus &lt; 35:
+        return "quente"
+    return "extremo"
+
+
+print([classificar_temperatura(t) for t in (10, 15, 30, 35)])
+</pre>
+<pre data-lang="saida">['frio', 'ameno', 'quente', 'extremo']
+</pre>
+<p>A função tem um nome que explica o propósito, aceita docstring e mostra uma regra por linha. Acrescentar uma faixa é acrescentar duas linhas. A lambda já tinha nome (<code>f</code>), e portanto não havia vantagem em usá-la.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="08-primeira-classe.html">Funções como objetos de primeira classe</a></li>
+<li><a href="../../modulos/03-estruturas-de-dados/13-listas-de-dicionarios.html">Listas de dicionários</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#lambda-expressions">expressões lambda</a> e <a href="https://docs.python.org/pt-br/3/howto/sorting.html">técnicas de ordenação</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/08-properties.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Properties, getters e setters | Python Learning</title>
+<meta name="description" content="Métodos com aparência de atributo: regras e cálculos sem mudar o modo de usar o objeto.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Properties, getters e setters</h1>
+<p class="resumo">Métodos com aparência de atributo: regras e cálculos sem mudar o modo de usar o objeto.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>property</strong> é um método acessado como se fosse um atributo, sem parênteses. Com ela, <code>objeto.nome</code> pode executar código ao ser lido ou alterado.</p>
+<pre data-lang="python">class Retangulo:
+    def __init__(self, base: float, altura: float) -&gt; None:
+        self.base = base
+        self.altura = altura
+
+    @property
+    def area(self) -&gt; float:
+        return self.base * self.altura
+
+
+r = Retangulo(3, 2)
+print(r.area)
+r.base = 10
+print(r.area)
+</pre>
+<pre data-lang="saida">6
+20
+</pre>
+<p>A linha <code>@property</code> é um <strong>decorador</strong>: uma marca acima do método que muda o modo como ele funciona. O módulo 9 mostra como criar os seus. Aqui, basta usar os prontos.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Considere uma classe com o atributo público <code>preco</code>, usada em cem lugares. Um dia surge a regra: o preço não pode ser negativo. Sem properties, seria preciso criar um método para alterar o preço e corrigir os cem lugares.</p>
+<p>Com elas, comece com um atributo simples. Quando a regra aparecer, transforme-o em property. As cem linhas que usam <code>produto.preco</code> continuam iguais.</p>
+<aside class="caixa nota"><p class="caixa-titulo">Se você vem de outra linguagem</p>
+<p>Em Java, é comum escrever <code>getPreco()</code> e <code>setPreco()</code> para todo atributo, desde o início, por precaução. Em Python, isso é desnecessário.</p>
+</aside>
+<h2 id="sintaxe">Sintaxe</h2>
+<pre data-lang="python">class Produto:
+    def __init__(self, nome: str, preco: float) -&gt; None:
+        self.nome = nome
+        self.preco = preco                # já passa pela regra
+
+    @property
+    def preco(self) -&gt; float:
+        return self._preco
+
+    @preco.setter
+    def preco(self, valor: float) -&gt; None:
+        if valor &lt; 0:
+            raise ValueError(f"Preço inválido: {valor}")
+        self._preco = valor
+
+
+cafe = Produto("Café", 12.5)
+cafe.preco = 14
+print(cafe.preco)
+try:
+    cafe.preco = -1
+except ValueError as erro:
+    print(erro)
+print(cafe.preco)
+</pre>
+<pre data-lang="saida">14
+Preço inválido: -1
+14
+</pre>
+<div class="tabela"><table><thead><tr><th>Parte</th><th>Nome comum</th><th>Quando executa</th></tr></thead>
+<tbody>
+<tr><td><code>@property</code></td><td><em>getter</em></td><td>Ao ler <code>cafe.preco</code></td></tr>
+<tr><td><code>@preco.setter</code></td><td><em>setter</em></td><td>Ao atribuir <code>cafe.preco = 14</code></td></tr>
+<tr><td><code>self._preco</code></td><td></td><td>Onde o valor fica guardado de fato</td></tr>
+</tbody></table></div>
+<p>Os dois métodos têm o <strong>mesmo nome</strong>, o da property. O valor precisa ficar em um atributo de nome diferente, por convenção com um sublinhado.</p>
+<div class="rastreador">
+<pre data-lang="python">class Produto:
+    def __init__(self, preco):
+        self.preco = preco
+
+    @property
+    def preco(self):
+        return self._preco
+
+    @preco.setter
+    def preco(self, valor):
+        self._preco = max(valor, 0)
+
+cafe = Produto(12)
+cafe.preco = -5
+print(cafe.preco)
+</pre>
+<script type="application/json">[{"l": 1, "v": {}, "s": "", "t": "A classe é registrada com a property preco."}, {"l": 13, "v": {"__init__: self": "Produto #1", "__init__: preco": "12"}, "s": "", "t": "Cria o objeto."}, {"l": 3, "v": {"__init__: self": "Produto #1", "__init__: preco": "12", "preco: self": "Produto #1", "preco: valor": "12"}, "s": "", "t": "Parece uma atribuição comum, mas preco é uma property. O Python chama o setter."}, {"l": 11, "v": {"cafe": "Produto #1 (_preco=12)"}, "s": "", "t": "O setter guarda o valor em _preco. O maior entre 12 e 0 é 12."}, {"l": 14, "v": {"cafe": "Produto #1 (_preco=12)", "preco: self": "Produto #1 (_preco=12)", "preco: valor": "-5"}, "s": "", "t": "De fora, a atribuição também passa pelo setter."}, {"l": 11, "v": {"cafe": "Produto #1 (_preco=0)"}, "s": "", "t": "Aqui a regra corrige o valor: o maior entre -5 e 0 é 0."}, {"l": 15, "v": {"cafe": "Produto #1 (_preco=0)", "preco: self": "Produto #1 (_preco=0)"}, "s": "", "t": "A leitura chama o getter."}, {"l": 7, "v": {"cafe": "Produto #1 (_preco=0)"}, "s": "0", "t": "O getter devolve _preco, e print mostra 0."}]</script>
+</div>
+<h2 id="somente-leitura">Property só de leitura</h2>
+<p>Sem um setter, o atributo não pode ser alterado por fora:</p>
+<pre data-lang="python" data-erro="AttributeError">class Conta:
+    def __init__(self) -&gt; None:
+        self._saldo = 0.0
+
+    @property
+    def saldo(self) -&gt; float:
+        return self._saldo
+
+
+conta = Conta()
+print(conta.saldo)
+conta.saldo = 1_000_000
+</pre>
+<p>A mensagem é <code>property 'saldo' of 'Conta' object has no setter</code>. É o modo mais comum de expor um estado que só os métodos da classe podem mudar, e completa o <a href="07-encapsulamento.html">encapsulamento</a>.</p>
+<h2 id="calculados">Valores calculados</h2>
+<p>Uma property elimina o risco de um valor derivado ficar desatualizado. No <a href="04-init-e-self.html#exemplo-pratico">exemplo da reserva</a>, <code>duracao</code> era calculada uma vez e guardada. Como property, ela acompanha qualquer mudança:</p>
+<pre data-lang="python">class Reserva:
+    def __init__(self, inicio: int, fim: int) -&gt; None:
+        self.inicio = inicio
+        self.fim = fim
+
+    @property
+    def duracao(self) -&gt; int:
+        return self.fim - self.inicio
+
+
+r = Reserva(9, 11)
+r.fim = 13
+print(r.duracao)
+</pre>
+<pre data-lang="saida">4
+</pre>
+<p>A regra: <strong>não guarde o que pode ser calculado</strong>, a menos que o cálculo seja demorado.</p>
+<h2 id="property-ou-metodo">Property ou método?</h2>
+<div class="tabela"><table><thead><tr><th>Use property</th><th>Use método</th></tr></thead>
+<tbody>
+<tr><td>Parece uma característica: <code>conta.saldo</code>, <code>pedido.total</code></td><td>É uma ação: <code>conta.sacar(50)</code></td></tr>
+<tr><td>Não precisa de argumentos</td><td>Precisa de argumentos</td></tr>
+<tr><td>É rápida e não altera nada</td><td>Pode demorar, acessar arquivos ou a rede</td></tr>
+<tr><td>Repetir dá o mesmo resultado</td><td>Cada chamada pode ter um efeito</td></tr>
+</tbody></table></div>
+<p>Quem lê <code>x.total</code> espera algo tão barato quanto ler um atributo. Não decepcione.</p>
+<h2 id="exemplo-pratico">Exemplo prático: temperatura em duas escalas</h2>
+<pre data-lang="python" data-arquivo="temperatura.py">class Temperatura:
+    """Temperatura que pode ser lida e alterada em Celsius ou Fahrenheit."""
+
+    ZERO_ABSOLUTO = -273.15
+
+    def __init__(self, celsius: float) -&gt; None:
+        self.celsius = celsius
+
+    @property
+    def celsius(self) -&gt; float:
+        return self._celsius
+
+    @celsius.setter
+    def celsius(self, valor: float) -&gt; None:
+        if valor &lt; self.ZERO_ABSOLUTO:
+            raise ValueError(f"{valor} °C está abaixo do zero absoluto.")
+        self._celsius = valor
+
+    @property
+    def fahrenheit(self) -&gt; float:
+        return self.celsius * 9 / 5 + 32
+
+    @fahrenheit.setter
+    def fahrenheit(self, valor: float) -&gt; None:
+        self.celsius = (valor - 32) * 5 / 9
+
+
+t = Temperatura(25)
+print(t.fahrenheit)
+t.fahrenheit = 32
+print(t.celsius)
+try:
+    t.fahrenheit = -500
+except ValueError:
+    print("Recusado. Continua em", t.celsius)
+</pre>
+<pre data-lang="saida">77.0
+0.0
+Recusado. Continua em 0.0
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Só existe <strong>um</strong> valor guardado, <code>_celsius</code>. As duas escalas nunca discordam.</li>
+<li>O setter de <code>fahrenheit</code> converte e atribui a <code>self.celsius</code>, passando pela validação que já existe.</li>
+<li>Quem usa a classe não sabe, nem precisa saber, qual escala é a guardada.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Usar o mesmo nome dentro da property:</strong></p>
+<pre data-lang="python" data-erro="RecursionError">class Produto:
+    @property
+    def preco(self) -&gt; float:
+        return self.preco
+
+
+Produto().preco
+</pre>
+<p><code>self.preco</code> chama a própria property, que chama a si mesma, sem fim. O atributo guardado precisa de outro nome: <code>self._preco</code>.</p>
+<p><strong>Atribuir a <code>self._preco</code> no <code>__init__</code>.</strong> A validação do setter é pulada, e o objeto pode nascer inválido. Use <code>self.preco = preco</code>.</p>
+<p><strong>Chamar com parênteses.</strong> <code>r.area()</code> calcula a área e tenta chamá-la: <code>'int' object is not callable</code>.</p>
+<p><strong>Getters e setters que não fazem nada.</strong> Um par que só lê e grava <code>_x</code> equivale a um atributo público, com mais linhas.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Comece com atributos simples e crie a property quando houver uma regra ou um cálculo.</li>
+<li>A docstring da property vai no getter.</li>
+<li>No setter, valide <strong>antes</strong> de alterar.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="video-em-minutos">Vídeo em minutos <span class="nivel">Básico</span></h3>
+<p>Crie <code>Video(segundos)</code>, com a property de leitura <code>minutos</code>, que devolve os minutos completos.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Video:
+    def __init__(self, segundos: int) -&gt; None:
+        self.segundos = segundos
+
+    @property
+    def minutos(self) -&gt; int:
+        return self.segundos // 60
+
+
+video = Video(200)
+print(video.minutos)
+video.segundos = 600
+print(video.minutos)
+</pre>
+<pre data-lang="saida">3
+10
+</pre>
+<p><code>video.minutos</code> é usado sem parênteses e está sempre atualizado, porque é calculado a cada leitura.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="nome-completo">Nome completo <span class="nivel">Básico</span></h3>
+<p>Crie <code>Pessoa(nome, sobrenome)</code>, com as properties de leitura <code>nome_completo</code> e <code>iniciais</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Pessoa:
+    def __init__(self, nome: str, sobrenome: str) -&gt; None:
+        self.nome = nome
+        self.sobrenome = sobrenome
+
+    @property
+    def nome_completo(self) -&gt; str:
+        return f"{self.nome} {self.sobrenome}"
+
+    @property
+    def iniciais(self) -&gt; str:
+        return "".join(parte[0] for parte in self.nome_completo.split()).upper()
+
+
+p = Pessoa("Maria", "da Silva")
+print(p.nome_completo, p.iniciais)
+p.nome = "Ana"
+print(p.nome_completo)
+</pre>
+<pre data-lang="saida">Maria da Silva MDS
+Ana da Silva
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="volume">Volume <span class="nivel">Intermediário</span></h3>
+<p>Crie <code>Volume</code>, com <code>nivel</code> de 0 a 100. Valores fora do intervalo devem ser <strong>ajustados</strong> ao limite, e não recusados. Inclua a property <code>mudo</code>, verdadeira quando o nível é 0, e os métodos <code>aumentar</code> e <code>diminuir</code>, de 10 em 10.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Volume:
+    PASSO = 10
+
+    def __init__(self, nivel: int = 50) -&gt; None:
+        self.nivel = nivel
+
+    @property
+    def nivel(self) -&gt; int:
+        return self._nivel
+
+    @nivel.setter
+    def nivel(self, valor: int) -&gt; None:
+        self._nivel = max(0, min(100, valor))
+
+    @property
+    def mudo(self) -&gt; bool:
+        return self.nivel == 0
+
+    def aumentar(self) -&gt; None:
+        self.nivel += self.PASSO
+
+    def diminuir(self) -&gt; None:
+        self.nivel -= self.PASSO
+
+
+v = Volume(95)
+v.aumentar()
+print(v.nivel, v.mudo)
+v.nivel = -30
+print(v.nivel, v.mudo)
+</pre>
+<pre data-lang="saida">100 False
+0 True
+</pre>
+<p><code>self.nivel += 10</code> lê pelo getter e grava pelo setter. Os métodos não precisam repetir os limites. Ajustar ou recusar é uma decisão do problema: para um volume, ajustar é razoável. Para um valor em dinheiro, seria perigoso.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="migracao-sem-quebrar">Migração sem quebrar <span class="nivel">Desafiador</span></h3>
+<p>Uma classe usada em todo o sistema guarda <code>self.nome</code> como um texto único. Agora é preciso guardar nome e sobrenome separados. Altere a classe de modo que todo código que lê ou atribui <code>cliente.nome</code> continue funcionando.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Cliente:
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+
+    @property
+    def nome(self) -&gt; str:
+        return f"{self.primeiro_nome} {self.sobrenome}".strip()
+
+    @nome.setter
+    def nome(self, texto: str) -&gt; None:
+        primeiro, _, resto = " ".join(texto.split()).partition(" ")
+        if not primeiro:
+            raise ValueError("O nome não pode ser vazio.")
+        self.primeiro_nome = primeiro
+        self.sobrenome = resto
+
+
+cliente = Cliente("Ana  Maria Souza")
+print(cliente.nome, "|", cliente.primeiro_nome, "|", cliente.sobrenome)
+cliente.nome = "Pelé"
+print(repr(cliente.nome), repr(cliente.sobrenome))
+</pre>
+<pre data-lang="saida">Ana Maria Souza | Ana | Maria Souza
+'Pelé' ''
+</pre>
+<p>O código antigo não percebe a mudança, e o novo já pode usar os dois campos. É o principal motivo para as properties existirem.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="07-encapsulamento.html">Encapsulamento</a></li>
+<li><a href="18-dataclasses.html">Dataclasses</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/functions.html#property"><code>property</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

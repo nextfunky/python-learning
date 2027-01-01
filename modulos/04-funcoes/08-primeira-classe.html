@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/04-funcoes/08-primeira-classe.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funções como objetos de primeira classe | Python Learning</title>
+<meta name="description" content="Uma função é um valor como outro qualquer: pode ser guardada, enviada e devolvida.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Funções como objetos de primeira classe</h1>
+<p class="resumo">Uma função é um valor como outro qualquer: pode ser guardada, enviada e devolvida.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Em Python, funções são <strong>objetos</strong>, como números e listas. Dizer que são "de primeira classe" significa que não há restrição especial para elas. Uma função pode ser:</p>
+<ul>
+<li>atribuída a uma variável;</li>
+<li>guardada em listas e dicionários;</li>
+<li>enviada como argumento;</li>
+<li>devolvida por outra função.</li>
+</ul>
+<pre data-lang="python">def dobrar(n):
+    return n * 2
+
+
+operacao = dobrar
+print(operacao(5))
+print(dobrar.__name__, type(dobrar), callable(dobrar))
+</pre>
+<pre data-lang="saida">10
+dobrar &lt;class 'function'&gt; True
+</pre>
+<h2 id="funcao-e-resultado">Função e resultado da função</h2>
+<p>Tudo neste capítulo depende de uma distinção. Os <strong>parênteses</strong> executam. Sem eles, o nome se refere à função em si:</p>
+<div class="tabela"><table><thead><tr><th>Expressão</th><th>O que é</th></tr></thead>
+<tbody>
+<tr><td><code>dobrar</code></td><td>A função. Nada é executado</td></tr>
+<tr><td><code>dobrar(5)</code></td><td>O número 10</td></tr>
+</tbody></table></div>
+<p>Você já usou isso: em <code>sorted(palavras, key=len)</code>, <code>len</code> vai sem parênteses, porque é <code>sorted</code> que deverá chamá-la, uma vez para cada palavra.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Porque muitos algoritmos são iguais, exceto por <strong>um passo</strong>. Ordenar é sempre o mesmo procedimento, mas o critério varia. Em vez de uma função para ordenar por nome, outra por preço e outra por data, existe uma só, que recebe o critério. O comportamento passa a ser um parâmetro.</p>
+<p>Uma função que recebe ou devolve outra se chama <strong>função de ordem superior</strong>.</p>
+<h2 id="receber">Receber uma função</h2>
+<pre data-lang="python">def aplicar_em_todos(valores, transformar):
+    return [transformar(valor) for valor in valores]
+
+
+def com_imposto(preco):
+    return round(preco * 1.08, 2)
+
+
+print(aplicar_em_todos([10, 25], com_imposto))
+print(aplicar_em_todos(["ana", "rui"], str.upper))
+print(aplicar_em_todos(["10", "7"], int))
+</pre>
+<pre data-lang="saida">[10.8, 27.0]
+['ANA', 'RUI']
+[10, 7]
+</pre>
+<p><code>aplicar_em_todos</code> não sabe o que <code>transformar</code> faz. Só exige que aceite um valor e devolva outro. Funções próprias, métodos (<code>str.upper</code>) e tipos (<code>int</code>) servem igualmente.</p>
+<p>A biblioteca já tem essa função: <code>map(int, textos)</code> aplica, e <code>filter(eh_par, numeros)</code> seleciona. As duas produzem os valores sob demanda, e por isso costumam ser envolvidas em <code>list()</code>. Para a maioria dos casos, uma <a href="../../modulos/03-estruturas-de-dados/10-list-comprehension.html">comprehension</a> é mais legível.</p>
+<h2 id="dicionario">Guardar em um dicionário</h2>
+<p>Um menu com muitas opções costuma virar uma sequência longa de <code>elif</code>. Um dicionário que associa cada opção a uma função é mais curto e mais fácil de ampliar:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 190" role="img" aria-label="O texto digitado é procurado no dicionário, que entrega a função correspondente, executada em seguida">
+<rect class="d-caixa" x="10" y="65" width="130" height="50" rx="6"/><text class="meio peq" x="75" y="86">digitado</text><text class="meio mono" x="75" y="105">"*"</text>
+<path class="d-seta" d="M140 90H207"/>
+<rect class="d-caixa" x="210" y="10" width="240" height="160" rx="6"/><text class="meio forte" x="330" y="34">OPERACOES</text>
+<text class="mono" x="235" y="66">"+"</text><text class="mono" x="310" y="66">somar</text>
+<rect class="d-aqui" x="222" y="76" width="216" height="30" rx="4"/><text class="mono" x="235" y="96">"*"</text><text class="mono" x="310" y="96">multiplicar</text>
+<text class="mono" x="235" y="128">"-"</text><text class="mono" x="310" y="128">subtrair</text>
+<path class="d-seta" d="M438 91H517"/><text class="meio peq" x="484" y="82">função</text>
+<rect class="d-azul" x="520" y="65" width="170" height="50" rx="6"/><text class="meio mono" x="605" y="86">funcao(6, 7)</text><text class="meio peq" x="605" y="105">devolve 42</text>
+</svg><figcaption>O dicionário escolhe a função, e os parênteses a executam. São dois passos separados.</figcaption></figure>
+<pre data-lang="python">def somar(a, b):
+    return a + b
+
+
+def subtrair(a, b):
+    return a - b
+
+
+def multiplicar(a, b):
+    return a * b
+
+
+OPERACOES = {"+": somar, "-": subtrair, "*": multiplicar}
+
+for a, simbolo, b in [(6, "*", 7), (6, "-", 7), (6, "%", 7)]:
+    funcao = OPERACOES.get(simbolo)
+    if funcao is None:
+        print(f"Operação desconhecida: {simbolo}")
+    else:
+        print(f"{a} {simbolo} {b} = {funcao(a, b)}")
+</pre>
+<pre data-lang="saida">6 * 7 = 42
+6 - 7 = -1
+Operação desconhecida: %
+</pre>
+<p>Os valores do dicionário <strong>não</strong> têm parênteses. Com <code>{"+": somar()}</code>, a função seria executada na criação do dicionário, e daria erro. A biblioteca padrão já tem essas operações prontas no módulo <code>operator</code>.</p>
+<h2 id="devolver">Devolver uma função</h2>
+<p>Uma função pode fabricar outras, já configuradas:</p>
+<pre data-lang="python">def criar_desconto(percentual):
+    def aplicar(preco):
+        return round(preco * (1 - percentual / 100), 2)
+    return aplicar
+
+
+estudante = criar_desconto(50)
+funcionario = criar_desconto(20)
+print(estudante(80), funcionario(80))
+</pre>
+<pre data-lang="saida">40.0 64.0
+</pre>
+<p>Cada função devolvida lembra o próprio <code>percentual</code>. É uma closure, como o contador do <a href="07-escopo.html#nonlocal">capítulo anterior</a>.</p>
+<h2 id="exemplo-pratico">Exemplo prático: validação configurável</h2>
+<p>Cada campo de um formulário tem as próprias regras. Em vez de um bloco de <code>if</code> por campo, as regras são <strong>dados</strong>:</p>
+<pre data-lang="python" data-arquivo="validacao.py">def preenchido(texto):
+    return "" if texto.strip() else "é obrigatório"
+
+
+def tem_arroba(texto):
+    return "" if "@" in texto else "precisa ter @"
+
+
+def tamanho_minimo(minimo):
+    def verificar(texto):
+        return "" if len(texto) &gt;= minimo else f"precisa de {minimo} caracteres ou mais"
+    return verificar
+
+
+REGRAS = {
+    "nome": [preenchido, tamanho_minimo(3)],
+    "email": [preenchido, tem_arroba],
+    "senha": [tamanho_minimo(8)],
+}
+
+
+def validar(dados):
+    erros = []
+    for campo, regras in REGRAS.items():
+        for regra in regras:
+            problema = regra(dados.get(campo, ""))
+            if problema:
+                erros.append(f"{campo} {problema}")
+                break
+    return erros
+
+
+print(validar({"nome": "Lia", "email": "lia@site.com", "senha": "segredo123"}))
+print(validar({"nome": "Jo", "email": "", "senha": "123"}))
+</pre>
+<pre data-lang="saida">[]
+['nome precisa de 3 caracteres ou mais', 'email é obrigatório', 'senha precisa de 8 caracteres ou mais']
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Todas as regras seguem o <strong>mesmo contrato</strong>: recebem um texto e devolvem a descrição do problema, ou um texto vazio.</li>
+<li><code>tamanho_minimo(3)</code> tem parênteses, porque é uma chamada que <strong>devolve</strong> a regra. <code>preenchido</code> não tem, porque já é a regra.</li>
+<li>Acrescentar um campo é acrescentar uma linha em <code>REGRAS</code>. A função <code>validar</code> não muda.</li>
+<li>O <code>break</code> evita mostrar dois problemas do mesmo campo. Um e-mail vazio já não precisa da mensagem sobre o @.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Enviar o resultado em vez da função:</strong></p>
+<pre data-lang="python" data-erro="TypeError">def dobrar(n):
+    return n * 2
+
+
+print(list(map(dobrar(2), [1, 2, 3])))
+</pre>
+<p><code>dobrar(2)</code> é 4, e <code>map</code> tenta chamar <code>4(1)</code>. A mensagem <code>'int' object is not callable</code> quase sempre indica parênteses a mais ou um nome de função sobrescrito.</p>
+<p><strong>Esquecer os parênteses ao executar.</strong> <code>if usuario_ativo:</code> é sempre verdadeiro quando <code>usuario_ativo</code> é uma função. O correto é <code>if usuario_ativo():</code>.</p>
+<p><strong>Contratos diferentes no mesmo dicionário.</strong> Se algumas funções recebem dois argumentos e outras um, a chamada única deixa de funcionar.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Troque sequências longas de <code>elif</code> que só escolhem uma ação por um dicionário de funções.</li>
+<li>Documente o que se espera da função recebida: quantos argumentos e o que devolve.</li>
+<li>Não use essa técnica quando duas ou três condições resolvem. Um <code>if</code> é mais direto.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="aplicar-a-todos">Aplicar a todos <span class="nivel">Básico</span></h3>
+<p>Escreva <code>aplicar(funcao, itens)</code>, que devolve uma lista com o resultado da função para cada item. Teste com <code>len</code> e com <code>str.upper</code>, para <code>["sol", "chuva"]</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def aplicar(funcao, itens):
+    return [funcao(item) for item in itens]
+
+
+palavras = ["sol", "chuva"]
+print(aplicar(len, palavras))
+print(aplicar(str.upper, palavras))
+</pre>
+<pre data-lang="saida">[3, 5]
+['SOL', 'CHUVA']
+</pre>
+<p><code>len</code> é enviada sem parênteses. Quem a chama é <code>aplicar</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="com-ou-sem-parenteses">Com ou sem parênteses? <span class="nivel">Básico</span></h3>
+<p>Corrija as linhas erradas: (1) <code>sorted(nomes, key=len())</code>; (2) <code>texto = input</code>; (3) <code>acoes = {"sair": encerrar()}</code>; (4) <code>list(map(str, numeros))</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>sorted(nomes, key=len)</code>: quem chama é <code>sorted</code>.</li>
+<li><code>texto = input()</code>: sem parênteses, <code>texto</code> seria a própria função.</li>
+<li><code>acoes = {"sair": encerrar}</code>: do contrário, o programa encerraria ao criar o dicionário.</li>
+<li>Está correta.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="melhor-segundo-um-criterio">Melhor segundo um critério <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>melhor(itens, criterio)</code>, que devolve o item com o maior valor de <code>criterio(item)</code>, sem usar <code>max</code>. Para uma lista vazia, devolva <code>None</code>. Teste com a palavra mais longa e com o número mais distante de zero.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def melhor(itens, criterio):
+    escolhido = None
+    maior_valor = None
+    for item in itens:
+        valor = criterio(item)
+        if maior_valor is None or valor &gt; maior_valor:
+            escolhido, maior_valor = item, valor
+    return escolhido
+
+
+print(melhor(["sol", "estrela", "lua"], len))
+print(melhor([3, -9, 5], abs))
+print(melhor([], len))
+</pre>
+<pre data-lang="saida">estrela
+-9
+None
+</pre>
+<p>O critério é calculado uma vez por item e guardado. É essencialmente o que <code>max(itens, key=criterio)</code> faz.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="encadear-transformacoes">Encadear transformações <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>compor(*funcoes)</code>, que devolve uma função que aplica todas em sequência. <code>compor(str.strip, str.lower, sem_espacos)</code> deve limpar um texto nas três etapas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def compor(*funcoes):
+    def aplicar(valor):
+        for funcao in funcoes:
+            valor = funcao(valor)
+        return valor
+    return aplicar
+
+
+def sem_espacos(texto):
+    return "-".join(texto.split())
+
+
+gerar_endereco = compor(str.strip, str.lower, sem_espacos)
+print(gerar_endereco("  Guia   de Python "))
+print(compor()("igual"))
+</pre>
+<pre data-lang="saida">guia-de-python
+igual
+</pre>
+<p>A função reúne três ideias: <code>*args</code>, funções como argumentos e closure. Sem nenhuma função, o valor sai como entrou.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="09-lambda.html">Funções lambda</a></li>
+<li><a href="../../modulos/03-estruturas-de-dados/04-metodos-de-listas.html#key">Métodos de listas: o parâmetro key</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/howto/functional.html">programação funcional</a> e <a href="https://docs.python.org/pt-br/3/library/operator.html">módulo <code>operator</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

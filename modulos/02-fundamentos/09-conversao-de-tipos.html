@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/09-conversao-de-tipos.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversão de tipos | Python Learning</title>
+<meta name="description" content="Passar de texto para número, de número para texto e lidar com o que não pode ser convertido.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Conversão de tipos</h1>
+<p class="resumo">Passar de texto para número, de número para texto e lidar com o que não pode ser convertido.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>Converter</strong> é criar, a partir de um valor, outro valor de um tipo diferente. O original não muda.</p>
+<pre data-lang="repl">&gt;&gt;&gt; int("42")
+42
+&gt;&gt;&gt; float("3.5")
+3.5
+&gt;&gt;&gt; str(42)
+'42'
+&gt;&gt;&gt; bool(1)
+True
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Os dados chegam em um formato e são necessários em outro. O teclado e os arquivos entregam texto, e as contas precisam de números. O resultado é um número, e a mensagem precisa de texto. Como o Python não mistura tipos em silêncio, a conversão precisa ser pedida.</p>
+<h2 id="implicita-e-explicita">Conversão implícita e explícita</h2>
+<p><strong>Implícita</strong> é a que o Python faz sozinho, quando não há risco de perder informação. Entre números, <code>int</code> vira <code>float</code>:</p>
+<pre data-lang="repl">&gt;&gt;&gt; 5 + 2.5
+7.5
+</pre>
+<p><strong>Explícita</strong> é a que você pede, com <code>int()</code>, <code>float()</code>, <code>str()</code> ou <code>bool()</code>. Entre texto e número, ela é sempre necessária.</p>
+<aside class="caixa nota"><p class="caixa-titulo">Por que o Python não converte <code>"5" + 3</code> sozinho?</p>
+<p>Porque há duas respostas razoáveis: <code>8</code> e <code>"53"</code>. Diante da dúvida, a linguagem prefere parar a escolher por você.</p>
+</aside>
+<h2 id="tabela">Tabela de conversões</h2>
+<div class="tabela"><table><thead><tr><th>Conversão</th><th>Resultado</th><th>Observação</th></tr></thead>
+<tbody>
+<tr><td><code>int("42")</code></td><td><code>42</code></td><td>Espaços nas pontas são aceitos</td></tr>
+<tr><td><code>int("-7")</code></td><td><code>-7</code></td><td></td></tr>
+<tr><td><code>int(3.99)</code></td><td><code>3</code></td><td>Descarta a fração, sem arredondar</td></tr>
+<tr><td><code>int("3.99")</code></td><td><code>ValueError</code></td><td>O texto não é um inteiro</td></tr>
+<tr><td><code>int("")</code></td><td><code>ValueError</code></td><td>Texto vazio não vira zero</td></tr>
+<tr><td><code>float("3.99")</code></td><td><code>3.99</code></td><td></td></tr>
+<tr><td><code>float("7")</code></td><td><code>7.0</code></td><td></td></tr>
+<tr><td><code>float("3,99")</code></td><td><code>ValueError</code></td><td>O separador é o ponto</td></tr>
+<tr><td><code>str(3.50)</code></td><td><code>'3.5'</code></td><td>O zero final não faz parte do número</td></tr>
+<tr><td><code>bool("False")</code></td><td><code>True</code></td><td>Só o texto vazio é falso</td></tr>
+<tr><td><code>int(True)</code></td><td><code>1</code></td><td></td></tr>
+</tbody></table></div>
+<p>Para converter <code>"3.99"</code> em inteiro são necessários dois passos, <code>int(float("3.99"))</code>. A exigência é proposital: obriga você a reconhecer que está jogando fora os centavos.</p>
+<h2 id="falha">Quando a conversão falha</h2>
+<pre data-lang="python" data-erro="ValueError">idade = int("vinte")
+</pre>
+<pre data-lang="saida">Traceback (most recent call last):
+  File "C:\estudos\programa.py", line 1, in &lt;module&gt;
+    idade = int("vinte")
+ValueError: invalid literal for int() with base 10: 'vinte'
+</pre>
+<p>A mensagem mostra o texto que não pôde ser convertido, entre aspas. Se aparecer <code>''</code>, a entrada estava vazia.</p>
+<p>Se o texto vem de uma pessoa, essa falha <strong>vai</strong> acontecer. Como tratá-la é o tema de <a href="23-validacao.html">Validação de entradas</a>.</p>
+<h2 id="formato-brasileiro">Números no formato brasileiro</h2>
+<p>Pessoas digitam <code>1.250,90</code>. Para converter, retire os pontos de milhar e troque a vírgula por ponto, nessa ordem:</p>
+<div class="rastreador">
+<pre data-lang="python">texto = "1.250,90"
+sem_milhar = texto.replace(".", "")
+padrao = sem_milhar.replace(",", ".")
+valor = float(padrao)
+print(valor * 2)
+</pre>
+<script type="application/json">[{"l": 1, "v": {"texto": "'1.250,90'"}, "s": "", "t": "O texto como a pessoa digitou."}, {"l": 2, "v": {"texto": "'1.250,90'", "sem_milhar": "'1250,90'"}, "s": "", "t": "O ponto de milhar é removido."}, {"l": 3, "v": {"texto": "'1.250,90'", "sem_milhar": "'1250,90'", "padrao": "'1250.90'"}, "s": "", "t": "A vírgula decimal vira ponto. Agora o texto está no formato que o Python entende."}, {"l": 4, "v": {"texto": "'1.250,90'", "sem_milhar": "'1250,90'", "padrao": "'1250.90'", "valor": "1250.9"}, "s": "", "t": "A conversão funciona e valor é um número."}, {"l": 5, "v": {"texto": "'1.250,90'", "sem_milhar": "'1250,90'", "padrao": "'1250.90'", "valor": "1250.9"}, "s": "2501.8", "t": "Com um número é possível calcular."}]</script>
+</div>
+<p>A ordem importa. Se a vírgula fosse trocada primeiro, o texto viraria <code>1.250.90</code> e a remoção dos pontos resultaria em <code>125090</code>.</p>
+<h2 id="exemplo-pratico">Exemplo prático: etiqueta de pedido</h2>
+<pre data-lang="python" data-arquivo="etiqueta.py" data-entrada="3|45,90"># Entrada: tudo chega como texto
+texto_quantidade = input("Quantidade: ")
+texto_preco = input("Preço unitário: ")
+
+# Conversão: do formato da pessoa para o formato do programa
+quantidade = int(texto_quantidade)
+preco = float(texto_preco.replace(",", "."))
+
+# Processamento: só números
+total = quantidade * preco
+
+# Saída: de volta ao formato da pessoa
+total_formatado = f"{total:.2f}".replace(".", ",")
+print("Total: R$ " + total_formatado)
+</pre>
+<pre data-lang="saida">Quantidade: 3
+Preço unitário: 45,90
+Total: R$ 137,70
+</pre>
+<p><strong>Análise.</strong> A conversão acontece nas bordas do programa: na entrada, de texto para número, e na saída, de número para texto. No meio existem apenas números. Esse desenho evita converter várias vezes o mesmo dado e concentra os possíveis erros em um lugar.</p>
+<h2 id="bases">Conversão entre outras bases</h2>
+<p><code>int</code> aceita um segundo argumento, a base em que o texto está escrito:</p>
+<pre data-lang="repl">&gt;&gt;&gt; int("1010", 2)
+10
+&gt;&gt;&gt; int("FF", 16)
+255
+&gt;&gt;&gt; bin(10), hex(255)
+('0b1010', '0xff')
+</pre>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Converter e não guardar.</strong> <code>int(idade)</code> sozinho não altera <code>idade</code>:</p>
+<pre data-lang="python" data-erro="TypeError">idade = "30"
+int(idade)
+print(idade + 1)
+</pre>
+<p>O correto é <code>idade = int(idade)</code>.</p>
+<p><strong>Usar <code>int</code> em valores com centavos.</strong> <code>int("45.90")</code> falha, e <code>int(45.90)</code> perde os centavos.</p>
+<p><strong>Converter o que não será calculado.</strong> <code>int("01310100")</code> destrói o zero de um CEP.</p>
+<p><strong>Concatenar número.</strong> <code>"Total: " + 10</code> falha. Use <code>f"Total: {10}"</code> ou <code>print("Total:", 10)</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Converta na borda: assim que o dado entra e só quando for sair.</li>
+<li>Use nomes que mostrem o estado: <code>texto_preco</code> antes, <code>preco</code> depois.</li>
+<li>Trate a possibilidade de falha sempre que o dado vier de fora.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="preveja">Preveja <span class="nivel">Básico</span></h3>
+<p>Qual o resultado ou erro de cada expressão? <code>int("  12  ")</code>, <code>int("12.0")</code>, <code>int(12.9)</code>, <code>float("12")</code>, <code>str(12) + "3"</code>, <code>int("12") + 3</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ul>
+<li><code>int("  12  ")</code> → <code>12</code></li>
+<li><code>int("12.0")</code> → <code>ValueError</code></li>
+<li><code>int(12.9)</code> → <code>12</code></li>
+<li><code>float("12")</code> → <code>12.0</code></li>
+<li><code>str(12) + "3"</code> → <code>'123'</code></li>
+<li><code>int("12") + 3</code> → <code>15</code></li>
+</ul>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="conversor-de-moeda">Conversor de moeda <span class="nivel">Intermediário</span></h3>
+<p>Leia um valor em reais no formato brasileiro (<code>1.500,50</code>) e a cotação do dólar (<code>5,00</code>) e mostre o valor em dólares, arredondado para duas casas e com vírgula decimal.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="1.500,50|5,00">texto_reais = input("Valor em R$: ")
+texto_cotacao = input("Cotação do dólar: ")
+
+reais = float(texto_reais.replace(".", "").replace(",", "."))
+cotacao = float(texto_cotacao.replace(",", "."))
+
+dolares = reais / cotacao
+print("US$", str(round(dolares, 2)).replace(".", ","))
+</pre>
+<pre data-lang="saida">Valor em R$: 1.500,50
+Cotação do dólar: 5,00
+US$ 300,1
+</pre>
+<p><code>str</code> converte o resultado em texto, para que <code>replace</code> possa trocar o ponto. Mostrar sempre duas casas, como em <code>300,10</code>, é assunto das <a href="15-f-strings.html">f-strings</a>.</p>
+<p>Há uma ambiguidade difícil: se alguém digitar <code>1.500</code> querendo dizer mil e quinhentos, funciona. Se digitar <code>1.50</code> querendo dizer um e cinquenta, o programa entende 150. Nenhuma conversão resolve isso sozinha. A solução é orientar na mensagem, com um exemplo do formato esperado.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="13-input.html">Entrada de dados com input()</a></li>
+<li><a href="23-validacao.html">Validação de entradas</a>: o que fazer quando a conversão falha</li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/functions.html#int"><code>int</code></a>, <a href="https://docs.python.org/pt-br/3/library/functions.html#float"><code>float</code></a> e <a href="https://docs.python.org/pt-br/3/library/functions.html#func-str"><code>str</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

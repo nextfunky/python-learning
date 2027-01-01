@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/03-classes-e-objetos.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classes, objetos e atributos | Python Learning</title>
+<meta name="description" content="Definir uma classe, criar objetos e entender o que o ponto faz.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Classes, objetos e atributos</h1>
+<p class="resumo">Definir uma classe, criar objetos e entender o que o ponto faz.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>classe</strong> é definida com a palavra <code>class</code>. Chamá-la, como se fosse uma função, cria um <strong>objeto</strong> novo. Os dados guardados em um objeto são os <strong>atributos</strong>, acessados com um ponto.</p>
+<pre data-lang="python">class Livro:
+    """Um livro da estante."""
+
+
+a = Livro()
+a.titulo = "Dom Casmurro"
+a.paginas = 256
+
+b = Livro()
+b.titulo = "Vidas Secas"
+
+print(a.titulo, a.paginas)
+print(b.titulo)
+</pre>
+<pre data-lang="saida">Dom Casmurro 256
+Vidas Secas
+</pre>
+<p>A classe mais simples possível tem só uma docstring, ou <code>pass</code>. Aqui os atributos foram criados <strong>de fora</strong>, um a um. Isso funciona e serve para entender o mecanismo, mas tem um defeito que veremos adiante.</p>
+<h2 id="sintaxe">Sintaxe</h2>
+<pre data-lang="texto">class NomeDaClasse:
+    corpo, com 4 espaços de recuo
+
+objeto = NomeDaClasse()
+</pre>
+<ul>
+<li>O nome usa iniciais maiúsculas, sem sublinhado: <code>ContaCorrente</code>. A PEP 8 chama esse estilo de <em>CapWords</em>.</li>
+<li>Não há parênteses na definição, a menos que haja <a href="10-heranca.html">herança</a>.</li>
+<li>Os parênteses na <strong>criação</strong> são obrigatórios. <code>a = Livro</code> só daria outro nome à classe.</li>
+</ul>
+<h2 id="ponto">O que o ponto faz</h2>
+<div class="tabela"><table><thead><tr><th>Escrita</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td><code>a.titulo</code></td><td>Procura o atributo <code>titulo</code> no objeto <code>a</code></td></tr>
+<tr><td><code>a.titulo = "X"</code></td><td>Cria ou substitui o atributo</td></tr>
+<tr><td><code>del a.titulo</code></td><td>Remove o atributo</td></tr>
+</tbody></table></div>
+<p>Cada objeto mantém os atributos em um dicionário próprio, que pode ser visto com <code>vars</code>:</p>
+<pre data-lang="python">class Livro:
+    """Um livro da estante."""
+
+
+livro = Livro()
+livro.titulo = "Vidas Secas"
+print(vars(livro))
+livro.titulo = "Vidas secas"
+livro.lido = True
+print(vars(livro))
+</pre>
+<pre data-lang="saida">{'titulo': 'Vidas Secas'}
+{'titulo': 'Vidas secas', 'lido': True}
+</pre>
+<p><code>vars</code> é útil para investigar um objeto. No código comum, use o ponto.</p>
+<h3 id="attributeerror">Quando o atributo não existe</h3>
+<pre data-lang="python" data-erro="AttributeError">class Livro:
+    """Um livro da estante."""
+
+
+livro = Livro()
+livro.titulo = "Vidas Secas"
+print(livro.titlo)
+</pre>
+<p>A mensagem costuma sugerir a correção: <code>'Livro' object has no attribute 'titlo'. Did you mean '.titulo' instead of '.titlo'?</code>.</p>
+<p>Atenção à assimetria: <strong>ler</strong> um nome errado gera erro, mas <strong>atribuir</strong> a um nome errado cria um atributo novo, em silêncio. <code>livro.titlo = "Outro"</code> não muda o título.</p>
+<h2 id="defeito">O defeito de criar atributos por fora</h2>
+<pre data-lang="python" data-erro="AttributeError">class Livro:
+    """Um livro da estante."""
+
+
+def descrever(livro: Livro) -&gt; str:
+    return f"{livro.titulo}, {livro.paginas} páginas"
+
+
+b = Livro()
+b.titulo = "Vidas Secas"
+print(descrever(b))
+</pre>
+<p><code>b</code> é um <code>Livro</code> sem páginas. Nada garante que os objetos da mesma classe tenham os mesmos atributos. A solução é definir todos na criação, com o método <code>__init__</code>, assunto do <a href="04-init-e-self.html">próximo capítulo</a>.</p>
+<h2 id="identidade">Identidade e tipo</h2>
+<p>Dois objetos com os mesmos valores continuam sendo dois objetos:</p>
+<pre data-lang="python">class Livro:
+    """Um livro da estante."""
+
+
+a, b = Livro(), Livro()
+a.titulo = b.titulo = "Vidas Secas"
+c = a
+
+print(a == b, a is b)
+print(a is c)
+print(type(a) is Livro, isinstance(a, Livro))
+</pre>
+<pre data-lang="saida">False False
+True
+True True
+</pre>
+<ul>
+<li>Por padrão, <code>==</code> entre objetos compara a <strong>identidade</strong>, como <code>is</code>. O capítulo 17 mostra como <a href="17-len-eq-lt.html">definir a igualdade</a>.</li>
+<li><code>c = a</code> não cria outro livro. São dois nomes para o mesmo objeto, como em <a href="../../modulos/03-estruturas-de-dados/15-referencias.html">Referências de objetos</a>.</li>
+<li><code>isinstance(objeto, Classe)</code> é o modo usual de perguntar o tipo.</li>
+</ul>
+<h3 id="exibir">O que aparece ao exibir</h3>
+<p><code>print(a)</code> mostra algo como <code>&lt;__main__.Livro object at 0x000001E23FC78C20&gt;</code>: o arquivo, a classe e o endereço na memória. Não é um erro. É a apresentação padrão, que você poderá <a href="16-str-e-repr.html">personalizar</a>.</p>
+<h2 id="em-estruturas">Objetos dentro de estruturas e funções</h2>
+<p>Objetos são valores como outros quaisquer. Podem ficar em listas, ser ordenados por um atributo e ser enviados a funções:</p>
+<pre data-lang="python">class Cidade:
+    """Uma cidade e a sua população."""
+
+
+def criar_cidade(nome: str, habitantes: int) -&gt; Cidade:
+    cidade = Cidade()
+    cidade.nome = nome
+    cidade.habitantes = habitantes
+    return cidade
+
+
+cidades = [criar_cidade("Natal", 751_300), criar_cidade("Palmas", 302_700), criar_cidade("Belém", 1_303_400)]
+cidades.sort(key=lambda cidade: cidade.habitantes, reverse=True)
+print([cidade.nome for cidade in cidades])
+print(sum(cidade.habitantes for cidade in cidades))
+</pre>
+<pre data-lang="saida">['Belém', 'Natal', 'Palmas']
+2357400
+</pre>
+<p>A função <code>criar_cidade</code> garante que toda cidade tenha os dois atributos. É exatamente o trabalho do <code>__init__</code>, só que fora da classe.</p>
+<h2 id="exemplo-pratico">Exemplo prático: comparar aparelhos</h2>
+<pre data-lang="python" data-arquivo="aparelhos.py">class Aparelho:
+    """Um eletrodoméstico, com a potência em watts e o uso diário em horas."""
+
+
+def criar_aparelho(nome: str, potencia: int, horas: float) -&gt; Aparelho:
+    aparelho = Aparelho()
+    aparelho.nome = nome
+    aparelho.potencia = potencia
+    aparelho.horas = horas
+    return aparelho
+
+
+def consumo_mensal(aparelho: Aparelho) -&gt; float:
+    """Calcula o consumo em kWh para 30 dias."""
+    return aparelho.potencia * aparelho.horas * 30 / 1000
+
+
+casa = [
+    criar_aparelho("Geladeira", 150, 10),
+    criar_aparelho("Chuveiro", 5500, 0.5),
+    criar_aparelho("Televisão", 100, 5),
+]
+for aparelho in sorted(casa, key=consumo_mensal, reverse=True):
+    print(f"{aparelho.nome:&lt;10} {consumo_mensal(aparelho):&gt;6.1f} kWh")
+</pre>
+<pre data-lang="saida">Chuveiro     82.5 kWh
+Geladeira    45.0 kWh
+Televisão    15.0 kWh
+</pre>
+<p><strong>Análise.</strong> Os dados já formam um tipo com nome, e <code>aparelho.potencia</code> é mais claro que <code>aparelho["potencia"]</code>. Mas <code>criar_aparelho</code> e <code>consumo_mensal</code> ainda estão fora da classe, embora só façam sentido para aparelhos. Os dois próximos capítulos os levam para dentro.</p>
+<h2 id="alternativas">Alternativas</h2>
+<p>Para agrupar valores sem comportamento, compare:</p>
+<div class="tabela"><table><thead><tr><th>Opção</th><th>Acesso</th><th>Quando usar</th></tr></thead>
+<tbody>
+<tr><td>Dicionário</td><td><code>d["nome"]</code></td><td>Campos variáveis, dados vindos de JSON</td></tr>
+<tr><td>Tupla nomeada</td><td><code>t.nome</code></td><td>Registro imutável e simples</td></tr>
+<tr><td>Dataclass</td><td><code>d.nome</code></td><td>Registro com tipos definidos, o padrão atual</td></tr>
+<tr><td>Classe comum</td><td><code>o.nome</code></td><td>Há regras e comportamento</td></tr>
+</tbody></table></div>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer os parênteses ao criar.</strong> <code>a = Livro</code> e <code>a.titulo = "X"</code> gravam o título <strong>na classe</strong>, e todos os livros passam a tê-lo.</p>
+<p><strong>Dar ao objeto o nome da classe.</strong> <code>Livro = Livro()</code> faz a classe ficar inacessível. Os nomes de objetos usam minúsculas: <code>livro = Livro()</code>.</p>
+<p><strong>Misturar ponto e colchetes.</strong> <code>livro["titulo"]</code> gera <code>TypeError: 'Livro' object is not subscriptable</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Toda classe merece uma docstring que diga o que um objeto dela representa.</li>
+<li>Defina os atributos na criação, e não ao longo do programa.</li>
+<li>Uma classe deve representar <strong>um</strong> conceito.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="preveja-a-saida">Preveja a saída <span class="nivel">Básico</span></h3>
+<pre data-lang="python">class Ponto:
+    pass
+
+p = Ponto()
+p.x = 1
+q = p
+q.x = 5
+r = Ponto()
+r.x = 5
+print(p.x, p is q, p == r)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Mostra <code>5 True False</code>. <code>q</code> e <code>p</code> são o mesmo objeto, então a alteração aparece nos dois. <code>r</code> tem o mesmo valor em <code>x</code>, mas é outro objeto, e a comparação padrão é por identidade.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="atributo-fantasma">Atributo fantasma <span class="nivel">Intermediário</span></h3>
+<p>O programa não dá erro, mas a promoção não funciona. Por quê?</p>
+<pre data-lang="python">class Produto:
+    pass
+
+cafe = Produto()
+cafe.preco = 20.0
+cafe.preço = 15.0
+print(cafe.preco)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p><code>preço</code>, com cedilha, é outro nome, e a atribuição criou um segundo atributo. <code>vars(cafe)</code> revela os dois:</p>
+<pre data-lang="python">class Produto:
+    pass
+
+
+cafe = Produto()
+cafe.preco = 20.0
+cafe.preço = 15.0
+print(vars(cafe))
+</pre>
+<pre data-lang="saida">{'preco': 20.0, 'preço': 15.0}
+</pre>
+<p>Acentos são permitidos em nomes, mas causam esse tipo de engano. Por isso, evite-os. Em classes, um verificador de tipos aponta atribuições a atributos não declarados.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="04-init-e-self.html">Construtores: <code>__init__</code> e self</a></li>
+<li><a href="../../modulos/03-estruturas-de-dados/15-referencias.html">Referências de objetos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/classes.html#instance-objects">objetos de instância</a> e <a href="https://docs.python.org/pt-br/3/library/functions.html#vars"><code>vars</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

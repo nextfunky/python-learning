@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/08-metodos-de-dicionarios.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métodos de dicionários | Python Learning</title>
+<meta name="description" content="Percorrer pares, combinar dicionários, agrupar e ordenar por valor: o repertório que resolve a maioria das tarefas com dados.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Métodos de dicionários</h1>
+<p class="resumo">Percorrer pares, combinar dicionários, agrupar e ordenar por valor: o repertório que resolve a maioria das tarefas com dados.</p>
+<h2 id="visao-geral">Visão geral</h2>
+<div class="tabela"><table><thead><tr><th>Método ou operação</th><th>O que faz</th><th>Devolve</th></tr></thead>
+<tbody>
+<tr><td><code>d.keys()</code></td><td>As chaves</td><td>Uma visão</td></tr>
+<tr><td><code>d.values()</code></td><td>Os valores</td><td>Uma visão</td></tr>
+<tr><td><code>d.items()</code></td><td>Os pares <code>(chave, valor)</code></td><td>Uma visão</td></tr>
+<tr><td><code>d.get(k, padrao)</code></td><td>Consulta sem gerar erro</td><td>O valor ou o padrão</td></tr>
+<tr><td><code>d.setdefault(k, padrao)</code></td><td>Consulta e, se faltar, <strong>inclui</strong> o padrão</td><td>O valor</td></tr>
+<tr><td><code>d.pop(k)</code> ou <code>d.pop(k, padrao)</code></td><td>Remove a chave</td><td>O valor removido</td></tr>
+<tr><td><code>d.popitem()</code></td><td>Remove o <strong>último</strong> par incluído</td><td>A tupla <code>(chave, valor)</code></td></tr>
+<tr><td><code>d.update(outro)</code></td><td>Inclui e substitui pares</td><td><code>None</code></td></tr>
+<tr><td><code>d1 | d2</code></td><td>Une os dois</td><td>Um dicionário novo</td></tr>
+<tr><td><code>d.clear()</code></td><td>Remove tudo</td><td><code>None</code></td></tr>
+<tr><td><code>d.copy()</code></td><td><a href="16-copias.html">Cópia rasa</a></td><td>Um dicionário novo</td></tr>
+<tr><td><code>dict.fromkeys(chaves, valor)</code></td><td>Cria com o mesmo valor para todas as chaves</td><td>Um dicionário novo</td></tr>
+</tbody></table></div>
+<h2 id="visoes">keys, values e items</h2>
+<pre data-lang="python">notas = {"Ana": 9.0, "Rui": 6.5, "Lia": 8.0}
+
+for nome in notas:
+    print(nome, end=" ")
+print()
+
+for nome, nota in notas.items():
+    print(f"{nome}: {nota}")
+
+print("Média:", round(sum(notas.values()) / len(notas), 2))
+print("Alguém tirou 10?", 10 in notas.values())
+</pre>
+<pre data-lang="saida">Ana Rui Lia 
+Ana: 9.0
+Rui: 6.5
+Lia: 8.0
+Média: 7.83
+Alguém tirou 10? False
+</pre>
+<p>Percorrer o dicionário diretamente equivale a percorrer as chaves. Sempre que precisar da chave <strong>e</strong> do valor, use <code>items()</code>: evita consultar <code>notas[nome]</code> a cada volta e deixa a intenção clara.</p>
+<h3 id="o-que-e-visao">O que é uma visão</h3>
+<p>Esses métodos não devolvem listas. Devolvem <strong>visões</strong>, que acompanham o dicionário em tempo real:</p>
+<pre data-lang="repl">&gt;&gt;&gt; notas = {"Ana": 9.0}
+&gt;&gt;&gt; nomes = notas.keys()
+&gt;&gt;&gt; notas["Rui"] = 6.5
+&gt;&gt;&gt; nomes
+dict_keys(['Ana', 'Rui'])
+&gt;&gt;&gt; nomes[0]
+Traceback (most recent call last):
+  ...
+TypeError: 'dict_keys' object is not subscriptable
+&gt;&gt;&gt; list(nomes)
+['Ana', 'Rui']
+</pre>
+<p>Para acessar por posição ou guardar um retrato do momento, converta com <code>list</code>.</p>
+<h2 id="remover">Remover</h2>
+<pre data-lang="python">sessao = {"usuario": "lia", "token": "a1b2", "tema": "escuro"}
+
+token = sessao.pop("token")
+print("Removido:", token)
+print(sessao.pop("idioma", "não havia"))
+print(sessao.popitem())
+print(sessao)
+</pre>
+<pre data-lang="saida">Removido: a1b2
+não havia
+('tema', 'escuro')
+{'usuario': 'lia'}
+</pre>
+<p><code>pop</code> sem o segundo argumento gera <code>KeyError</code> quando a chave não existe, assim como <code>del</code>.</p>
+<h2 id="combinar">Combinar dicionários</h2>
+<p>O uso típico são configurações: há valores padrão, e o usuário altera alguns.</p>
+<pre data-lang="python">padrao = {"tema": "claro", "idioma": "pt-BR", "fonte": 14}
+usuario = {"tema": "escuro", "fonte": 18}
+
+configuracao = padrao | usuario
+print(configuracao)
+print(padrao)
+
+padrao.update(usuario)
+print(padrao)
+</pre>
+<pre data-lang="saida">{'tema': 'escuro', 'idioma': 'pt-BR', 'fonte': 18}
+{'tema': 'claro', 'idioma': 'pt-BR', 'fonte': 14}
+{'tema': 'escuro', 'idioma': 'pt-BR', 'fonte': 18}
+</pre>
+<ul>
+<li>Quando a chave existe nos dois, <strong>vence o da direita</strong>.</li>
+<li><code>|</code> cria outro dicionário. <code>update</code> e <code>|=</code> alteram o da esquerda.</li>
+<li>Em código mais antigo você encontrará <code>{**padrao, **usuario}</code>, que faz o mesmo que <code>|</code>.</li>
+</ul>
+<h2 id="padroes">Quatro padrões essenciais</h2>
+<h3 id="contar">Contar</h3>
+<pre data-lang="python">votos = ["azul", "verde", "azul", "azul"]
+contagem = {}
+for voto in votos:
+    contagem[voto] = contagem.get(voto, 0) + 1
+print(contagem)
+</pre>
+<pre data-lang="saida">{'azul': 3, 'verde': 1}
+</pre>
+<h3 id="somar">Somar por categoria</h3>
+<pre data-lang="python">gastos = [("mercado", 230.0), ("transporte", 45.5), ("mercado", 118.0)]
+totais = {}
+for categoria, valor in gastos:
+    totais[categoria] = totais.get(categoria, 0) + valor
+print(totais)
+</pre>
+<pre data-lang="saida">{'mercado': 348.0, 'transporte': 45.5}
+</pre>
+<h3 id="agrupar">Agrupar</h3>
+<p>O valor é uma lista, que recebe todos os itens daquela categoria:</p>
+<pre data-lang="python">alunos = [("Ana", "A"), ("Rui", "B"), ("Lia", "A"), ("Davi", "B")]
+turmas = {}
+for nome, turma in alunos:
+    turmas.setdefault(turma, []).append(nome)
+print(turmas)
+</pre>
+<pre data-lang="saida">{'A': ['Ana', 'Lia'], 'B': ['Rui', 'Davi']}
+</pre>
+<p><code>setdefault(turma, [])</code> devolve a lista da turma. Se a turma ainda não existe, cria a lista vazia, guarda e a devolve. O <code>append</code> age sobre ela em qualquer caso. A forma longa equivalente:</p>
+<pre data-lang="python">alunos = [("Ana", "A"), ("Rui", "B"), ("Lia", "A")]
+turmas = {}
+for nome, turma in alunos:
+    if turma not in turmas:
+        turmas[turma] = []
+    turmas[turma].append(nome)
+print(turmas)
+</pre>
+<pre data-lang="saida">{'A': ['Ana', 'Lia'], 'B': ['Rui']}
+</pre>
+<p>As duas são boas. <code>get</code> <strong>não</strong> serve aqui: ele devolveria uma lista nova sem guardá-la no dicionário. No módulo 8, <a href="../../modulos/08-modulos-pacotes/06-collections-heapq.html#defaultdict"><code>collections.defaultdict</code></a> simplifica os três padrões.</p>
+<h3 id="inverter">Inverter</h3>
+<pre data-lang="python">codigos = {"BR": "Brasil", "PT": "Portugal", "AO": "Angola"}
+por_pais = {}
+for sigla, pais in codigos.items():
+    por_pais[pais] = sigla
+print(por_pais["Angola"])
+</pre>
+<pre data-lang="saida">AO
+</pre>
+<p>Só funciona sem perda se os valores forem únicos. Dois iguais disputariam a mesma chave, e o último venceria.</p>
+<h2 id="ordenar">Ordenar por valor</h2>
+<p><code>sorted(d)</code> ordena as chaves. Para ordenar pelo valor, há duas formas com o que você já conhece:</p>
+<pre data-lang="python">pontos = {"Ana": 870, "Rui": 1210, "Lia": 990}
+
+# 1. A key é a consulta ao próprio dicionário
+for nome in sorted(pontos, key=pontos.get, reverse=True):
+    print(nome, pontos[nome])
+
+# 2. Tuplas com o valor na frente
+print(sorted((valor, nome) for nome, valor in pontos.items()))
+
+print("Líder:", max(pontos, key=pontos.get))
+</pre>
+<pre data-lang="saida">Rui 1210
+Lia 990
+Ana 870
+[(870, 'Ana'), (990, 'Lia'), (1210, 'Rui')]
+Líder: Rui
+</pre>
+<p><code>key=pontos.get</code> diz ao <code>sorted</code>: "para cada nome, compare o resultado de <code>pontos.get(nome)</code>". A mesma ideia vale para <code>max</code> e <code>min</code>.</p>
+<h2 id="exemplo-pratico">Exemplo prático: fechamento de vendas</h2>
+<pre data-lang="python" data-arquivo="fechamento.py">vendas = [
+    ("Ana", "Norte", 1200.0),
+    ("Rui", "Sul", 850.0),
+    ("Ana", "Sul", 430.0),
+    ("Lia", "Norte", 2100.0),
+    ("Rui", "Sul", 1500.0),
+]
+METAS = {"Ana": 1500.0, "Rui": 2500.0, "Lia": 2000.0, "Davi": 1000.0}
+
+por_vendedor = {}
+regioes = {}
+for vendedor, regiao, valor in vendas:
+    por_vendedor[vendedor] = por_vendedor.get(vendedor, 0) + valor
+    regioes.setdefault(regiao, set()).add(vendedor)
+
+print(f"{'Vendedor':&lt;10}{'Vendido':&gt;10}{'Meta':&gt;10}  Situação")
+for vendedor, meta in METAS.items():
+    vendido = por_vendedor.get(vendedor, 0)
+    situacao = "atingida" if vendido &gt;= meta else f"faltam {meta - vendido:.2f}"
+    print(f"{vendedor:&lt;10}{vendido:&gt;10.2f}{meta:&gt;10.2f}  {situacao}")
+
+for regiao, pessoas in sorted(regioes.items()):
+    print(f"{regiao}: {', '.join(sorted(pessoas))}")
+</pre>
+<pre data-lang="saida">Vendedor     Vendido      Meta  Situação
+Ana          1630.00   1500.00  atingida
+Rui          2350.00   2500.00  faltam 150.00
+Lia          2100.00   2000.00  atingida
+Davi            0.00   1000.00  faltam 1000.00
+Norte: Ana, Lia
+Sul: Ana, Rui
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Uma única passagem pelas vendas alimenta dois resultados: a soma por vendedor e os vendedores de cada região.</li>
+<li>O relatório percorre <code>METAS</code>, e não <code>por_vendedor</code>. Assim aparece também quem <strong>não vendeu nada</strong>, como Davi. Percorrer o dicionário errado omitiria a pessoa, sem erro algum.</li>
+<li>Aqui <code>get(vendedor, 0)</code> é correto: não ter vendas significa mesmo zero.</li>
+<li><code>setdefault(regiao, set())</code> usa um conjunto porque Rui vendeu duas vezes no Sul e deve aparecer uma vez.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Usar <code>fromkeys</code> com uma lista.</strong> Todas as chaves recebem a <strong>mesma</strong> lista:</p>
+<pre data-lang="python">grupos = dict.fromkeys(["A", "B"], [])
+grupos["A"].append("Ana")
+print(grupos)
+</pre>
+<pre data-lang="saida">{'A': ['Ana'], 'B': ['Ana']}
+</pre>
+<p>Com números e textos não há problema. O motivo está em <a href="15-referencias.html">Referências de objetos</a>.</p>
+<p><strong>Alterar o tamanho durante o laço.</strong> Incluir ou remover chaves enquanto se percorre gera <code>RuntimeError: dictionary changed size during iteration</code>. Percorra uma cópia das chaves: <code>for chave in list(d):</code>. Alterar o <strong>valor</strong> de uma chave existente é permitido.</p>
+<p><strong>Esquecer <code>.items()</code>.</strong> <code>for nome, nota in notas:</code> tenta desmontar cada chave em duas partes e gera <code>ValueError</code>, ou, pior, funciona por acaso quando as chaves têm duas letras.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li><code>items()</code> quando precisar dos dois, <code>values()</code> quando só dos valores, e o próprio dicionário para as chaves.</li>
+<li>Nomeie pelo que relaciona: <code>preco_por_produto</code>, <code>alunos_por_turma</code>.</li>
+<li>Prefira <code>|</code> quando a versão original ainda for necessária.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="mais-caro-e-mais-barato">Mais caro e mais barato <span class="nivel">Básico</span></h3>
+<p>Em <code>{"mouse": 79.9, "teclado": 149.9, "cabo": 19.9}</code>, mostre o produto mais caro, o mais barato e a soma dos preços.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">precos = {"mouse": 79.9, "teclado": 149.9, "cabo": 19.9}
+
+print("Mais caro:", max(precos, key=precos.get))
+print("Mais barato:", min(precos, key=precos.get))
+print(f"Soma: {sum(precos.values()):.2f}")
+</pre>
+<pre data-lang="saida">Mais caro: teclado
+Mais barato: cabo
+Soma: 249.70
+</pre>
+<p>Sem <code>key</code>, <code>max(precos)</code> compararia os nomes em ordem alfabética. O resultado seria "teclado" também, por coincidência: um teste que passa pelo motivo errado.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="agrupar-por-inicial">Agrupar por inicial <span class="nivel">Intermediário</span></h3>
+<p>Agrupe <code>["uva", "abacaxi", "maçã", "amora", "manga", "acerola"]</code> pela primeira letra e mostre os grupos em ordem alfabética, com os itens também em ordem.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">frutas = ["uva", "abacaxi", "maçã", "amora", "manga", "acerola"]
+
+grupos = {}
+for fruta in frutas:
+    grupos.setdefault(fruta[0], []).append(fruta)
+
+for inicial in sorted(grupos):
+    print(inicial.upper(), sorted(grupos[inicial]))
+</pre>
+<pre data-lang="saida">A ['abacaxi', 'acerola', 'amora']
+M ['manga', 'maçã']
+U ['uva']
+</pre>
+<p>"manga" vem antes de "maçã" porque <code>n</code> tem código menor que <code>ç</code>. É a mesma questão dos acentos vista em <a href="04-metodos-de-listas.html#key">Métodos de listas</a>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="o-que-mudou-no-estoque">O que mudou no estoque? <span class="nivel">Desafiador</span></h3>
+<p>Compare dois retratos do estoque e liste os produtos novos, os retirados e os que mudaram de quantidade.</p>
+<pre data-lang="python">ontem = {"caneta": 40, "lápis": 25, "régua": 8}
+hoje = {"caneta": 35, "lápis": 25, "cola": 12}
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">ontem = {"caneta": 40, "lápis": 25, "régua": 8}
+hoje = {"caneta": 35, "lápis": 25, "cola": 12}
+
+for produto in sorted(hoje.keys() - ontem.keys()):
+    print(f"Novo: {produto} ({hoje[produto]})")
+for produto in sorted(ontem.keys() - hoje.keys()):
+    print(f"Retirado: {produto}")
+for produto in sorted(ontem.keys() &amp; hoje.keys()):
+    diferenca = hoje[produto] - ontem[produto]
+    if diferenca != 0:
+        print(f"Alterado: {produto} ({diferenca:+d})")
+</pre>
+<pre data-lang="saida">Novo: cola (12)
+Retirado: régua
+Alterado: caneta (-5)
+</pre>
+<p>As visões de <code>keys()</code> aceitam os operadores de <a href="06-conjuntos.html#operacoes">conjuntos</a>. O formato <code>:+d</code> mostra o sinal também nos números positivos. Ferramentas que sincronizam arquivos e bancos de dados fazem exatamente essa comparação.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="07-dicionarios.html">Dicionários</a></li>
+<li><a href="11-dict-e-set-comprehension.html">Dictionary e set comprehension</a></li>
+<li><a href="09-percorrer-estruturas.html">Percorrer estruturas com loops</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/stdtypes.html#dictionary-view-objects">objetos de visão de dicionário</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

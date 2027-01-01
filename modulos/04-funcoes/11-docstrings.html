@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/04-funcoes/11-docstrings.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docstrings | Python Learning</title>
+<meta name="description" content="A documentação que mora dentro da função e que o editor, o help() e as outras pessoas conseguem ler.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Docstrings</h1>
+<p class="resumo">A documentação que mora dentro da função e que o editor, o help() e as outras pessoas conseguem ler.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>docstring</strong> é um texto colocado como <strong>primeira instrução</strong> de uma função, um módulo ou uma classe para explicar o que ele faz. O Python a guarda junto com o objeto.</p>
+<pre data-lang="python">def area_do_triangulo(base, altura):
+    """Calcula a área de um triângulo a partir da base e da altura."""
+    return base * altura / 2
+
+
+print(area_do_triangulo(6, 4))
+print(area_do_triangulo.__doc__)
+</pre>
+<pre data-lang="saida">12.0
+Calcula a área de um triângulo a partir da base e da altura.
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Um comentário só é visto por quem abre o arquivo. A docstring acompanha a função aonde ela for:</p>
+<ul>
+<li>O editor a mostra quando você digita o nome da função ou passa o mouse sobre ela.</li>
+<li><code>help(funcao)</code> a exibe no terminal.</li>
+<li>Ferramentas geram páginas inteiras de documentação a partir delas.</li>
+</ul>
+<pre data-lang="python">def area_do_triangulo(base, altura):
+    """Calcula a área de um triângulo a partir da base e da altura."""
+    return base * altura / 2
+
+
+help(area_do_triangulo)
+</pre>
+<pre data-lang="saida">Help on function area_do_triangulo in module __main__:
+
+area_do_triangulo(base, altura)
+    Calcula a área de um triângulo a partir da base e da altura.
+</pre>
+<h2 id="docstring-ou-comentario">Docstring ou comentário?</h2>
+<div class="tabela"><table><thead><tr><th></th><th>Docstring</th><th>Comentário</th></tr></thead>
+<tbody>
+<tr><td>Para quem</td><td>Quem vai <strong>usar</strong> a função</td><td>Quem vai <strong>alterar</strong> o código</td></tr>
+<tr><td>Responde</td><td>O que faz, o que recebe, o que devolve</td><td>Por que foi feito assim</td></tr>
+<tr><td>Disponível em execução</td><td>Sim, em <code>__doc__</code></td><td>Não, é descartado</td></tr>
+<tr><td>Sintaxe</td><td><code>"""texto"""</code> na primeira linha do corpo</td><td><code># texto</code> em qualquer lugar</td></tr>
+</tbody></table></div>
+<h2 id="sintaxe">Sintaxe e convenções</h2>
+<p>As convenções estão na <a href="https://peps.python.org/pep-0257/">PEP 257</a>. Para funções simples, basta uma linha:</p>
+<ul>
+<li>três aspas duplas, mesmo quando cabe em uma linha;</li>
+<li>uma frase que diz o que a função faz, com ponto final;</li>
+<li>sem linha em branco antes ou depois.</li>
+</ul>
+<p>Quando há mais a dizer, use a forma longa: um resumo de uma linha, uma linha em branco e os detalhes.</p>
+<pre data-lang="python">def calcular_parcela(valor, taxa, meses):
+    """Calcula a parcela fixa de um financiamento.
+
+    Usa o sistema de prestações iguais (Tabela Price). Com taxa zero,
+    o valor é apenas dividido pelo número de meses.
+
+    Args:
+        valor: quantia financiada, em reais.
+        taxa: juros mensais em porcentagem. Para 1,5%, informe 1.5.
+        meses: quantidade de parcelas, a partir de 1.
+
+    Returns:
+        O valor da parcela, arredondado para centavos.
+    """
+    if taxa == 0:
+        return round(valor / meses, 2)
+    juros = taxa / 100
+    return round(valor * juros / (1 - (1 + juros) ** -meses), 2)
+
+
+print(calcular_parcela(10000, 1.5, 24))
+print(calcular_parcela(1200, 0, 12))
+</pre>
+<pre data-lang="saida">499.24
+100.0
+</pre>
+<p>A docstring resolve dúvidas que a assinatura não resolve: a taxa é 1.5 ou 0.015? Mensal ou anual? O resultado vem arredondado? São justamente os pontos em que alguém erraria.</p>
+<p>As seções <code>Args</code> e <code>Returns</code> seguem o estilo do Google, um dos mais usados. Há outros, como o do NumPy e o do Sphinx. O Python não exige nenhum. Dentro de um projeto, use sempre o mesmo.</p>
+<h2 id="o-que-escrever">O que escrever</h2>
+<div class="tabela"><table><thead><tr><th>Inclua</th><th>Evite</th></tr></thead>
+<tbody>
+<tr><td>O que a função faz, do ponto de vista de quem a usa</td><td>Como ela faz, passo a passo</td></tr>
+<tr><td>Unidades e formatos: reais, porcentagem, <code>AAAA-MM-DD</code></td><td>Repetir o nome: "Função que calcula parcela"</td></tr>
+<tr><td>Casos especiais: lista vazia, zero, <code>None</code></td><td>Informações que mudam: autor, data de alteração</td></tr>
+<tr><td>Se altera algum argumento</td><td>O óbvio: "valor: o valor"</td></tr>
+</tbody></table></div>
+<p>Compare:</p>
+<pre data-lang="python">def media(notas):
+    """Função que recebe notas e retorna a média."""
+    return sum(notas) / len(notas) if notas else None
+
+
+def media_melhor(notas):
+    """Devolve a média aritmética, ou None se a lista estiver vazia."""
+    return sum(notas) / len(notas) if notas else None
+
+
+print(media_melhor([]))
+</pre>
+<pre data-lang="saida">None
+</pre>
+<p>A primeira não acrescenta nada ao nome. A segunda informa a única coisa que surpreenderia alguém.</p>
+<h2 id="doctest">Exemplos que se testam</h2>
+<p>Uma docstring pode conter exemplos no formato do interpretador. O módulo <code>doctest</code>, da biblioteca padrão, executa esses exemplos e compara os resultados:</p>
+<pre data-lang="python" data-arquivo="textos.py">def abreviar(nome):
+    """Reduz os nomes do meio à inicial.
+
+    &gt;&gt;&gt; abreviar("Maria Clara Souza Lima")
+    'Maria C. S. Lima'
+    &gt;&gt;&gt; abreviar("Ana")
+    'Ana'
+    """
+    partes = nome.split()
+    if len(partes) &lt; 3:
+        return nome
+    meio = [f"{parte[0]}." for parte in partes[1:-1]]
+    return " ".join([partes[0], *meio, partes[-1]])
+
+
+if __name__ == "__main__":
+    import doctest
+
+    print(doctest.testmod())
+</pre>
+<pre data-lang="saida">TestResults(failed=0, attempted=2)
+</pre>
+<p>Dois exemplos executados, nenhuma falha. Se alguém alterar a função e o exemplo deixar de valer, o <code>doctest</code> mostra o esperado e o obtido. Também é possível testar um arquivo sem escrever nada nele, com <code>python -m doctest textos.py -v</code>. A linha <code>if __name__ == "__main__"</code> é explicada em <a href="13-organizacao.html#main">Organização de funções</a>.</p>
+<p>O <code>doctest</code> é ótimo para garantir que a documentação está correta. Para testar de verdade um programa, o módulo 12 apresenta o <code>pytest</code>.</p>
+<h2 id="modulo">Docstring de módulo</h2>
+<p>O próprio arquivo pode ter uma. Ela fica na primeira linha, antes dos <code>import</code>, e resume o propósito do arquivo:</p>
+<pre data-lang="texto">"""Funções para formatar e validar textos digitados pelo usuário."""
+
+import unicodedata
+</pre>
+<h2 id="exemplo-pratico">Exemplo prático: funções prontas para compartilhar</h2>
+<pre data-lang="python" data-arquivo="medidas.py">"""Conversões usadas em receitas culinárias."""
+
+ML_POR_XICARA = 240
+
+
+def xicaras_para_ml(xicaras):
+    """Converte xícaras em mililitros, considerando 240 ml por xícara."""
+    return xicaras * ML_POR_XICARA
+
+
+def ajustar_receita(ingredientes, porcoes, desejadas):
+    """Recalcula as quantidades para outro número de porções.
+
+    Args:
+        ingredientes: dicionário com o nome e a quantidade de cada item.
+        porcoes: quantas porções a receita original rende.
+        desejadas: quantas porções se quer preparar.
+
+    Returns:
+        Um dicionário novo. O original não é alterado.
+    """
+    fator = desejadas / porcoes
+    return {nome: round(quantidade * fator, 1) for nome, quantidade in ingredientes.items()}
+
+
+print(xicaras_para_ml(1.5))
+print(ajustar_receita({"farinha (g)": 300, "ovos": 2}, porcoes=4, desejadas=6))
+</pre>
+<pre data-lang="saida">360.0
+{'farinha (g)': 450.0, 'ovos': 3.0}
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>A função curta tem uma docstring curta. O tamanho acompanha a necessidade.</li>
+<li>A frase "Um dicionário novo. O original não é alterado" responde a uma dúvida que todo leitor do <a href="../../modulos/03-estruturas-de-dados/15-referencias.html">módulo 3</a> teria.</li>
+<li>O valor de 240 ml está documentado porque a medida varia entre países.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Colocar o texto antes do <code>def</code> ou depois de outra instrução.</strong> Só a <strong>primeira instrução do corpo</strong> é uma docstring. Em outro lugar, o texto é ignorado, e <code>__doc__</code> é <code>None</code>.</p>
+<p><strong>Usar <code>#</code> esperando que apareça em <code>help</code>.</strong> Comentários não são guardados.</p>
+<p><strong>Deixar a docstring desatualizada.</strong> Uma documentação errada é pior que nenhuma, porque alguém confiará nela. Ao alterar a função, releia a docstring.</p>
+<p><strong>Confundir docstring com <code>return</code>.</strong> Uma função que só tem docstring é válida, mas devolve <code>None</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Escreva a docstring <strong>antes</strong> do corpo. Se for difícil resumir a função em uma frase, ela provavelmente faz coisas demais.</li>
+<li>Documente toda função usada fora do próprio arquivo. Uma função interna e óbvia pode dispensar.</li>
+<li>Comece com um verbo: "Calcula", "Devolve", "Lê".</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="uma-frase">Uma frase <span class="nivel">Básico</span></h3>
+<p>Escreva docstrings de uma linha para: (1) <code>eh_par(n)</code>, que devolve <code>True</code> ou <code>False</code>; (2) <code>remover_repetidos(lista)</code>, que mantém a ordem e não altera a original; (3) <code>ler_idade()</code>, que insiste até receber um valor de 0 a 120.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>"""Indica se o número é divisível por 2."""</code></li>
+<li><code>"""Devolve uma nova lista sem repetidos, na ordem da primeira aparição."""</code></li>
+<li><code>"""Pede a idade até receber um número inteiro de 0 a 120."""</code></li>
+</ol>
+<p>As três dizem o que importa para quem usa e omitem o modo como foi feito.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="documente-e-teste">Documente e teste <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>contar_palavras(texto)</code>, que devolve um dicionário com a frequência de cada palavra, sem diferenciar maiúsculas. Inclua uma docstring com dois exemplos e confira com <code>doctest</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def contar_palavras(texto):
+    """Conta as ocorrências de cada palavra, sem diferenciar maiúsculas.
+
+    A pontuação não é removida.
+
+    &gt;&gt;&gt; contar_palavras("Sol e lua e sol")
+    {'sol': 2, 'e': 2, 'lua': 1}
+    &gt;&gt;&gt; contar_palavras("")
+    {}
+    """
+    contagem = {}
+    for palavra in texto.lower().split():
+        contagem[palavra] = contagem.get(palavra, 0) + 1
+    return contagem
+
+
+import doctest
+
+print(doctest.testmod())
+</pre>
+<pre data-lang="saida">TestResults(failed=0, attempted=2)
+</pre>
+<p>A frase sobre a pontuação registra uma limitação. Sem ela, alguém descobriria sozinho que <code>"sol,"</code> e <code>"sol"</code> são contadas separadamente.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/01-introducao/11-comentarios.html">Comentários</a></li>
+<li><a href="12-type-hints.html">Type hints</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#documentation-strings">strings de documentação</a>, <a href="https://docs.python.org/pt-br/3/library/doctest.html"><code>doctest</code></a> e <a href="https://peps.python.org/pep-0257/">PEP 257</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

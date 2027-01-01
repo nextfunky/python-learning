@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/18-exercicios.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercícios do módulo 3 | Python Learning</title>
+<meta name="description" content="Dezoito problemas com listas, tuplas, conjuntos e dicionários, do uso direto à combinação de várias estruturas.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Exercícios do módulo 3</h1>
+<p class="resumo">Dezoito problemas com listas, tuplas, conjuntos e dicionários, do uso direto à combinação de várias estruturas.</p>
+<h2 id="como-aproveitar">Como aproveitar</h2>
+<ul>
+<li>Antes de programar, responda: <strong>qual pergunta</strong> farei aos dados, e qual estrutura a responde melhor? Use o <a href="17-qual-estrutura.html#roteiro">roteiro do capítulo 17</a>.</li>
+<li>Escreva no papel como os dados ficarão, com dois ou três registros de exemplo.</li>
+<li>Teste sempre com a coleção vazia, com um item e com itens repetidos.</li>
+<li>Muitos problemas têm uma solução com laço e outra mais curta. Faça a primeira funcionar, e só depois procure a segunda.</li>
+</ul>
+<h2 id="basico">Básico</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="1-raio-x-das-notas">1. Raio-X das notas <span class="nivel">Básico</span></h3>
+<p>Para <code>[7.5, 4.0, 9.0, 6.0, 8.5]</code>, mostre a maior, a menor, a média e a quantidade de notas acima da média.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">notas = [7.5, 4.0, 9.0, 6.0, 8.5]
+
+media = sum(notas) / len(notas)
+acima = [nota for nota in notas if nota &gt; media]
+
+print(f"Maior {max(notas)}, menor {min(notas)}, média {media:.1f}")
+print("Acima da média:", len(acima))
+</pre>
+<pre data-lang="saida">Maior 9.0, menor 4.0, média 7.0
+Acima da média: 3
+</pre>
+<p>São necessárias duas passagens: a média só é conhecida depois de percorrer tudo.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="2-a-segunda-maior">2. A segunda maior <span class="nivel">Básico</span></h3>
+<p>Encontre a segunda maior nota <strong>diferente</strong> em <code>[10, 8, 10, 7]</code>. A resposta é 8. Trate o caso em que ela não existe, como em <code>[5, 5]</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">for notas in [[10, 8, 10, 7], [5, 5], []]:
+    diferentes = sorted(set(notas), reverse=True)
+    if len(diferentes) &gt;= 2:
+        print(diferentes[1])
+    else:
+        print("não existe")
+</pre>
+<pre data-lang="saida">8
+não existe
+não existe
+</pre>
+<p><code>sorted(notas)[-2]</code> daria 10, por causa da repetição. O <code>set</code> elimina o problema, e verificar o tamanho evita <code>IndexError</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="3-lista-de-presenca">3. Lista de presença <span class="nivel">Básico</span></h3>
+<p>Compare os convidados <code>{"Ana", "Rui", "Lia", "Davi"}</code> com quem entrou, <code>["Rui", "Zeca", "Ana", "Rui"]</code>. Mostre quem veio, quem faltou e quem entrou sem convite.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">convidados = {"Ana", "Rui", "Lia", "Davi"}
+entradas = set(["Rui", "Zeca", "Ana", "Rui"])
+
+print("Vieram:", sorted(convidados &amp; entradas))
+print("Faltaram:", sorted(convidados - entradas))
+print("Sem convite:", sorted(entradas - convidados))
+</pre>
+<pre data-lang="saida">Vieram: ['Ana', 'Rui']
+Faltaram: ['Davi', 'Lia']
+Sem convite: ['Zeca']
+</pre>
+<p>Rui passou duas vezes pela porta, e a conversão para conjunto já resolveu isso.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="4-consulta-de-ramais">4. Consulta de ramais <span class="nivel">Básico</span></h3>
+<p>Com <code>{"vendas": 201, "suporte": 305, "rh": 118}</code>, leia setores até a pessoa pressionar Enter sem digitar nada. Mostre o ramal ou, se o setor não existir, as opções disponíveis.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="RH|compras|vendas|">ramais = {"vendas": 201, "suporte": 305, "rh": 118}
+
+while True:
+    setor = input("Setor: ").strip().lower()
+    if not setor:
+        break
+    if setor in ramais:
+        print("Ramal", ramais[setor])
+    else:
+        print("Não encontrado. Opções:", ", ".join(sorted(ramais)))
+</pre>
+<pre data-lang="saida">Setor: RH
+Ramal 118
+Setor: compras
+Não encontrado. Opções: rh, suporte, vendas
+Setor: vendas
+Ramal 201
+Setor: 
+</pre>
+<p>Mostrar as opções ajuda mais do que dizer apenas "não encontrado". Como elas vêm do próprio dicionário, a mensagem nunca fica desatualizada.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="5-tres-comprehensions">5. Três comprehensions <span class="nivel">Básico</span></h3>
+<p>A partir de <code>["Python", "SQL", "Git", "HTML", "Pandas"]</code>, crie em uma linha cada: (1) a lista dos nomes com mais de 3 letras; (2) um dicionário de nome para tamanho; (3) o conjunto das iniciais.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">nomes = ["Python", "SQL", "Git", "HTML", "Pandas"]
+
+print([nome for nome in nomes if len(nome) &gt; 3])
+print({nome: len(nome) for nome in nomes})
+print(sorted({nome[0] for nome in nomes}))
+</pre>
+<pre data-lang="saida">['Python', 'HTML', 'Pandas']
+{'Python': 6, 'SQL': 3, 'Git': 3, 'HTML': 4, 'Pandas': 6}
+['G', 'H', 'P', 'S']
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="6-filiais">6. Filiais <span class="nivel">Básico</span></h3>
+<p>Dada a lista de tuplas <code>[("Centro", 1200), ("Norte", 800), ("Sul", 1500)]</code>, mostre o total vendido, a filial que mais vendeu e a participação de cada uma no total.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">filiais = [("Centro", 1200), ("Norte", 800), ("Sul", 1500)]
+
+total = sum(valor for _, valor in filiais)
+maior_valor, melhor = max((valor, nome) for nome, valor in filiais)
+
+print("Total:", total)
+print(f"Melhor: {melhor} ({maior_valor})")
+for nome, valor in filiais:
+    print(f"{nome}: {valor / total:.1%}")
+</pre>
+<pre data-lang="saida">Total: 3500
+Melhor: Sul (1500)
+Centro: 34.3%
+Norte: 22.9%
+Sul: 42.9%
+</pre>
+<p>Inverter a tupla para <code>(valor, nome)</code> faz <code>max</code> comparar pelo valor. As porcentagens somam 100,1% por causa do arredondamento, um efeito normal em relatórios.</p>
+</details>
+</section>
+<h2 id="intermediario">Intermediário</h2>
+<section class="exercicio" data-nivel="intermediario"><h3 id="7-histograma-por-faixa">7. Histograma por faixa <span class="nivel">Intermediário</span></h3>
+<p>Distribua as notas <code>[3.5, 7.0, 9.5, 6.0, 8.0, 4.9, 10.0, 7.5]</code> nas faixas "0 a 4.9", "5 a 6.9", "7 a 8.9" e "9 a 10", e mostre um gráfico de barras com <code>#</code>. Uma faixa sem notas deve aparecer com zero.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">notas = [3.5, 7.0, 9.5, 6.0, 8.0, 4.9, 10.0, 7.5]
+FAIXAS = [("0 a 4.9", 5), ("5 a 6.9", 7), ("7 a 8.9", 9), ("9 a 10", 10.1)]
+
+contagem = {nome: 0 for nome, _ in FAIXAS}
+for nota in notas:
+    for nome, limite in FAIXAS:
+        if nota &lt; limite:
+            contagem[nome] += 1
+            break
+
+for nome, quantidade in contagem.items():
+    print(f"{nome:&lt;8} {'#' * quantidade} {quantidade}")
+</pre>
+<pre data-lang="saida">0 a 4.9  ## 2
+5 a 6.9  # 1
+7 a 8.9  ### 3
+9 a 10   ## 2
+</pre>
+<p>As faixas são <strong>dados</strong>, e não uma sequência de <code>elif</code>. Criar outra exige só mais uma tupla. O dicionário começa com todas as faixas em zero, para que nenhuma desapareça do gráfico.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="8-juntar-pedidos">8. Juntar pedidos <span class="nivel">Intermediário</span></h3>
+<p>Some as quantidades dos pedidos de três dias: <code>{"pão": 30, "leite": 12}</code>, <code>{"pão": 25, "queijo": 4}</code> e <code>{"leite": 8, "queijo": 6, "pão": 28}</code>. Mostre do mais para o menos pedido.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">dias = [
+    {"pão": 30, "leite": 12},
+    {"pão": 25, "queijo": 4},
+    {"leite": 8, "queijo": 6, "pão": 28},
+]
+
+totais = {}
+for dia in dias:
+    for produto, quantidade in dia.items():
+        totais[produto] = totais.get(produto, 0) + quantidade
+
+for produto in sorted(totais, key=totais.get, reverse=True):
+    print(produto, totais[produto])
+</pre>
+<pre data-lang="saida">pão 83
+leite 20
+queijo 10
+</pre>
+<p><code>dias[0] | dias[1] | dias[2]</code> não serve: com chaves repetidas, o último valor substitui os anteriores em vez de somar.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="9-fila-com-prioridade">9. Fila com prioridade <span class="nivel">Intermediário</span></h3>
+<p>Simule um atendimento com os comandos <code>n Nome</code> (normal), <code>p Nome</code> (prioritário), <code>a</code> (atender) e <code>fim</code>. Os prioritários são sempre atendidos antes, e, dentro de cada grupo, vale a ordem de chegada.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="n Ana|p Bia|n Caio|a|a|p Davi|a|a|a|fim">prioritarios = []
+normais = []
+
+while True:
+    comando, _, nome = input("&gt; ").strip().partition(" ")
+    if comando == "fim":
+        break
+    if comando == "n" and nome:
+        normais.append(nome)
+    elif comando == "p" and nome:
+        prioritarios.append(nome)
+    elif comando == "a":
+        if prioritarios:
+            print("Atender:", prioritarios.pop(0))
+        elif normais:
+            print("Atender:", normais.pop(0))
+        else:
+            print("Ninguém aguardando")
+    else:
+        print("Comando inválido")
+</pre>
+<pre data-lang="saida">&gt; n Ana
+&gt; p Bia
+&gt; n Caio
+&gt; a
+Atender: Bia
+&gt; a
+Atender: Ana
+&gt; p Davi
+&gt; a
+Atender: Davi
+&gt; a
+Atender: Caio
+&gt; a
+Ninguém aguardando
+&gt; fim
+</pre>
+<p>Duas filas simples são melhores que uma fila que precisa ser reordenada. <code>partition(" ")</code> separa no primeiro espaço e sempre devolve três partes, mesmo que não haja espaço, o que evita erros com o comando <code>a</code>. Para filas muito grandes, <code>collections.deque</code> substitui o <code>pop(0)</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="10-reposicao-de-estoque">10. Reposição de estoque <span class="nivel">Intermediário</span></h3>
+<p>Liste os itens abaixo do mínimo, do que falta mais para o que falta menos, com a quantidade a comprar.</p>
+<pre data-lang="python">estoque = [
+    {"item": "parafuso", "quantidade": 40, "minimo": 50},
+    {"item": "porca", "quantidade": 90, "minimo": 60},
+    {"item": "arruela", "quantidade": 5, "minimo": 80},
+    {"item": "broca", "quantidade": 2, "minimo": 3},
+]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">estoque = [
+    {"item": "parafuso", "quantidade": 40, "minimo": 50},
+    {"item": "porca", "quantidade": 90, "minimo": 60},
+    {"item": "arruela", "quantidade": 5, "minimo": 80},
+    {"item": "broca", "quantidade": 2, "minimo": 3},
+]
+
+compras = [
+    (dados["minimo"] - dados["quantidade"], dados["item"])
+    for dados in estoque
+    if dados["quantidade"] &lt; dados["minimo"]
+]
+for falta, item in sorted(compras, reverse=True):
+    print(f"{item}: comprar {falta}")
+</pre>
+<pre data-lang="saida">arruela: comprar 75
+parafuso: comprar 10
+broca: comprar 1
+</pre>
+<p>A lista de tuplas é uma estrutura <strong>temporária</strong>, criada só para ordenar. O estoque original continua intacto.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="11-espelhar-e-girar">11. Espelhar e girar <span class="nivel">Intermediário</span></h3>
+<p>Uma imagem é uma lista de textos: <code>["#..", "##.", "..."]</code>. Mostre-a espelhada na horizontal (esquerda vira direita) e girada 90 graus no sentido horário.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">imagem = ["#..", "##.", "..."]
+
+espelhada = [linha[::-1] for linha in imagem]
+girada = ["".join(coluna) for coluna in zip(*imagem[::-1])]
+
+print("\n".join(espelhada))
+print()
+print("\n".join(girada))
+</pre>
+<pre data-lang="saida">..#
+.##
+...
+
+.##
+.#.
+...
+</pre>
+<p>Girar 90 graus equivale a virar a imagem de cabeça para baixo (<code>[::-1]</code>) e depois trocar linhas por colunas (<code>zip</code>). Se a lógica não for evidente, faça com um papel quadriculado.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="12-sugestao-de-amizade">12. Sugestão de amizade <span class="nivel">Intermediário</span></h3>
+<p>Em uma rede social, sugira para Ana as pessoas que são amigas de seus amigos e ainda não são amigas dela, com a quantidade de amigos em comum.</p>
+<pre data-lang="python">amigos = {
+    "Ana": {"Bia", "Caio"},
+    "Bia": {"Ana", "Davi", "Eva"},
+    "Caio": {"Ana", "Davi"},
+    "Davi": {"Bia", "Caio"},
+    "Eva": {"Bia"},
+}
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">amigos = {
+    "Ana": {"Bia", "Caio"},
+    "Bia": {"Ana", "Davi", "Eva"},
+    "Caio": {"Ana", "Davi"},
+    "Davi": {"Bia", "Caio"},
+    "Eva": {"Bia"},
+}
+pessoa = "Ana"
+
+candidatos = set()
+for amigo in amigos[pessoa]:
+    candidatos |= amigos[amigo]
+candidatos -= amigos[pessoa] | {pessoa}
+
+em_comum = {c: len(amigos[c] &amp; amigos[pessoa]) for c in sorted(candidatos)}
+for candidato in sorted(em_comum, key=em_comum.get, reverse=True):
+    print(candidato, em_comum[candidato])
+</pre>
+<pre data-lang="saida">Davi 2
+Eva 1
+</pre>
+<p>Um dicionário de conjuntos representa uma <strong>rede</strong>, e as perguntas viram operações entre conjuntos. O <code>sorted(candidatos)</code> torna o resultado estável quando há empate.</p>
+</details>
+</section>
+<h2 id="desafiador">Desafiador</h2>
+<section class="exercicio" data-nivel="desafiador"><h3 id="13-agrupar-anagramas">13. Agrupar anagramas <span class="nivel">Desafiador</span></h3>
+<p>Anagramas têm as mesmas letras em outra ordem. Agrupe <code>["roma", "amor", "ator", "mora", "rota", "casa"]</code> e mostre só os grupos com mais de uma palavra. É uma pergunta comum em entrevistas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">palavras = ["roma", "amor", "ator", "mora", "rota", "casa"]
+
+grupos = {}
+for palavra in palavras:
+    chave = "".join(sorted(palavra))
+    grupos.setdefault(chave, []).append(palavra)
+
+for grupo in grupos.values():
+    if len(grupo) &gt; 1:
+        print(grupo)
+</pre>
+<pre data-lang="saida">['roma', 'amor', 'mora']
+['ator', 'rota']
+</pre>
+<p>A ideia central é encontrar uma chave que seja <strong>igual para todos os anagramas</strong>: as letras em ordem. Comparar cada palavra com todas as outras também funciona, mas com dez mil palavras seriam cerca de cinquenta milhões de comparações.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="14-jogo-da-velha">14. Jogo da velha <span class="nivel">Desafiador</span></h3>
+<p>Dado um tabuleiro 3×3 como lista de textos, informe se X venceu, se O venceu, se houve empate ou se o jogo continua. As casas vazias são <code>.</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">tabuleiros = [
+    ["XO.", "OX.", "O.X"],
+    ["XOX", "XOO", "OXX"],
+    ["X..", ".O.", "..."],
+]
+
+for t in tabuleiros:
+    linhas = list(t)
+    colunas = ["".join(coluna) for coluna in zip(*t)]
+    diagonais = [
+        "".join(t[i][i] for i in range(3)),
+        "".join(t[i][2 - i] for i in range(3)),
+    ]
+    trincas = linhas + colunas + diagonais
+
+    if "XXX" in trincas:
+        print("X venceu")
+    elif "OOO" in trincas:
+        print("O venceu")
+    elif "." in "".join(t):
+        print("O jogo continua")
+    else:
+        print("Empate")
+</pre>
+<pre data-lang="saida">X venceu
+Empate
+O jogo continua
+</pre>
+<p>Em vez de escrever oito condições, reúna as oito trincas em uma lista e pergunte se a vencedora está lá. A vitória é testada antes do empate, porque um tabuleiro cheio pode ter vencedor.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="15-tabela-do-campeonato">15. Tabela do campeonato <span class="nivel">Desafiador</span></h3>
+<p>A partir das partidas, monte a classificação: 3 pontos por vitória e 1 por empate. O desempate é por saldo de gols e, depois, por gols marcados.</p>
+<pre data-lang="python">partidas = [
+    ("Azul", 2, "Verde", 1),
+    ("Preto", 0, "Azul", 0),
+    ("Verde", 3, "Preto", 1),
+]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from operator import itemgetter
+
+partidas = [
+    ("Azul", 2, "Verde", 1),
+    ("Preto", 0, "Azul", 0),
+    ("Verde", 3, "Preto", 1),
+]
+
+tabela = {}
+for casa, gols_casa, fora, gols_fora in partidas:
+    for time, feitos, sofridos in [
+        (casa, gols_casa, gols_fora),
+        (fora, gols_fora, gols_casa),
+    ]:
+        dados = tabela.setdefault(time, {"time": time, "pontos": 0, "saldo": 0, "gols": 0})
+        dados["gols"] += feitos
+        dados["saldo"] += feitos - sofridos
+        if feitos &gt; sofridos:
+            dados["pontos"] += 3
+        elif feitos == sofridos:
+            dados["pontos"] += 1
+
+criterios = itemgetter("pontos", "saldo", "gols")
+print(f"{'Time':&lt;8}{'P':&gt;3}{'SG':&gt;4}{'GP':&gt;4}")
+for dados in sorted(tabela.values(), key=criterios, reverse=True):
+    print(f"{dados['time']:&lt;8}{dados['pontos']:&gt;3}{dados['saldo']:&gt;+4}{dados['gols']:&gt;4}")
+</pre>
+<pre data-lang="saida">Time      P  SG  GP
+Azul      4  +1   2
+Verde     3  +1   4
+Preto     1  -2   1
+</pre>
+<p>Cada partida é processada <strong>duas vezes</strong>, uma pelo ponto de vista de cada time. Assim as regras são escritas uma vez só. <code>itemgetter</code> com três campos produz uma tupla, e as tuplas já são comparadas critério a critério. Uma conferência útil: a soma dos saldos é sempre zero.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="16-menor-numero-de-voos">16. Menor número de voos <span class="nivel">Desafiador</span></h3>
+<p>Cada cidade tem uma lista de destinos diretos. Encontre o caminho com menos voos entre duas cidades, ou informe que não há.</p>
+<pre data-lang="python">voos = {
+    "Natal": ["Recife", "Fortaleza"],
+    "Recife": ["Salvador", "Natal"],
+    "Salvador": ["São Paulo"],
+    "Fortaleza": ["São Paulo"],
+    "São Paulo": ["Curitiba"],
+}
+</pre>
+<p><strong>Dica:</strong> explore primeiro tudo que está a um voo, depois tudo que está a dois, e assim por diante. Guarde as cidades já visitadas. Este é o problema mais difícil do módulo e pode ficar para uma segunda passagem: nenhum capítulo depende dele.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">voos = {
+    "Natal": ["Recife", "Fortaleza"],
+    "Recife": ["Salvador", "Natal"],
+    "Salvador": ["São Paulo"],
+    "Fortaleza": ["São Paulo"],
+    "São Paulo": ["Curitiba"],
+}
+
+for origem, destino in [("Natal", "Curitiba"), ("Curitiba", "Natal")]:
+    fila = [[origem]]
+    visitadas = {origem}
+    resposta = None
+
+    while fila and resposta is None:
+        caminho = fila.pop(0)
+        atual = caminho[-1]
+        if atual == destino:
+            resposta = caminho
+        for proxima in voos.get(atual, []):
+            if proxima not in visitadas:
+                visitadas.add(proxima)
+                fila.append(caminho + [proxima])
+
+    if resposta:
+        print(" &gt; ".join(resposta), f"({len(resposta) - 1} voos)")
+    else:
+        print(f"Não há rota de {origem} para {destino}")
+</pre>
+<pre data-lang="saida">Natal &gt; Fortaleza &gt; São Paulo &gt; Curitiba (3 voos)
+Não há rota de Curitiba para Natal
+</pre>
+<p>É a <strong>busca em largura</strong>, um dos algoritmos mais usados do mundo: mapas, redes e jogos dependem dele. A fila garante que caminhos curtos sejam examinados antes dos longos. O conjunto <code>visitadas</code> impede que o programa voe para sempre entre Natal e Recife. <code>caminho + [proxima]</code> cria uma lista nova de propósito. Com <code>append</code>, todos os caminhos seriam o mesmo objeto.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="17-o-par-que-soma">17. O par que soma <span class="nivel">Desafiador</span></h3>
+<p>Em <code>[35, 12, 50, 8, 27]</code>, encontre dois valores cuja soma seja 62, percorrendo a lista <strong>uma única vez</strong>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">valores = [35, 12, 50, 8, 27]
+ALVO = 62
+
+vistos = set()
+for valor in valores:
+    if ALVO - valor in vistos:
+        print(ALVO - valor, "+", valor)
+        break
+    vistos.add(valor)
+else:
+    print("Nenhum par")
+</pre>
+<pre data-lang="saida">12 + 50
+</pre>
+<p>A solução imediata usa dois laços e testa todos os pares. O truque é inverter a pergunta: para cada valor, <strong>qual faltaria</strong> para chegar ao alvo, e ele já apareceu? O conjunto responde de imediato. Trocar memória por velocidade é uma das ideias mais úteis da programação. Consultar <strong>antes</strong> de adicionar evita somar um valor com ele mesmo.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="18-encontre-os-defeitos">18. Encontre os defeitos <span class="nivel">Desafiador</span></h3>
+<p>O programa deveria separar as vendas por loja, descartar as de valor zero e mostrar as da loja A em ordem. Espera-se <code>{'A': [30, 10], 'B': [5]}</code> e <code>[10, 30]</code>. Há três defeitos.</p>
+<pre data-lang="python">vendas = dict.fromkeys(["A", "B"], [])
+for loja, valor in [("A", 30), ("B", 0), ("B", 0), ("A", 10), ("B", 5)]:
+    vendas[loja].append(valor)
+
+for loja in vendas:
+    for valor in vendas[loja]:
+        if valor == 0:
+            vendas[loja].remove(valor)
+
+ordenadas = vendas["A"].sort()
+print(vendas)
+print(ordenadas)
+</pre>
+<pre data-lang="saida">{'A': [5, 10, 30], 'B': [5, 10, 30]}
+None
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>dict.fromkeys(..., [])</code> usa <strong>a mesma lista</strong> nas duas lojas. Por isso os resultados são iguais.</li>
+<li>Remover durante o laço pula itens. Neste caso o defeito fica <strong>escondido</strong> pelo primeiro: como a lista é a mesma, ela foi percorrida duas vezes, e a segunda passagem removeu o zero que a primeira pulou. Corrigindo só o defeito 1, a loja B mostraria <code>[0, 5]</code>.</li>
+<li><code>sort</code> altera a lista e devolve <code>None</code>. Além de <code>ordenadas</code> ficar vazia, a ordem original se perdeu.</li>
+</ol>
+<pre data-lang="python">vendas = {loja: [] for loja in ["A", "B"]}
+for loja, valor in [("A", 30), ("B", 0), ("B", 0), ("A", 10), ("B", 5)]:
+    if valor != 0:
+        vendas[loja].append(valor)
+
+ordenadas = sorted(vendas["A"])
+print(vendas)
+print(ordenadas)
+</pre>
+<pre data-lang="saida">{'A': [30, 10], 'B': [5]}
+[10, 30]
+</pre>
+<p>Descartar os zeros <strong>na entrada</strong> elimina o segundo laço por inteiro. Muitas vezes a melhor correção não é consertar um trecho, e sim torná-lo desnecessário.</p>
+</details>
+</section>
+<h2 id="autoavaliacao">O que você já deve saber</h2>
+<ul>
+<li>Escolher entre lista, tupla, conjunto e dicionário e justificar a escolha.</li>
+<li>Obter qualquer trecho de uma sequência com slicing.</li>
+<li>Contar, somar e agrupar com dicionários, sem consultar exemplos.</li>
+<li>Percorrer qualquer estrutura com o laço adequado, inclusive duas ao mesmo tempo.</li>
+<li>Escrever uma list comprehension e reconhecer quando um laço é melhor.</li>
+<li>Prever quando alterar uma variável afeta outra.</li>
+<li>Decidir entre não copiar, cópia rasa e cópia profunda.</li>
+</ul>
+<p>Os três últimos pontos são os que mais separam quem decorou a sintaxe de quem entende a linguagem. Se ainda houver dúvida, refaça os exercícios dos capítulos <a href="14-mutabilidade.html">14</a>, <a href="15-referencias.html">15</a> e <a href="16-copias.html">16</a>.</p>
+<p>Para juntar tudo em um programa, faça o <a href="19-projeto-campeonato.html">projeto de prática: Campeonato</a>.</p>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="19-projeto-campeonato.html">Projeto de prática: Campeonato</a></li>
+<li><a href="17-qual-estrutura.html">Qual estrutura utilizar</a></li>
+<li><a href="../../trilha.html#etapa-3">Trilha de estudos</a></li>
+<li><a href="../../modulos/02-fundamentos/25-exercicios.html">Exercícios do módulo 2</a>, para revisar a lógica</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/05-metodos.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métodos | Python Learning</title>
+<meta name="description" content="Funções que pertencem a um tipo e trabalham com o estado de cada objeto.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Métodos</h1>
+<p class="resumo">Funções que pertencem a um tipo e trabalham com o estado de cada objeto.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Um <strong>método</strong> é uma função definida dentro de uma classe. Ele é chamado por meio de um objeto, e esse objeto chega ao método em <code>self</code>.</p>
+<pre data-lang="python">class Retangulo:
+    def __init__(self, base: float, altura: float) -&gt; None:
+        self.base = base
+        self.altura = altura
+
+    def area(self) -&gt; float:
+        return self.base * self.altura
+
+    def ampliar(self, fator: float) -&gt; None:
+        self.base *= fator
+        self.altura *= fator
+
+
+r = Retangulo(3, 2)
+print(r.area())
+r.ampliar(10)
+print(r.area())
+</pre>
+<pre data-lang="saida">6
+600
+</pre>
+<h2 id="como-funciona">Como funciona</h2>
+<p><code>r.area()</code> é uma forma abreviada de <code>Retangulo.area(r)</code>. O Python encontra a função na classe e envia o objeto como primeiro argumento:</p>
+<pre data-lang="python">class Retangulo:
+    def __init__(self, base: float, altura: float) -&gt; None:
+        self.base = base
+        self.altura = altura
+
+    def area(self) -&gt; float:
+        return self.base * self.altura
+
+
+r = Retangulo(3, 2)
+print(r.area(), Retangulo.area(r))
+print("oi".upper(), str.upper("oi"))
+</pre>
+<pre data-lang="saida">6 6
+OI OI
+</pre>
+<p>Isso vale para qualquer classe, inclusive <code>str</code>. É também a razão de <code>sorted(nomes, key=str.lower)</code> funcionar.</p>
+<p>Acompanhe um método que altera o estado e chama outro:</p>
+<div class="rastreador">
+<pre data-lang="python">class Conta:
+    def __init__(self, saldo):
+        self.saldo = saldo
+
+    def tem_saldo(self, valor):
+        return valor &lt;= self.saldo
+
+    def sacar(self, valor):
+        if self.tem_saldo(valor):
+            self.saldo -= valor
+
+ana = Conta(100)
+ana.sacar(30)
+ana.sacar(500)
+print(ana.saldo)
+</pre>
+<script type="application/json">[{"l": 1, "v": {}, "s": "", "t": "A classe é registrada com os três métodos."}, {"l": 12, "v": {"__init__: self": "Conta #1", "__init__: saldo": "100"}, "s": "", "t": "Cria o objeto e chama __init__."}, {"l": 3, "v": {"ana": "Conta #1 (saldo=100)"}, "s": "", "t": "Guarda o saldo inicial."}, {"l": 13, "v": {"ana": "Conta #1 (saldo=100)", "sacar: self": "Conta #1 (saldo=100)", "sacar: valor": "30"}, "s": "", "t": "Chama sacar com ana em self e 30 em valor."}, {"l": 9, "v": {"ana": "Conta #1 (saldo=100)", "sacar: self": "Conta #1 (saldo=100)", "sacar: valor": "30", "tem_saldo: self": "Conta #1 (saldo=100)", "tem_saldo: valor": "30"}, "s": "", "t": "Antes de sacar, pergunta ao próprio objeto se há saldo."}, {"l": 6, "v": {"ana": "Conta #1 (saldo=100)", "sacar: self": "Conta #1 (saldo=100)", "sacar: valor": "30"}, "s": "", "t": "Dentro de tem_saldo, self é o mesmo objeto. 30 é menor ou igual a 100, e devolve True."}, {"l": 10, "v": {"ana": "Conta #1 (saldo=70)"}, "s": "", "t": "O atributo do objeto é alterado para 70."}, {"l": 14, "v": {"ana": "Conta #1 (saldo=70)", "sacar: self": "Conta #1 (saldo=70)", "sacar: valor": "500"}, "s": "", "t": "Nova chamada, com 500."}, {"l": 9, "v": {"ana": "Conta #1 (saldo=70)", "sacar: self": "Conta #1 (saldo=70)", "sacar: valor": "500", "tem_saldo: self": "Conta #1 (saldo=70)", "tem_saldo: valor": "500"}, "s": "", "t": "Pergunta outra vez."}, {"l": 6, "v": {"ana": "Conta #1 (saldo=70)"}, "s": "", "t": "500 não é menor ou igual a 70. Devolve False, e sacar termina sem alterar nada."}, {"l": 15, "v": {"ana": "Conta #1 (saldo=70)"}, "s": "70", "t": "O objeto manteve o estado entre as chamadas."}]</script>
+</div>
+<h2 id="consulta-e-comando">Dois tipos de método</h2>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>O que faz</th><th>Retorno</th><th>Exemplos</th></tr></thead>
+<tbody>
+<tr><td><strong>Consulta</strong></td><td>Responde algo, sem alterar o objeto</td><td>O resultado</td><td><code>area()</code>, <code>tem_saldo(valor)</code></td></tr>
+<tr><td><strong>Comando</strong></td><td>Altera o objeto</td><td><code>None</code>, ou a confirmação</td><td><code>ampliar(fator)</code>, <code>sacar(valor)</code></td></tr>
+</tbody></table></div>
+<p>Mantê-los separados evita surpresas: consultar duas vezes deve dar a mesma resposta. É a mesma convenção de <code>sorted(lista)</code>, que devolve, e <code>lista.sort()</code>, que altera e devolve <code>None</code>.</p>
+<h2 id="outros-metodos">Chamar outros métodos</h2>
+<p>Dentro da classe, os métodos e atributos <strong>sempre</strong> precisam de <code>self.</code>. Sem ele, o Python procura uma variável local ou global:</p>
+<pre data-lang="python" data-erro="NameError">class Circulo:
+    def __init__(self, raio: float) -&gt; None:
+        self.raio = raio
+
+    def diametro(self) -&gt; float:
+        return self.raio * 2
+
+    def perimetro(self) -&gt; float:
+        return diametro() * 3.14159
+
+
+print(Circulo(2).perimetro())
+</pre>
+<p>O correto é <code>self.diametro() * 3.14159</code>. A mensagem <code>name 'diametro' is not defined</code> dentro de uma classe quase sempre indica um <code>self.</code> esquecido.</p>
+<h2 id="metodo-ou-funcao">Método ou função?</h2>
+<ul>
+<li>Usa ou altera atributos do objeto? <strong>Método.</strong></li>
+<li>Só usa os parâmetros recebidos? Provavelmente é uma <strong>função</strong>, ou um <a href="13-classmethod-e-staticmethod.html">método estático</a>.</li>
+<li>Envolve vários objetos de tipos diferentes? Fica na classe que é <strong>dona da regra</strong>, ou em uma função.</li>
+</ul>
+<p>Um bom sinal: se um método pede muitos dados de outro objeto (<code>pedido.cliente.endereco.cidade.taxa</code>), talvez a operação devesse estar naquele objeto.</p>
+<h2 id="exemplo-pratico">Exemplo prático: playlist</h2>
+<pre data-lang="python" data-arquivo="playlist.py">class Playlist:
+    """Lista de músicas com a posição da que está tocando."""
+
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+        self.musicas: list[tuple[str, int]] = []
+        self.posicao = 0
+
+    def adicionar(self, titulo: str, segundos: int) -&gt; None:
+        self.musicas.append((titulo, segundos))
+
+    def atual(self) -&gt; str | None:
+        """Devolve o título da música atual, ou None se a lista estiver vazia."""
+        if not self.musicas:
+            return None
+        titulo, _ = self.musicas[self.posicao]
+        return titulo
+
+    def avancar(self) -&gt; None:
+        """Passa para a próxima. Depois da última, volta ao início."""
+        if self.musicas:
+            self.posicao = (self.posicao + 1) % len(self.musicas)
+
+    def duracao(self) -&gt; str:
+        """Devolve o tempo total no formato minutos:segundos."""
+        minutos, segundos = divmod(sum(s for _, s in self.musicas), 60)
+        return f"{minutos}:{segundos:02d}"
+
+
+estudo = Playlist("Estudo")
+print(estudo.atual(), estudo.duracao())
+estudo.adicionar("Aquarela", 254)
+estudo.adicionar("Brasileirinho", 171)
+estudo.avancar()
+print(estudo.atual(), estudo.duracao())
+estudo.avancar()
+print(estudo.atual())
+</pre>
+<pre data-lang="saida">None 0:00
+Brasileirinho 7:05
+Aquarela
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>atual</code> e <code>duracao</code> são consultas. <code>adicionar</code> e <code>avancar</code> são comandos.</li>
+<li>A lista vazia é tratada nos métodos que dependem de haver músicas. Sem o <code>if</code> em <code>avancar</code>, haveria divisão por zero.</li>
+<li>A duração é <strong>calculada</strong> quando pedida. Guardá-la em um atributo exigiria lembrar de atualizá-la a cada inclusão.</li>
+<li>Quem usa a playlist não precisa saber que as músicas são tuplas.</li>
+</ul>
+<h2 id="alternativas">Alternativas</h2>
+<p>Alguns métodos devolvem <code>self</code> para permitir o encadeamento: <code>consulta.filtrar(...).ordenar(...)</code>. É comum em bibliotecas de banco de dados e de dados tabulares. Em classes comuns, devolver <code>None</code> em comandos é a convenção da linguagem e evita dúvida sobre se o objeto foi alterado ou copiado.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer <code>self</code> na definição.</strong> <code>def area():</code> gera <code>TypeError: Retangulo.area() takes 0 positional arguments but 1 was given</code> na chamada.</p>
+<p><strong>Esquecer os parênteses.</strong> <code>r.area</code> é o método, e não o resultado. <code>print(r.area)</code> mostra algo como <code>&lt;bound method Retangulo.area of ...&gt;</code>, e <code>if conta.ativa:</code> é sempre verdadeiro se <code>ativa</code> for um método.</p>
+<p><strong>Chamar pela classe.</strong> <code>Retangulo.area()</code> falha, porque não há objeto: <code>missing 1 required positional argument: 'self'</code>.</p>
+<p><strong>Atributo e método com o mesmo nome.</strong> <code>self.area = 0</code> no <code>__init__</code> esconde o método <code>area</code>, e <code>r.area()</code> gera <code>'int' object is not callable</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Dê verbos aos comandos (<code>sacar</code>) e substantivos ou perguntas às consultas (<code>saldo_disponivel</code>, <code>tem_saldo</code>).</li>
+<li>Métodos curtos, como as funções. Um método também tem uma responsabilidade.</li>
+<li>Não use <code>print</code> nos métodos de regra. Devolva o texto ou o resultado.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="contador-de-passos">Contador de passos <span class="nivel">Básico</span></h3>
+<p>Crie <code>Contador</code>, que começa em zero, com os métodos <code>andar(passos)</code> e <code>zerar()</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Contador:
+    def __init__(self) -&gt; None:
+        self.total = 0
+
+    def andar(self, passos: int) -&gt; None:
+        self.total += passos
+
+    def zerar(self) -&gt; None:
+        self.total = 0
+
+
+contador = Contador()
+contador.andar(1200)
+contador.andar(800)
+print(contador.total)
+contador.zerar()
+print(contador.total)
+</pre>
+<pre data-lang="saida">2000
+0
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="fila-de-atendimento">Fila de atendimento <span class="nivel">Básico</span></h3>
+<p>Crie <code>Fila</code>, com <code>chegar(nome)</code>, que coloca a pessoa no fim, e <code>chamar()</code>, que retira e devolve a primeira. Sem ninguém na fila, <code>chamar</code> devolve <code>None</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Fila:
+    def __init__(self) -&gt; None:
+        self.nomes: list[str] = []
+
+    def chegar(self, nome: str) -&gt; None:
+        self.nomes.append(nome)
+
+    def chamar(self) -&gt; str | None:
+        if not self.nomes:
+            return None
+        return self.nomes.pop(0)
+
+
+fila = Fila()
+fila.chegar("Ana")
+fila.chegar("Rui")
+print(fila.chamar(), fila.chamar(), fila.chamar())
+</pre>
+<pre data-lang="saida">Ana Rui None
+</pre>
+<p>Quem usa a fila não precisa saber que há uma lista dentro dela.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="plantas">Plantas <span class="nivel">Básico</span></h3>
+<p>Crie <code>Planta(nome)</code>, que começa com 0 dias sem água. <code>passar_dia()</code> soma um dia, <code>regar()</code> volta a zero, e <code>precisa_de_agua()</code> devolve <code>True</code> a partir de 3 dias.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Planta:
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+        self.dias_sem_agua = 0
+
+    def passar_dia(self) -&gt; None:
+        self.dias_sem_agua += 1
+
+    def regar(self) -&gt; None:
+        self.dias_sem_agua = 0
+
+    def precisa_de_agua(self) -&gt; bool:
+        return self.dias_sem_agua &gt;= 3
+
+
+planta = Planta("Samambaia")
+for _ in range(3):
+    planta.passar_dia()
+print(planta.precisa_de_agua())
+planta.regar()
+print(planta.precisa_de_agua())
+</pre>
+<pre data-lang="saida">True
+False
+</pre>
+<p>Dois métodos mudam o estado, e um só responde a uma pergunta. Separar os dois tipos evita surpresas.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="lampada">Lâmpada <span class="nivel">Básico</span></h3>
+<p>Crie <code>Lampada</code>, que nasce apagada, com <code>alternar()</code> e <code>estado()</code>, que devolve <code>"acesa"</code> ou <code>"apagada"</code>. Conte também quantas vezes ela foi <strong>acesa</strong>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Lampada:
+    def __init__(self) -&gt; None:
+        self.acesa = False
+        self.vezes_acesa = 0
+
+    def alternar(self) -&gt; None:
+        self.acesa = not self.acesa
+        if self.acesa:
+            self.vezes_acesa += 1
+
+    def estado(self) -&gt; str:
+        return "acesa" if self.acesa else "apagada"
+
+
+lampada = Lampada()
+for _ in range(3):
+    lampada.alternar()
+print(lampada.estado(), lampada.vezes_acesa)
+</pre>
+<pre data-lang="saida">acesa 2
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="tanque-de-combustivel">Tanque de combustível <span class="nivel">Intermediário</span></h3>
+<p>Crie <code>Carro(consumo, capacidade)</code>, com consumo em km por litro. <code>abastecer(litros)</code> devolve quantos litros <strong>couberam</strong>. <code>andar(km)</code> só acontece se houver combustível e devolve <code>True</code> ou <code>False</code>. <code>autonomia()</code> informa quantos km ainda pode andar.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Carro:
+    def __init__(self, consumo: float, capacidade: float) -&gt; None:
+        self.consumo = consumo
+        self.capacidade = capacidade
+        self.combustivel = 0.0
+
+    def abastecer(self, litros: float) -&gt; float:
+        """Coloca combustível até o limite e devolve quanto coube."""
+        colocados = min(max(litros, 0), self.capacidade - self.combustivel)
+        self.combustivel += colocados
+        return colocados
+
+    def autonomia(self) -&gt; float:
+        return self.combustivel * self.consumo
+
+    def andar(self, km: float) -&gt; bool:
+        if km &lt; 0 or km &gt; self.autonomia():
+            return False
+        self.combustivel -= km / self.consumo
+        return True
+
+
+carro = Carro(consumo=12, capacidade=50)
+print(carro.abastecer(60))
+print(carro.andar(240), carro.autonomia())
+print(carro.andar(500), carro.autonomia())
+</pre>
+<pre data-lang="saida">50.0
+True 360.0
+False 360.0
+</pre>
+<p><code>andar</code> usa <code>autonomia</code> em vez de repetir a conta. <code>max(litros, 0)</code> impede que um valor negativo esvazie o tanque.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="desfazer">Desfazer <span class="nivel">Desafiador</span></h3>
+<p>Crie <code>Editor</code>, com <code>escrever(texto)</code>, que acrescenta ao conteúdo, <code>apagar(quantidade)</code>, que remove do final, e <code>desfazer()</code>, que volta ao estado anterior quantas vezes for preciso.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Editor:
+    def __init__(self) -&gt; None:
+        self.conteudo = ""
+        self.historico: list[str] = []
+
+    def mudar_para(self, novo: str) -&gt; None:
+        """Guarda o estado atual e troca o conteúdo."""
+        if novo != self.conteudo:
+            self.historico.append(self.conteudo)
+            self.conteudo = novo
+
+    def escrever(self, texto: str) -&gt; None:
+        self.mudar_para(self.conteudo + texto)
+
+    def apagar(self, quantidade: int) -&gt; None:
+        if quantidade &gt; 0:
+            self.mudar_para(self.conteudo[:-quantidade])
+
+    def desfazer(self) -&gt; None:
+        if self.historico:
+            self.conteudo = self.historico.pop()
+
+
+editor = Editor()
+editor.escrever("Olá")
+editor.escrever(", mundo")
+editor.apagar(5)
+print(repr(editor.conteudo))
+editor.desfazer()
+print(repr(editor.conteudo))
+for _ in range(5):
+    editor.desfazer()
+print(repr(editor.conteudo))
+</pre>
+<pre data-lang="saida">'Olá, '
+'Olá, mundo'
+''
+</pre>
+<p>Toda mudança passa por <code>mudar_para</code>, e nenhuma operação pode esquecer o histórico. Repare no cuidado com <code>apagar(0)</code>: <code>texto[:-0]</code> é <code>texto[:0]</code>, um texto vazio.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="07-encapsulamento.html">Encapsulamento</a></li>
+<li><a href="13-classmethod-e-staticmethod.html">Métodos de classe e métodos estáticos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/classes.html#method-objects">objetos de método</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

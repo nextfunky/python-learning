@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/07-encapsulamento.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encapsulamento | Python Learning</title>
+<meta name="description" content="Deixar o objeto responsável pelo próprio estado, para que as regras não possam ser contornadas por acidente.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Encapsulamento</h1>
+<p class="resumo">Deixar o objeto responsável pelo próprio estado, para que as regras não possam ser contornadas por acidente.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>Encapsular</strong> é reunir os dados e as operações que cuidam deles e deixar claro o que é de uso <strong>público</strong> e o que é <strong>detalhe interno</strong>. Quem usa o objeto pede coisas a ele. Quem decide como o estado muda é o próprio objeto.</p>
+<pre data-lang="python">class Conta:
+    """Conta que nunca fica com saldo negativo."""
+
+    def __init__(self, titular: str) -&gt; None:
+        self.titular = titular
+        self._saldo = 0.0
+
+    def depositar(self, valor: float) -&gt; None:
+        if valor &lt;= 0:
+            raise ValueError("O depósito deve ser positivo.")
+        self._saldo += valor
+
+    def sacar(self, valor: float) -&gt; None:
+        if not 0 &lt; valor &lt;= self._saldo:
+            raise ValueError("Valor inválido ou saldo insuficiente.")
+        self._saldo -= valor
+
+    def saldo(self) -&gt; float:
+        return self._saldo
+
+
+conta = Conta("Ana")
+conta.depositar(100)
+conta.sacar(30)
+print(conta.saldo())
+</pre>
+<pre data-lang="saida">70.0
+</pre>
+<p>O sublinhado em <code>_saldo</code> avisa: "isto é interno, não mexa por fora".</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Toda classe interessante tem <strong>invariantes</strong>: afirmações que precisam ser verdadeiras sempre. "O saldo nunca é negativo." "O fim vem depois do início." "O total é igual à soma dos itens."</p>
+<p>Se qualquer parte do programa puder escrever <code>conta.saldo = -500</code>, a afirmação deixa de valer, e o defeito aparecerá longe da causa. Se todas as mudanças passam por <code>depositar</code> e <code>sacar</code>, só há <strong>dois lugares</strong> para verificar.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 215" role="img" aria-label="O código externo usa os métodos públicos depositar, sacar e saldo, que conferem as regras antes de tocar no atributo interno _saldo">
+<rect class="d-caixa" x="10" y="80" width="150" height="56" rx="6"/><text class="meio" x="85" y="104">código que usa</text><text class="meio" x="85" y="123">a conta</text>
+<rect class="d-azul" x="250" y="15" width="430" height="185" rx="10"/><path class="d-seta" d="M160 95L267 62"/><path class="d-seta" d="M160 108H267"/><path class="d-seta" d="M160 121L267 154"/>
+<rect class="d-caixa" x="270" y="42" width="150" height="34" rx="6"/><text class="meio mono" x="345" y="64">depositar()</text><rect class="d-caixa" x="270" y="91" width="150" height="34" rx="6"/><text class="meio mono" x="345" y="113">sacar()</text><rect class="d-caixa" x="270" y="140" width="150" height="34" rx="6"/><text class="meio mono" x="345" y="162">saldo()</text>
+<path class="d-seta" d="M420 59L537 95"/><path class="d-seta" d="M420 108H537"/><path class="d-seta" d="M420 157L537 121"/><text class="meio peq" x="486" y="52">conferem as regras</text>
+<rect class="d-aqui" x="540" y="82" width="120" height="52" rx="6"/><text class="meio mono" x="600" y="104">_saldo</text><text class="meio peq" x="600" y="122">interno</text>
+</svg><figcaption>A parte pública é pequena e estável. A interna pode mudar sem que ninguém de fora perceba.</figcaption></figure>
+<h2 id="niveis">Três níveis, por convenção</h2>
+<div class="tabela"><table><thead><tr><th>Escrita</th><th>Significado</th><th>O Python impede o acesso?</th></tr></thead>
+<tbody>
+<tr><td><code>self.titular</code></td><td>Público: pode ser usado por todos</td><td>Não</td></tr>
+<tr><td><code>self._saldo</code></td><td>Interno: só a classe, e as que herdam dela, devem usar</td><td>Não. É um aviso</td></tr>
+<tr><td><code>self.__chave</code></td><td>Interno e com nome alterado, para evitar conflito com subclasses</td><td>Dificulta, mas não impede</td></tr>
+</tbody></table></div>
+<p>O Python confia em um acordo entre programadores: o sublinhado avisa, e quem usa a classe respeita. Os editores e verificadores ajudam, apontando o uso de <code>_nome</code> fora da classe.</p>
+<aside class="caixa nota"><p class="caixa-titulo">Se você vem de outra linguagem</p>
+<p>Não há equivalente exato ao <code>private</code> de Java e C#, em que o compilador recusa o acesso.</p>
+</aside>
+<h3 id="dois-sublinhados">Dois sublinhados</h3>
+<aside class="caixa nota"><p class="caixa-titulo">Opcional na primeira leitura</p>
+<p>Você encontrará dois sublinhados em código de outras pessoas. No seu, um é suficiente, e nenhum capítulo depende desta parte.</p>
+</aside>
+<p>Um atributo que começa com dois sublinhados tem o nome trocado pelo Python para <code>_Classe__nome</code>:</p>
+<pre data-lang="python">class Cofre:
+    def __init__(self, segredo: str) -&gt; None:
+        self.__segredo = segredo
+
+
+cofre = Cofre("1234")
+print(vars(cofre))
+print(hasattr(cofre, "__segredo"))
+</pre>
+<pre data-lang="saida">{'_Cofre__segredo': '1234'}
+False
+</pre>
+<p><code>hasattr(objeto, "nome")</code> diz se o objeto tem um atributo ou método com aquele nome. Aqui, o nome original não existe mais.</p>
+<p>O objetivo é evitar que uma subclasse crie, sem querer, um atributo de mesmo nome. <strong>Não é segurança</strong>: o valor continua acessível. Na prática, um sublinhado é suficiente em quase todos os casos.</p>
+<h2 id="copias">Não entregue o estado interno</h2>
+<p>Um método que devolve uma lista interna entrega o controle junto:</p>
+<pre data-lang="python">class Turma:
+    LIMITE = 2
+
+    def __init__(self) -&gt; None:
+        self._alunos: list[str] = []
+
+    def matricular(self, aluno: str) -&gt; bool:
+        if len(self._alunos) &gt;= self.LIMITE:
+            return False
+        self._alunos.append(aluno)
+        return True
+
+    def alunos_inseguro(self) -&gt; list[str]:
+        return self._alunos
+
+    def alunos(self) -&gt; list[str]:
+        return list(self._alunos)
+
+
+turma = Turma()
+turma.matricular("Lia")
+turma.alunos_inseguro().extend(["X", "Y", "Z"])
+print(turma.alunos())
+
+outra = Turma()
+outra.matricular("Rui")
+outra.alunos().append("intruso")
+print(outra.alunos())
+</pre>
+<pre data-lang="saida">['Lia', 'X', 'Y', 'Z']
+['Rui']
+</pre>
+<p>A primeira turma ultrapassou o limite sem passar por <code>matricular</code>. Na segunda, <code>alunos()</code> devolve uma <strong>cópia</strong>, e alterá-la não tem efeito. Devolver uma tupla, com <code>tuple(self._alunos)</code>, deixa a intenção ainda mais clara.</p>
+<h2 id="peca">Peça, não pergunte</h2>
+<p>Encapsular vai além do sublinhado. Compare:</p>
+<pre data-lang="texto"># Quem usa conhece as regras e o interior do objeto
+if pedido.situacao == "aberto" and len(pedido.itens) &gt; 0:
+    pedido.situacao = "pago"
+
+# O objeto cuida das próprias regras
+pedido.pagar()
+</pre>
+<p>Na primeira versão, cada lugar que paga um pedido precisa repetir a condição. Na segunda, a regra existe uma vez. Esse princípio é conhecido como <em>tell, don't ask</em>.</p>
+<h2 id="exemplo-pratico">Exemplo prático: ingresso com situação controlada</h2>
+<pre data-lang="python" data-arquivo="ingresso.py">class Ingresso:
+    """Ingresso que passa por disponível, vendido e usado, nesta ordem."""
+
+    def __init__(self, evento: str) -&gt; None:
+        self.evento = evento
+        self._comprador: str | None = None
+        self._usado = False
+
+    def situacao(self) -&gt; str:
+        if self._usado:
+            return "usado"
+        return "vendido" if self._comprador else "disponível"
+
+    def vender(self, comprador: str) -&gt; None:
+        if self.situacao() != "disponível":
+            raise ValueError(f"Ingresso já {self.situacao()}.")
+        if not comprador.strip():
+            raise ValueError("Informe o comprador.")
+        self._comprador = comprador.strip()
+
+    def usar(self) -&gt; None:
+        if self.situacao() != "vendido":
+            raise ValueError(f"Não pode entrar: ingresso {self.situacao()}.")
+        self._usado = True
+
+
+ingresso = Ingresso("Show")
+for acao in (ingresso.usar, lambda: ingresso.vender("Lia"), ingresso.usar, ingresso.usar):
+    try:
+        acao()
+        print("Certo:", ingresso.situacao())
+    except ValueError as erro:
+        print("Recusado:", erro)
+</pre>
+<pre data-lang="saida">Recusado: Não pode entrar: ingresso disponível.
+Certo: vendido
+Certo: usado
+Recusado: Não pode entrar: ingresso usado.
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>A situação não é um atributo. Ela é <strong>deduzida</strong> dos outros dois e nunca os contradiz.</li>
+<li>Um ingresso não pode ser usado sem venda, nem duas vezes, e isso não depende da atenção de quem usa a classe.</li>
+<li><code>ingresso.usar</code>, sem parênteses, é o método já ligado ao objeto. Ele pode ser guardado e chamado depois, como qualquer <a href="../../modulos/04-funcoes/08-primeira-classe.html">função</a>.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Pôr sublinhado em tudo.</strong> Se <code>titular</code> pode ser lido e trocado livremente, é público. O sublinhado é para o que tem regra ou é detalhe.</p>
+<p><strong>Criar <code>get_x</code> e <code>set_x</code> para cada atributo.</strong> É um hábito de outras linguagens. Em Python, atributos simples são públicos, e as regras entram com <a href="08-properties.html">properties</a>, sem mudar quem usa a classe.</p>
+<p><strong>Confundir encapsulamento com segredo.</strong> Senhas não ficam protegidas por um sublinhado. Elas precisam de técnicas próprias, como <em>hashing</em>.</p>
+<p><strong>Validar em um método e esquecer o outro.</strong> Se <code>depositar</code> confere e <code>transferir</code> altera <code>_saldo</code> diretamente, a regra tem um buraco. Um método deve usar os outros.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Escreva as invariantes na docstring da classe: "Conta que nunca fica com saldo negativo".</li>
+<li>Comece com o mínimo público. Tornar público depois é fácil. Esconder o que já é usado, não.</li>
+<li>Fora da classe, nunca acesse <code>objeto._nome</code>, nem em testes.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="publico-ou-interno">Público ou interno? <span class="nivel">Básico</span></h3>
+<p>Para um <code>Elevador</code>, decida: andar atual, <code>subir_para(andar)</code>, lista de chamadas pendentes, <code>esta_em_manutencao()</code>, <code>calcular_proxima_parada()</code>, usado só por outros métodos.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Públicos: <code>subir_para</code> e <code>esta_em_manutencao</code>, e o andar atual para <strong>leitura</strong>. Internos: a lista de chamadas (<code>_chamadas</code>) e <code>_calcular_proxima_parada</code>, que são o modo de funcionar. Alterar o andar de fora não faz sentido, porque o elevador precisa se mover até lá.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="cofrinho">Cofrinho <span class="nivel">Intermediário</span></h3>
+<p>Crie <code>Cofrinho</code>, em que só se pode <strong>guardar</strong> moedas de 5, 10, 25, 50 e 100 centavos. O total só é conhecido ao <code>quebrar()</code>, que devolve o valor em centavos e só funciona uma vez. Depois de quebrado, não aceita moedas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Cofrinho:
+    """Aceita moedas até ser quebrado, uma única vez."""
+
+    MOEDAS = (5, 10, 25, 50, 100)
+
+    def __init__(self) -&gt; None:
+        self._total = 0
+        self._quebrado = False
+
+    def guardar(self, centavos: int) -&gt; None:
+        self._exigir_inteiro()
+        if centavos not in self.MOEDAS:
+            raise ValueError(f"Não existe moeda de {centavos} centavos.")
+        self._total += centavos
+
+    def quebrar(self) -&gt; int:
+        self._exigir_inteiro()
+        self._quebrado = True
+        return self._total
+
+    def _exigir_inteiro(self) -&gt; None:
+        if self._quebrado:
+            raise ValueError("O cofrinho já foi quebrado.")
+
+
+porquinho = Cofrinho()
+for moeda in (50, 100, 25):
+    porquinho.guardar(moeda)
+print(porquinho.quebrar())
+try:
+    porquinho.guardar(10)
+except ValueError as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">175
+O cofrinho já foi quebrado.
+</pre>
+<p>O método interno <code>_exigir_inteiro</code> evita repetir a verificação. Métodos também podem ser internos.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="encontre-os-vazamentos">Encontre os vazamentos <span class="nivel">Desafiador</span></h3>
+<p>A classe pretende garantir que o total nunca passe do limite. Há três maneiras de burlar. Encontre-as e corrija.</p>
+<pre data-lang="python">class Carrinho:
+    def __init__(self, itens, limite):
+        self.itens = itens
+        self.limite = limite
+
+    def adicionar(self, preco):
+        if sum(self.itens) + preco &gt; self.limite:
+            raise ValueError("Limite excedido.")
+        self.itens.append(preco)
+
+    def listar(self):
+        return self.itens
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>A lista recebida em <code>itens</code> continua acessível a quem criou o carrinho e pode já começar acima do limite.</li>
+<li><code>listar</code> devolve a lista interna.</li>
+<li><code>itens</code> e <code>limite</code> são públicos.</li>
+</ol>
+<p>Há ainda um quarto caso: um preço negativo abriria espaço para outros.</p>
+<pre data-lang="python">class Carrinho:
+    """Carrinho cujo total nunca passa do limite."""
+
+    def __init__(self, precos: list[float], limite: float) -&gt; None:
+        self._limite = limite
+        self._precos: list[float] = []
+        for preco in precos:
+            self.adicionar(preco)
+
+    def adicionar(self, preco: float) -&gt; None:
+        if preco &lt;= 0:
+            raise ValueError("O preço deve ser positivo.")
+        if self.total() + preco &gt; self._limite:
+            raise ValueError("Limite excedido.")
+        self._precos.append(preco)
+
+    def total(self) -&gt; float:
+        return sum(self._precos)
+
+    def listar(self) -&gt; tuple[float, ...]:
+        return tuple(self._precos)
+
+
+carrinho = Carrinho([30, 40], limite=100)
+try:
+    carrinho.adicionar(50)
+except ValueError as erro:
+    print(erro)
+print(carrinho.listar(), carrinho.total())
+</pre>
+<pre data-lang="saida">Limite excedido.
+(30, 40) 70
+</pre>
+<p>O <code>__init__</code> usa <code>adicionar</code>, e os itens iniciais passam pela mesma conferência.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="08-properties.html">Properties, getters e setters</a></li>
+<li><a href="../../modulos/03-estruturas-de-dados/16-copias.html">Cópias rasas e profundas</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/classes.html#private-variables">variáveis privadas</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

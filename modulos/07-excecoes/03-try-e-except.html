@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/07-excecoes/03-try-e-except.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>try e except em detalhe | Python Learning</title>
+<meta name="description" content="O que executa, o que é pulado e em que ordem, com vários except, acesso ao objeto da exceção e o tamanho certo do try.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>try e except em detalhe</h1>
+<p class="resumo">O que executa, o que é pulado e em que ordem, com vários except, acesso ao objeto da exceção e o tamanho certo do try.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Você usa <code>try</code> e <code>except</code> desde o módulo 2. Este capítulo fecha as lacunas: o que acontece quando há vários <code>except</code>, como extrair informação da exceção e quanto código deve ficar dentro do <code>try</code>. São detalhes que separam um tratamento que ajuda de um que esconde defeitos.</p>
+<h2 id="como-funciona">Como funciona</h2>
+<pre data-lang="texto">try:
+    operação que pode falhar
+except TipoA:
+    reação à falha A
+except (TipoB, TipoC) as erro:
+    reação às falhas B e C, com acesso ao objeto
+</pre>
+<p>As regras, na ordem em que o Python as aplica:</p>
+<ol>
+<li>O bloco <code>try</code> executa linha a linha. Se nada falhar, todos os <code>except</code> são ignorados.</li>
+<li>Na primeira exceção, o restante do <code>try</code> é <strong>abandonado</strong>. Não há como voltar a ele.</li>
+<li>Os <code>except</code> são testados de cima para baixo. Executa <strong>o primeiro</strong> que servir, e só ele.</li>
+<li>Se nenhum servir, a exceção se propaga, como se o <code>try</code> não existisse.</li>
+<li>Depois do <code>except</code>, o programa continua abaixo da estrutura inteira.</li>
+</ol>
+<h2 id="varios">Uma reação para cada falha</h2>
+<pre data-lang="python">def dividir_pizza(fatias: str, pessoas: str) -&gt; str:
+    """Informa quantas fatias cabem a cada pessoa."""
+    try:
+        cada_uma = int(fatias) // int(pessoas)
+    except ValueError:
+        return "Use números inteiros."
+    except ZeroDivisionError:
+        return "É preciso ter alguém para comer."
+    return f"{cada_uma} fatia(s) para cada pessoa."
+
+
+print(dividir_pizza("8", "3"))
+print(dividir_pizza("oito", "3"))
+print(dividir_pizza("8", "0"))
+</pre>
+<pre data-lang="saida">2 fatia(s) para cada pessoa.
+Use números inteiros.
+É preciso ter alguém para comer.
+</pre>
+<p>Quando a reação é a mesma, reúna os tipos entre <strong>parênteses</strong>:</p>
+<pre data-lang="python">def item_do_menu(opcoes: list[str], resposta: str) -&gt; str | None:
+    """Converte o número digitado na opção correspondente."""
+    try:
+        return opcoes[int(resposta) - 1]
+    except (ValueError, IndexError):
+        return None
+
+
+menu = ["Jogar", "Recordes", "Sair"]
+print(item_do_menu(menu, "2"), item_do_menu(menu, "dois"), item_do_menu(menu, "9"))
+</pre>
+<pre data-lang="saida">Recordes None None
+</pre>
+<aside class="caixa nota"><p class="caixa-titulo">Com ou sem parênteses</p>
+<p>A partir do Python 3.14, <code>except ValueError, IndexError:</code> também é aceito, desde que não haja <code>as</code>. Você verá as duas formas. A versão com parênteses funciona em todas as versões e em todos os casos.</p>
+</aside>
+<p>Um detalhe deste exemplo: a resposta <code>"0"</code> devolveria <code>Sair</code>, porque a posição seria -1, que é válida em uma lista. Nenhuma exceção ocorre, e nenhum <code>except</code> ajuda. <strong>Exceções só revelam o que o Python considera impossível.</strong> As regras do seu programa continuam sendo responsabilidade de um <code>if</code>.</p>
+<h2 id="ordem">A ordem importa</h2>
+<p>Como vale o primeiro que servir, o mais específico precisa vir antes:</p>
+<pre data-lang="python">def abrir(nome: str) -&gt; str:
+    try:
+        with open(nome, encoding="utf-8") as arquivo:
+            return arquivo.read()
+    except OSError:
+        return "Falha do sistema."
+    except FileNotFoundError:
+        return "Arquivo não encontrado. Confira o nome."
+
+
+print(abrir("nada.txt"))
+</pre>
+<pre data-lang="saida">Falha do sistema.
+</pre>
+<p>A mensagem útil nunca aparece, e o Python não avisa. Com as duas cláusulas trocadas de lugar, o resultado seria <code>Arquivo não encontrado. Confira o nome.</code></p>
+<h2 id="objeto">O objeto da exceção</h2>
+<p>Com <code>as</code>, a exceção fica disponível em uma variável. Além da mensagem, muitos tipos guardam <strong>dados</strong> sobre a falha:</p>
+<pre data-lang="python">import json
+
+try:
+    json.loads('{"nome": "Lia",\n "pontos": }')
+except json.JSONDecodeError as erro:
+    print(f"Linha {erro.lineno}, coluna {erro.colno}: {erro.msg}")
+
+try:
+    open("fotos.txt", encoding="utf-8")
+except OSError as erro:
+    print(f"Arquivo: {erro.filename}. Motivo: {erro.strerror}")
+</pre>
+<pre data-lang="saida">Linha 2, coluna 12: Expecting value
+Arquivo: fotos.txt. Motivo: No such file or directory
+</pre>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Atributos úteis</th></tr></thead>
+<tbody>
+<tr><td>Todos</td><td><code>args</code></td></tr>
+<tr><td><code>OSError</code></td><td><code>filename</code>, <code>strerror</code> e <code>errno</code>, o número do erro no sistema</td></tr>
+<tr><td><code>json.JSONDecodeError</code></td><td><code>lineno</code>, <code>colno</code> e <code>msg</code></td></tr>
+<tr><td><code>UnicodeDecodeError</code></td><td><code>start</code>, a posição do byte, e <code>encoding</code></td></tr>
+</tbody></table></div>
+<p>Use os atributos em vez de procurar palavras dentro da mensagem. O texto pode mudar de uma versão do Python para outra. Os atributos, não.</p>
+<p><strong>O caso do <code>KeyError</code>.</strong> A mensagem é só a chave, com aspas, e isso confunde:</p>
+<pre data-lang="python">precos = {"café": 5}
+try:
+    print(precos["chá"])
+except KeyError as erro:
+    print("Mostrado com print:", erro)
+    print("Use o atributo:", erro.args[0])
+</pre>
+<pre data-lang="saida">Mostrado com print: 'chá'
+Use o atributo: chá
+</pre>
+<p><strong>A variável é apagada.</strong> Ao sair do <code>except</code>, o nome usado no <code>as</code> deixa de existir:</p>
+<pre data-lang="python" data-erro="NameError">try:
+    int("x")
+except ValueError as erro:
+    print("Dentro:", erro)
+print("Fora:", erro)
+</pre>
+<pre data-lang="saida">Dentro: invalid literal for int() with base 10: 'x'
+Traceback (most recent call last):
+  File "C:\estudos\programa.py", line 5, in &lt;module&gt;
+    print("Fora:", erro)
+                   ^^^^
+NameError: name 'erro' is not defined
+</pre>
+<p>A exceção guarda uma referência às variáveis das funções por onde passou, e apagá-la libera essa memória. Se precisar dela depois, guarde o que interessa em outra variável, como <code>problema = str(erro)</code>.</p>
+<h2 id="tamanho">O tamanho do try</h2>
+<p>O <code>try</code> deve conter a operação que pode falhar <strong>da forma que o <code>except</code> espera</strong>, e quase nada mais. Este programa ajusta a posição de um corredor:</p>
+<pre data-lang="python">LARGADA = ["Ana", "Bia", "Caio"]
+
+
+def trocar_raia(nome: str, nova: str) -&gt; str:
+    try:
+        raia = int(nova)
+        atual = LARGADA.index(nome)
+        return f"{nome} vai da raia {atual + 1} para a {raia}."
+    except ValueError:
+        return "A raia precisa ser um número."
+
+
+print(trocar_raia("Bia", "3"))
+print(trocar_raia("Bia", "três"))
+print(trocar_raia("Davi", "3"))
+</pre>
+<pre data-lang="saida">Bia vai da raia 2 para a 3.
+A raia precisa ser um número.
+A raia precisa ser um número.
+</pre>
+<p>A última mensagem está errada. A raia era um número. Quem falhou foi <code>index</code>, que também gera <code>ValueError</code> ao não encontrar o nome. Com um <code>try</code> para cada operação, cada falha recebe a própria explicação:</p>
+<pre data-lang="python">LARGADA = ["Ana", "Bia", "Caio"]
+
+
+def trocar_raia(nome: str, nova: str) -&gt; str:
+    try:
+        raia = int(nova)
+    except ValueError:
+        return "A raia precisa ser um número."
+    if nome not in LARGADA:
+        return f"{nome} não está na prova."
+    return f"{nome} vai da raia {LARGADA.index(nome) + 1} para a {raia}."
+
+
+print(trocar_raia("Davi", "3"))
+</pre>
+<pre data-lang="saida">Davi não está na prova.
+</pre>
+<p>A pergunta a fazer para cada linha dentro do <code>try</code> é: <strong>se esta linha gerar este erro, a reação continua correta?</strong> Se não, ela deve sair.</p>
+<h2 id="dentro-ou-fora">Dentro ou fora do laço</h2>
+<p>A posição do <code>try</code> decide o que acontece com os itens seguintes:</p>
+<pre data-lang="python">leituras = ["21.5", "erro", "23.0"]
+
+# Fora: a primeira falha encerra tudo
+validas = []
+try:
+    for leitura in leituras:
+        validas.append(float(leitura))
+except ValueError:
+    print("Interrompido.")
+print("Fora: ", validas)
+
+# Dentro: cada item falha sozinho
+validas = []
+for leitura in leituras:
+    try:
+        validas.append(float(leitura))
+    except ValueError:
+        print("Ignorada:", repr(leitura))
+print("Dentro:", validas)
+</pre>
+<pre data-lang="saida">Interrompido.
+Fora:  [21.5]
+Ignorada: 'erro'
+Dentro: [21.5, 23.0]
+</pre>
+<div class="tabela"><table><thead><tr><th>Posição</th><th>Quando usar</th></tr></thead>
+<tbody>
+<tr><td><strong>Fora</strong> do laço</td><td>Um item ruim invalida o conjunto, como um passo de uma receita ou uma transferência</td></tr>
+<tr><td><strong>Dentro</strong> do laço</td><td>Os itens são independentes, como linhas de um relatório ou fotos de uma pasta</td></tr>
+</tbody></table></div>
+<p>Com o <code>try</code> dentro, conte ou liste o que foi ignorado. Um relatório que perde linhas em silêncio é pior do que um que não sai.</p>
+<h2 id="exemplo-pratico">Exemplo prático: uma calculadora que explica</h2>
+<pre data-lang="python" data-arquivo="calculadora.py">OPERACOES = {
+    "+": lambda a, b: a + b,
+    "-": lambda a, b: a - b,
+    "x": lambda a, b: a * b,
+    "/": lambda a, b: a / b,
+}
+
+
+def calcular(expressao: str) -&gt; float:
+    """Calcula algo como '12 / 4'.
+
+    Gera ValueError se o formato estiver errado, KeyError se a operação
+    não existir e ZeroDivisionError se o divisor for zero.
+    """
+    esquerda, sinal, direita = expressao.replace(",", ".").split()
+    return OPERACOES[sinal](float(esquerda), float(direita))
+
+
+def responder(expressao: str) -&gt; str:
+    """Devolve o resultado ou uma explicação do que corrigir."""
+    try:
+        resultado = calcular(expressao)
+    except ZeroDivisionError:
+        return "Não existe divisão por zero."
+    except KeyError as erro:
+        return f"Não conheço a operação {erro.args[0]}. Use {', '.join(OPERACOES)}."
+    except ValueError:
+        return "Escreva dois números e uma operação, com espaços: 12 / 4"
+    return f"{resultado:g}".replace(".", ",")
+
+
+for expressao in ("12 / 4", "2,5 x 3", "7 / 0", "2 ^ 8", "12/4", "dois + 2"):
+    print(f"{expressao:&lt;9} {responder(expressao)}")
+</pre>
+<pre data-lang="saida">12 / 4    3
+2,5 x 3   7,5
+7 / 0     Não existe divisão por zero.
+2 ^ 8     Não conheço a operação ^. Use +, -, x, /.
+12/4      Escreva dois números e uma operação, com espaços: 12 / 4
+dois + 2  Escreva dois números e uma operação, com espaços: 12 / 4
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>calcular</code> tem duas linhas e nenhum <code>try</code>. Ela descreve o caso normal, e a documentação diz o que pode dar errado.</li>
+<li><code>ValueError</code> cobre duas falhas: quantidade errada de partes, ao desempacotar, e número inválido, em <code>float</code>. A reação é a mesma, e por isso não há motivo para separá-las.</li>
+<li>Os três tipos não têm parentesco entre si, e a ordem dos <code>except</code> é livre.</li>
+<li>O <code>try</code> protege só a chamada. A formatação do resultado ficou fora.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Escrever <code>except ValueError or TypeError</code>.</strong> O Python calcula <code>ValueError or TypeError</code>, que resulta em <code>ValueError</code>, e só esse é capturado. Use uma tupla.</p>
+<p><strong>Supor que o <code>try</code> recomeça.</strong> Depois do <code>except</code>, o programa segue em frente. Para tentar outra vez, é preciso um laço.</p>
+<p><strong>Usar no <code>except</code> uma variável criada no <code>try</code>.</strong> Se a falha aconteceu antes da atribuição, a variável não existe, e surge um <code>NameError</code> no lugar da explicação.</p>
+<p><strong>Mostrar a mensagem original à pessoa.</strong> <code>invalid literal for int() with base 10: 'x'</code> é para quem programa.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Um <code>try</code> curto, um tipo específico, uma reação útil. Se faltar um dos três, repense.</li>
+<li>Documente na docstring as exceções que a função gera de propósito.</li>
+<li>Do mais específico para o mais geral.</li>
+<li>Dados da falha vêm dos atributos, e não do texto da mensagem.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="preveja-a-saida">Preveja a saída <span class="nivel">Básico</span></h3>
+<pre data-lang="python">def testar(valor):
+    try:
+        print("A", end=" ")
+        resultado = 10 / int(valor)
+        print("B", end=" ")
+    except ValueError:
+        print("C", end=" ")
+    except ZeroDivisionError:
+        print("D", end=" ")
+    print("E")
+
+
+testar("5")
+testar("cinco")
+testar("0")
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto">A B E
+A C E
+A D E
+</pre>
+<p>O <code>A</code> aparece sempre, porque vem antes do ponto da falha. O <code>B</code>, só quando nada falha. Em cada chamada, no máximo um <code>except</code> executa.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="idade-em-meses">Idade em meses <span class="nivel">Básico</span></h3>
+<p>Escreva <code>em_meses(texto)</code>, que recebe uma idade em anos e devolve o total de meses. Se o texto não for um número inteiro, devolve <code>None</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def em_meses(texto: str) -&gt; int | None:
+    """Converte anos em meses, ou devolve None."""
+    try:
+        anos = int(texto)
+    except ValueError:
+        return None
+    return anos * 12
+
+
+print(em_meses("7"), em_meses("sete"), em_meses(""))
+</pre>
+<pre data-lang="saida">84 None None
+</pre>
+<p>A multiplicação ficou fora do <code>try</code>, porque não pode gerar <code>ValueError</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="musica-pelo-numero">Música pelo número <span class="nivel">Básico</span></h3>
+<p>Com <code>faixas = ["Abertura", "Chuva", "Estrada"]</code>, escreva <code>tocar(numero)</code>, que recebe um texto. Mostre <code>Tocando: Chuva</code>, <code>Digite um número.</code> ou <code>Não existe a faixa 9.</code>, conforme o caso.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">faixas = ["Abertura", "Chuva", "Estrada"]
+
+
+def tocar(numero: str) -&gt; None:
+    try:
+        posicao = int(numero)
+    except ValueError:
+        print("Digite um número.")
+        return
+    if not 1 &lt;= posicao &lt;= len(faixas):
+        print(f"Não existe a faixa {posicao}.")
+        return
+    print("Tocando:", faixas[posicao - 1])
+
+
+tocar("2")
+tocar("dois")
+tocar("9")
+tocar("0")
+</pre>
+<pre data-lang="saida">Tocando: Chuva
+Digite um número.
+Não existe a faixa 9.
+Não existe a faixa 0.
+</pre>
+<p>Capturar <code>IndexError</code> funcionaria para 9, mas não para 0: <code>faixas[-1]</code> existe. O <code>if</code> cobre os dois.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="onde-esta-o-defeito-do-json">Onde está o defeito do JSON <span class="nivel">Básico</span></h3>
+<p>Escreva <code>conferir(texto)</code>, que devolve <code>"ok"</code> se o texto for um JSON válido ou uma mensagem como <code>linha 2, coluna 1</code>. Teste com <code>"[1, 2]"</code> e com <code>"[1,\n]"</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import json
+
+
+def conferir(texto: str) -&gt; str:
+    try:
+        json.loads(texto)
+    except json.JSONDecodeError as erro:
+        return f"linha {erro.lineno}, coluna {erro.colno}"
+    return "ok"
+
+
+print(conferir("[1, 2]"))
+print(conferir("[1,\n]"))
+</pre>
+<pre data-lang="saida">ok
+linha 1, coluna 3
+</pre>
+<p>O segundo resultado aponta a vírgula da linha 1, e não o colchete da linha 2. É a vírgula que sobra antes do fechamento que o JSON não aceita. Uma posição de erro indica onde o leitor desistiu, e o defeito pode estar ali ou um pouco antes.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="conserte-os-tres-problemas">Conserte os três problemas <span class="nivel">Intermediário</span></h3>
+<p>A função abaixo deveria calcular a média das notas de um aluno. Encontre os três problemas do tratamento de erros e corrija.</p>
+<pre data-lang="python">NOTAS = {"Ana": [8, 9], "Rui": []}
+
+
+def media(nome):
+    try:
+        notas = NOTAS[nome]
+        resultado = sum(notas) / len(notas)
+        return f"{nome}: {resultado:.1f}"
+    except Exception:
+        return "Erro"
+    except KeyError:
+        return "Aluno não encontrado"
+
+
+print(media("Ana"), media("Rui"), media("Lia"), sep="\n")
+</pre>
+<pre data-lang="saida">Ana: 8.5
+Erro
+Erro
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>except Exception</code> vem primeiro e torna o <code>KeyError</code> inalcançável.</li>
+<li><code>"Erro"</code> não diz nada, e a captura ampla esconderia também um defeito do código.</li>
+<li>Uma lista vazia não foi prevista. <code>ZeroDivisionError</code> é só o sintoma: a situação real é "sem notas", e um <code>if</code> a descreve melhor.</li>
+</ol>
+<pre data-lang="python">NOTAS = {"Ana": [8, 9], "Rui": []}
+
+
+def media(nome: str) -&gt; str:
+    try:
+        notas = NOTAS[nome]
+    except KeyError:
+        return f"{nome}: não encontrado"
+    if not notas:
+        return f"{nome}: sem notas"
+    return f"{nome}: {sum(notas) / len(notas):.1f}"
+
+
+print(media("Ana"), media("Rui"), media("Lia"), sep="\n")
+</pre>
+<pre data-lang="saida">Ana: 8.5
+Rui: sem notas
+Lia: não encontrado
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="tudo-ou-nada">Tudo ou nada <span class="nivel">Intermediário</span></h3>
+<p>Uma receita só pode ser preparada se todas as quantidades forem válidas. Escreva <code>ler_receita(linhas)</code>, que recebe textos como <code>"farinha: 200"</code> e devolve um dicionário. Se uma linha estiver errada, nada é devolvido: a função gera <code>ValueError</code> com o número e o conteúdo da linha. Depois responda: por que aqui o erro não pode ser apenas ignorado?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def ler_receita(linhas: list[str]) -&gt; dict[str, int]:
+    """Converte 'ingrediente: gramas'. Uma linha inválida invalida a receita."""
+    receita = {}
+    for numero, linha in enumerate(linhas, start=1):
+        nome, separador, gramas = linha.partition(":")
+        if not separador or not nome.strip() or not gramas.strip().isdecimal():
+            raise ValueError(f"linha {numero} inválida: {linha!r}")
+        receita[nome.strip()] = int(gramas)
+    return receita
+
+
+for linhas in (["farinha: 200", "açúcar: 50"], ["farinha: 200", "açúcar: um pouco"]):
+    try:
+        print(ler_receita(linhas))
+    except ValueError as erro:
+        print("Receita recusada,", erro)
+</pre>
+<pre data-lang="saida">{'farinha': 200, 'açúcar': 50}
+Receita recusada, linha 2 inválida: 'açúcar: um pouco'
+</pre>
+<p>Ignorar a linha produziria um bolo sem açúcar, e ninguém seria avisado. Quando os itens dependem uns dos outros, uma resposta incompleta é pior do que nenhuma.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="caminho-dentro-dos-dados">Caminho dentro dos dados <span class="nivel">Desafiador</span></h3>
+<p>Respostas de serviços da internet chegam como dicionários e listas aninhados. Escreva <code>buscar(dados, caminho, padrao=None)</code>, em que <code>caminho</code> é um texto como <code>"usuario.cidades.0.nome"</code>. Números indicam posições de listas. Se qualquer parte não existir, devolve o padrão. Um valor <code>None</code> que <strong>existe</strong> nos dados deve ser devolvido, e não confundido com ausência.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p>Comece com <code>atual = dados</code> e avance uma parte por vez. Liste o que pode falhar em cada passo: a chave não existe, a posição não existe, o texto não é um número e o valor atual não aceita colchetes. São quatro tipos de exceção, e a reação é a mesma.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from typing import Any
+
+
+def buscar(dados: Any, caminho: str, padrao: Any = None) -&gt; Any:
+    """Segue o caminho pelos dados aninhados, ou devolve o padrão."""
+    atual = dados
+    for parte in caminho.split("."):
+        try:
+            atual = atual[int(parte)] if isinstance(atual, list) else atual[parte]
+        except (KeyError, IndexError, ValueError, TypeError):
+            return padrao
+    return atual
+
+
+resposta = {"usuario": {"nome": "Lia", "fone": None, "cidades": [{"nome": "Natal"}, {"nome": "Recife"}]}}
+print(buscar(resposta, "usuario.cidades.1.nome"))
+print(buscar(resposta, "usuario.cidades.5.nome", "?"))
+print(buscar(resposta, "usuario.cidades.nome", "?"))
+print(buscar(resposta, "usuario.nome.primeiro", "?"))
+print(buscar(resposta, "usuario.fone", "?"))
+</pre>
+<pre data-lang="saida">Recife
+?
+?
+?
+None
+</pre>
+<ul>
+<li><code>"usuario.cidades.nome"</code> gera <code>ValueError</code>, porque <code>int("nome")</code> falha.</li>
+<li><code>"usuario.nome.primeiro"</code> gera <code>TypeError</code>, porque uma string não aceita texto entre colchetes.</li>
+<li>Capturar <code>TypeError</code> é raro e, aqui, justificado: os dados vêm de fora, e o formato deles é justamente a dúvida. O <code>try</code> tem uma linha só, e não há outro defeito que ele possa esconder.</li>
+</ul>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="02-hierarquia.html">Hierarquia de exceções</a></li>
+<li>Próximo passo: <a href="04-else-e-finally.html">else e finally</a></li>
+<li><a href="../../modulos/02-fundamentos/23-validacao.html">Validação de entradas</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/compound_stmts.html#the-try-statement">a instrução <code>try</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

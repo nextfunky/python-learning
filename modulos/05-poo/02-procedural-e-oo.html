@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/02-procedural-e-oo.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programação procedural e orientada a objetos | Python Learning</title>
+<meta name="description" content="O mesmo problema resolvido dos dois modos, o que muda e como escolher.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Programação procedural e orientada a objetos</h1>
+<p class="resumo">O mesmo problema resolvido dos dois modos, o que muda e como escolher.</p>
+<h2 id="o-que-e">O que é</h2>
+<ul>
+<li>Na programação <strong>procedural</strong>, o programa é uma sequência de funções que recebem dados, os transformam e devolvem resultados. Foi o que você fez até o módulo 4.</li>
+<li>Na <strong>orientada a objetos</strong>, os dados e as funções que cuidam deles formam objetos, e o programa é a colaboração entre eles.</li>
+</ul>
+<p>Nenhuma é superior. São duas respostas para a mesma pergunta: <strong>onde colocar cada parte do código?</strong></p>
+<h2 id="comparacao">O mesmo problema, dois modos</h2>
+<p>Uma conta que não pode ficar negativa. Primeiro, com funções e dicionário:</p>
+<pre data-lang="python">def criar_conta(titular: str, saldo: float = 0) -&gt; dict:
+    return {"titular": titular, "saldo": saldo}
+
+
+def sacar(conta: dict, valor: float) -&gt; bool:
+    if valor &lt;= 0 or valor &gt; conta["saldo"]:
+        return False
+    conta["saldo"] -= valor
+    return True
+
+
+ana = criar_conta("Ana", 100)
+print(sacar(ana, 30), ana["saldo"])
+print(sacar(ana, 500), ana["saldo"])
+</pre>
+<pre data-lang="saida">True 70
+False 70
+</pre>
+<p>Agora, com uma classe:</p>
+<pre data-lang="python">class Conta:
+    def __init__(self, titular: str, saldo: float = 0) -&gt; None:
+        self.titular = titular
+        self.saldo = saldo
+
+    def sacar(self, valor: float) -&gt; bool:
+        if valor &lt;= 0 or valor &gt; self.saldo:
+            return False
+        self.saldo -= valor
+        return True
+
+
+ana = Conta("Ana", 100)
+print(ana.sacar(30), ana.saldo)
+print(ana.sacar(500), ana.saldo)
+</pre>
+<pre data-lang="saida">True 70
+False 70
+</pre>
+<p>A lógica é a mesma. Mudou a <strong>posição</strong> das coisas:</p>
+<div class="tabela"><table><thead><tr><th>Procedural</th><th>Orientada a objetos</th></tr></thead>
+<tbody>
+<tr><td><code>criar_conta("Ana", 100)</code></td><td><code>Conta("Ana", 100)</code></td></tr>
+<tr><td><code>sacar(conta, 30)</code></td><td><code>conta.sacar(30)</code></td></tr>
+<tr><td><code>conta["saldo"]</code></td><td><code>conta.saldo</code></td></tr>
+<tr><td>O primeiro parâmetro é o dicionário</td><td>O primeiro parâmetro é <code>self</code>, o próprio objeto</td></tr>
+<tr><td>O tipo é <code>dict</code>, como qualquer outro</td><td>O tipo é <code>Conta</code></td></tr>
+</tbody></table></div>
+<p><code>self</code> não é mágica: é o parâmetro <code>conta</code> da versão procedural, preenchido automaticamente com o objeto à esquerda do ponto.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 220" role="img" aria-label="No modo procedural, várias funções acessam os mesmos dados; no orientado a objetos, os métodos ficam dentro do objeto, em volta dos dados">
+<text class="forte" x="20" y="24">Procedural</text>
+<rect class="d-caixa" x="20" y="45" width="110" height="34" rx="6"/><text class="meio mono" x="75" y="67">sacar()</text><rect class="d-caixa" x="20" y="95" width="110" height="34" rx="6"/><text class="meio mono" x="75" y="117">depositar()</text><rect class="d-caixa" x="20" y="145" width="110" height="34" rx="6"/><text class="meio mono" x="75" y="167">extrato()</text>
+<path class="d-seta" d="M130 62L217 98"/><path class="d-seta" d="M130 112H217"/><path class="d-seta" d="M130 162L217 126"/>
+<rect class="d-aqui" x="220" y="85" width="100" height="54" rx="6"/><text class="meio" x="270" y="117">dados</text><text class="meio peq" x="170" y="208">qualquer código pode alterar os dados</text>
+<path class="d-guia" d="M355 20V200"/>
+<text class="forte" x="385" y="24">Orientada a objetos</text>
+<rect class="d-azul" x="385" y="45" width="290" height="134" rx="10"/><text class="meio mono" x="450" y="75">sacar()</text><text class="meio mono" x="610" y="75">depositar()</text><text class="meio mono" x="530" y="168">extrato()</text>
+<rect class="d-aqui" x="480" y="90" width="100" height="50" rx="6"/><text class="meio" x="530" y="120">dados</text><text class="meio peq" x="530" y="208">os métodos são o caminho até os dados</text>
+</svg><figcaption>A diferença não está na quantidade de código, e sim em saber quem pode alterar o quê.</figcaption></figure>
+<h2 id="ganhos-e-custos">O que se ganha e o que se paga</h2>
+<div class="tabela"><table><thead><tr><th></th><th>Funções e dicionários</th><th>Classes</th></tr></thead>
+<tbody>
+<tr><td>Começar</td><td>Imediato</td><td>Exige projetar antes</td></tr>
+<tr><td>Descobrir as operações</td><td>Procurar no arquivo</td><td>Digitar <code>conta.</code> no editor</td></tr>
+<tr><td>Erro no nome de um campo</td><td><code>KeyError</code>, só na execução</td><td>O editor aponta antes</td></tr>
+<tr><td>Proteger regras</td><td>Depende de disciplina</td><td>A classe concentra as regras</td></tr>
+<tr><td>Variações do mesmo conceito</td><td><code>if tipo == ...</code> espalhado</td><td>Cada classe responde a seu modo</td></tr>
+<tr><td>Transformar dados em lote</td><td><strong>Mais simples</strong></td><td>Pode ser cerimônia demais</td></tr>
+</tbody></table></div>
+<h2 id="cadastro">Do cadastro com funções ao cadastro com classe</h2>
+<p>No módulo 4, você escreveu <code>incluir(cadastro, ...)</code>, <code>buscar(cadastro, ...)</code> e <code>excluir(cadastro, ...)</code>. Esta versão resumida mostra a mudança:</p>
+<pre data-lang="python" data-arquivo="cadastro.py">class Cadastro:
+    """Guarda usuários e garante que não haja e-mails repetidos."""
+
+    def __init__(self) -&gt; None:
+        self.proximo_id = 1
+        self.usuarios: dict[int, dict] = {}
+
+    def incluir(self, nome: str, email: str) -&gt; str:
+        """Inclui um usuário. Devolve o problema, se houver."""
+        email = email.strip().lower()
+        if self.email_em_uso(email):
+            return f"O e-mail {email} já está em uso."
+        self.usuarios[self.proximo_id] = {"nome": nome, "email": email}
+        self.proximo_id += 1
+        return ""
+
+    def email_em_uso(self, email: str) -&gt; bool:
+        return any(usuario["email"] == email for usuario in self.usuarios.values())
+
+    def buscar(self, trecho: str) -&gt; list[str]:
+        return [u["nome"] for u in self.usuarios.values() if trecho.lower() in u["nome"].lower()]
+
+
+clientes = Cadastro()
+fornecedores = Cadastro()
+clientes.incluir("Ana Souza", "ana@site.com")
+print(clientes.incluir("Outra Ana", "ANA@site.com"))
+print(repr(fornecedores.incluir("Ana Souza", "ana@site.com")))
+print(clientes.buscar("ana"))
+</pre>
+<pre data-lang="saida">O e-mail ana@site.com já está em uso.
+''
+['Ana Souza']
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>A função <code>novo_cadastro()</code> virou o <code>__init__</code>. O parâmetro <code>cadastro</code>, repetido em todas as funções, virou <code>self</code>.</li>
+<li>Existem dois cadastros independentes. O e-mail pode se repetir entre eles, mas não dentro de cada um.</li>
+<li>Cada usuário ainda é um dicionário. Ele também poderia ser um objeto, e o capítulo sobre <a href="18-dataclasses.html">dataclasses</a> mostra o modo mais curto de fazer isso.</li>
+<li>As funções que não dependem do cadastro, como <code>limpar_nome</code> e <code>simplificar</code>, <strong>continuariam sendo funções</strong>.</li>
+</ul>
+<h2 id="como-escolher">Como escolher</h2>
+<ol>
+<li>Há dados que mudam e regras que precisam ser sempre respeitadas? <strong>Classe.</strong></li>
+<li>Várias funções recebem o mesmo dicionário como primeiro parâmetro? <strong>Classe.</strong></li>
+<li>Existem variações de um mesmo conceito, com comportamentos diferentes? <strong>Classes.</strong></li>
+<li>É só entrada, cálculo e saída? <strong>Função.</strong></li>
+<li>É um registro simples, sem regras? <strong>Dataclass</strong>, dicionário ou tupla.</li>
+</ol>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Classe que é só um saco de funções.</strong> Uma classe <code>Utilidades</code>, sem estado, com dez métodos sem relação, não é orientação a objetos. Em Python, funções soltas em um arquivo cumprem esse papel.</p>
+<p><strong>Continuar mexendo nos dados por fora.</strong> Escrever a classe <code>Conta</code> e fazer <code>ana.saldo -= 30</code> em outro arquivo elimina a vantagem dela.</p>
+<p><strong>Converter tudo de uma vez.</strong> Ao reorganizar um programa, transforme um conceito por vez e repita os testes.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Misture os estilos. Objetos para o que tem estado e regras, funções para cálculos.</li>
+<li>Antes de criar uma classe, escreva como você gostaria de <strong>usá-la</strong>. Se a chamada não ficou melhor, talvez a classe não seja necessária.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="traduza-as-chamadas">Traduza as chamadas <span class="nivel">Básico</span></h3>
+<p>Converta para o estilo de objetos: (1) <code>adicionar_item(carrinho, "pão", 2)</code>; (2) <code>total(carrinho)</code>; (3) <code>carrinho = criar_carrinho("Ana")</code>; (4) <code>esvaziar(carrinho)</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto">carrinho.adicionar_item("pão", 2)
+carrinho.total()
+carrinho = Carrinho("Ana")
+carrinho.esvaziar()
+</pre>
+<p>O primeiro argumento passa para a esquerda do ponto, e a função de criação dá lugar à própria classe.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="de-funcoes-para-classe">De funções para classe <span class="nivel">Intermediário</span></h3>
+<p>Transforme em uma classe <code>Tarefa</code>, mantendo o comportamento:</p>
+<pre data-lang="python">def nova_tarefa(titulo):
+    return {"titulo": titulo, "feita": False}
+
+def concluir(tarefa):
+    tarefa["feita"] = True
+
+def descrever(tarefa):
+    marca = "x" if tarefa["feita"] else " "
+    return f"[{marca}] {tarefa['titulo']}"
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Tarefa:
+    def __init__(self, titulo: str) -&gt; None:
+        self.titulo = titulo
+        self.feita = False
+
+    def concluir(self) -&gt; None:
+        self.feita = True
+
+    def descrever(self) -&gt; str:
+        marca = "x" if self.feita else " "
+        return f"[{marca}] {self.titulo}"
+
+
+tarefa = Tarefa("Estudar classes")
+print(tarefa.descrever())
+tarefa.concluir()
+print(tarefa.descrever())
+</pre>
+<pre data-lang="saida">[ ] Estudar classes
+[x] Estudar classes
+</pre>
+<p><code>feita</code> não é parâmetro do <code>__init__</code>, porque toda tarefa nasce pendente. Assim, é impossível criar uma tarefa em um estado sem sentido.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="03-classes-e-objetos.html">Classes, objetos e atributos</a></li>
+<li><a href="../../modulos/04-funcoes/13-organizacao.html">Organização e reutilização de funções</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/classes.html#a-first-look-at-classes">uma primeira olhada nas classes</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/07-strings.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strings (str) | Python Learning</title>
+<meta name="description" content="Texto como dado: criar, combinar, medir, acessar partes e transformar, sem nunca alterar o original.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Strings (str)</h1>
+<p class="resumo">Texto como dado: criar, combinar, medir, acessar partes e transformar, sem nunca alterar o original.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>string</strong> (<code>str</code>) é uma sequência de caracteres entre aspas. Letras, números, espaços, pontuação, emojis e quebras de linha são todos caracteres.</p>
+<pre data-lang="python">nome = "Joana Lima"
+frase = 'Aspas simples também funcionam'
+vazia = ""
+endereco = """Rua das Flores, 120
+Centro
+Curitiba"""
+print(nome, len(nome))
+print(len(vazia))
+print(endereco)
+</pre>
+<pre data-lang="saida">Joana Lima 10
+0
+Rua das Flores, 120
+Centro
+Curitiba
+</pre>
+<p><code>len</code> devolve a quantidade de caracteres. O espaço entre nome e sobrenome conta.</p>
+<h2 id="por-que">Por que merece atenção</h2>
+<p>Quase todo dado que entra em um programa chega como texto: o que se digita, o conteúdo de um arquivo, a resposta de um site. Saber limpar e transformar strings é uma habilidade diária. Este capítulo cobre o essencial, e o <a href="../../modulos/06-strings-datas-arquivos/01-strings-avancadas.html">módulo 6</a> aprofunda.</p>
+<h2 id="como-funciona">Como funciona: uma sequência com posições</h2>
+<p>Cada caractere ocupa uma posição numerada, chamada <strong>índice</strong>. A contagem começa em <strong>zero</strong>. Índices negativos contam a partir do fim.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 170" role="img" aria-label="Índices positivos e negativos da string PYTHON">
+<text class="peq" x="10" y="38">índice</text><text class="peq" x="10" y="92">caractere</text><text class="peq" x="10" y="146">negativo</text>
+<rect class="d-aqui" x="110" y="60" width="90" height="54"/><rect class="d-caixa" x="200" y="60" width="90" height="54"/><rect class="d-caixa" x="290" y="60" width="90" height="54"/><rect class="d-caixa" x="380" y="60" width="90" height="54"/><rect class="d-caixa" x="470" y="60" width="90" height="54"/><rect class="d-caixa" x="560" y="60" width="90" height="54"/>
+<text class="meio mono" style="font-size:20px" x="155" y="94">P</text><text class="meio mono" style="font-size:20px" x="245" y="94">y</text><text class="meio mono" style="font-size:20px" x="335" y="94">t</text><text class="meio mono" style="font-size:20px" x="425" y="94">h</text><text class="meio mono" style="font-size:20px" x="515" y="94">o</text><text class="meio mono" style="font-size:20px" x="605" y="94">n</text>
+<text class="meio mono" x="155" y="38">0</text><text class="meio mono" x="245" y="38">1</text><text class="meio mono" x="335" y="38">2</text><text class="meio mono" x="425" y="38">3</text><text class="meio mono" x="515" y="38">4</text><text class="meio mono" x="605" y="38">5</text>
+<text class="meio mono" x="155" y="146">-6</text><text class="meio mono" x="245" y="146">-5</text><text class="meio mono" x="335" y="146">-4</text><text class="meio mono" x="425" y="146">-3</text><text class="meio mono" x="515" y="146">-2</text><text class="meio mono" x="605" y="146">-1</text>
+</svg><figcaption>O primeiro caractere está no índice 0, e o último em len(texto) - 1, ou simplesmente em -1.</figcaption></figure>
+<pre data-lang="repl">&gt;&gt;&gt; linguagem = "Python"
+&gt;&gt;&gt; linguagem[0]
+'P'
+&gt;&gt;&gt; linguagem[-1]
+'n'
+&gt;&gt;&gt; linguagem[0:2]
+'Py'
+&gt;&gt;&gt; linguagem[2:]
+'thon'
+</pre>
+<p><code>texto[inicio:fim]</code> extrai um pedaço. O início está incluído, e o fim <strong>não</strong>. A técnica se chama <em>slicing</em> e tem um <a href="../../modulos/03-estruturas-de-dados/03-indexacao-e-slicing.html">capítulo próprio</a> no módulo 3.</p>
+<aside class="caixa nota"><p class="caixa-titulo">Por que começar em zero?</p>
+<p>O índice indica a distância até o início. O primeiro caractere está a zero posições do começo. A convenção é compartilhada pela maioria das linguagens.</p>
+</aside>
+<h2 id="combinar">Combinar textos</h2>
+<pre data-lang="python">nome = "Joana"
+sobrenome = "Lima"
+
+print(nome + " " + sobrenome)      # concatenação
+print("-" * 20)                    # repetição
+print(f"{nome} {sobrenome}")       # f-string
+</pre>
+<pre data-lang="saida">Joana Lima
+--------------------
+Joana Lima
+</pre>
+<p>Unir textos com <code>+</code> chama-se <strong>concatenar</strong>. O operador só une texto com texto. Para misturar outros tipos, a <a href="15-f-strings.html">f-string</a> é a melhor opção, porque converte automaticamente.</p>
+<h2 id="procurar">Procurar</h2>
+<pre data-lang="repl">&gt;&gt;&gt; email = "ana@exemplo.com"
+&gt;&gt;&gt; "@" in email
+True
+&gt;&gt;&gt; email.count("e")
+2
+&gt;&gt;&gt; email.find("@")
+3
+&gt;&gt;&gt; email.find("#")
+-1
+&gt;&gt;&gt; email.endswith(".com")
+True
+</pre>
+<p><code>in</code> responde sim ou não. <code>find</code> devolve a posição, ou <code>-1</code> se não encontrar.</p>
+<h2 id="transformar">Transformar</h2>
+<p><strong>Métodos</strong> são funções que pertencem a um valor, chamadas com ponto: <code>valor.metodo()</code>. Os mais usados em strings:</p>
+<div class="tabela"><table><thead><tr><th>Método</th><th>O que devolve</th><th>Exemplo</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td><code>upper()</code></td><td>Tudo em maiúsculas</td><td><code>"Ação".upper()</code></td><td><code>"AÇÃO"</code></td></tr>
+<tr><td><code>lower()</code></td><td>Tudo em minúsculas</td><td><code>"SIM".lower()</code></td><td><code>"sim"</code></td></tr>
+<tr><td><code>strip()</code></td><td>Sem espaços nas pontas</td><td><code>"  oi ".strip()</code></td><td><code>"oi"</code></td></tr>
+<tr><td><code>replace(a, b)</code></td><td>Troca <code>a</code> por <code>b</code></td><td><code>"1,5".replace(",", ".")</code></td><td><code>"1.5"</code></td></tr>
+<tr><td><code>title()</code></td><td>Iniciais maiúsculas</td><td><code>"ana lima".title()</code></td><td><code>"Ana Lima"</code></td></tr>
+<tr><td><code>split()</code></td><td>Lista de pedaços</td><td><code>"a b c".split()</code></td><td><code>["a", "b", "c"]</code></td></tr>
+</tbody></table></div>
+<p><code>title()</code> é simples demais para nomes brasileiros: <code>"maria da silva".title()</code> resulta em <code>"Maria Da Silva"</code>.</p>
+<h2 id="imutaveis">Strings são imutáveis</h2>
+<p>Nenhum método altera a string original. Todos <strong>devolvem uma nova</strong>:</p>
+<pre data-lang="python">nome = "  ana  "
+nome.strip()
+print(repr(nome))
+
+nome = nome.strip()
+print(repr(nome))
+</pre>
+<pre data-lang="saida">'  ana  '
+'ana'
+</pre>
+<p>A primeira chamada criou uma string sem espaços, que foi descartada porque ninguém a guardou. Na segunda, o nome passou a se referir ao resultado. <code>repr</code> mostra as aspas e revela espaços invisíveis.</p>
+<p>Pela mesma razão, não é possível trocar um caractere pela posição:</p>
+<pre data-lang="python" data-erro="TypeError">nome = "Ana"
+nome[0] = "E"
+</pre>
+<pre data-lang="saida">Traceback (most recent call last):
+  File "C:\estudos\programa.py", line 2, in &lt;module&gt;
+    nome[0] = "E"
+    ~~~~^^^
+TypeError: 'str' object does not support item assignment
+</pre>
+<h2 id="escapes">Caracteres especiais</h2>
+<p>A barra invertida inicia uma <strong>sequência de escape</strong>:</p>
+<div class="tabela"><table><thead><tr><th>Sequência</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td><code>\n</code></td><td>Quebra de linha</td></tr>
+<tr><td><code>\t</code></td><td>Tabulação</td></tr>
+<tr><td><code>\\</code></td><td>Uma barra invertida</td></tr>
+<tr><td><code>\"</code> e <code>\'</code></td><td>Aspas dentro do texto</td></tr>
+</tbody></table></div>
+<p>Em caminhos do Windows isso causa surpresa. <code>"C:\novo"</code> contém uma quebra de linha, por causa de <code>\n</code>. Use uma <strong>string bruta</strong>, com <code>r</code> na frente, que não interpreta escapes:</p>
+<pre data-lang="python">print("C:\novo")
+print(r"C:\novo")
+</pre>
+<pre data-lang="saida">C:
+ovo
+C:\novo
+</pre>
+<h2 id="exemplo-pratico">Exemplo prático: padronizar um cadastro</h2>
+<p>Pessoas digitam de formas diferentes. Antes de guardar ou comparar, padronize:</p>
+<pre data-lang="python" data-arquivo="cadastro.py" data-entrada="  mariana COSTA |  Mariana.Costa@Exemplo.COM ">nome = input("Nome completo: ")
+email = input("E-mail: ")
+
+nome = nome.strip().title()
+email = email.strip().lower()
+
+posicao_arroba = email.find("@")
+usuario = email[:posicao_arroba]
+dominio = email[posicao_arroba + 1:]
+iniciais = nome[0] + nome[nome.find(" ") + 1]
+
+print("Nome:", nome)
+print("E-mail:", email)
+print("Usuário:", usuario)
+print("Domínio:", dominio)
+print("Iniciais:", iniciais)
+</pre>
+<pre data-lang="saida">Nome completo:   mariana COSTA 
+E-mail:   Mariana.Costa@Exemplo.COM 
+Nome: Mariana Costa
+E-mail: mariana.costa@exemplo.com
+Usuário: mariana.costa
+Domínio: exemplo.com
+Iniciais: MC
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>nome.strip().title()</code> encadeia métodos: o resultado do primeiro recebe o segundo. Lê-se da esquerda para a direita.</li>
+<li><code>email[:posicao_arroba]</code> vai do início até antes do <code>@</code>. O <code>+ 1</code> na outra fatia pula o próprio <code>@</code>.</li>
+<li>O programa supõe que há um <code>@</code> e um sobrenome. Se <code>find</code> devolver <code>-1</code>, as fatias dão resultados errados <strong>sem gerar erro</strong>. Verificar antes é papel da <a href="23-validacao.html">validação</a>.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer de guardar o resultado do método.</strong> <code>nome.upper()</code> sozinho não muda nada.</p>
+<p><strong>Índice que não existe.</strong> Em uma palavra de 6 letras, o último índice é 5:</p>
+<pre data-lang="repl">&gt;&gt;&gt; "Python"[6]
+Traceback (most recent call last):
+  ...
+IndexError: string index out of range
+</pre>
+<p><strong>Comparar sem padronizar.</strong> <code>"Sim" == "sim"</code> é <code>False</code>. Compare com <code>resposta.strip().lower() == "sim"</code>.</p>
+<p><strong>Duas strings lado a lado.</strong> <code>"Olá" "mundo"</code> vira <code>"Olámundo"</code>, sem aviso. É útil para quebrar textos longos entre parênteses, mas costuma ser uma vírgula esquecida.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Limpe o texto logo depois de recebê-lo, e trabalhe com a versão limpa.</li>
+<li>Prefira f-strings à concatenação com <code>+</code>.</li>
+<li>Use <code>repr(texto)</code> ao investigar um problema. Espaços e quebras de linha ficam visíveis.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="partes-de-um-codigo">Partes de um código <span class="nivel">Básico</span></h3>
+<p>Um produto tem o código <code>"BR-2027-0458"</code>. Extraia o país, o ano e o número com slicing.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">codigo = "BR-2027-0458"
+
+print(codigo[:2])
+print(codigo[3:7])
+print(codigo[8:])
+</pre>
+<pre data-lang="saida">BR
+2027
+0458
+</pre>
+<p>Alternativa: <code>codigo.split("-")</code> separa pelos hífens e funciona mesmo que os tamanhos mudem.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="mascarar-um-cartao">Mascarar um cartão <span class="nivel">Intermediário</span></h3>
+<p>Dado um número de cartão com 16 dígitos em uma string, mostre apenas os quatro últimos, com asteriscos no lugar dos demais: <code>************3456</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">cartao = "4000123412343456"
+
+visiveis = cartao[-4:]
+mascara = "*" * (len(cartao) - 4)
+print(mascara + visiveis)
+</pre>
+<pre data-lang="saida">************3456
+</pre>
+<p><code>cartao[-4:]</code> começa no quarto caractere a partir do fim. Usar <code>len(cartao) - 4</code> em vez de <code>12</code> faz o código funcionar com cartões de outros tamanhos.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="palindromo">Palíndromo <span class="nivel">Desafiador</span></h3>
+<p>Um palíndromo é lido igual nos dois sentidos, como "Socorram me subi no onibus em Marrocos". Escreva um programa que ignore espaços e maiúsculas. Dica: <code>texto[::-1]</code> devolve o texto invertido.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">frase = "Socorram me subi no onibus em Marrocos"
+
+limpa = frase.lower().replace(" ", "")
+invertida = limpa[::-1]
+
+print(limpa)
+print("É palíndromo?", limpa == invertida)
+</pre>
+<pre data-lang="saida">socorrammesubinoonibusemmarrocos
+É palíndromo? True
+</pre>
+<p>A frase foi escrita sem acentos de propósito. Com "ônibus", <code>ô</code> e <code>o</code> seriam caracteres diferentes e a comparação falharia. Remover acentos exige o módulo <code>unicodedata</code>, tratado no <a href="../../modulos/06-strings-datas-arquivos/01-strings-avancadas.html">módulo 6</a>.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="15-f-strings.html">Formatação de strings e f-strings</a></li>
+<li><a href="../../modulos/01-introducao/04-hello-world.html#aspas">Primeiro programa: Hello World</a>: aspas e quebras de linha</li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/introduction.html#text">textos no tutorial</a> e <a href="https://docs.python.org/pt-br/3/library/stdtypes.html#string-methods">métodos de string</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

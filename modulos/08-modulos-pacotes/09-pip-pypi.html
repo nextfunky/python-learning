@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/08-modulos-pacotes/09-pip-pypi.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pip e PyPI | Python Learning</title>
+<meta name="description" content="Como instalar o que outras pessoas escreveram, escolher bem e não trazer problemas junto.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>pip e PyPI</h1>
+<p class="resumo">Como instalar o que outras pessoas escreveram, escolher bem e não trazer problemas junto.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>O <a href="https://pypi.org/">PyPI</a> (<em>Python Package Index</em>) é o repositório público de pacotes de Python, com centenas de milhares de projetos. O <strong>pip</strong> é o programa que baixa e instala esses pacotes. Ele já vem com o Python.</p>
+<div class="tabela"><table><thead><tr><th>Termo</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td>Biblioteca padrão</td><td>Vem com o Python. Nunca se instala</td></tr>
+<tr><td>Pacote de terceiros</td><td>Feito por outra pessoa ou empresa e instalado com o pip</td></tr>
+<tr><td>Dependência</td><td>Pacote de que o seu programa, ou outro pacote, precisa para funcionar</td></tr>
+</tbody></table></div>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Ler uma planilha do Excel, reconhecer o texto de uma foto ou montar um site exige milhares de linhas de código. Alguém já as escreveu, testou e publicou. O seu trabalho passa a ser escolher bem, ler a documentação e usar.</p>
+<h2 id="como-funciona">Como funciona</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 176" role="img" aria-label="O comando pip install consulta o PyPI, baixa o pacote e as dependências dele e os copia para a pasta site-packages, onde o import os encontra">
+<rect class="d-caixa" x="10" y="20" width="160" height="50" rx="6"/><text class="meio mono peq" x="90" y="42">pip install rich</text><text class="meio peq" x="90" y="60">no seu terminal</text>
+<rect class="d-azul" x="270" y="20" width="160" height="50" rx="6"/><text class="meio forte" x="350" y="42">PyPI</text><text class="meio peq" x="350" y="60">escolhe a versão certa</text>
+<rect class="d-verde" x="530" y="20" width="160" height="50" rx="6"/><text class="meio forte" x="610" y="42">3 pacotes e mais</text><text class="meio peq" x="610" y="60">rich e dependências</text>
+<path class="d-seta" d="M170 45H267"/><text class="meio peq" x="219" y="37">pergunta</text>
+<path class="d-seta" d="M430 45H527"/><text class="meio peq" x="479" y="37">envia</text>
+<path class="d-seta" d="M610 70V117"/><text class="peq" x="620" y="98">copia</text>
+<rect class="d-caixa" x="470" y="120" width="220" height="46" rx="6"/><text class="meio mono forte peq" x="580" y="140">site-packages</text><text class="meio peq" x="580" y="157">pasta do Python em uso</text>
+<rect class="d-caixa" x="10" y="120" width="160" height="46" rx="6"/><text class="meio mono peq" x="90" y="140">import rich</text><text class="meio peq" x="90" y="157">no seu programa</text>
+<path class="d-seta" d="M170 143H467"/><text class="meio peq" x="319" y="135">procura em sys.path</text>
+</svg><figcaption>Instalar é copiar pastas para um lugar em que o import procura. Cada Python instalado tem a própria pasta site-packages.</figcaption></figure>
+<p>O arquivo baixado costuma ser um <strong>wheel</strong> (<code>.whl</code>), um ZIP pronto para copiar. Se não houver um para o seu sistema, o pip baixa o código-fonte (<strong>sdist</strong>) e o constrói no seu computador, o que pode exigir outras ferramentas.</p>
+<h2 id="ambiente">Antes de instalar: um ambiente</h2>
+<p>Não instale pacotes no Python principal do computador. Crie um <strong>ambiente virtual</strong>, uma cópia leve do Python só para o projeto. Na pasta dele:</p>
+<pre data-lang="terminal">python -m venv .venv
+.venv\Scripts\Activate.ps1
+</pre>
+<p>No macOS e no Linux, o segundo comando é <code>source .venv/bin/activate</code>. O nome <code>(.venv)</code> aparece no começo da linha do terminal, e tudo que for instalado fica dentro dessa pasta. O <a href="10-ambientes-virtuais.html">próximo capítulo</a> explica cada passo.</p>
+<h2 id="instalar">Instalar e usar</h2>
+<p>O <code>emoji</code>, pequeno e sem dependências, serve de exemplo:</p>
+<pre data-lang="sessao" data-pular="1">&gt; python -m pip install emoji
+Collecting emoji
+...
+Successfully installed emoji-2.16.0
+</pre>
+<pre data-lang="python" data-requer="emoji">import emoji
+
+print(emoji.emojize("Aula de Python :cobra:", language="pt"))
+print(emoji.emoji_count("Bom dia ☀️🎉🎉"))
+</pre>
+<pre data-lang="saida">Aula de Python 🐍
+3
+</pre>
+<p>A forma <code>python -m pip</code> garante que o pacote vá para <strong>o mesmo</strong> Python que executará o programa. <code>pip install</code> sozinho pode pertencer a outra instalação.</p>
+<h3 id="nomes">O nome nem sempre é o mesmo</h3>
+<p>O nome usado no pip e o nome usado no <code>import</code> são escolhidos separadamente pelo autor:</p>
+<div class="tabela"><table><thead><tr><th>No pip</th><th>No import</th></tr></thead>
+<tbody>
+<tr><td><code>requests</code></td><td><code>requests</code></td></tr>
+<tr><td><code>pillow</code></td><td><code>PIL</code></td></tr>
+<tr><td><code>beautifulsoup4</code></td><td><code>bs4</code></td></tr>
+<tr><td><code>python-dotenv</code></td><td><code>dotenv</code></td></tr>
+<tr><td><code>PyYAML</code></td><td><code>yaml</code></td></tr>
+<tr><td><code>scikit-learn</code></td><td><code>sklearn</code></td></tr>
+</tbody></table></div>
+<p>A página do projeto no PyPI mostra os dois. Nunca tente adivinhar o nome a instalar. O motivo está <a href="#seguranca">mais abaixo</a>.</p>
+<h2 id="comandos">Comandos do dia a dia</h2>
+<div class="tabela"><table><thead><tr><th>Comando, depois de <code>python -m pip</code></th><th>O que faz</th></tr></thead>
+<tbody>
+<tr><td><code>install nome</code></td><td>Instala a versão mais nova que servir</td></tr>
+<tr><td><code>install "nome&gt;=2,&lt;3"</code></td><td>Instala respeitando a condição</td></tr>
+<tr><td><code>install --upgrade nome</code></td><td>Atualiza</td></tr>
+<tr><td><code>uninstall nome</code></td><td>Remove o pacote, mas <strong>não</strong> as dependências dele</td></tr>
+<tr><td><code>list</code></td><td>Mostra o que está instalado</td></tr>
+<tr><td><code>list --outdated</code></td><td>Mostra o que tem versão mais nova</td></tr>
+<tr><td><code>show nome</code></td><td>Mostra versão, resumo e dependências</td></tr>
+<tr><td><code>check</code></td><td>Procura dependências incompatíveis</td></tr>
+</tbody></table></div>
+<p>As aspas em <code>"nome&gt;=2,&lt;3"</code> são obrigatórias. Sem elas, o terminal entende <code>&gt;</code> como "gravar a saída em um arquivo".</p>
+<h2 id="versoes">Versões</h2>
+<p>A maioria dos projetos segue o <strong>versionamento semântico</strong>, em que cada número tem um significado:</p>
+<pre data-lang="texto">2 . 16 . 0
+│   │    └─ correção: só conserta defeitos
+│   └────── menor: novidades, sem quebrar o que existia
+└────────── maior: pode quebrar o código que usa o pacote
+</pre>
+<p>É um compromisso do autor, e não uma garantia. Antes da versão 1.0, muitos projetos mudam tudo a qualquer momento.</p>
+<p>Para dizer que versões o seu programa aceita:</p>
+<div class="tabela"><table><thead><tr><th>Condição</th><th>Aceita</th></tr></thead>
+<tbody>
+<tr><td><code>==2.1.3</code></td><td>Só essa</td></tr>
+<tr><td><code>==2.1.*</code></td><td>Qualquer 2.1</td></tr>
+<tr><td><code>&gt;=2.1,&lt;3</code></td><td>Da 2.1 até antes da 3. É a mais usada</td></tr>
+<tr><td><code>~=2.1.3</code></td><td>O mesmo que <code>&gt;=2.1.3,&lt;2.2</code></td></tr>
+<tr><td><code>!=2.4</code></td><td>Todas, menos a 2.4</td></tr>
+</tbody></table></div>
+<h2 id="tzdata">Um pacote que não se importa: tzdata</h2>
+<p>O módulo 6 deixou uma pendência: no Windows, <code>ZoneInfo("America/Sao_Paulo")</code> falha com <code>ZoneInfoNotFoundError</code>. A biblioteca padrão sabe usar os fusos horários, mas os <strong>dados</strong> vêm do sistema, e o Windows não os tem no formato esperado. Depois de <code>python -m pip install tzdata</code>, funciona:</p>
+<pre data-lang="python" data-arquivo="reuniao.py" data-pular="1">from datetime import datetime
+from zoneinfo import ZoneInfo
+
+reuniao = datetime(2026, 7, 10, 14, 0, tzinfo=ZoneInfo("America/Sao_Paulo"))
+for cidade in ("America/Manaus", "Europe/Lisbon", "Asia/Tokyo"):
+    print(f"{cidade:&lt;16}{reuniao.astimezone(ZoneInfo(cidade)):%d/%m %H:%M}")
+</pre>
+<pre data-lang="saida" data-pular="1">America/Manaus  10/07 13:00
+Europe/Lisbon   10/07 18:00
+Asia/Tokyo      11/07 02:00
+</pre>
+<p>Não há <code>import tzdata</code>. O <code>zoneinfo</code> o encontra sozinho. Em Tóquio, a reunião já é no dia seguinte.</p>
+<h2 id="escolher">Como escolher um pacote</h2>
+<p>Cada pacote que você instala passa a fazer parte do seu programa, com os defeitos dele. Cinco minutos na página do PyPI evitam dores futuras:</p>
+<div class="tabela"><table><thead><tr><th>Pergunta</th><th>Onde olhar</th></tr></thead>
+<tbody>
+<tr><td>Eu preciso mesmo dele?</td><td>Na <a href="05-biblioteca-padrao.html#mapa">biblioteca padrão</a> e no seu próprio código</td></tr>
+<tr><td>Está vivo?</td><td>Data da última versão e histórico de versões</td></tr>
+<tr><td>Serve para o meu Python?</td><td>Campo <em>Requires: Python</em></td></tr>
+<tr><td>É documentado?</td><td>Link da documentação. Leia o primeiro exemplo</td></tr>
+<tr><td>Quantas dependências traz?</td><td><code>pip install --dry-run nome</code> mostra o que seria instalado</td></tr>
+<tr><td>A licença permite o meu uso?</td><td>Campo <em>License</em>, importante em empresas</td></tr>
+</tbody></table></div>
+<p>Popularidade ajuda, porque muita gente encontra os defeitos antes de você. Mas um pacote pequeno, sem versões novas há dois anos, pode apenas estar pronto.</p>
+<h3 id="seguranca">Segurança</h3>
+<p><strong>Qualquer pessoa pode publicar no PyPI</strong>, e um pacote instalado pode fazer tudo o que você pode fazer no computador. Os golpes mais comuns dependem de pressa:</p>
+<ul>
+<li><strong>Nomes parecidos.</strong> Alguém publica <code>reqeusts</code> e espera que você erre a digitação. Copie o nome da documentação oficial do projeto.</li>
+<li><strong>Nomes inventados.</strong> Assistentes de IA às vezes sugerem pacotes que não existem, e golpistas registram esses nomes. Confira a página antes de instalar.</li>
+<li><strong>Comandos prontos de fóruns.</strong> Não execute uma linha que você não entende, menos ainda com <code>sudo</code> ou como administrador.</li>
+</ul>
+<p>O pip avisa se um pacote existe, e não se ele é confiável. Essa verificação é sua.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong><code>ModuleNotFoundError</code> logo depois de instalar.</strong> O pacote foi para outro Python. Compare <code>python -m pip --version</code>, que mostra a pasta, com o interpretador que executa o programa. No VS Code, ele aparece na barra inferior.</p>
+<p><strong><code>error: externally-managed-environment</code>.</strong> Aparece no Linux e em alguns Pythons de macOS. O Python do sistema é usado pelo próprio sistema operacional e recusa instalações. Crie um ambiente virtual. Não use a opção <code>--break-system-packages</code>, que faz o que o nome diz.</p>
+<p><strong><code>No matching distribution found</code>.</strong> O nome está errado, não há versão que atenda à condição, ou o pacote não serve para o seu Python. Leia as linhas anteriores, que dizem qual é o caso.</p>
+<p><strong><code>conflicting dependencies</code>.</strong> Dois pacotes pedem versões incompatíveis de um terceiro:</p>
+<pre data-lang="texto">ERROR: Cannot install grafico==1.0 and painel==3.1 because these package versions have conflicting dependencies.
+The conflict is caused by:
+    grafico 1.0 depends on cores&lt;2
+    painel 3.1 depends on cores&gt;=2
+</pre>
+<p>Procure uma versão mais nova de <code>grafico</code>, uma mais antiga de <code>painel</code>, ou abra mão de um dos dois.</p>
+<p><strong>Digitar <code>pip install</code> dentro do Python.</strong> Depois de <code>&gt;&gt;&gt;</code>, o comando gera <code>SyntaxError</code>. Ele pertence ao terminal.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li><code>python -m pip</code>, sempre, com o ambiente do projeto ativado.</li>
+<li>Nome copiado da documentação oficial.</li>
+<li>Poucas dependências, e cada uma com um motivo.</li>
+<li>Todo pacote instalado é <a href="11-dependencias.html">registrado</a> no mesmo momento.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="que-pacote-falta">Que pacote falta? <span class="nivel">Básico</span></h3>
+<p>Um programa começa com estas linhas. Escreva o comando que instala <strong>só</strong> o que é necessário.</p>
+<pre data-lang="texto">import json
+import yaml
+from bs4 import BeautifulSoup
+from datetime import date
+from PIL import Image
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="terminal">python -m pip install PyYAML beautifulsoup4 pillow
+</pre>
+<p><code>json</code> e <code>datetime</code> são da biblioteca padrão. Vários pacotes cabem no mesmo comando.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="que-versoes-servem">Que versões servem? <span class="nivel">Básico</span></h3>
+<p>Existem as versões 2.0, 2.1.0, 2.1.3, 2.1.9, 2.4 e 3.0 de um pacote. Diga qual será instalada com cada condição: (1) nenhuma; (2) <code>&gt;=2.1,&lt;3</code>; (3) <code>==2.1.*</code>; (4) <code>~=2.1.3</code>; (5) <code>&lt;2.1</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>O pip escolhe a <strong>mais nova</strong> entre as que atendem:</p>
+<ol>
+<li>3.0</li>
+<li>2.4</li>
+<li>2.1.9</li>
+<li>2.1.9</li>
+<li>2.0</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="atualizo-agora">Atualizo agora? <span class="nivel">Básico</span></h3>
+<p>Seu programa usa a versão 4.2.1 de um pacote e vai ao ar amanhã. Saíram a 4.2.2, a 4.3.0 e a 5.0.0. Supondo que o projeto siga o versionamento semântico, o que esperar de cada uma? Qual você instalaria hoje?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ul>
+<li><strong>4.2.2</strong>: só correções. É a candidata para hoje, principalmente se corrigir uma falha de segurança.</li>
+<li><strong>4.3.0</strong>: novidades, sem quebrar o que existe. Pode esperar, porque você não precisa delas amanhã.</li>
+<li><strong>5.0.0</strong>: pode exigir mudanças no seu código. Leia as notas de versão e reserve tempo para testar.</li>
+</ul>
+<p>Mesmo na 4.2.2, execute os testes do programa antes de publicar. O versionamento é uma promessa feita por pessoas.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="instalei-mas-nao-funciona">Instalei, mas não funciona <span class="nivel">Básico</span></h3>
+<p>Uma pessoa mostra estas três respostas do terminal. Explique o problema e a solução.</p>
+<pre data-lang="texto">&gt; pip install emoji
+Requirement already satisfied: emoji in c:\python312\lib\site-packages (2.16.0)
+&gt; python --version
+Python 3.15.2
+&gt; python aviso.py
+ModuleNotFoundError: No module named 'emoji'
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Há dois Pythons. O <code>pip</code> pertence ao 3.12, e <code>python</code> é o 3.15, que tem a própria pasta <code>site-packages</code>, sem o pacote. A solução imediata é <code>python -m pip install emoji</code>. A definitiva é criar um ambiente virtual para o projeto, em que os dois comandos são sempre do mesmo Python.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="esta-instalado">Está instalado? <span class="nivel">Intermediário</span></h3>
+<p>Com <code>importlib.metadata</code>, escreva <code>versao_de(pacote)</code>, que devolve a versão instalada, ou <code>None</code>. Use o nome do <strong>pip</strong>. Teste com <code>pip</code> e com um nome inventado.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p><code>metadata.version("pip")</code> devolve a versão. Se o pacote não existe, lança <code>metadata.PackageNotFoundError</code>.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from importlib import metadata
+
+
+def versao_de(pacote: str) -&gt; str | None:
+    """Devolve a versão instalada de um pacote, ou None."""
+    try:
+        return metadata.version(pacote)
+    except metadata.PackageNotFoundError:
+        return None
+
+
+print(versao_de("pip") is not None, versao_de("nome-que-nao-existe"))
+</pre>
+<pre data-lang="saida">True None
+</pre>
+<p><code>metadata.version("json")</code> também falha: a biblioteca padrão não é formada por pacotes do pip.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="comparar-versoes">Comparar versões <span class="nivel">Desafiador</span></h3>
+<p>Comparar versões como textos dá errado: <code>"2.10" &lt; "2.9"</code> é <code>True</code>. Escreva <code>atende(versao, regra)</code>, que aceita condições com <code>&gt;=</code>, <code>&lt;=</code>, <code>==</code>, <code>!=</code>, <code>&gt;</code> e <code>&lt;</code>, separadas por vírgula. Considere só versões formadas por números e pontos. <code>1.0</code> e <code>1.0.0</code> são iguais. Uma condição desconhecida gera <code>ValueError</code>.</p>
+<details class="solucao"><summary>Travou? Duas dicas</summary>
+<ol>
+<li>Tuplas de inteiros são comparadas posição por posição: <code>(2, 10) &gt; (2, 9)</code>. Retire os zeros finais antes de comparar.</li>
+<li>Coloque os sinais em um dicionário, apontando para as funções do módulo <code>operator</code>, como <code>operator.ge</code>. Os sinais de dois caracteres precisam ser testados antes dos de um.</li>
+</ol>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import operator
+
+COMPARACOES = {
+    "&gt;=": operator.ge, "&lt;=": operator.le, "==": operator.eq,
+    "!=": operator.ne, "&gt;": operator.gt, "&lt;": operator.lt,
+}
+
+
+def partes(versao: str) -&gt; tuple[int, ...]:
+    """Converte '2.10.0' em (2, 10). Os zeros finais não contam."""
+    numeros = [int(parte) for parte in versao.strip().split(".")]
+    while numeros and numeros[-1] == 0:
+        numeros.pop()
+    return tuple(numeros)
+
+
+def atende(versao: str, regra: str) -&gt; bool:
+    """Diz se a versão obedece a todas as condições, separadas por vírgula."""
+    for condicao in regra.split(","):
+        condicao = condicao.strip()
+        sinal = next((s for s in COMPARACOES if condicao.startswith(s)), None)
+        if sinal is None:
+            raise ValueError(f"condição desconhecida: {condicao!r}")
+        if not COMPARACOES[sinal](partes(versao), partes(condicao.removeprefix(sinal))):
+            return False
+    return True
+
+
+for versao in ("2.9", "2.10", "3.0"):
+    print(versao, atende(versao, "&gt;=2.10, &lt;3"))
+print(atende("1.0", "==1.0.0"))
+</pre>
+<pre data-lang="saida">2.9 False
+2.10 True
+3.0 False
+True
+</pre>
+<p><code>next(..., None)</code> pega o primeiro sinal que serve, e o dicionário mantém a ordem em que foi escrito. Versões reais também têm formas como <code>3.0rc1</code> e <code>2.1.post2</code>. Em um programa de verdade, use o pacote <code>packaging</code>, mantido pela mesma equipe do pip.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="05-biblioteca-padrao.html">Biblioteca padrão do Python</a></li>
+<li>Próximo passo: <a href="10-ambientes-virtuais.html">ambientes virtuais com venv</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/installing/index.html">instalando módulos</a>, a <a href="https://pip.pypa.io/en/stable/">documentação do pip</a> e o <a href="https://packaging.python.org/en/latest/">guia de pacotes</a>, em inglês</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

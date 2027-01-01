@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/06-decimais.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Números decimais (float) | Python Learning</title>
+<meta name="description" content="Medidas, médias e porcentagens. E por que 0.1 + 0.2 não dá exatamente 0.3, nem em Python nem em outras linguagens.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Números decimais (float)</h1>
+<p class="resumo">Medidas, médias e porcentagens. E por que 0.1 + 0.2 não dá exatamente 0.3, nem em Python nem em outras linguagens.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>O tipo <code>float</code> representa números com parte fracionária. O nome vem de <strong>ponto flutuante</strong>, a técnica usada para guardá-los na memória. Em Python, o separador decimal é o <strong>ponto</strong>.</p>
+<pre data-lang="python">altura = 1.78
+saldo = -250.75
+distancia = 1.5e8         # notação científica: 1,5 x 10 elevado a 8
+print(altura, saldo, distancia)
+</pre>
+<pre data-lang="saida">1.78 -250.75 150000000.0
+</pre>
+<h2 id="quando-usar">Quando usar</h2>
+<p>Use <code>float</code> para o que se <strong>mede</strong> ou resulta de divisão: peso, distância, temperatura, média, porcentagem. Para o que se conta, use <a href="05-inteiros.html"><code>int</code></a>.</p>
+<p>Uma operação com pelo menos um <code>float</code> resulta em <code>float</code>, e a divisão com <code>/</code> também, mesmo entre inteiros:</p>
+<pre data-lang="repl">&gt;&gt;&gt; 2 + 1.0
+3.0
+&gt;&gt;&gt; 7 / 2
+3.5
+&gt;&gt;&gt; 6 / 2
+3.0
+</pre>
+<h2 id="precisao">Como funciona: a precisão é limitada</h2>
+<p>Abra o interpretador e teste:</p>
+<pre data-lang="repl">&gt;&gt;&gt; 0.1 + 0.2
+0.30000000000000004
+&gt;&gt;&gt; 0.1 + 0.2 == 0.3
+False
+</pre>
+<p>Não é um defeito do Python. O mesmo ocorre em JavaScript, C#, Java e C, porque todas usam o mesmo padrão (IEEE 754), implementado no processador.</p>
+<p>A causa está na conversão para binário. Em base 10, ⅓ não tem representação finita: 0,333... nunca termina. Em base 2, quem não termina é 0,1. Como a memória é limitada (64 bits por número), guarda-se o valor mais próximo possível.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 190" role="img" aria-label="Os números representáveis são pontos em uma reta; 0,1 cai entre dois deles e é guardado no mais próximo">
+<path class="d-linha" d="M30 100H670"/><path class="d-linha" d="M110 88V112M270 88V112M430 88V112M590 88V112"/>
+<text class="meio peq" x="110" y="134">representável</text><text class="meio peq" x="270" y="134">representável</text><text class="meio peq" x="430" y="134">representável</text><text class="meio peq" x="590" y="134">representável</text>
+<path class="d-seta" d="M375 48V96"/><text class="meio" x="375" y="38">0,1 exato</text><path class="d-seta" d="M380 78H424V86"/>
+<circle class="d-aqui" cx="430" cy="100" r="8"/><text class="meio mono" x="500" y="72">valor guardado</text>
+<text class="meio peq" x="350" y="172">Valor guardado para 0.1: 0,1000000000000000055511151231... (distâncias fora de escala)</text>
+</svg><figcaption>Um float não é "quase um número qualquer". É exatamente o número representável mais próximo do que você escreveu.</figcaption></figure>
+<p>O erro é minúsculo, cerca de 15 a 17 dígitos significativos estão corretos, e para a maioria dos usos é irrelevante. Ele importa em três situações: <strong>comparar</strong> valores, <strong>acumular</strong> muitas operações e <strong>lidar com dinheiro</strong>.</p>
+<aside class="caixa analogia"><p class="caixa-titulo">Comparação: a régua</p>
+<p>Uma régua milimetrada não mostra 2,3417 cm. Você anota a marca mais próxima. Quem mede uma mesa nem percebe. Quem empilha mil peças medidas assim nota a diferença no total.</p>
+</aside>
+<h2 id="comparar">Comparar floats</h2>
+<p>Não use <code>==</code> com resultados de cálculos. Use <code>math.isclose</code>, que considera iguais valores muito próximos:</p>
+<pre data-lang="python">import math
+
+total = 0.1 + 0.2
+print(total == 0.3)
+print(math.isclose(total, 0.3))
+</pre>
+<pre data-lang="saida">False
+True
+</pre>
+<p>Com <code>&lt;</code> e <code>&gt;</code> o cuidado é nos limites. Se a regra é "a partir de 0,3", um total de 0,29999999999999998 ficaria de fora.</p>
+<h2 id="arredondar">Arredondar</h2>
+<div class="tabela"><table><thead><tr><th>Necessidade</th><th>Recurso</th><th>Exemplo</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>Arredondar um valor</td><td><code>round(x, casas)</code></td><td><code>round(3.14159, 2)</code></td><td><code>3.14</code></td></tr>
+<tr><td>Sempre para baixo</td><td><code>math.floor(x)</code></td><td><code>math.floor(3.9)</code></td><td><code>3</code></td></tr>
+<tr><td>Sempre para cima</td><td><code>math.ceil(x)</code></td><td><code>math.ceil(3.1)</code></td><td><code>4</code></td></tr>
+<tr><td>Descartar a fração</td><td><code>int(x)</code></td><td><code>int(3.9)</code></td><td><code>3</code></td></tr>
+<tr><td>Só exibir com 2 casas</td><td>f-string</td><td><code>f"{2.5:.2f}"</code></td><td><code>2.50</code></td></tr>
+</tbody></table></div>
+<aside class="caixa atencao"><p class="caixa-titulo">round e o meio exato</p>
+<p><code>round(2.5)</code> resulta em <code>2</code>, e <code>round(3.5)</code> em <code>4</code>. No empate, o Python arredonda para o <strong>par</strong> mais próximo. A regra, chamada de arredondamento bancário, evita que grandes somas fiquem sistematicamente maiores. Não é a regra ensinada na escola.</p>
+</aside>
+<p><strong>Arredondar e formatar são coisas diferentes.</strong> <code>round</code> cria outro número. A f-string só muda a aparência e preserva o valor. Durante os cálculos, mantenha a precisão completa e arredonde apenas no final.</p>
+<h2 id="dinheiro">Dinheiro</h2>
+<p>Veja o que acontece ao converter R$ 19,90 para centavos:</p>
+<pre data-lang="repl">&gt;&gt;&gt; 19.90 * 100
+1989.9999999999998
+&gt;&gt;&gt; int(19.90 * 100)
+1989
+</pre>
+<p>Um centavo desapareceu. Em um sistema com milhares de operações, isso vira diferença no fechamento. Há duas soluções profissionais.</p>
+<p><strong>1. Trabalhar em centavos, com inteiros.</strong> Toda a conta é exata, e a divisão por 100 acontece só na exibição:</p>
+<pre data-lang="python">preco_centavos = 1990
+total_centavos = preco_centavos * 3
+print(f"R$ {total_centavos / 100:.2f}")
+</pre>
+<pre data-lang="saida">R$ 59.70
+</pre>
+<p><strong>2. Usar o tipo <code>Decimal</code></strong>, que guarda os dígitos decimais exatamente:</p>
+<pre data-lang="python">from decimal import Decimal, ROUND_HALF_UP
+
+preco = Decimal("19.90")
+desconto = preco * Decimal("0.075")
+print(desconto)
+print(desconto.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+print(Decimal("0.1") + Decimal("0.2") == Decimal("0.3"))
+</pre>
+<pre data-lang="saida">1.49250
+1.49
+True
+</pre>
+<p><code>quantize</code> arredonda para o número de casas indicado e permite escolher a regra. Crie o <code>Decimal</code> sempre a partir de <strong>texto</strong>. <code>Decimal(0.1)</code> recebe o <code>float</code> já impreciso e herda o erro.</p>
+<div class="tabela"><table><thead><tr><th>Critério</th><th><code>float</code></th><th>Centavos em <code>int</code></th><th><code>Decimal</code></th></tr></thead>
+<tbody>
+<tr><td>Exatidão com dinheiro</td><td>Não</td><td>Sim</td><td>Sim</td></tr>
+<tr><td>Velocidade</td><td>Maior</td><td>Maior</td><td>Menor</td></tr>
+<tr><td>Porcentagens e divisões</td><td>Simples</td><td>Exige cuidado com o arredondamento</td><td>Simples, com regra explícita</td></tr>
+<tr><td>Uso típico</td><td>Medidas, ciência, gráficos</td><td>Sistemas de pagamento</td><td>Sistemas financeiros e fiscais</td></tr>
+</tbody></table></div>
+<aside class="caixa nota"><p class="caixa-titulo">O que usamos nesta documentação</p>
+<p>Os exemplos com preços usam <code>float</code> para manter o foco no assunto do capítulo. Em um sistema real que cobra pessoas, use centavos ou <code>Decimal</code>.</p>
+</aside>
+<h2 id="exemplo-pratico">Exemplo prático: média ponderada</h2>
+<pre data-lang="python" data-arquivo="media.py">prova = 7.3
+trabalho = 9.0
+participacao = 8.5
+
+PESO_PROVA = 0.5
+PESO_TRABALHO = 0.3
+PESO_PARTICIPACAO = 0.2
+
+media = (
+    prova * PESO_PROVA
+    + trabalho * PESO_TRABALHO
+    + participacao * PESO_PARTICIPACAO
+)
+
+print("Valor calculado:", media)
+print(f"Média final: {media:.1f}")
+</pre>
+<pre data-lang="saida">Valor calculado: 8.05
+Média final: 8.1
+</pre>
+<p><strong>Análise.</strong> Os pesos somam 1, então não é preciso dividir no final. O valor completo permanece em <code>media</code>, e o arredondamento só existe na exibição. Se a regra de aprovação for "média a partir de 7", a decisão deve usar o valor calculado ou o arredondado? É uma decisão de negócio, e precisa ser igual em todo o sistema.</p>
+<h2 id="especiais">Valores especiais</h2>
+<p><code>float("inf")</code> representa infinito, e <code>float("nan")</code> ("não é um número") o resultado de operações indefinidas. O <code>nan</code> tem uma propriedade curiosa: não é igual nem a si mesmo.</p>
+<pre data-lang="repl">&gt;&gt;&gt; nan = float("nan")
+&gt;&gt;&gt; nan == nan
+False
+&gt;&gt;&gt; import math
+&gt;&gt;&gt; math.isnan(nan)
+True
+</pre>
+<p>Isso importa porque <code>float(input())</code> aceita alguém digitar <code>nan</code> ou <code>inf</code>. A <a href="23-validacao.html">validação de entradas</a> deve prever o caso.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Vírgula decimal.</strong> <code>1,78</code> cria uma tupla. <code>float("1,78")</code> gera <code>ValueError</code>.</li>
+<li><strong>Comparar com <code>==</code>.</strong> <code>0.1 + 0.2 == 0.3</code> é <code>False</code>. Use <code>math.isclose</code>.</li>
+<li><strong>Arredondar no meio do cálculo.</strong> Cada arredondamento perde informação, e as perdas se somam.</li>
+<li><strong>Usar <code>int()</code> para arredondar.</strong> <code>int(2.99)</code> é <code>2</code>: a fração é descartada, e não arredondada.</li>
+</ul>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Arredonde uma vez, no fim, e apenas o que será mostrado ou gravado.</li>
+<li>Registre em um comentário a regra de arredondamento exigida pelo negócio.</li>
+<li>Se dinheiro de verdade está envolvido, não use <code>float</code>.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="qual-funcao">Qual função? <span class="nivel">Básico</span></h3>
+<p>Um elevador leva 8 pessoas. Quantas viagens são necessárias para 50 pessoas? Escolha entre <code>round</code>, <code>floor</code>, <code>ceil</code> e <code>int</code> e justifique.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import math
+
+print(50 / 8)
+print(math.ceil(50 / 8))
+</pre>
+<pre data-lang="saida">6.25
+7
+</pre>
+<p><code>ceil</code>, porque as 2 pessoas que sobram precisam de mais uma viagem. <code>round</code>, <code>floor</code> e <code>int</code> dariam 6 e deixariam gente esperando.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="dez-parcelas-de-dez-centavos">Dez parcelas de dez centavos <span class="nivel">Intermediário</span></h3>
+<p>Some 0.1 dez vezes, com o operador <code>+</code>, e compare com 1.0 usando <code>==</code>. Explique o resultado e corrija a comparação. Depois, experimente <code>0.1 * 10</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import math
+
+soma = 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1
+
+print(soma)
+print(soma == 1.0)
+print(math.isclose(soma, 1.0))
+print(0.1 * 10 == 1.0)
+</pre>
+<pre data-lang="saida">0.9999999999999999
+False
+True
+True
+</pre>
+<p>Cada 0.1 guardado é ligeiramente diferente de um décimo, e cada soma arredonda de novo. Depois de tantas operações, o resultado é o vizinho de 1.0. A multiplicação arredonda uma vez só e, por acaso, acerta. Um cálculo que dá certo por acaso é mais um motivo para usar <code>isclose</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="divisao-sem-perder-centavos">Divisão sem perder centavos <span class="nivel">Desafiador</span></h3>
+<p>Divida R$ 100,00 em 3 parcelas, de modo que a soma seja exatamente R$ 100,00. Trabalhe em centavos e coloque a diferença na primeira parcela.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">total_centavos = 10_000
+parcelas = 3
+
+valor_base = total_centavos // parcelas
+sobra = total_centavos % parcelas
+primeira = valor_base + sobra
+
+print("1ª parcela: R$", primeira / 100)
+print("Demais:", parcelas - 1, "x R$", valor_base / 100)
+print("Confere:", primeira + valor_base * (parcelas - 1) == total_centavos)
+</pre>
+<pre data-lang="saida">1ª parcela: R$ 33.34
+Demais: 2 x R$ 33.33
+Confere: True
+</pre>
+<p>O quociente é o valor de cada parcela e o resto é o que falta distribuir. A última linha verifica a propriedade mais importante: nada se perdeu.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="05-inteiros.html">Números inteiros (int)</a></li>
+<li><a href="15-f-strings.html">Formatação de strings e f-strings</a>: exibir com o número certo de casas</li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/floatingpoint.html">aritmética de ponto flutuante</a>, <a href="https://docs.python.org/pt-br/3/library/decimal.html">módulo <code>decimal</code></a> e <a href="https://docs.python.org/pt-br/3/library/functions.html#round"><code>round</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

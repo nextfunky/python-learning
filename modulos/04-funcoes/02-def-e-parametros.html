@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/04-funcoes/02-def-e-parametros.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Definição com def, parâmetros e argumentos | Python Learning</title>
+<meta name="description" content="A sintaxe completa de uma função e o caminho que os dados percorrem até chegar a ela.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Definição com def, parâmetros e argumentos</h1>
+<p class="resumo">A sintaxe completa de uma função e o caminho que os dados percorrem até chegar a ela.</p>
+<h2 id="sintaxe">Sintaxe</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 235" role="img" aria-label="Partes de uma função: palavra def, nome, parâmetros, dois-pontos, corpo recuado e return">
+<rect class="d-caixa" x="150" y="62" width="400" height="112" rx="6"/>
+<text class="mono" style="font-size:16px" x="170" y="95">def area(base, altura):</text><text class="mono" style="font-size:16px" x="208" y="125">resultado = base * altura</text><text class="mono" style="font-size:16px" x="208" y="155">return resultado</text>
+<path class="d-linha" d="M185 78V40"/><text class="meio peq" x="185" y="32">palavra-chave</text>
+<path class="d-linha" d="M230 78V52H290V40"/><text class="meio peq" x="290" y="32">nome</text>
+<path class="d-linha" d="M320 78V56H400V40"/><text class="meio peq" x="400" y="32">parâmetros</text>
+<path class="d-linha" d="M394 90H575"/><text class="peq" x="582" y="94">dois-pontos</text>
+<path class="d-linha" d="M200 112V162"/><path class="d-linha" d="M200 137H132"/><text class="peq" x="22" y="134">corpo, recuado</text><text class="peq" x="22" y="150">4 espaços</text>
+<path class="d-linha" d="M290 162V200"/><text class="meio peq" x="290" y="218">valor devolvido (opcional)</text>
+</svg><figcaption>A primeira linha se chama assinatura. Ela contém tudo que é preciso saber para usar a função.</figcaption></figure>
+<pre data-lang="texto">def nome_da_funcao(parâmetro_1, parâmetro_2):
+    corpo da função
+    return resultado
+</pre>
+<ul>
+<li>Os parênteses são obrigatórios, mesmo sem parâmetros: <code>def limpar_tela():</code>.</li>
+<li>O corpo termina quando o recuo termina.</li>
+<li>O corpo não pode ficar vazio. Use <code>pass</code> enquanto não o escreve.</li>
+</ul>
+<h2 id="parametro-e-argumento">Parâmetro e argumento</h2>
+<p>As duas palavras são usadas como sinônimos em conversas, mas têm significados diferentes, e as mensagens de erro respeitam a diferença:</p>
+<div class="tabela"><table><thead><tr><th>Termo</th><th>O que é</th><th>Onde aparece</th></tr></thead>
+<tbody>
+<tr><td><strong>Parâmetro</strong></td><td>O nome da variável que receberá o valor</td><td>Na definição: <code>def area(base, altura)</code></td></tr>
+<tr><td><strong>Argumento</strong></td><td>O valor enviado</td><td>Na chamada: <code>area(5, 3)</code></td></tr>
+</tbody></table></div>
+<pre data-lang="python">def area(base, altura):
+    return base * altura
+
+
+largura = 5
+print(area(largura, 3))
+print(area(2 + 2, area(1, 2)))
+</pre>
+<pre data-lang="saida">15
+8
+</pre>
+<ul>
+<li>Os argumentos podem ser valores, variáveis ou expressões. Todos são calculados <strong>antes</strong> de a função começar.</li>
+<li>O nome da variável de fora (<code>largura</code>) não precisa coincidir com o do parâmetro (<code>base</code>). O que viaja é o valor, e não o nome.</li>
+<li>Uma chamada pode ser argumento de outra. A de dentro é resolvida primeiro.</li>
+</ul>
+<h2 id="quantidade">A quantidade precisa coincidir</h2>
+<pre data-lang="python" data-erro="TypeError">def area(base, altura):
+    return base * altura
+
+
+print(area(5))
+</pre>
+<p>A mensagem diz exatamente o que faltou: <code>area() missing 1 required positional argument: 'altura'</code>. Com argumentos demais, ela seria <code>area() takes 2 positional arguments but 3 were given</code>.</p>
+<p>O Python <strong>não</strong> confere os tipos. <code>area("oi", 3)</code> devolve <code>"oioioi"</code>, porque texto vezes número é uma operação válida. As <a href="12-type-hints.html">anotações de tipo</a> ajudam a perceber esses enganos.</p>
+<h2 id="referencias">O que acontece com os dados enviados</h2>
+<p>Cada parâmetro é um nome novo que passa a se referir ao <strong>mesmo objeto</strong> enviado. Nada é copiado. É a mesma regra da atribuição, vista em <a href="../../modulos/03-estruturas-de-dados/15-referencias.html">Referências de objetos</a>, e tem as mesmas consequências:</p>
+<div class="rastreador">
+<pre data-lang="python">def incluir(lista, item):
+    lista.append(item)
+
+def trocar(lista):
+    lista = ["outra"]
+
+compras = ["pão"]
+incluir(compras, "leite")
+trocar(compras)
+print(compras)
+</pre>
+<script type="application/json">[{"l": 1, "v": {}, "s": "", "t": "A primeira função é registrada."}, {"l": 4, "v": {}, "s": "", "t": "A segunda também."}, {"l": 7, "v": {"compras": "['pão']"}, "s": "", "t": "Uma lista com um item."}, {"l": 8, "v": {"compras": "['pão']", "incluir: lista": "['pão']", "incluir: item": "'leite'"}, "s": "", "t": "A chamada envia a lista, e não uma cópia dela."}, {"l": 2, "v": {"compras": "['pão', 'leite']"}, "s": "", "t": "Dentro de incluir, lista é outro nome para a mesma lista. append altera o objeto, e compras mostra a mudança."}, {"l": 9, "v": {"compras": "['pão', 'leite']", "trocar: lista": "['pão', 'leite']"}, "s": "", "t": "Agora a lista é enviada para trocar."}, {"l": 5, "v": {"compras": "['pão', 'leite']"}, "s": "", "t": "Aqui há uma reatribuição: o nome lista passa a apontar para outro objeto. compras não é afetada."}, {"l": 10, "v": {"compras": "['pão', 'leite']"}, "s": "['pão', 'leite']", "t": "Resultado: a alteração aparece, e a reatribuição não."}]</script>
+</div>
+<div class="tabela"><table><thead><tr><th>Dentro da função</th><th>Efeito para quem chamou</th></tr></thead>
+<tbody>
+<tr><td>Alterar o objeto: <code>lista.append(x)</code>, <code>d["a"] = 1</code></td><td><strong>Visível</strong> fora</td></tr>
+<tr><td>Reatribuir o parâmetro: <code>lista = [...]</code>, <code>n += 1</code> com número</td><td>Nenhum</td></tr>
+</tbody></table></div>
+<p>Números, textos e tuplas são imutáveis, então uma função nunca consegue modificá-los para quem chamou. Listas, dicionários e conjuntos, sim. Se isso não for desejado, <strong>não altere o que recebeu</strong>: construa e devolva um objeto novo.</p>
+<pre data-lang="python">def com_desconto(precos, percentual):
+    return [preco * (1 - percentual / 100) for preco in precos]
+
+
+tabela = [100.0, 250.0]
+print(com_desconto(tabela, 10))
+print(tabela)
+</pre>
+<pre data-lang="saida">[90.0, 225.0]
+[100.0, 250.0]
+</pre>
+<h2 id="nomes">Nomes de funções</h2>
+<p>Uma função faz algo, então o nome deve ser um <strong>verbo</strong> ou uma pergunta, em minúsculas e com sublinhados:</p>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Exemplos</th></tr></thead>
+<tbody>
+<tr><td>Executa uma ação</td><td><code>salvar_pedido</code>, <code>enviar_email</code></td></tr>
+<tr><td>Calcula e devolve</td><td><code>calcular_frete</code>, <code>contar_vogais</code></td></tr>
+<tr><td>Responde sim ou não</td><td><code>eh_par</code>, <code>tem_estoque</code>, <code>email_valido</code></td></tr>
+<tr><td>Converte</td><td><code>celsius_para_fahrenheit</code></td></tr>
+</tbody></table></div>
+<p>Quando o resultado é a própria identidade da função, um substantivo também funciona: <code>media(notas)</code>, <code>area(base, altura)</code>. Evite nomes vagos como <code>processar</code>, <code>fazer</code> ou <code>funcao1</code>.</p>
+<h2 id="exemplo-pratico">Exemplo prático: orçamento de pintura</h2>
+<pre data-lang="python" data-arquivo="pintura.py">import math
+
+RENDIMENTO = 10          # m² por litro, por demão
+LITROS_POR_LATA = 3.6
+
+
+def area_das_paredes(comprimento, largura, altura):
+    return 2 * (comprimento + largura) * altura
+
+
+def latas_necessarias(area, demaos):
+    litros = area * demaos / RENDIMENTO
+    return math.ceil(litros / LITROS_POR_LATA)
+
+
+def mostrar_orcamento(comodo, comprimento, largura, altura, preco_lata):
+    area = area_das_paredes(comprimento, largura, altura)
+    latas = latas_necessarias(area, 2)
+    print(f"{comodo}: {area:.1f} m², {latas} lata(s), R$ {latas * preco_lata:.2f}")
+
+
+mostrar_orcamento("Sala", 5, 4, 2.7, 129.90)
+mostrar_orcamento("Quarto", 3, 3, 2.7, 129.90)
+</pre>
+<pre data-lang="saida">Sala: 48.6 m², 3 lata(s), R$ 389.70
+Quarto: 32.4 m², 2 lata(s), R$ 259.80
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Cada função usa só o que recebe e as constantes do topo.</li>
+<li><code>math.ceil</code> arredonda para cima, porque não se compra meia lata.</li>
+<li><code>mostrar_orcamento</code> tem cinco parâmetros. É o limite do confortável: em <code>("Sala", 5, 4, 2.7, 129.90)</code> já é difícil saber qual número é qual. Os <a href="04-posicionais-e-nomeados.html">argumentos nomeados</a> resolvem isso.</li>
+<li>O número 2, de demãos, está fixo dentro da função. Se um cliente quiser três, será preciso alterar o código. Um <a href="05-parametros-padrao.html">parâmetro padrão</a> seria melhor.</li>
+</ul>
+<h2 id="alternativas">Alternativas</h2>
+<p>Quando a lista de parâmetros cresce, considere:</p>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Alternativa</th></tr></thead>
+<tbody>
+<tr><td>Os dados formam um registro</td><td>Receber um dicionário ou um <a href="../../modulos/05-poo/18-dataclasses.html">objeto</a>, assunto do módulo 5</td></tr>
+<tr><td>Alguns valores quase nunca mudam</td><td>Parâmetros padrão</td></tr>
+<tr><td>A função faz coisas demais</td><td>Dividi-la</td></tr>
+</tbody></table></div>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Pedir os dados dentro da função.</strong> Uma função <code>area()</code> que chama <code>input</code> só serve para quem digita. Receba parâmetros e deixe a leitura por conta de quem chama.</p>
+<p><strong>Trocar a ordem dos argumentos.</strong> <code>area_das_paredes(2.7, 5, 4)</code> não dá erro, mas calcula outra coisa.</p>
+<p><strong>Sobrescrever o parâmetro.</strong> <code>def saudar(nome): nome = "Ana"</code> ignora o que foi enviado.</p>
+<p><strong>Usar o nome de uma função embutida.</strong> <code>def sum(a, b)</code> esconde a função original no resto do arquivo.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>De zero a três parâmetros é o ideal. Acima de cinco, repense.</li>
+<li>Coloque primeiro o dado principal e depois os que ajustam o comportamento.</li>
+<li>Não altere listas e dicionários recebidos, a menos que esse seja o propósito declarado da função.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="apresentacao">Apresentação <span class="nivel">Básico</span></h3>
+<p>Escreva <code>apresentar(nome, cidade)</code>, que mostra <code>Ana mora em Belém.</code> Chame-a para duas pessoas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def apresentar(nome, cidade):
+    print(f"{nome} mora em {cidade}.")
+
+
+apresentar("Ana", "Belém")
+apresentar("Rui", "Natal")
+</pre>
+<pre data-lang="saida">Ana mora em Belém.
+Rui mora em Natal.
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="repetir-uma-frase">Repetir uma frase <span class="nivel">Básico</span></h3>
+<p>Escreva <code>repetir(texto, vezes)</code>, que mostra o texto a quantidade pedida de vezes, uma por linha.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def repetir(texto, vezes):
+    for _ in range(vezes):
+        print(texto)
+
+
+repetir("Respire.", 3)
+</pre>
+<pre data-lang="saida">Respire.
+Respire.
+Respire.
+</pre>
+<p>O corpo de uma função aceita tudo que você já conhece: laços, condições e variáveis.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="cerca-do-terreno">Cerca do terreno <span class="nivel">Básico</span></h3>
+<p>Escreva <code>perimetro(largura, comprimento)</code>, que devolve quantos metros de cerca são necessários para um terreno retangular. Teste com 10 por 25.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def perimetro(largura, comprimento):
+    return 2 * (largura + comprimento)
+
+
+print(perimetro(10, 25))
+</pre>
+<pre data-lang="saida">70
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="conversores">Conversores <span class="nivel">Básico</span></h3>
+<p>Escreva <code>celsius_para_fahrenheit(celsius)</code> e <code>km_para_milhas(km)</code> (1 km = 0,621371 milha), devolvendo o resultado. Teste com 25 °C e 10 km.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def celsius_para_fahrenheit(celsius):
+    return celsius * 9 / 5 + 32
+
+
+def km_para_milhas(km):
+    return km * 0.621371
+
+
+print(celsius_para_fahrenheit(25))
+print(round(km_para_milhas(10), 2))
+</pre>
+<pre data-lang="saida">77.0
+6.21
+</pre>
+<p>O arredondamento fica <strong>fora</strong> da função. Se ela arredondasse, quem precisasse de mais precisão não teria como obtê-la.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="contador-de-vogais">Contador de vogais <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>contar_vogais(texto)</code>, que devolve a quantidade de vogais, com ou sem acento, em maiúsculas ou minúsculas. Use-a para descobrir qual palavra de uma lista tem mais vogais.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def contar_vogais(texto):
+    return sum(1 for letra in texto.lower() if letra in "aeiouáéíóúâêôãõà")
+
+
+palavras = ["Python", "Ação", "Estudioso", "Uau"]
+for palavra in palavras:
+    print(palavra, contar_vogais(palavra))
+print("Mais vogais:", max(palavras, key=contar_vogais))
+</pre>
+<pre data-lang="saida">Python 1
+Ação 3
+Estudioso 5
+Uau 3
+Mais vogais: Estudioso
+</pre>
+<p>Na última linha, a sua função é usada como critério, do mesmo modo que <code>len</code> em <a href="../../modulos/03-estruturas-de-dados/04-metodos-de-listas.html#key">Métodos de listas</a>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="a-funcao-que-estraga-os-dados">A função que estraga os dados <span class="nivel">Desafiador</span></h3>
+<p><code>normalizar</code> deveria devolver as notas em porcentagem da maior, mas a lista original também muda. Explique e corrija.</p>
+<pre data-lang="python">def normalizar(notas):
+    maior = max(notas)
+    for i in range(len(notas)):
+        notas[i] = notas[i] / maior * 100
+    return notas
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p><code>notas</code> é a mesma lista de quem chamou, e <code>notas[i] = ...</code> altera esse objeto. A função devolve um resultado <strong>e</strong> modifica a entrada, o que ninguém espera. Construa uma lista nova:</p>
+<pre data-lang="python">def normalizar(notas):
+    maior = max(notas)
+    return [nota / maior * 100 for nota in notas]
+
+
+originais = [5, 10, 8]
+print(normalizar(originais))
+print(originais)
+</pre>
+<pre data-lang="saida">[50.0, 100.0, 80.0]
+[5, 10, 8]
+</pre>
+<p>Copiar a lista no início da função também resolveria. A comprehension é mais curta e deixa evidente que nada é alterado.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="03-return.html">return e a diferença para print</a></li>
+<li><a href="04-posicionais-e-nomeados.html">Argumentos posicionais e nomeados</a></li>
+<li><a href="../../modulos/03-estruturas-de-dados/15-referencias.html">Referências de objetos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/compound_stmts.html#function-definitions">definições de função</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

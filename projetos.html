@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="projetos.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projetos práticos | Python Learning</title>
+<meta name="description" content="Nove projetos em ordem crescente de complexidade, e um de prática entre os dois primeiros. Cada um exige o que foi estudado até ali.">
+<link rel="stylesheet" href="assets/css/estilo.css">
+<script src="assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Projetos práticos</h1>
+<p class="resumo">Nove projetos em ordem crescente de complexidade, e um de prática entre os dois primeiros. Cada um exige o que foi estudado até ali.</p>
+<p>Os projetos são o lugar em que os capítulos se encontram. O roteiro completo de cada um (requisitos detalhados, etapas, exemplos de uso e resolução comentada) fica no módulo em que ele aparece e é publicado junto com esse módulo.</p>
+<div class="tabela"><table><thead><tr><th>Projeto</th><th>Módulo</th><th>O que há de novo nele</th></tr></thead>
+<tbody>
+<tr><td><a href="#projeto-1">1. Calculadora</a></td><td>2</td><td>Decisões, repetição e validação</td></tr>
+<tr><td><a href="#pratica-campeonato">Prática: Campeonato</a></td><td>3</td><td>Dicionários, conjuntos e tuplas juntos</td></tr>
+<tr><td><a href="#projeto-2">2. Cadastro de usuários</a></td><td>4</td><td>Listas, dicionários e funções</td></tr>
+<tr><td><a href="#projeto-3">3. Controle de estoque</a></td><td>5</td><td>Classes e relações entre objetos</td></tr>
+<tr><td><a href="#projeto-4">4. Gerenciamento financeiro</a></td><td>6</td><td>Datas e arquivos</td></tr>
+<tr><td><a href="#projeto-5">5. Sistema de biblioteca</a></td><td>8</td><td>Exceções, pacotes e organização</td></tr>
+<tr><td><a href="#projeto-6">6. Gerenciador de tarefas</a></td><td>9</td><td>Recursos intermediários da linguagem</td></tr>
+<tr><td><a href="#projeto-7">7. Vendas com banco de dados</a></td><td>10</td><td>SQL e transações</td></tr>
+<tr><td><a href="#projeto-8">8. API de produtos</a></td><td>14</td><td>HTTP, REST e validação</td></tr>
+<tr><td><a href="#projeto-9">9. Sistema completo</a></td><td>15</td><td>Tudo, com qualidade profissional</td></tr>
+</tbody></table></div>
+<h2 id="projeto-1">1. Calculadora</h2>
+<p>Uma calculadora no terminal que mostra um menu, lê dois números e a operação, exibe o resultado e pergunta se a pessoa quer continuar.</p>
+<p><strong>Requisitos centrais:</strong> quatro operações, recusa de divisão por zero, recusa de texto onde se espera número e encerramento apenas quando a pessoa pedir.</p>
+<p><strong>Roteiro completo:</strong> <a href="modulos/02-fundamentos/26-projeto-calculadora.html">Projeto 1: Calculadora</a>, com seis etapas, tabela de testes, resolução comentada e desafios extras.</p>
+<h2 id="pratica-campeonato">Prática: Campeonato</h2>
+<p>Um programa que lê resultados de jogos, recusa os inválidos e monta a classificação. É menor que os projetos numerados e serve de degrau entre a Calculadora e o Cadastro.</p>
+<p><strong>Requisitos centrais:</strong> nenhum jogo repetido, pontos e saldo corretos para os dois times, classificação com quatro critérios de desempate e lista dos jogos que faltam.</p>
+<p><strong>Roteiro completo:</strong> <a href="modulos/03-estruturas-de-dados/19-projeto-campeonato.html">Projeto de prática: Campeonato</a>, com seis etapas, dicas, tabela de testes, resolução comentada e desafios extras.</p>
+<h2 id="projeto-2">2. Cadastro de usuários</h2>
+<p>Um cadastro em memória com inclusão, listagem, busca, alteração e exclusão.</p>
+<p><strong>Requisitos centrais:</strong> nenhum e-mail repetido, busca por parte do nome, uma função por operação e nenhuma função com mais de uma responsabilidade.</p>
+<p><strong>Roteiro completo:</strong> <a href="modulos/04-funcoes/15-projeto-cadastro.html">Projeto 2: Cadastro de usuários</a>, com sete etapas, testes prontos, resolução comentada e desafios extras.</p>
+<h2 id="projeto-3">3. Controle de estoque</h2>
+<p>Produtos, categorias e movimentações modelados como classes.</p>
+<p><strong>Requisitos centrais:</strong> estoque nunca negativo, histórico de entradas e saídas, alerta de estoque mínimo e cálculo do valor total armazenado.</p>
+<p><strong>Roteiro completo:</strong> <a href="modulos/05-poo/23-projeto-estoque.html">Projeto 3: Controle de estoque</a>, com seis etapas conferidas por testes, diagrama de classes, resolução comentada e desafios extras.</p>
+<h2 id="projeto-4">4. Gerenciamento financeiro</h2>
+<p>Controle de receitas e despesas pessoais que continua existindo depois que o programa fecha.</p>
+<p><strong>Requisitos centrais:</strong> lançamentos com data e categoria, saldo por período, gravação em JSON e exportação para CSV.</p>
+<p><strong>Roteiro completo:</strong> <a href="modulos/06-strings-datas-arquivos/17-projeto-financeiro.html">Projeto 4: Gerenciamento financeiro</a>, com sete etapas conferidas por testes, diagrama do caminho dos dados, resolução comentada e desafios extras.</p>
+<p><strong>Continuação:</strong> o módulo 7 volta a este programa em uma <a href="modulos/07-excecoes/09-refatoracao-financeiro.html">refatoração guiada</a> do tratamento de erros, em seis etapas.</p>
+<h2 id="projeto-5">5. Sistema de biblioteca</h2>
+<p>Livros, leitores e empréstimos em um projeto dividido em pacotes.</p>
+<p><strong>Requisitos centrais:</strong> prazo de devolução, cálculo de multa, limite de empréstimos por leitor e exceções próprias para cada regra violada.</p>
+<p><strong>Roteiro completo:</strong> <a href="modulos/08-modulos-pacotes/15-projeto-biblioteca.html">Projeto 5: Sistema de biblioteca</a>, com oito etapas conferidas por testes, diagramas dos módulos e das regras, resolução comentada e desafios extras.</p>
+<h2 id="projeto-6">6. Gerenciador de tarefas</h2>
+<p>Um programa de linha de comando com prioridades, prazos e filtros.</p>
+<p><strong>Requisitos centrais:</strong> estados representados por enums, código totalmente tipado, filtros combináveis e carregamento sob demanda.</p>
+<h2 id="projeto-7">7. Vendas com banco de dados</h2>
+<p>Clientes, produtos, pedidos e itens guardados em SQLite.</p>
+<p><strong>Requisitos centrais:</strong> venda registrada por inteiro ou não registrada, baixa de estoque na mesma transação, relatórios com <code>JOIN</code> e somente consultas parametrizadas.</p>
+<h2 id="projeto-8">8. API de produtos</h2>
+<p>Uma API REST com FastAPI que outros programas possam usar.</p>
+<p><strong>Requisitos centrais:</strong> CRUD, paginação, códigos HTTP corretos, validação de entrada, autenticação simples e testes.</p>
+<h2 id="projeto-9">9. Sistema completo de gerenciamento</h2>
+<p>O projeto de conclusão: um sistema de gestão com classes, banco de dados, API, testes e documentação.</p>
+<p><strong>Requisitos centrais:</strong> requisitos escritos por você, arquitetura em camadas, cobertura de testes nas regras de negócio, registro de eventos em log e repositório pronto para o portfólio.</p>
+</article>
+</main>
+<script src="assets/js/conteudo.js"></script>
+<script src="assets/js/destaque.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/15-erros-com-arquivos.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erros em operações com arquivos | Python Learning</title>
+<meta name="description" content="O que pode falhar fora do seu programa, como reagir a cada caso e como não perder dados.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Erros em operações com arquivos</h1>
+<p class="resumo">O que pode falhar fora do seu programa, como reagir a cada caso e como não perder dados.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Até aqui, os erros vinham do seu código ou do que a pessoa digitava. Com arquivos, surge uma terceira origem: o <strong>ambiente</strong>. O arquivo pode ter sido apagado, estar aberto no Excel, pertencer a outro usuário, estar corrompido, ou o disco pode estar cheio. Nada disso é defeito do programa, e tudo isso vai acontecer.</p>
+<p>Este capítulo usa o <code>try</code> e o <code>except</code> que você já conhece para os casos de arquivos. O <a href="../../modulos/07-excecoes/01-o-que-voce-ja-sabe.html">módulo 7</a> trata das exceções por completo.</p>
+<h2 id="erros">Os erros mais comuns</h2>
+<div class="tabela"><table><thead><tr><th>Erro</th><th>Causa</th><th>O que fazer</th></tr></thead>
+<tbody>
+<tr><td><code>FileNotFoundError</code></td><td>O arquivo ou a pasta não existe</td><td>Criar, usar um padrão ou pedir outro nome</td></tr>
+<tr><td><code>FileExistsError</code></td><td>O destino já existe, com modo <code>"x"</code> ou <code>mkdir</code></td><td>Perguntar ou numerar</td></tr>
+<tr><td><code>PermissionError</code></td><td>Sem autorização, ou arquivo em uso por outro programa</td><td>Pedir que o feche, ou escolher outro lugar</td></tr>
+<tr><td><code>IsADirectoryError</code></td><td>O caminho é uma pasta</td><td>Conferir o caminho. No Windows, aparece como <code>PermissionError</code></td></tr>
+<tr><td><code>UnicodeDecodeError</code></td><td>A codificação informada está errada</td><td>Tentar a correta</td></tr>
+<tr><td><code>json.JSONDecodeError</code></td><td>O conteúdo não é um JSON válido</td><td>Avisar, preservar o arquivo e oferecer um recomeço</td></tr>
+<tr><td><code>OSError</code></td><td>Os demais: disco cheio, nome inválido, pendrive removido</td><td>Avisar e não perder os dados da memória</td></tr>
+</tbody></table></div>
+<p>Os quatro primeiros são tipos de <code>OSError</code>. Os dois seguintes são tipos de <code>ValueError</code>. Por isso, <code>except OSError</code> captura qualquer falha do <strong>sistema</strong>, e <code>except ValueError</code>, qualquer falha do <strong>conteúdo</strong>:</p>
+<pre data-lang="python">import json
+from pathlib import Path
+
+
+def tentar(caminho: str) -&gt; str:
+    try:
+        json.loads(Path(caminho).read_text(encoding="utf-8"))
+        return "lido"
+    except FileNotFoundError:
+        return "não existe"
+    except OSError as erro:
+        return f"falha do sistema: {type(erro).__name__}"
+    except ValueError as erro:
+        return f"conteúdo inválido: {type(erro).__name__}"
+
+
+Path("bom.json").write_text("[1, 2]", encoding="utf-8")
+Path("ruim.json").write_text("[1, 2", encoding="utf-8")
+Path("antigo.json").write_text('"não"', encoding="cp1252")
+for nome in ("bom.json", "nada.json", "ruim.json", "antigo.json"):
+    print(f"{nome:&lt;12} {tentar(nome)}")
+</pre>
+<pre data-lang="saida">bom.json     lido
+nada.json    não existe
+ruim.json    conteúdo inválido: JSONDecodeError
+antigo.json  conteúdo inválido: UnicodeDecodeError
+</pre>
+<p>Os blocos <code>except</code> são testados na ordem, e o primeiro que servir é usado. Por isso, o mais específico, <code>FileNotFoundError</code>, vem antes do mais geral, <code>OSError</code>.</p>
+<h2 id="verificar-ou-tratar">Verificar antes ou tratar depois?</h2>
+<pre data-lang="python">from pathlib import Path
+
+caminho = Path("dados.txt")
+
+# Verificar antes
+if caminho.exists():
+    texto = caminho.read_text(encoding="utf-8")
+else:
+    texto = ""
+
+# Tentar e tratar
+try:
+    texto = caminho.read_text(encoding="utf-8")
+except FileNotFoundError:
+    texto = ""
+print(repr(texto))
+</pre>
+<pre data-lang="saida">''
+</pre>
+<p>A segunda forma é mais robusta. Entre o <code>exists()</code> e o <code>read_text()</code>, outro programa pode apagar o arquivo. Além disso, <code>exists()</code> nada diz sobre permissão ou codificação. Use <code>exists()</code> para decidir o que <strong>mostrar</strong>, e <code>try</code> para proteger a <strong>operação</strong>.</p>
+<h2 id="onde-tratar">Onde tratar</h2>
+<p>A função que lê raramente sabe o que fazer com a falha. Quem sabe é quem a chamou: um programa interativo pede outro nome, um programa automático registra e encerra. A regra:</p>
+<ul>
+<li>As funções internas <strong>deixam o erro passar</strong>, ou o transformam em outro mais claro.</li>
+<li>A parte que conversa com a pessoa <strong>trata</strong> e explica.</li>
+</ul>
+<figure class="diagrama"><svg viewBox="0 0 700 180" role="img" aria-label="O erro nasce no sistema operacional, passa pela função de leitura sem tratamento e é tratado no terminal, que mostra uma mensagem">
+<rect class="d-caixa" x="10" y="60" width="170" height="60" rx="6"/><text class="meio forte" x="95" y="85">sistema</text><text class="meio peq" x="95" y="105">o arquivo não existe</text>
+<rect class="d-azul" x="265" y="60" width="170" height="60" rx="6"/><text class="meio mono" x="350" y="85">carregar()</text><text class="meio peq" x="350" y="105">não trata: deixa passar</text>
+<rect class="d-aqui" x="520" y="60" width="170" height="60" rx="6"/><text class="meio forte" x="605" y="85">terminal</text><text class="meio peq" x="605" y="105">sabe o que dizer</text>
+<path class="d-seta" d="M180 90H262"/><path class="d-seta" d="M435 90H517"/><text class="meio mono peq" x="350" y="42">FileNotFoundError</text>
+<text class="meio peq" x="605" y="148">"Ainda não há dados salvos."</text><text class="meio peq" x="220" y="148">o erro sobe até alguém tratar</text>
+</svg><figcaption>Tratar cedo demais obriga a função a inventar uma resposta que talvez esteja errada.</figcaption></figure>
+<h2 id="nao-esconda">Nunca esconda a falha</h2>
+<pre data-lang="texto">try:
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+except Exception:
+    dados = []
+</pre>
+<p>Este código parece cuidadoso e é um dos mais perigosos do capítulo. Se o arquivo estiver <strong>corrompido</strong> ou aberto em outro programa, ele finge que não há dados. A pessoa vê uma lista vazia, acrescenta um item, e o programa grava por cima do arquivo que talvez pudesse ser recuperado.</p>
+<p>Não existir é normal na primeira execução. Existir e não poder ser lido é um problema, e precisa de outra resposta.</p>
+<h2 id="exemplo-pratico">Exemplo prático: carregar sem perder nada</h2>
+<pre data-lang="python" data-arquivo="armazenamento.py">import json
+from pathlib import Path
+
+
+class ArquivoDeDados:
+    """Guarda uma lista em JSON. Preserva uma cópia se o conteúdo estiver ilegível."""
+
+    def __init__(self, caminho: Path) -&gt; None:
+        self._caminho = caminho
+
+    def carregar(self) -&gt; list:
+        """Devolve os dados, ou uma lista vazia se o arquivo ainda não existir.
+
+        Gera ValueError se o conteúdo não puder ser interpretado.
+        """
+        try:
+            dados = json.loads(self._caminho.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return []
+        if not isinstance(dados, list):
+            raise ValueError("o arquivo não contém uma lista")
+        return dados
+
+    def salvar(self, dados: list) -&gt; None:
+        """Substitui o arquivo de uma vez só."""
+        texto = json.dumps(dados, ensure_ascii=False)
+        temporario = self._caminho.with_name(self._caminho.name + ".tmp")
+        temporario.write_text(texto, encoding="utf-8")
+        temporario.replace(self._caminho)
+
+    def isolar(self) -&gt; Path:
+        """Renomeia o arquivo ilegível, para que não seja sobrescrito."""
+        numero = 1
+        while (copia := self._caminho.with_name(f"{self._caminho.stem}-ilegivel-{numero}.json")).exists():
+            numero += 1
+        return self._caminho.rename(copia)
+
+
+def iniciar(arquivo: ArquivoDeDados) -&gt; list:
+    """Carrega os dados e explica o que houve, se houver problema."""
+    try:
+        return arquivo.carregar()
+    except ValueError:
+        copia = arquivo.isolar()
+        print(f"Não foi possível ler os dados. O original foi guardado em {copia.name}.")
+        return []
+
+
+caminho = Path("dados.json")
+arquivo = ArquivoDeDados(caminho)
+print(iniciar(arquivo))
+arquivo.salvar(["café", "chá"])
+print(iniciar(arquivo))
+caminho.write_text('["café", "ch', encoding="utf-8")
+print(iniciar(arquivo))
+print(caminho.exists(), Path("dados-ilegivel-1.json").read_text(encoding="utf-8"))
+</pre>
+<pre data-lang="saida">[]
+['café', 'chá']
+Não foi possível ler os dados. O original foi guardado em dados-ilegivel-1.json.
+[]
+False ["café", "ch
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Três situações, três respostas: não existe, e começa vazio. Existe e está correto, e é usado. Existe e está ilegível, e é <strong>preservado</strong>.</li>
+<li><code>carregar</code> não exibe mensagens. Ela informa, e <code>iniciar</code> decide.</li>
+<li><code>PermissionError</code> não é tratado de propósito. Se o arquivo existe mas não pode ser lido, o pior a fazer é seguir como se estivesse vazio. O programa para, com a mensagem do sistema.</li>
+<li><code>json.dumps</code> e a gravação no temporário acontecem antes de tocar no original. Se qualquer uma falhar, os dados antigos continuam lá.</li>
+</ul>
+<h2 id="ao-gravar">Falhas ao gravar</h2>
+<p>Uma falha na gravação é mais séria que na leitura, porque os dados só existem na memória. Avise e ofereça uma nova tentativa:</p>
+<pre data-lang="python" data-arquivo="tentar_gravar.py" data-entrada="nao_existe/notas.txt|notas.txt">from pathlib import Path
+
+
+def salvar_perguntando(texto: str) -&gt; Path:
+    """Pede um nome até conseguir gravar."""
+    while True:
+        caminho = Path(input("Salvar como: ").strip())
+        try:
+            with open(caminho, "x", encoding="utf-8") as arquivo:
+                arquivo.write(texto)
+            return caminho
+        except FileExistsError:
+            print("  Já existe. Escolha outro nome.")
+        except OSError as erro:
+            print(f"  Não foi possível gravar ({type(erro).__name__}). Tente outro lugar.")
+
+
+print("Gravado em", salvar_perguntando("conteúdo").name)
+</pre>
+<pre data-lang="saida">Salvar como: nao_existe/notas.txt
+  Não foi possível gravar (FileNotFoundError). Tente outro lugar.
+Salvar como: notas.txt
+Gravado em notas.txt
+</pre>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong><code>except:</code> sem tipo.</strong> Captura até o Ctrl+C e os erros de digitação do seu código.</p>
+<p><strong>Um <code>try</code> enorme.</strong> Se o bloco tem vinte linhas, não se sabe qual falhou. Proteja só a operação de arquivo.</p>
+<p><strong>Mensagem inútil.</strong> "Ocorreu um erro" não ajuda. Diga o que não foi possível, com qual arquivo e o que a pessoa pode fazer.</p>
+<p><strong>Testar só com o arquivo certo.</strong> Teste sem o arquivo, com ele vazio, cortado pela metade, aberto no Excel e em uma pasta sem permissão.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Trate o que você sabe resolver e deixe o resto aparecer.</li>
+<li>Nunca grave por cima de um arquivo que você não conseguiu ler.</li>
+<li>Mantenha mais de uma cópia do que é importante. Gravação segura protege contra interrupções, e não contra um disco que quebra.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="qual-erro">Qual erro? <span class="nivel">Básico</span></h3>
+<p>Que erro ocorre? (1) <code>open("x/y.txt", "w")</code>, sem a pasta <code>x</code>; (2) ler em UTF-8 um arquivo cp1252 com acentos; (3) <code>json.loads("")</code>; (4) <code>Path("a").mkdir()</code> pela segunda vez; (5) gravar em um arquivo aberto no Excel.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>(1) <code>FileNotFoundError</code>: o modo <code>"w"</code> cria o arquivo, mas não a pasta. (2) <code>UnicodeDecodeError</code>. (3) <code>json.JSONDecodeError</code>. (4) <code>FileExistsError</code>. (5) <code>PermissionError</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="contador-resistente">Contador resistente <span class="nivel">Intermediário</span></h3>
+<p>Um programa guarda em <code>contador.txt</code> quantas vezes foi executado. Escreva <code>proximo(caminho)</code>, que lê, soma 1, grava e devolve. Sem arquivo, começa em 1. Com conteúdo inválido, gera <code>ValueError</code> com uma mensagem clara, <strong>sem</strong> alterar o arquivo.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from pathlib import Path
+
+
+def proximo(caminho: Path) -&gt; int:
+    try:
+        texto = caminho.read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        texto = "0"
+    if not texto.isdecimal():
+        raise ValueError(f"{caminho.name} deveria conter um número, e contém {texto!r}.")
+    valor = int(texto) + 1
+    caminho.write_text(f"{valor}\n", encoding="utf-8")
+    return valor
+
+
+contador = Path("contador.txt")
+print(proximo(contador), proximo(contador), proximo(contador))
+contador.write_text("três", encoding="utf-8")
+try:
+    proximo(contador)
+except ValueError as erro:
+    print(erro)
+print(contador.read_text(encoding="utf-8"))
+</pre>
+<pre data-lang="saida">1 2 3
+contador.txt deveria conter um número, e contém 'três'.
+três
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="ler-com-a-codificacao-provavel">Ler com a codificação provável <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>ler_texto(caminho)</code>, que tenta UTF-8 (com ou sem BOM) e, se falhar, cp1252. Devolva o texto e a codificação usada. Por que a ordem importa?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from pathlib import Path
+
+
+def ler_texto(caminho: Path) -&gt; tuple[str, str]:
+    """Lê em UTF-8 ou, se não for possível, em cp1252."""
+    for codificacao in ("utf-8-sig", "cp1252"):
+        try:
+            return caminho.read_text(encoding=codificacao), codificacao
+        except UnicodeDecodeError:
+            continue
+    raise ValueError(f"Não foi possível identificar a codificação de {caminho.name}.")
+
+
+for codificacao in ("utf-8", "utf-8-sig", "cp1252"):
+    Path("teste.txt").write_text("atenção", encoding=codificacao)
+    print(ler_texto(Path("teste.txt")))
+Path("teste.txt").write_bytes(b"\x81\xff")
+try:
+    ler_texto(Path("teste.txt"))
+except ValueError as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">('atenção', 'utf-8-sig')
+('atenção', 'utf-8-sig')
+('atenção', 'cp1252')
+Não foi possível identificar a codificação de teste.txt.
+</pre>
+<p>UTF-8 tem regras rígidas: um texto acentuado em outra codificação quase sempre as viola, e o erro avisa. Já o cp1252 aceita quase qualquer sequência de bytes. Se viesse primeiro, arquivos UTF-8 seriam lidos como <code>atenÃ§Ã£o</code>, sem nenhum erro.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="07-escrita-e-modos.html#gravacao-segura">Gravar sem risco de perder</a></li>
+<li><a href="../../modulos/02-fundamentos/23-validacao.html">Validação de entradas</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/exceptions.html#os-exceptions">exceções do sistema operacional</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

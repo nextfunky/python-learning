@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/03-constantes-e-nomes.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constantes e convenções de nomes | Python Learning</title>
+<meta name="description" content="Escolher bons nomes é a forma mais barata de documentar um programa. Este capítulo mostra como fazer isso no padrão do Python.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Constantes e convenções de nomes</h1>
+<p class="resumo">Escolher bons nomes é a forma mais barata de documentar um programa. Este capítulo mostra como fazer isso no padrão do Python.</p>
+<h2 id="o-que-e">O que é uma constante</h2>
+<p>Uma <strong>constante</strong> é um valor que não deve mudar durante a execução: o número de dias da semana, uma taxa definida em contrato, um limite do sistema. Em Python ela é escrita em maiúsculas, com palavras separadas por sublinhado:</p>
+<pre data-lang="python">DIAS_POR_SEMANA = 7
+TAXA_ENTREGA = 12.90
+TENTATIVAS_MAXIMAS = 3
+print(DIAS_POR_SEMANA, TAXA_ENTREGA, TENTATIVAS_MAXIMAS)
+</pre>
+<pre data-lang="saida">7 12.9 3
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>O valor escrito diretamente no meio do código é chamado de <strong>número mágico</strong>: ninguém sabe de onde veio. Compare:</p>
+<pre data-lang="python">horas = 180
+
+# Com números mágicos
+print(horas * 25.5 * 0.89)
+
+# Com constantes
+VALOR_HORA = 25.5
+FATOR_LIQUIDO = 0.89          # 100% menos 11% de descontos
+print(horas * VALOR_HORA * FATOR_LIQUIDO)
+</pre>
+<pre data-lang="saida">4085.1
+4085.1
+</pre>
+<p>As constantes também evitam um defeito comum. Se a taxa aparece em oito lugares e você altera sete, o programa passa a calcular de duas formas diferentes, sem nenhum aviso.</p>
+<h2 id="convencao">Como funciona: é uma convenção</h2>
+<p>Python <strong>não impede</strong> que uma constante seja alterada. O nome em maiúsculas é um acordo entre programadores: "não mude isto".</p>
+<pre data-lang="python">PI = 3.14159
+PI = 3                        # o Python aceita
+print(PI)
+</pre>
+<pre data-lang="saida">3
+</pre>
+<p>Outras linguagens têm palavras como <code>const</code>. Em Python, a proteção vem das pessoas e das ferramentas: um editor com análise de tipos pode avisar sobre a reatribuição se você escrever a anotação <code>Final</code>, vista no módulo 9.</p>
+<h2 id="pep8">Convenções da PEP 8</h2>
+<div class="tabela"><table><thead><tr><th>O que nomear</th><th>Convenção</th><th>Exemplo</th></tr></thead>
+<tbody>
+<tr><td>Variáveis e funções</td><td>minúsculas com sublinhado (<em>snake_case</em>)</td><td><code>preco_total</code>, <code>calcular_media</code></td></tr>
+<tr><td>Constantes</td><td>maiúsculas com sublinhado</td><td><code>LIMITE_DE_CREDITO</code></td></tr>
+<tr><td>Classes (<a href="../../modulos/05-poo/03-classes-e-objetos.html">módulo 5</a>)</td><td>iniciais maiúsculas, sem separador</td><td><code>ContaCorrente</code></td></tr>
+<tr><td>Arquivos e módulos</td><td>minúsculas, com sublinhado se ajudar</td><td><code>controle_estoque.py</code></td></tr>
+</tbody></table></div>
+<p>Outras linguagens usam <code>precoTotal</code> (<em>camelCase</em>). Funciona em Python, mas foge do padrão que todos esperam encontrar.</p>
+<h2 id="bons-nomes">Como escolher um bom nome</h2>
+<div class="tabela"><table><thead><tr><th>Evite</th><th>Prefira</th><th>Motivo</th></tr></thead>
+<tbody>
+<tr><td><code>x</code>, <code>aux</code>, <code>dados2</code></td><td><code>idade</code>, <code>saldo_anterior</code>, <code>clientes_ativos</code></td><td>O nome deve dizer o que é</td></tr>
+<tr><td><code>qtdPrdVnd</code></td><td><code>produtos_vendidos</code></td><td>Abreviações economizam segundos e custam minutos</td></tr>
+<tr><td><code>lista_de_nomes_dos_clientes_cadastrados</code></td><td><code>nomes_clientes</code></td><td>Longo demais também atrapalha</td></tr>
+<tr><td><code>tempo</code></td><td><code>tempo_segundos</code></td><td>A unidade evita erros de cálculo</td></tr>
+<tr><td><code>flag</code></td><td><code>pagamento_confirmado</code></td><td>Um booleano deve soar como uma afirmação</td></tr>
+<tr><td><code>nao_encontrado = False</code></td><td><code>encontrado = True</code></td><td>Negações duplas confundem</td></tr>
+</tbody></table></div>
+<p>Nomes curtos são aceitáveis em trechos pequenos e contextos tradicionais: <code>i</code> em uma repetição numérica, <code>x</code> e <code>y</code> em coordenadas.</p>
+<h3 id="idioma">Português ou inglês?</h3>
+<p>Projetos profissionais costumam ser escritos em inglês, porque equipes e bibliotecas usam esse idioma. Esta documentação usa português para que o vocabulário não seja mais um obstáculo. Em um projeto real, siga o padrão do time e não misture idiomas no mesmo código.</p>
+<h3 id="acentos">Acentos</h3>
+<p>Python aceita <code>preço</code> e <code>número</code> como nomes. Mesmo assim, evite: ferramentas antigas podem falhar, e quem usa outro teclado terá dificuldade para digitar. Em <strong>textos</strong> entre aspas, use acentos normalmente.</p>
+<h2 id="palavras-reservadas">Palavras reservadas</h2>
+<p>Alguns nomes pertencem à linguagem e não podem ser usados. Você pode consultá-los:</p>
+<pre data-lang="python">import keyword
+
+print(keyword.iskeyword("class"))
+print(keyword.iskeyword("classe"))
+print(len(keyword.kwlist), "palavras reservadas")
+print(keyword.kwlist[:8])
+</pre>
+<pre data-lang="saida">True
+False
+35 palavras reservadas
+['False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await']
+</pre>
+<p>Quando o nome natural é reservado, a convenção é acrescentar um sublinhado ao final: <code>class_</code>, <code>from_</code>.</p>
+<h2 id="exemplo-pratico">Exemplo prático: antes e depois</h2>
+<p>As duas versões calculam a mesma coisa. Tente entender a primeira antes de ler a segunda.</p>
+<pre data-lang="python">a = 3200
+b = 2
+c = a * 0.1
+d = b * 189.59
+e = a - c + d
+print(e)
+</pre>
+<pre data-lang="saida">3259.18
+</pre>
+<pre data-lang="python">PERCENTUAL_PLANO_SAUDE = 0.10
+AUXILIO_POR_DEPENDENTE = 189.59
+
+salario_bruto = 3200
+dependentes = 2
+
+desconto_plano = salario_bruto * PERCENTUAL_PLANO_SAUDE
+auxilio_total = dependentes * AUXILIO_POR_DEPENDENTE
+valor_a_receber = salario_bruto - desconto_plano + auxilio_total
+
+print(valor_a_receber)
+</pre>
+<pre data-lang="saida">3259.18
+</pre>
+<p><strong>Análise.</strong> Nenhuma conta mudou. A segunda versão dispensa comentários, separa o que é regra (constantes) do que é dado (variáveis) e permite conferir cada parcela. Se alguém perguntar por que o resultado foi R$ 3.259,18, a resposta está escrita.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Constante para tudo.</strong> <code>UM = 1</code> não ajuda. Nomeie o <em>significado</em>, e não o valor: <code>PRIMEIRA_PAGINA = 1</code>.</li>
+<li><strong>Nome que mente.</strong> Se <code>total_com_desconto</code> guarda o valor sem desconto, quem lê vai errar com confiança. Mudou o conteúdo, mude o nome.</li>
+<li><strong>Nomes quase iguais.</strong> <code>valor</code>, <code>valor1</code> e <code>valores</code> no mesmo trecho são um convite à troca.</li>
+<li><strong>Confundir <code>l</code>, <code>O</code> e <code>I</code>.</strong> Em algumas fontes são idênticos a 1 e 0. A PEP 8 pede para evitá-los como nomes de uma letra.</li>
+</ul>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Coloque as constantes no topo do arquivo, depois das importações.</li>
+<li>Para renomear, use <kbd>F2</kbd> no VS Code. Ele altera todas as ocorrências corretamente.</li>
+<li>Leia o código em voz alta. Se a frase não faz sentido, o nome provavelmente pode melhorar.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="corrija-os-nomes">Corrija os nomes <span class="nivel">Básico</span></h3>
+<p>Reescreva os nomes seguindo a PEP 8: <code>NomeCliente</code> (variável), <code>taxa_juros</code> (constante), <code>VALORtotal</code> (variável), <code>relatorio-mensal.py</code> (arquivo).</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ul>
+<li><code>nome_cliente</code></li>
+<li><code>TAXA_JUROS</code></li>
+<li><code>valor_total</code></li>
+<li><code>relatorio_mensal.py</code>. O hífen é aceito pelo sistema operacional, mas impede que o arquivo seja importado por outro programa Python.</li>
+</ul>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="elimine-os-numeros-magicos">Elimine os números mágicos <span class="nivel">Intermediário</span></h3>
+<p>Reescreva com constantes e bons nomes. O programa calcula o preço de uma corrida por aplicativo.</p>
+<pre data-lang="python">k = 8.5
+m = 20
+v = 5 + k * 1.8 + m * 0.3
+print(v)
+</pre>
+<pre data-lang="saida">26.3
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">TARIFA_BASE = 5
+PRECO_POR_KM = 1.8
+PRECO_POR_MINUTO = 0.3
+
+distancia_km = 8.5
+duracao_minutos = 20
+
+preco_corrida = (
+    TARIFA_BASE
+    + distancia_km * PRECO_POR_KM
+    + duracao_minutos * PRECO_POR_MINUTO
+)
+print(preco_corrida)
+</pre>
+<pre data-lang="saida">26.3
+</pre>
+<p>Deduzir que <code>1.8</code> é preço por quilômetro e <code>0.3</code> é preço por minuto exigiu algum esforço. É esse esforço que os nomes poupam ao próximo leitor.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="02-variaveis.html">Variáveis</a></li>
+<li><a href="../../modulos/01-introducao/11-comentarios.html#nomes">Comentários</a>: bons nomes reduzem a necessidade deles</li>
+<li>Documentação oficial: <a href="https://peps.python.org/pep-0008/#naming-conventions">PEP 8, convenções de nomes</a> e <a href="https://docs.python.org/pt-br/3/library/keyword.html">módulo <code>keyword</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

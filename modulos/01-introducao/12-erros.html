@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/01-introducao/12-erros.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erros de sintaxe e erros de execução | Python Learning</title>
+<meta name="description" content="Como ler uma mensagem de erro, descobrir de que tipo ela é e chegar à causa com método.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Erros de sintaxe e erros de execução</h1>
+<p class="resumo">Como ler uma mensagem de erro, descobrir de que tipo ela é e chegar à causa com método.</p>
+<h2 id="tipos">Três tipos de erro</h2>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Quando aparece</th><th>O Python avisa?</th><th>Exemplo</th></tr></thead>
+<tbody>
+<tr><td><strong>Sintaxe</strong></td><td>Antes da execução</td><td>Sim</td><td>Falta um parêntese</td></tr>
+<tr><td><strong>Execução</strong> (exceção)</td><td>Durante a execução</td><td>Sim</td><td>Dividir por zero</td></tr>
+<tr><td><strong>Lógica</strong></td><td>Nunca, por si só</td><td>Não</td><td>Usar <code>&gt;</code> onde deveria ser <code>&gt;=</code></td></tr>
+</tbody></table></div>
+<p>Os dois primeiros interrompem o programa, o que é bom: você sabe que há um problema e onde ele está. O terceiro é o mais perigoso, porque o programa termina normalmente com um resultado errado.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 235" role="img" aria-label="Em que etapa cada tipo de erro aparece">
+<rect class="d-caixa" x="10" y="40" width="130" height="50" rx="6"/><text class="meio" x="75" y="70">programa.py</text><path class="d-seta" d="M140 65H177"/>
+<rect class="d-azul" x="180" y="40" width="140" height="50" rx="6"/><text class="meio" x="250" y="62">verificar</text><text class="meio" x="250" y="80">a sintaxe</text><path class="d-seta" d="M320 65H357"/>
+<rect class="d-azul" x="360" y="40" width="140" height="50" rx="6"/><text class="meio" x="430" y="62">executar</text><text class="meio" x="430" y="80">as linhas</text><path class="d-seta" d="M500 65H537"/>
+<rect class="d-azul" x="540" y="40" width="150" height="50" rx="6"/><text class="meio" x="615" y="70">resultado</text>
+<path class="d-seta" d="M250 90V147"/><path class="d-seta" d="M430 90V147"/><path class="d-seta" d="M615 90V147"/>
+<rect class="d-verm" x="170" y="150" width="160" height="62" rx="6"/><text class="meio forte" x="250" y="176">erro de sintaxe</text><text class="meio peq" x="250" y="197">nada é executado</text>
+<rect class="d-verm" x="345" y="150" width="170" height="62" rx="6"/><text class="meio forte" x="430" y="176">erro de execução</text><text class="meio peq" x="430" y="197">para na linha que falhou</text>
+<rect class="d-verm" x="530" y="150" width="165" height="62" rx="6"/><text class="meio forte" x="612" y="176">erro de lógica</text><text class="meio peq" x="612" y="197">termina com valor errado</text>
+</svg><figcaption>Quanto mais à direita o erro aparece, mais caro costuma ser encontrá-lo.</figcaption></figure>
+<h2 id="sintaxe">Erros de sintaxe</h2>
+<p>Acontecem quando o texto não segue as regras de escrita da linguagem. O arquivo não pode ser compilado para bytecode, então nenhuma linha é executada.</p>
+<pre data-lang="python" data-erro="SyntaxError">print("Início")
+nota = 8
+if nota = 8:
+    print("Oito")
+</pre>
+<pre data-lang="saida">  File "C:\estudos\programa.py", line 3
+    if nota = 8:
+       ^^^^^^^^
+SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?
+</pre>
+<p><strong>Análise.</strong> "Início" não apareceu. A mensagem traz o arquivo, a linha 3, a linha em si, o ponto exato marcado com <code>^</code> e uma sugestão. Para <em>comparar</em> usa-se <code>==</code>. Um único <code>=</code> <em>atribui</em> um valor.</p>
+<aside class="caixa atencao"><p class="caixa-titulo">A linha apontada pode não ser a do erro</p>
+<p>O Python indica onde <em>percebeu</em> o problema. Quando a linha indicada parecer correta, olhe a anterior. Um parêntese ou colchete aberto antes é a causa mais comum.</p>
+</aside>
+<p><code>IndentationError</code> e <code>TabError</code> também são erros de sintaxe, específicos do recuo.</p>
+<h2 id="execucao">Erros de execução</h2>
+<p>A sintaxe está correta, mas a operação não pode ser realizada. O Python lança uma <strong>exceção</strong>. Se ninguém a trata, o programa termina e mostra um relatório chamado <strong>traceback</strong>.</p>
+<pre data-lang="python" data-erro="ZeroDivisionError">print("Início")
+total = 100
+pessoas = 0
+print(total / pessoas)
+print("Fim")
+</pre>
+<pre data-lang="saida">Início
+Traceback (most recent call last):
+  File "C:\estudos\programa.py", line 4, in &lt;module&gt;
+    print(total / pessoas)
+          ~~~~~~^~~~~~~~~
+ZeroDivisionError: division by zero
+</pre>
+<p>"Início" apareceu e "Fim" não. As linhas anteriores à falha foram executadas.</p>
+<h2 id="traceback">Como ler um traceback</h2>
+<p><strong>Comece pela última linha.</strong> Ela tem o tipo do erro e a explicação. Depois suba até encontrar a última linha que pertence ao <em>seu</em> código.</p>
+<pre data-lang="python" data-erro="TypeError" data-arquivo="notas.py">def calcular_media(notas):
+    return sum(notas) / len(notas)
+
+
+def mostrar_boletim(aluno, notas):
+    media = calcular_media(notas)
+    print(aluno, media)
+
+
+mostrar_boletim("Ana", [8, 9])
+mostrar_boletim("Bruno", [7, "10"])
+</pre>
+<pre data-lang="saida">Ana 8.5
+Traceback (most recent call last):
+  File "C:\estudos\notas.py", line 11, in &lt;module&gt;
+    mostrar_boletim("Bruno", [7, "10"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\estudos\notas.py", line 6, in mostrar_boletim
+    media = calcular_media(notas)
+  File "C:\estudos\notas.py", line 2, in calcular_media
+    return sum(notas) / len(notas)
+           ~~~^^^^^^^
+TypeError: unsupported operand type(s) for +: 'int' and 'str'
+</pre>
+<p><strong>Análise, de baixo para cima:</strong></p>
+<ol>
+<li><code>TypeError: unsupported operand type(s) for +: 'int' and 'str'</code>: alguém tentou somar um número com um texto.</li>
+<li>Aconteceu na linha 2, em <code>sum(notas)</code>.</li>
+<li>Essa função foi chamada pela linha 6, dentro de <code>mostrar_boletim</code>.</li>
+<li>Que foi chamada pela linha 11, com a lista <code>[7, "10"]</code>.</li>
+</ol>
+<p>O erro <em>aparece</em> na linha 2, mas a <em>causa</em> está na linha 11: a nota <code>"10"</code> está entre aspas. A linha 2 está correta. O traceback conta a história completa, do início do programa (em cima) até o ponto da falha (embaixo).</p>
+<h2 id="excecoes-comuns">Exceções que você mais verá</h2>
+<div class="tabela"><table><thead><tr><th>Exceção</th><th>Significado</th><th>Causa típica</th></tr></thead>
+<tbody>
+<tr><td><code>NameError</code></td><td>Nome desconhecido</td><td>Erro de digitação, falta de aspas ou uso antes da criação</td></tr>
+<tr><td><code>TypeError</code></td><td>Operação incompatível com o tipo</td><td>Somar texto com número</td></tr>
+<tr><td><code>ValueError</code></td><td>Tipo certo, valor inadequado</td><td><code>int("abc")</code></td></tr>
+<tr><td><code>ZeroDivisionError</code></td><td>Divisão por zero</td><td>Divisor vindo de um cálculo ou de uma entrada</td></tr>
+<tr><td><code>IndexError</code></td><td>Posição inexistente em uma lista</td><td>Pedir o quarto item de uma lista com três</td></tr>
+<tr><td><code>KeyError</code></td><td>Chave inexistente em um dicionário</td><td>Nome da chave digitado errado</td></tr>
+<tr><td><code>AttributeError</code></td><td>O objeto não tem aquele recurso</td><td>Método com nome errado</td></tr>
+<tr><td><code>ModuleNotFoundError</code></td><td>Módulo não encontrado</td><td>Pacote não instalado naquele Python</td></tr>
+<tr><td><code>FileNotFoundError</code></td><td>Arquivo não encontrado</td><td>Caminho errado ou outra pasta atual</td></tr>
+</tbody></table></div>
+<p>Veja algumas no modo interativo:</p>
+<pre data-lang="repl">&gt;&gt;&gt; int("abc")
+Traceback (most recent call last):
+  ...
+ValueError: invalid literal for int() with base 10: 'abc'
+&gt;&gt;&gt; [10, 20, 30][3]
+Traceback (most recent call last):
+  ...
+IndexError: list index out of range
+&gt;&gt;&gt; "python".maiuscula()
+Traceback (most recent call last):
+  ...
+AttributeError: 'str' object has no attribute 'maiuscula'
+</pre>
+<h2 id="logica">Erros de lógica</h2>
+<pre data-lang="python">nota1 = 6
+nota2 = 10
+media = nota1 + nota2 / 2
+print("Média:", media)
+</pre>
+<pre data-lang="saida">Média: 11.0
+</pre>
+<p>Nenhuma mensagem, mas a média de 6 e 10 não pode ser 11. A divisão é calculada antes da soma, então o Python fez 6 + (10 / 2). A correção é usar parênteses: <code>(nota1 + nota2) / 2</code>, que resulta em <code>8.0</code>.</p>
+<p>Só foi possível perceber porque sabíamos que o resultado precisava estar entre 6 e 10. <strong>Ter uma expectativa antes de executar</strong> é a principal defesa contra erros de lógica. No módulo 12, essa expectativa vira teste automatizado.</p>
+<h2 id="metodo">Um método para corrigir erros</h2>
+<ol>
+<li><strong>Leia a mensagem inteira</strong>, começando pela última linha.</li>
+<li><strong>Localize</strong> o arquivo e a linha.</li>
+<li><strong>Reproduza</strong>: descubra com quais dados o erro acontece sempre.</li>
+<li><strong>Formule uma hipótese</strong>: "acho que <code>notas</code> contém um texto".</li>
+<li><strong>Verifique</strong> com um <code>print</code> antes da linha que falha.</li>
+<li><strong>Corrija a causa</strong>, e não o sintoma.</li>
+<li><strong>Execute de novo</strong> e remova os <code>print</code> de investigação.</li>
+</ol>
+<h3 id="exemplo-pratico">Exemplo prático</h3>
+<p>Este programa deveria somar os itens de um pedido e falha:</p>
+<pre data-lang="python" data-erro="TypeError">precos = [19.90, "5.50", 12.00]
+total = 0
+for preco in precos:
+    total = total + preco
+print("Total:", total)
+</pre>
+<p>A mensagem é <code>TypeError: unsupported operand type(s) for +: 'float' and 'str'</code>. Hipótese: um dos preços é texto. Para verificar, mostre o valor e o tipo dentro da repetição:</p>
+<pre data-lang="python">precos = [19.90, "5.50", 12.00]
+for preco in precos:
+    print(repr(preco), type(preco))
+</pre>
+<pre data-lang="saida">19.9 &lt;class 'float'&gt;
+'5.50' &lt;class 'str'&gt;
+12.0 &lt;class 'float'&gt;
+</pre>
+<p>Hipótese confirmada. <code>repr</code> mostra as aspas, que <code>print</code> sozinho esconderia: sem ele, <code>5.50</code> pareceria um número. Agora a correção:</p>
+<pre data-lang="python">precos = [19.90, "5.50", 12.00]
+total = 0
+for preco in precos:
+    total = total + float(preco)
+print(f"Total: {total:.2f}")
+</pre>
+<pre data-lang="saida">Total: 37.40
+</pre>
+<p>Em um sistema real, a pergunta seguinte seria: por que chegou um texto na lista? Converter resolve aqui, mas talvez a origem dos dados também precise de correção.</p>
+<h2 id="pesquisar">Como pesquisar um erro</h2>
+<ul>
+<li>Pesquise o tipo e a mensagem, sem partes específicas do seu programa, como caminhos e nomes de variáveis.</li>
+<li>Acrescente a palavra <code>python</code> e, se for o caso, o nome da biblioteca.</li>
+<li>Prefira a documentação oficial e respostas recentes.</li>
+<li>Antes de pedir ajuda, reduza o código ao menor trecho que ainda causa o erro. É comum encontrar a resposta nesse processo.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns ao lidar com erros</h2>
+<ul>
+<li><strong>Fechar a mensagem sem ler.</strong> Ela normalmente contém a resposta.</li>
+<li><strong>Mudar várias coisas de uma vez.</strong> Mesmo que funcione, você não saberá o motivo.</li>
+<li><strong>Culpar o Python.</strong> Quase sempre a causa está no próprio código.</li>
+<li><strong>Esconder o erro.</strong> No <a href="../../modulos/07-excecoes/01-o-que-voce-ja-sabe.html">módulo 7</a> você aprenderá a tratar exceções. Tratar é decidir o que fazer, e não fingir que nada aconteceu.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="classifique">Classifique <span class="nivel">Básico</span></h3>
+<p>Sem executar, diga se cada trecho tem erro de sintaxe, de execução ou de lógica.</p>
+<ol>
+<li><code>print("Total: " + 10)</code></li>
+<li><code>for x in [1, 2, 3] print(x)</code></li>
+<li>Para calcular a área de um triângulo: <code>area = base * altura</code></li>
+<li><code>valor = int("12,5")</code></li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><strong>Execução</strong>: <code>TypeError</code>. A escrita é válida, mas não se une texto a número. Use vírgula ou converta com <code>str(10)</code>.</li>
+<li><strong>Sintaxe</strong>: faltam os dois-pontos depois da lista.</li>
+<li><strong>Lógica</strong>: falta dividir por 2. O programa roda e dá o dobro do valor correto.</li>
+<li><strong>Execução</strong>: <code>ValueError</code>. O texto não representa um inteiro. Além disso, o Python usa ponto como separador decimal, então <code>float("12.5")</code> funcionaria e <code>float("12,5")</code> não.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="leia-o-traceback">Leia o traceback <span class="nivel">Intermediário</span></h3>
+<p>Com base apenas no relatório, responda: qual é o erro, em que linha ele aparece e onde está a causa provável?</p>
+<pre data-lang="texto">Traceback (most recent call last):
+  File "C:\estudos\loja.py", line 9, in &lt;module&gt;
+    exibir_preco("Caneta")
+    ~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\estudos\loja.py", line 5, in exibir_preco
+    print(precos[produto])
+          ~~~~~~^^^^^^^^^
+KeyError: 'Caneta'
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>O erro é um <code>KeyError</code>: a chave <code>'Caneta'</code> não existe no dicionário <code>precos</code>. Ele aparece na linha 5, mas a causa está na linha 9, que pediu "Caneta", ou no próprio dicionário, que deveria ter esse produto. Uma hipótese forte é diferença de maiúsculas: a chave pode estar cadastrada como <code>"caneta"</code>. Para verificar, basta exibir <code>precos</code> antes da linha 5.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="tres-defeitos-em-um-programa">Três defeitos em um programa <span class="nivel">Desafiador</span></h3>
+<p>O programa deveria mostrar <code>Média: 8.0</code>. Ele tem um erro de cada tipo. Corrija um por vez, executando a cada mudança, e anote em que ordem eles se revelam.</p>
+<pre data-lang="python" data-erro="SyntaxError">notas = [7, 8, "9"]
+soma = 0
+for nota in notas
+    soma = soma + nota
+media = soma / 2
+print("Média:", media)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p><strong>1. Sintaxe.</strong> O Python nem começa: <code>expected ':'</code> na linha 3. Acrescente os dois-pontos.</p>
+<p><strong>2. Execução.</strong> Agora o programa roda e para com <code>TypeError</code>, porque <code>"9"</code> é texto. Remova as aspas do dado (melhor, se você controla a origem) ou converta com <code>int(nota)</code>.</p>
+<p><strong>3. Lógica.</strong> Sem mensagens, aparece <code>Média: 12.0</code>. Uma média maior que todas as notas é impossível. O divisor está fixo em 2, mas são três notas. Use <code>len(notas)</code>, que se adapta a qualquer quantidade.</p>
+<pre data-lang="python">notas = [7, 8, 9]
+soma = 0
+for nota in notas:
+    soma = soma + nota
+media = soma / len(notas)
+print("Média:", media)
+</pre>
+<pre data-lang="saida">Média: 8.0
+</pre>
+<p>A ordem não é coincidência: cada tipo de erro só pode aparecer depois que o anterior foi resolvido.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="08-compiladas-e-interpretadas.html">Linguagens compiladas e interpretadas</a>: por que a sintaxe é verificada antes</li>
+<li><a href="10-estrutura-e-indentacao.html#erros-comuns">Estrutura de um programa e indentação</a>: erros de recuo</li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/errors.html">erros e exceções</a> e <a href="https://docs.python.org/pt-br/3/library/exceptions.html">exceções embutidas</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

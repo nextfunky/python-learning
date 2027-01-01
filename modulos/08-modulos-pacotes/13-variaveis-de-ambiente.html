@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/08-modulos-pacotes/13-variaveis-de-ambiente.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variáveis de ambiente e arquivos .env | Python Learning</title>
+<meta name="description" content="Como entregar configurações e segredos a um programa sem escrevê-los no código.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Variáveis de ambiente e arquivos .env</h1>
+<p class="resumo">Como entregar configurações e segredos a um programa sem escrevê-los no código.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>variável de ambiente</strong> é um par de nome e texto que o sistema operacional entrega a cada programa quando ele começa. Você já conhece uma, o <a href="../../modulos/01-introducao/02-instalar-python.html#path"><code>PATH</code></a>.</p>
+<p>Os programas as usam para receber o que <strong>muda de um computador para outro</strong>: a pasta dos dados, o endereço do banco, o idioma, uma senha.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Considere esta linha:</p>
+<pre data-lang="texto">CHAVE = "sk-4f9a1c..."   # chave do serviço de mapas
+</pre>
+<p>Ela traz três problemas:</p>
+<ul>
+<li>o código vai para o Git, e <strong>a chave vai junto</strong>. Programas automáticos vasculham repositórios públicos à procura de chaves, e as encontram em minutos;</li>
+<li>cada pessoa da equipe precisa da própria chave e teria de editar o código;</li>
+<li>o servidor usa outra, e alguém precisa se lembrar de trocá-la.</li>
+</ul>
+<p>A solução é separar: o <strong>código</strong> é o mesmo em todos os lugares, e a <strong>configuração</strong> vem de fora.</p>
+<div class="tabela"><table><thead><tr><th>Fica no código</th><th>Vem de fora</th></tr></thead>
+<tbody>
+<tr><td>Regras e fórmulas</td><td>Senhas e chaves de acesso</td></tr>
+<tr><td>Textos e mensagens</td><td>Endereços de servidores</td></tr>
+<tr><td>Valores padrão razoáveis</td><td>Pastas de dados</td></tr>
+</tbody></table></div>
+<h2 id="ler">Ler uma variável</h2>
+<p><code>os.environ</code> funciona como um dicionário:</p>
+<pre data-lang="python" data-arquivo="saudar.py" data-modulo="1">import os
+
+nome = os.environ.get("APELIDO", "visitante")
+print(f"Olá, {nome}.")
+</pre>
+<pre data-lang="sessao">&gt; python saudar.py
+Olá, visitante.
+
+&gt; $env:APELIDO = "Lia"
+&gt; python saudar.py
+Olá, Lia.
+</pre>
+<p>A forma de definir muda com o terminal:</p>
+<div class="tabela"><table><thead><tr><th>Terminal</th><th>Definir</th><th>Remover</th></tr></thead>
+<tbody>
+<tr><td>PowerShell</td><td><code>$env:APELIDO = "Lia"</code></td><td><code>Remove-Item Env:APELIDO</code></td></tr>
+<tr><td>cmd</td><td><code>set APELIDO=Lia</code></td><td><code>set APELIDO=</code></td></tr>
+<tr><td>macOS e Linux</td><td><code>export APELIDO=Lia</code></td><td><code>unset APELIDO</code></td></tr>
+</tbody></table></div>
+<p>Ela vale para <strong>aquela janela</strong> e para os programas iniciados nela. Fechou, acabou.</p>
+<aside class="caixa nota"><p class="caixa-titulo">O programa recebe uma cópia</p>
+<p>Mudar <code>os.environ</code> dentro do Python afeta só o próprio programa e os que ele iniciar. O terminal não percebe nada. Por isso, um programa não consegue "devolver" uma variável para quem o chamou.</p>
+</aside>
+<h3 id="obrigatoria">Obrigatória ou opcional?</h3>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Forma</th><th>Se faltar</th></tr></thead>
+<tbody>
+<tr><td>Existe um padrão razoável</td><td><code>os.environ.get("IDIOMA", "pt")</code></td><td>Usa o padrão</td></tr>
+<tr><td>O programa não funciona sem ela</td><td><code>os.environ["CHAVE_MAPAS"]</code></td><td><code>KeyError</code>, logo no começo</td></tr>
+</tbody></table></div>
+<p><code>os.getenv(nome, padrao)</code> é um atalho para a primeira. Para as obrigatórias, falhar cedo é melhor do que descobrir, meia hora depois, que a chave era <code>None</code>.</p>
+<h3 id="texto">Tudo é texto</h3>
+<pre data-lang="python">import os
+
+os.environ["TENTATIVAS"] = "5"
+os.environ["MODO_TESTE"] = "False"
+
+print(os.environ["TENTATIVAS"] * 2)
+print(bool(os.environ["MODO_TESTE"]))
+</pre>
+<pre data-lang="saida">55
+True
+</pre>
+<p>Os dois resultados estão errados. O número precisa de <code>int(...)</code>. E <code>"False"</code> é um texto não vazio, portanto verdadeiro. Para valores lógicos, compare com uma lista do que significa "sim":</p>
+<pre data-lang="python">def sim_ou_nao(texto: str) -&gt; bool:
+    """Converte 'sim', '1', 'true' e parecidos. Gera ValueError para o que não reconhece."""
+    texto = texto.strip().lower()
+    if texto in {"1", "sim", "s", "true", "on"}:
+        return True
+    if texto in {"0", "nao", "não", "n", "false", "off", ""}:
+        return False
+    raise ValueError(f"esperava sim ou não, e recebi {texto!r}")
+
+
+print(sim_ou_nao("False"), sim_ou_nao("Sim"))
+</pre>
+<pre data-lang="saida">False True
+</pre>
+<h2 id="dotenv">Arquivos .env</h2>
+<p>Definir cinco variáveis a cada terminal cansa. A convenção é guardá-las em um arquivo chamado <code>.env</code>, na raiz do projeto:</p>
+<pre data-lang="texto"># .env
+CHAVE_MAPAS=abc123
+TENTATIVAS=5
+SAUDACAO="Bom dia, pessoal"
+</pre>
+<p>O Python <strong>não</strong> lê esse arquivo sozinho. O pacote <code>python-dotenv</code> faz isso:</p>
+<pre data-lang="terminal">python -m pip install python-dotenv
+</pre>
+<pre data-lang="python" data-arquivo="mapas.py" data-pular="1">import os
+
+from dotenv import load_dotenv
+
+load_dotenv()
+chave = os.environ["CHAVE_MAPAS"]
+</pre>
+<p><code>load_dotenv</code> procura o <code>.env</code> na pasta do programa e nas de cima, e acrescenta o que encontrar a <code>os.environ</code>. Uma variável que <strong>já existe</strong> não é trocada. Isso é proposital: no servidor, as variáveis verdadeiras têm precedência sobre um arquivo esquecido.</p>
+<p>Chame-a uma vez, no começo do programa principal. Um módulo que a chama no <code>import</code> causa o tipo de <a href="03-modulos-proprios.html#efeitos">surpresa</a> que se quer evitar.</p>
+<h3 id="regras">Três arquivos, duas regras</h3>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Conteúdo</th><th>Vai para o Git?</th></tr></thead>
+<tbody>
+<tr><td><code>.env</code></td><td>Os valores verdadeiros</td><td><strong>Nunca</strong></td></tr>
+<tr><td><code>.env.exemplo</code></td><td>Os mesmos nomes, com valores falsos e comentários</td><td>Sim</td></tr>
+<tr><td><code>.gitignore</code></td><td>Uma linha com <code>.env</code></td><td>Sim</td></tr>
+</tbody></table></div>
+<p>O <code>.env.exemplo</code> diz a quem chega o que precisa ser preenchido. Sem ele, só se descobre executando e lendo os erros.</p>
+<p>Escreva a linha no <code>.gitignore</code> <strong>antes</strong> de criar o <code>.env</code>. Depois do primeiro commit, o arquivo já está no histórico.</p>
+<h2 id="vazou">Se um segredo vazar</h2>
+<p>Apagar a linha e fazer outro commit <strong>não resolve</strong>. O valor continua no histórico, e pode já ter sido copiado. A ordem correta é:</p>
+<ol>
+<li><strong>Revogue a chave</strong> no site do serviço e gere outra. É a única etapa que interrompe o estrago.</li>
+<li>Coloque a nova em uma variável de ambiente.</li>
+<li>Verifique se houve uso indevido.</li>
+<li>Só então pense em limpar o histórico.</li>
+</ol>
+<p>Outras formas de vazar: mostrar a configuração inteira com <code>print</code>, incluir a chave em uma mensagem de erro, enviar uma captura de tela, passar o segredo como <a href="08-linha-de-comando.html#erros-comuns">argumento de linha de comando</a>.</p>
+<p>Variáveis de ambiente também não são um cofre. Qualquer programa que você executa pode lê-las. Elas resolvem o problema de <strong>não escrever segredos no código</strong>, e empresas usam serviços próprios para guardar os mais importantes.</p>
+<h2 id="exemplo-pratico">Exemplo prático: configuração em um lugar só</h2>
+<p>Com <code>os.environ.get(...)</code> espalhado por dez módulos, ninguém sabe o que o programa aceita. Reúna tudo em uma classe, que converte, valida e informa todos os problemas de uma vez:</p>
+<pre data-lang="python" data-arquivo="configuracao.py" data-modulo="1">"""Configuração do programa, lida das variáveis de ambiente."""
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+class ConfiguracaoInvalida(Exception):
+    """Faltam variáveis ou há valores errados."""
+
+
+@dataclass(frozen=True)
+class Configuracao:
+    chave_mapas: str = field(repr=False)
+    pasta: Path = Path("mapas")
+    tentativas: int = 3
+
+    @classmethod
+    def do_ambiente(cls, ambiente: Mapping[str, str] = os.environ) -&gt; "Configuracao":
+        """Lê e valida as variáveis. Gera ConfiguracaoInvalida com todos os problemas."""
+        problemas = []
+        chave = ambiente.get("CHAVE_MAPAS", "")
+        if not chave:
+            problemas.append("CHAVE_MAPAS não foi definida")
+        tentativas = ambiente.get("TENTATIVAS", "3")
+        if not tentativas.isdecimal() or int(tentativas) == 0:
+            problemas.append(f"TENTATIVAS deve ser um inteiro maior que zero, e não {tentativas!r}")
+        if problemas:
+            raise ConfiguracaoInvalida("; ".join(problemas))
+        return cls(chave, Path(ambiente.get("PASTA_MAPAS", "mapas")), int(tentativas))
+</pre>
+<pre data-lang="python">from configuracao import Configuracao, ConfiguracaoInvalida
+
+print(Configuracao.do_ambiente({"CHAVE_MAPAS": "abc123", "TENTATIVAS": "5"}))
+try:
+    Configuracao.do_ambiente({"TENTATIVAS": "muitas"})
+except ConfiguracaoInvalida as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">Configuracao(pasta=WindowsPath('mapas'), tentativas=5)
+CHAVE_MAPAS não foi definida; TENTATIVAS deve ser um inteiro maior que zero, e não 'muitas'
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>field(repr=False)</code> mantém a chave fora do texto do objeto. Um <code>print</code> descuidado não a revela.</li>
+<li><code>do_ambiente</code> recebe qualquer <strong>mapeamento</strong>, isto é, algo que funcione como um dicionário. O programa usa <code>os.environ</code>, e o teste, um dicionário comum.</li>
+<li>Os outros módulos recebem um objeto com tipos corretos. Nenhum deles sabe o que é uma variável de ambiente.</li>
+<li>Todos os problemas aparecem juntos. Corrigir um por execução seria irritante.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Guardar um número.</strong> <code>os.environ["TENTATIVAS"] = 5</code> gera <code>TypeError</code>. Só textos são aceitos.</p>
+<p><strong>Espaços no <code>.env</code>.</strong> Alguns leitores aceitam <code>CHAVE = abc</code>, e outros não. Escreva sem espaços em volta do <code>=</code>.</p>
+<p><strong>Definir em uma janela e executar em outra.</strong> Cada terminal tem as suas. Programas que já estavam abertos, como o VS Code, também não veem uma variável criada depois.</p>
+<p><strong>Esquecer o <code>.env</code> ao mudar de computador.</strong> Ele não está no Git, como deve ser. O <code>.env.exemplo</code> existe para esse momento.</p>
+<p><strong>Publicar a chave no código do navegador.</strong> Tudo que vai para uma página da internet pode ser lido por quem a visita. Segredos ficam no servidor.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Nenhum segredo no código, nem "só para testar".</li>
+<li>Um módulo lê o ambiente. Os outros recebem os valores prontos.</li>
+<li>Obrigatórias falham no começo, com uma mensagem que diz o nome.</li>
+<li>Um prefixo evita conflitos: <code>CLIMA_PASTA</code>, em vez de <code>PASTA</code>.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="codigo-ou-ambiente">Código ou ambiente? <span class="nivel">Básico</span></h3>
+<p>Diga onde cada valor deve ficar: (1) a senha do banco de dados; (2) o número de dias de uma semana; (3) a pasta em que os relatórios são gravados; (4) o texto da mensagem de boas-vindas; (5) a chave de um serviço de e-mail; (6) o endereço do servidor de testes.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Ambiente: <strong>1</strong>, <strong>3</strong>, <strong>5</strong> e <strong>6</strong>. O 3 merece um valor padrão no código, e o 1 e o 5 não podem ter nenhum.</p>
+<p>Código: <strong>2</strong> e <strong>4</strong>. O 2 não muda nunca, e o 4 é parte do programa.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="cores-do-terminal">Cores do terminal <span class="nivel">Básico</span></h3>
+<p>Muitos programas respeitam a variável <code>NO_COLOR</code>: se ela existir, com qualquer valor que não seja vazio, não usam cores. Escreva <code>usar_cores(ambiente)</code> e teste com três dicionários.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from collections.abc import Mapping
+
+
+def usar_cores(ambiente: Mapping[str, str]) -&gt; bool:
+    return not ambiente.get("NO_COLOR")
+
+
+print(usar_cores({}), usar_cores({"NO_COLOR": "1"}), usar_cores({"NO_COLOR": ""}))
+</pre>
+<pre data-lang="saida">True False True
+</pre>
+<p><code>"0"</code> também desliga as cores, porque a <a href="https://no-color.org/">convenção</a> só olha se há algum valor. No programa, chame <code>usar_cores(os.environ)</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="porta-do-servidor">Porta do servidor <span class="nivel">Básico</span></h3>
+<p>Escreva <code>porta(ambiente)</code>, que lê <code>PORTA</code>, usa 8000 como padrão e gera <code>ValueError</code>, com uma mensagem clara, se o valor não for um inteiro de 1 a 65535.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from collections.abc import Mapping
+
+
+def porta(ambiente: Mapping[str, str]) -&gt; int:
+    """Lê PORTA. Gera ValueError se não for um inteiro de 1 a 65535."""
+    texto = ambiente.get("PORTA", "8000")
+    if not texto.isdecimal() or not 1 &lt;= int(texto) &lt;= 65535:
+        raise ValueError(f"PORTA deve ser um inteiro de 1 a 65535, e não {texto!r}")
+    return int(texto)
+
+
+print(porta({}), porta({"PORTA": "5000"}))
+for errada in ("oitenta", "70000", "-1"):
+    try:
+        porta({"PORTA": errada})
+    except ValueError as erro:
+        print(erro)
+</pre>
+<pre data-lang="saida">8000 5000
+PORTA deve ser um inteiro de 1 a 65535, e não 'oitenta'
+PORTA deve ser um inteiro de 1 a 65535, e não '70000'
+PORTA deve ser um inteiro de 1 a 65535, e não '-1'
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="o-que-ha-de-errado">O que há de errado? <span class="nivel">Básico</span></h3>
+<p>Aponte três problemas neste trecho, encontrado em um repositório público, e diga qual deve ser resolvido primeiro.</p>
+<pre data-lang="texto">SENHA = os.environ.get("SENHA_BANCO", "admin123")
+print("Conectando com", SENHA)
+TESTE = bool(os.environ.get("TESTE", "False"))
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>A senha real serve de valor padrão. Ela está no código, e agora é pública. <strong>Primeiro: trocar a senha do banco.</strong></li>
+<li>O <code>print</code> mostra a senha na tela e em qualquer registro de execução.</li>
+<li><code>bool("False")</code> é <code>True</code>. O modo de teste está sempre ligado.</li>
+</ol>
+<p>Depois da troca: <code>os.environ["SENHA_BANCO"]</code>, sem padrão e sem <code>print</code>, e uma função como <code>sim_ou_nao</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="leitor-de-env">Leitor de .env <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>ler_env(texto)</code>, que devolve um dicionário. Ignore linhas vazias e comentários, aceite valores entre aspas simples ou duplas e valores que contenham <code>=</code>. Uma linha sem <code>=</code> gera <code>ValueError</code> com o número dela. Depois, escreva <code>aplicar(valores, ambiente)</code>, que acrescenta ao ambiente só o que ainda não existe.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from collections.abc import MutableMapping
+
+
+def ler_env(texto: str) -&gt; dict[str, str]:
+    """Lê o conteúdo de um arquivo .env. Gera ValueError com o número da linha errada."""
+    valores = {}
+    for numero, linha in enumerate(texto.splitlines(), start=1):
+        linha = linha.strip()
+        if not linha or linha.startswith("#"):
+            continue
+        nome, separador, valor = linha.partition("=")
+        if not separador or not nome.strip():
+            raise ValueError(f"linha {numero}: esperava NOME=valor")
+        valor = valor.strip()
+        if len(valor) &gt;= 2 and valor[0] == valor[-1] and valor[0] in "'\"":
+            valor = valor[1:-1]
+        valores[nome.strip()] = valor
+    return valores
+
+
+def aplicar(valores: dict[str, str], ambiente: MutableMapping[str, str]) -&gt; None:
+    """Acrescenta os valores, sem trocar os que já existem."""
+    for nome, valor in valores.items():
+        ambiente.setdefault(nome, valor)
+
+
+texto = '''
+# serviço de mapas
+CHAVE=abc=123==
+SAUDACAO="Bom dia, pessoal"
+IDIOMA=pt
+'''
+ambiente = {"IDIOMA": "es"}
+aplicar(ler_env(texto), ambiente)
+print(ambiente)
+try:
+    ler_env("A=1\nsem sinal")
+except ValueError as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">{'IDIOMA': 'es', 'CHAVE': 'abc=123==', 'SAUDACAO': 'Bom dia, pessoal'}
+linha 2: esperava NOME=valor
+</pre>
+<p><code>partition</code> corta só no <strong>primeiro</strong> <code>=</code>, e por isso a chave sobreviveu inteira. A mensagem de erro não mostra o conteúdo da linha: ele poderia ser um segredo. Em projetos reais, prefira o <code>python-dotenv</code>, que trata mais casos.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="procurador-de-segredos">Procurador de segredos <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>procurar(pasta)</code>, que percorre os arquivos <code>.py</code> e devolve os que parecem conter segredos: uma atribuição em que o nome contém <code>senha</code>, <code>chave</code>, <code>token</code> ou <code>secret</code>, com um texto fixo de oito caracteres ou mais. Informe arquivo, linha e nome, <strong>sem</strong> mostrar o valor. Ignore <code>.venv</code>. <code>senha = input(...)</code> e <code>CHAVE = os.environ["X"]</code> não podem ser acusados.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p>Com <code>ast</code>, <code>NOME = "texto"</code> é um <code>ast.Assign</code>. Cada alvo está em <code>no.targets</code> e, se for um nome simples, é um <code>ast.Name</code>. O valor fixo é um <code>ast.Constant</code>, com o conteúdo em <code>no.value.value</code>. Uma atribuição com anotação de tipo é um <code>ast.AnnAssign</code>, com um só <code>no.target</code>.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import ast
+from pathlib import Path
+
+SUSPEITOS = ("senha", "chave", "token", "secret")
+
+
+def procurar(pasta: Path) -&gt; list[str]:
+    """Aponta textos fixos atribuídos a nomes que sugerem segredos."""
+    achados = []
+    for caminho in sorted(pasta.rglob("*.py")):
+        if ".venv" in caminho.parts:
+            continue
+        for no in ast.walk(ast.parse(caminho.read_text(encoding="utf-8"))):
+            if not isinstance(no, (ast.Assign, ast.AnnAssign)) or not isinstance(no.value, ast.Constant):
+                continue
+            if not isinstance(no.value.value, str) or len(no.value.value) &lt; 8:
+                continue
+            for alvo in no.targets if isinstance(no, ast.Assign) else [no.target]:
+                if isinstance(alvo, ast.Name) and any(parte in alvo.id.lower() for parte in SUSPEITOS):
+                    achados.append(f"{caminho.relative_to(pasta).as_posix()}:{no.lineno}: {alvo.id}")
+    return achados
+
+
+Path("projeto/app").mkdir(parents=True)
+Path("projeto/app/mapas.py").write_text('''import os
+CHAVE_MAPAS = "abc123def456"
+TOKEN: str = "zzzzzzzzzz"
+senha = input("Senha: ")
+chave_segura = os.environ["CHAVE"]
+senha_curta = "x"
+''', encoding="utf-8")
+print("\n".join(procurar(Path("projeto"))))
+</pre>
+<pre data-lang="saida">app/mapas.py:2: CHAVE_MAPAS
+app/mapas.py:3: TOKEN
+</pre>
+<p>O programa não encontra tudo: um segredo dentro de um dicionário ou com um nome inocente passa. E pode acusar quem não deve, como <code>chave_de_ordenacao = "sobrenome"</code>. Ferramentas desse tipo são uma rede de segurança, e não um substituto para o cuidado.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="08-linha-de-comando.html">Argumentos de linha de comando</a></li>
+<li>Próximo passo: <a href="14-exercicios.html">exercícios do módulo 8</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/os.html#os.environ"><code>os.environ</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

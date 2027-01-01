@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/21-estudo-de-caso.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo de caso: um pequeno sistema orientado a objetos | Python Learning</title>
+<meta name="description" content="Do enunciado às classes, passo a passo: como decidir o que vira objeto, quem cuida de cada regra e o que fazer quando o pedido muda.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Estudo de caso: um pequeno sistema orientado a objetos</h1>
+<p class="resumo">Do enunciado às classes, passo a passo: como decidir o que vira objeto, quem cuida de cada regra e o que fazer quando o pedido muda.</p>
+<h2 id="problema">O problema</h2>
+<aside class="caixa nota"><p class="caixa-titulo">O pedido do cliente</p>
+<p>Um estacionamento tem um número fixo de vagas. Quando um carro entra, registram-se a placa e o horário. Na saída, calcula-se o valor pelo tempo. Os primeiros 15 minutos são grátis. Depois, cobra-se por hora iniciada. O dono quer saber quantas vagas estão livres e quanto foi arrecadado.</p>
+</aside>
+<p>O objetivo deste capítulo é o <strong>processo</strong>, e não o resultado. Há mais de uma boa solução.</p>
+<h2 id="passo-1">Passo 1: substantivos e verbos</h2>
+<p>Releia o enunciado e separe:</p>
+<div class="tabela"><table><thead><tr><th>Substantivos</th><th>Verbos</th></tr></thead>
+<tbody>
+<tr><td>estacionamento, vaga, carro, placa, horário, valor, hora, arrecadação</td><td>entrar, sair, registrar, calcular, saber quantas vagas</td></tr>
+</tbody></table></div>
+<p>Nem todo substantivo vira classe. Para cada um, pergunte: <strong>tem estado e regras próprias?</strong></p>
+<div class="tabela"><table><thead><tr><th>Candidato</th><th>Decisão</th><th>Motivo</th></tr></thead>
+<tbody>
+<tr><td>Estacionamento</td><td><strong>Classe</strong></td><td>Controla vagas e entradas, com regras</td></tr>
+<tr><td>Carro</td><td>Texto (a placa)</td><td>O problema só usa a placa</td></tr>
+<tr><td>Vaga</td><td>Número</td><td>As vagas não têm diferença entre si. Basta contar</td></tr>
+<tr><td>Permanência</td><td><strong>Classe</strong></td><td>Não está no enunciado, mas une placa, entrada e saída</td></tr>
+<tr><td>Valor da cobrança</td><td><strong>Classe</strong>, <code>Tarifa</code></td><td>A regra de preço tende a mudar</td></tr>
+<tr><td>Horário</td><td>Inteiro, em minutos</td><td>Simplifica. O <a href="../../modulos/06-strings-datas-arquivos/04-date-time-datetime.html">módulo 6</a> traz <code>datetime</code></td></tr>
+</tbody></table></div>
+<p>As duas descobertas mais importantes estão no meio da tabela. <code>Carro</code> parecia óbvio e foi descartado. <code>Permanencia</code> não foi citada e é o centro do problema.</p>
+<h2 id="passo-2">Passo 2: quem cuida de cada regra</h2>
+<div class="tabela"><table><thead><tr><th>Regra</th><th>Responsável</th><th>Por quê</th></tr></thead>
+<tbody>
+<tr><td>Não entrar sem vaga</td><td><code>Estacionamento</code></td><td>Só ele sabe quantos estão dentro</td></tr>
+<tr><td>A mesma placa não entra duas vezes</td><td><code>Estacionamento</code></td><td>Conhece todas as placas</td></tr>
+<tr><td>A saída vem depois da entrada</td><td><code>Permanencia</code></td><td>Tem os dois horários</td></tr>
+<tr><td>15 minutos grátis, hora iniciada</td><td><code>Tarifa</code></td><td>É a política de preço</td></tr>
+<tr><td>Arrecadação</td><td><code>Estacionamento</code></td><td>Conhece todas as permanências encerradas</td></tr>
+</tbody></table></div>
+<h2 id="passo-3">Passo 3: o diagrama</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 330" role="img" aria-label="Estacionamento é composto de permanências e usa uma tarifa. PorHora e Diaria cumprem o protocolo Tarifa">
+<rect class="d-azul" x="20" y="20" width="240" height="150" rx="4"/><text class="meio forte" x="140" y="41">Estacionamento</text><path class="d-linha" d="M20 51H260"/><text class="mono peq" x="32" y="70">+ vagas: int</text><text class="mono peq" x="32" y="88">+ livres: int</text><text class="mono peq" x="32" y="106">+ arrecadado: float</text><path class="d-linha" d="M20 116H260"/><text class="mono peq" x="32" y="136">+ entrar(placa, agora)</text><text class="mono peq" x="32" y="154">+ sair(placa, agora): float</text>
+<rect class="d-aqui" x="430" y="20" width="240" height="112" rx="4"/><text class="meio forte" x="550" y="41">Permanencia</text><path class="d-linha" d="M430 51H670"/><text class="mono peq" x="442" y="70">+ placa, entrada, saida</text><text class="mono peq" x="442" y="89">+ valor: float</text><path class="d-linha" d="M430 99H670"/><text class="mono peq" x="442" y="118">+ encerrar(agora, tarifa)</text>
+<path class="d-cheio" d="M260 75L273 66L286 75L273 84Z"/><path class="d-linha" d="M286 75H430"/><text class="meio peq" x="358" y="66">reúne várias</text>
+<rect class="d-caixa" x="55" y="235" width="170" height="62" rx="4"/><text class="meio peq" x="140" y="252">protocolo</text><text class="meio forte" x="140" y="269">Tarifa</text><text class="meio mono peq" x="140" y="288">calcular(minutos)</text>
+<path class="d-seta" d="M140 170V232"/><text class="peq" x="150" y="206">usa uma</text>
+<rect class="d-caixa" x="360" y="240" width="130" height="50" rx="4"/><text class="meio forte" x="425" y="270">PorHora</text><rect class="d-caixa" x="540" y="240" width="130" height="50" rx="4"/><text class="meio forte" x="605" y="270">Diaria</text>
+<path class="d-traco" d="M360 265H225"/><path class="d-traco" d="M605 290V314H140V297"/><text class="meio peq" x="293" y="257">cumpre</text><text class="meio peq" x="372" y="327">cumpre</text>
+</svg><figcaption>Três classes e um contrato. O diagrama cabe em meia página e já mostra onde cada mudança aconteceria.</figcaption></figure>
+<h2 id="passo-4">Passo 4: escrever primeiro o uso</h2>
+<p>Antes das classes, escreva como elas serão <strong>usadas</strong>. Se a leitura for natural, a interface está boa:</p>
+<pre data-lang="texto">patio = Estacionamento(vagas=2, tarifa=PorHora(valor=8))
+patio.entrar("ABC1D23", agora=600)
+valor = patio.sair("ABC1D23", agora=690)
+print(patio.livres, patio.arrecadado)
+</pre>
+<p>O horário é um <strong>parâmetro</strong>, e não lido do relógio dentro da classe. Assim, testar uma permanência de 90 minutos não exige esperar 90 minutos.</p>
+<h2 id="passo-5">Passo 5: a implementação</h2>
+<pre data-lang="python" data-arquivo="estacionamento.py">"""Controle de um estacionamento. Os horários são minutos desde a meia-noite."""
+
+import math
+from dataclasses import dataclass
+from typing import Protocol
+
+
+class Tarifa(Protocol):
+    """Regra que transforma o tempo de permanência em valor."""
+
+    def calcular(self, minutos: int) -&gt; float: ...
+
+
+@dataclass(frozen=True)
+class PorHora:
+    """Cobra cada hora iniciada, com alguns minutos de tolerância."""
+
+    valor: float
+    tolerancia: int = 15
+
+    def calcular(self, minutos: int) -&gt; float:
+        if minutos &lt;= self.tolerancia:
+            return 0.0
+        return math.ceil(minutos / 60) * self.valor
+
+
+@dataclass(frozen=True)
+class Diaria:
+    """Cobra um valor fixo, não importa o tempo."""
+
+    valor: float
+
+    def calcular(self, minutos: int) -&gt; float:
+        return self.valor
+
+
+@dataclass
+class Permanencia:
+    """O período de um carro no estacionamento."""
+
+    placa: str
+    entrada: int
+    saida: int | None = None
+    valor: float = 0.0
+
+    def encerrar(self, agora: int, tarifa: Tarifa) -&gt; None:
+        if agora &lt; self.entrada:
+            raise ValueError("A saída não pode ser antes da entrada.")
+        self.saida = agora
+        self.valor = tarifa.calcular(agora - self.entrada)
+
+
+class Estacionamento:
+    """Controla as vagas, as permanências e a arrecadação."""
+
+    def __init__(self, vagas: int, tarifa: Tarifa) -&gt; None:
+        if vagas &lt;= 0:
+            raise ValueError("É preciso haver ao menos uma vaga.")
+        self.vagas = vagas
+        self.tarifa = tarifa
+        self._presentes: dict[str, Permanencia] = {}
+        self._encerradas: list[Permanencia] = []
+
+    @property
+    def livres(self) -&gt; int:
+        return self.vagas - len(self._presentes)
+
+    @property
+    def arrecadado(self) -&gt; float:
+        return sum(permanencia.valor for permanencia in self._encerradas)
+
+    def entrar(self, placa: str, agora: int) -&gt; None:
+        placa = self._padronizar(placa)
+        if placa in self._presentes:
+            raise ValueError(f"{placa} já está no estacionamento.")
+        if self.livres == 0:
+            raise ValueError("Não há vagas.")
+        self._presentes[placa] = Permanencia(placa, agora)
+
+    def sair(self, placa: str, agora: int) -&gt; float:
+        """Encerra a permanência e devolve o valor a pagar."""
+        placa = self._padronizar(placa)
+        if placa not in self._presentes:
+            raise ValueError(f"{placa} não está no estacionamento.")
+        permanencia = self._presentes[placa]
+        permanencia.encerrar(agora, self.tarifa)
+        del self._presentes[placa]
+        self._encerradas.append(permanencia)
+        return permanencia.valor
+
+    @staticmethod
+    def _padronizar(placa: str) -&gt; str:
+        return placa.replace("-", "").strip().upper()
+
+
+def main() -&gt; None:
+    patio = Estacionamento(vagas=2, tarifa=PorHora(valor=8))
+    patio.entrar("ABC1D23", agora=600)
+    patio.entrar("xyz-9k87", agora=610)
+    try:
+        patio.entrar("QWE4R56", agora=615)
+    except ValueError as erro:
+        print("Recusado:", erro)
+    print("Tolerância:", patio.sair("XYZ9K87", agora=625))
+    print("90 minutos:", patio.sair("ABC1D23", agora=690))
+    print("Livres:", patio.livres, "Arrecadado:", patio.arrecadado)
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="saida">Recusado: Não há vagas.
+Tolerância: 0.0
+90 minutos: 16
+Livres: 2 Arrecadado: 16.0
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Em <code>sair</code>, a permanência é encerrada <strong>antes</strong> de o carro ser removido. Se o horário for inválido, o erro interrompe o método, e o carro continua registrado. A ordem das linhas evita um estado incoerente.</li>
+<li>O carro é encontrado pela placa em um dicionário, sem percorrer uma lista.</li>
+<li><code>livres</code> e <code>arrecadado</code> são calculados e não podem divergir dos registros.</li>
+<li>O <strong>valor cobrado</strong> fica guardado na permanência. Se a tarifa mudar amanhã, o que foi cobrado ontem não muda. É a exceção à regra de não guardar o que pode ser calculado: aqui, trata-se de um <strong>fato histórico</strong>.</li>
+</ul>
+<h2 id="passo-6">Passo 6: testar as regras</h2>
+<p>Cada linha da tabela do passo 2 merece um teste, sobretudo nas fronteiras:</p>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Minutos</th><th>Esperado com <code>PorHora(8)</code></th></tr></thead>
+<tbody>
+<tr><td>Entrou e saiu</td><td>0</td><td>0</td></tr>
+<tr><td>No limite da tolerância</td><td>15</td><td>0</td></tr>
+<tr><td>Um minuto depois</td><td>16</td><td>8</td></tr>
+<tr><td>Exatamente uma hora</td><td>60</td><td>8</td></tr>
+<tr><td>Uma hora e um minuto</td><td>61</td><td>16</td></tr>
+</tbody></table></div>
+<pre data-lang="python">import math
+
+
+def por_hora(minutos: int, valor: float = 8, tolerancia: int = 15) -&gt; float:
+    return 0.0 if minutos &lt;= tolerancia else math.ceil(minutos / 60) * valor
+
+
+esperados = {0: 0, 15: 0, 16: 8, 60: 8, 61: 16}
+for minutos, esperado in esperados.items():
+    assert por_hora(minutos) == esperado, minutos
+print("Tarifa conferida.")
+</pre>
+<pre data-lang="saida">Tarifa conferida.
+</pre>
+<h2 id="passo-7">Passo 7: o pedido muda</h2>
+<p>É aqui que o projeto mostra o seu valor. O dono pede: "ninguém deve pagar mais de R$ 40 por dia". Em vez de alterar <code>PorHora</code>, uma nova tarifa <strong>envolve</strong> outra:</p>
+<pre data-lang="python">import math
+from dataclasses import dataclass
+from typing import Protocol
+
+
+class Tarifa(Protocol):
+    def calcular(self, minutos: int) -&gt; float: ...
+
+
+@dataclass(frozen=True)
+class PorHora:
+    valor: float
+    tolerancia: int = 15
+
+    def calcular(self, minutos: int) -&gt; float:
+        return 0.0 if minutos &lt;= self.tolerancia else math.ceil(minutos / 60) * self.valor
+
+
+@dataclass(frozen=True)
+class ComTeto:
+    """Limita o valor de qualquer outra tarifa."""
+
+    tarifa: Tarifa
+    teto: float
+
+    def calcular(self, minutos: int) -&gt; float:
+        return min(self.tarifa.calcular(minutos), self.teto)
+
+
+tarifa = ComTeto(PorHora(8), teto=40)
+print([tarifa.calcular(minutos) for minutos in (10, 90, 299, 720)])
+</pre>
+<pre data-lang="saida">[0.0, 16, 40, 40]
+</pre>
+<p><code>Estacionamento</code> não mudou. A troca é feita em uma linha, na criação: <code>Estacionamento(vagas=2, tarifa=ComTeto(PorHora(8), teto=40))</code>.</p>
+<p>Compare com outros pedidos possíveis:</p>
+<div class="tabela"><table><thead><tr><th>Pedido</th><th>O que muda</th></tr></thead>
+<tbody>
+<tr><td>Mensalistas não pagam</td><td><code>Estacionamento</code> precisa conhecer as placas dos mensalistas</td></tr>
+<tr><td>Motos pagam metade</td><td>É preciso registrar o tipo do veículo. <code>Carro</code> ou <code>Veiculo</code> passa a merecer uma classe</td></tr>
+<tr><td>Emitir recibo</td><td>Uma função nova, que recebe a <code>Permanencia</code></td></tr>
+</tbody></table></div>
+<p>O segundo é o mais trabalhoso, e tudo bem. Um bom projeto não torna <strong>toda</strong> mudança fácil. Ele torna fáceis as prováveis e localizadas as demais.</p>
+<h2 id="roteiro">O roteiro, em resumo</h2>
+<ol>
+<li>Marque substantivos e verbos, e descarte o que não tem estado nem regra.</li>
+<li>Procure o conceito escondido que o enunciado não nomeou.</li>
+<li>Dê cada regra a quem tem os dados para cumpri-la.</li>
+<li>Escreva o uso antes das classes.</li>
+<li>Implemente de dentro para fora: primeiro os valores, depois quem os coordena.</li>
+<li>Teste as fronteiras.</li>
+<li>Imagine duas mudanças e veja quantas classes elas atingem.</li>
+</ol>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="intermediario"><h3 id="permanencias-longas">Permanências longas <span class="nivel">Intermediário</span></h3>
+<p>Acrescente a <code>Estacionamento</code> o método <code>ha_mais_de(minutos, agora)</code>, que devolve as placas dos carros presentes há mais tempo que o informado, do mais antigo para o mais recente. Que classe deve saber calcular o tempo?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p><code>Permanencia</code> tem o horário de entrada e deve calcular o tempo. <code>Estacionamento</code> seleciona:</p>
+<pre data-lang="python">from dataclasses import dataclass
+
+
+@dataclass
+class Permanencia:
+    placa: str
+    entrada: int
+
+    def minutos_ate(self, agora: int) -&gt; int:
+        return agora - self.entrada
+
+
+class Estacionamento:
+    def __init__(self) -&gt; None:
+        self._presentes: dict[str, Permanencia] = {}
+
+    def entrar(self, placa: str, agora: int) -&gt; None:
+        self._presentes[placa] = Permanencia(placa, agora)
+
+    def ha_mais_de(self, minutos: int, agora: int) -&gt; list[str]:
+        """Placas presentes há mais tempo que o informado, da mais antiga à mais recente."""
+        antigas = [p for p in self._presentes.values() if p.minutos_ate(agora) &gt; minutos]
+        return [p.placa for p in sorted(antigas, key=lambda p: p.entrada)]
+
+
+patio = Estacionamento()
+for placa, entrada in [("AAA", 600), ("BBB", 480), ("CCC", 700)]:
+    patio.entrar(placa, entrada)
+print(patio.ha_mais_de(60, agora=720))
+</pre>
+<pre data-lang="saida">['BBB', 'AAA']
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="modele-uma-academia">Modele uma academia <span class="nivel">Desafiador</span></h3>
+<p>"Uma academia tem alunos com planos mensal ou anual. O aluno só entra se o plano estiver em dia. A academia quer saber quem veio em cada dia e quais alunos não aparecem há mais de 30 dias." Faça os passos 1 a 3, sem código.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Uma solução possível:</p>
+<div class="tabela"><table><thead><tr><th>Classe</th><th>Estado</th><th>Responsabilidade</th></tr></thead>
+<tbody>
+<tr><td><code>Plano</code> (valor imutável)</td><td>nome, duração em dias, preço</td><td>dizer até quando vale, a partir de uma data</td></tr>
+<tr><td><code>Aluno</code></td><td>nome, plano, data do pagamento, visitas</td><td>dizer se está em dia e qual foi a última visita</td></tr>
+<tr><td><code>Academia</code></td><td>alunos</td><td>autorizar a entrada, listar visitantes do dia e ausentes</td></tr>
+</tbody></table></div>
+<ul>
+<li>Mensal e anual diferem só em <strong>valores</strong>. Bastam dois objetos de <code>Plano</code>, sem subclasses.</li>
+<li><code>Aluno.em_dia(hoje)</code> usa o plano. <code>Academia.registrar_entrada(aluno, hoje)</code> pergunta ao aluno e registra a visita. Ninguém precisa consultar as datas diretamente.</li>
+<li><code>hoje</code> é sempre um parâmetro, para que os testes escolham a data.</li>
+<li><code>Catraca</code> e <code>Entrada</code> são substantivos do ambiente, sem regra própria neste enunciado.</li>
+</ul>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="20-solid.html">Princípios SOLID em Python</a></li>
+<li><a href="../../modulos/02-fundamentos/24-desenvolvimento-de-algoritmos.html">Desenvolvimento de algoritmos em Python</a></li>
+<li><a href="23-projeto-estoque.html">Projeto 3: Controle de estoque</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/dataclasses.html"><code>dataclasses</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

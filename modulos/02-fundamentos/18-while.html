@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/18-while.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repetição com while | Python Learning</title>
+<meta name="description" content="Repetir enquanto uma condição for verdadeira, inclusive quando não se sabe quantas vezes será necessário.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Repetição com while</h1>
+<p class="resumo">Repetir enquanto uma condição for verdadeira, inclusive quando não se sabe quantas vezes será necessário.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><code>while</code> ("enquanto") repete um bloco enquanto sua condição for verdadeira. Cada execução do bloco é uma <strong>iteração</strong>, e a estrutura toda é chamada de <strong>laço</strong> ou <em>loop</em>.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Copiar a mesma linha dez vezes funciona para dez casos, e só para dez. Um laço repete quantas vezes for necessário, com o código escrito uma única vez. O <code>while</code> é indicado quando <strong>não se sabe de antemão</strong> quantas repetições haverá: até a pessoa digitar "sair", até o saldo acabar, até a senha ser aceita.</p>
+<h2 id="sintaxe">Sintaxe e funcionamento</h2>
+<pre data-lang="texto">while condição:
+    bloco repetido
+</pre>
+<ol>
+<li>A condição é avaliada.</li>
+<li>Se for verdadeira, o bloco é executado e volta-se ao passo 1.</li>
+<li>Se for falsa, o programa segue para depois do laço.</li>
+</ol>
+<p>Se a condição já começar falsa, o bloco não é executado nenhuma vez.</p>
+<div class="rastreador">
+<pre data-lang="python">contagem = 3
+while contagem &gt; 0:
+    print(contagem)
+    contagem -= 1
+print("Lançar!")
+</pre>
+<script type="application/json">[{"l": 1, "v": {"contagem": "3"}, "s": "", "t": "A variável de controle é criada antes do laço."}, {"l": 2, "v": {"contagem": "3"}, "s": "", "t": "3 > 0 é verdadeiro. O bloco será executado."}, {"l": 3, "v": {"contagem": "3"}, "s": "3", "t": "Mostra 3."}, {"l": 4, "v": {"contagem": "2"}, "s": "3", "t": "contagem diminui para 2. É esta linha que faz o laço terminar um dia."}, {"l": 2, "v": {"contagem": "2"}, "s": "3", "t": "A execução volta à condição: 2 > 0 é verdadeiro."}, {"l": 3, "v": {"contagem": "2"}, "s": "3\n2", "t": "Mostra 2."}, {"l": 4, "v": {"contagem": "1"}, "s": "3\n2", "t": "contagem passa a valer 1."}, {"l": 2, "v": {"contagem": "1"}, "s": "3\n2", "t": "1 > 0 ainda é verdadeiro."}, {"l": 3, "v": {"contagem": "1"}, "s": "3\n2\n1", "t": "Mostra 1."}, {"l": 4, "v": {"contagem": "0"}, "s": "3\n2\n1", "t": "contagem passa a valer 0."}, {"l": 2, "v": {"contagem": "0"}, "s": "3\n2\n1", "t": "0 > 0 é falso. O laço termina."}, {"l": 5, "v": {"contagem": "0"}, "s": "3\n2\n1\nLançar!", "t": "O programa continua fora do laço."}]</script>
+</div>
+<h2 id="tres-partes">As três partes de um laço</h2>
+<div class="tabela"><table><thead><tr><th>Parte</th><th>No exemplo</th><th>Se faltar</th></tr></thead>
+<tbody>
+<tr><td><strong>Início</strong>: preparar a variável de controle</td><td><code>contagem = 3</code></td><td><code>NameError</code></td></tr>
+<tr><td><strong>Condição</strong>: decidir se continua</td><td><code>contagem &gt; 0</code></td><td></td></tr>
+<tr><td><strong>Atualização</strong>: aproximar-se do fim</td><td><code>contagem -= 1</code></td><td>Laço infinito</td></tr>
+</tbody></table></div>
+<aside class="caixa atencao"><p class="caixa-titulo">Laço infinito</p>
+<p>Se nada dentro do bloco altera a condição, o laço nunca termina. O terminal fica preso ou exibe a mesma coisa sem parar. Interrompa com <kbd>Ctrl</kbd> + <kbd>C</kbd>. Ao escrever um <code>while</code>, pergunte: qual linha faz a condição ficar falsa?</p>
+</aside>
+<h2 id="sentinela">Padrão: ler até um valor de parada</h2>
+<p>Um valor que encerra a leitura chama-se <strong>sentinela</strong>. Aqui, é o zero:</p>
+<pre data-lang="python" data-arquivo="soma_compras.py" data-entrada="12.50|30|7.25|0">total = 0
+quantidade = 0
+
+preco = float(input("Preço (0 para encerrar): "))
+while preco != 0:
+    total += preco
+    quantidade += 1
+    preco = float(input("Preço (0 para encerrar): "))
+
+print(f"{quantidade} itens, total R$ {total:.2f}")
+</pre>
+<pre data-lang="saida">Preço (0 para encerrar): 12.50
+Preço (0 para encerrar): 30
+Preço (0 para encerrar): 7.25
+Preço (0 para encerrar): 0
+3 itens, total R$ 49.75
+</pre>
+<p><strong>Análise.</strong> Há uma leitura antes do laço, para que a condição tenha o que avaliar, e outra no fim do bloco, para a próxima volta. A sentinela não é somada nem contada, porque a condição é verificada logo após a leitura. Escolha uma sentinela que não seja um dado válido: zero não serviria para temperaturas.</p>
+<h2 id="ate-acertar">Padrão: repetir até acertar</h2>
+<pre data-lang="python" data-arquivo="senha.py" data-entrada="1234|abcd|python">SENHA_CORRETA = "python"
+TENTATIVAS_MAXIMAS = 3
+
+tentativas = 0
+acesso = False
+
+while not acesso and tentativas &lt; TENTATIVAS_MAXIMAS:
+    digitada = input("Senha: ")
+    tentativas += 1
+    if digitada == SENHA_CORRETA:
+        acesso = True
+    else:
+        print("Incorreta. Restam", TENTATIVAS_MAXIMAS - tentativas)
+
+if acesso:
+    print("Bem-vindo")
+else:
+    print("Conta bloqueada")
+</pre>
+<pre data-lang="saida">Senha: 1234
+Incorreta. Restam 2
+Senha: abcd
+Incorreta. Restam 1
+Senha: python
+Bem-vindo
+</pre>
+<p><strong>Análise.</strong> O laço tem duas razões para parar: sucesso ou tentativas esgotadas. Depois dele, é preciso descobrir qual das duas ocorreu, e é para isso que existe a variável <code>acesso</code>. Uma senha nunca fica escrita no código de um sistema real. O armazenamento correto é tema do módulo 15.</p>
+<h2 id="while-true">Padrão: while True com break</h2>
+<p>Quando a decisão de parar fica no meio do bloco, é comum usar um laço sem fim aparente e sair com <code>break</code>:</p>
+<pre data-lang="python" data-entrada="ovos|leite|">print("Lista de compras. Enter vazio encerra.")
+itens = 0
+while True:
+    item = input("Item: ").strip()
+    if item == "":
+        break
+    itens += 1
+print("Itens anotados:", itens)
+</pre>
+<pre data-lang="saida">Lista de compras. Enter vazio encerra.
+Item: ovos
+Item: leite
+Item: 
+Itens anotados: 2
+</pre>
+<p>A vantagem é não duplicar o <code>input</code>. O <code>break</code> tem um <a href="20-break-continue-pass.html">capítulo próprio</a>.</p>
+<h2 id="exemplo-pratico">Exemplo prático: quanto tempo para quitar?</h2>
+<p>Uma dívida de R$ 2.000 no cartão cobra 10% ao mês, e a pessoa paga R$ 300 mensais. Em quantos meses termina, e qual o custo total?</p>
+<pre data-lang="python" data-arquivo="divida.py">divida = 2000.00
+JUROS_MENSAIS = 0.10
+PAGAMENTO = 300.00
+
+meses = 0
+total_pago = 0
+
+if divida * JUROS_MENSAIS &gt;= PAGAMENTO:
+    print("O pagamento não cobre os juros: a dívida nunca termina.")
+else:
+    while divida &gt; 0:
+        divida += divida * JUROS_MENSAIS
+        parcela = min(PAGAMENTO, divida)
+        divida -= parcela
+        total_pago += parcela
+        meses += 1
+    print(f"Quitada em {meses} meses")
+    print(f"Total pago: R$ {total_pago:.2f}")
+</pre>
+<pre data-lang="saida">Quitada em 12 meses
+Total pago: R$ 3461.57
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>A quantidade de meses é justamente o que se quer descobrir. É um caso típico de <code>while</code>.</li>
+<li>O <code>if</code> inicial evita um laço infinito real: com pagamento de R$ 200, a dívida cresceria R$ 200 e cairia R$ 200, para sempre.</li>
+<li><code>min</code> faz a última parcela ser só o que falta.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Atualização fora do bloco.</strong> Um recuo errado cria um laço infinito:</p>
+<pre data-lang="texto">contagem = 3
+while contagem &gt; 0:
+    print(contagem)
+contagem -= 1          # nunca é alcançada
+</pre>
+<p><strong>Errar por um.</strong> <code>while i &lt; 5</code> a partir de 0 executa 5 vezes, e <code>while i &lt;= 5</code>, 6 vezes. Teste com números pequenos e conte.</p>
+<p><strong>Comparar <code>float</code> com <code>!=</code>.</strong> Somando 0.1 repetidamente, o valor pode saltar de 0.9999999999999999 para 1.0999999999999999 sem nunca ser igual a 1.0. Use <code>&lt;</code>.</p>
+<p><strong>Esquecer de converter.</strong> <code>while opcao != 0</code> com <code>opcao</code> em texto nunca termina, porque <code>"0"</code> é diferente de <code>0</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Se a quantidade de repetições é conhecida, prefira <a href="19-for-e-range.html"><code>for</code></a>. Não há atualização para esquecer.</li>
+<li>Em laços que dependem de fatores externos, como a rede, defina um limite máximo de tentativas.</li>
+<li>Mantenha a condição simples. Com três ou mais critérios, <code>while True</code> com <code>break</code> costuma ser mais legível.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="lancamento">Lançamento <span class="nivel">Básico</span></h3>
+<p>Com <code>while</code>, mostre a contagem de 5 até 1, um número por linha, e depois <code>Lançar!</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">contagem = 5
+while contagem &gt; 0:
+    print(contagem)
+    contagem -= 1
+print("Lançar!")
+</pre>
+<pre data-lang="saida">5
+4
+3
+2
+1
+Lançar!
+</pre>
+<p>As três partes de todo <code>while</code>: o valor inicial, a condição e a atualização. Se <code>Lançar!</code> apareceu cinco vezes, ele está com recuo, dentro do laço.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="quantos-copos">Quantos copos <span class="nivel">Básico</span></h3>
+<p>Uma jarra tem 1500 ml. Enquanto houver água para encher um copo de 200 ml, encha mais um. Mostre quantos copos foram servidos e quanto sobrou.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">agua = 1500
+copos = 0
+
+while agua &gt;= 200:
+    agua -= 200
+    copos += 1
+
+print(copos, "copos e sobram", agua, "ml")
+</pre>
+<pre data-lang="saida">7 copos e sobram 100 ml
+</pre>
+<p>Duas variáveis mudam a cada volta: uma controla o fim, a outra conta. O resultado pode ser conferido com <code>1500 // 200</code> e <code>1500 % 200</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="somar-ate-o-zero">Somar até o zero <span class="nivel">Básico</span></h3>
+<p>Leia números inteiros até que a pessoa digite 0. No final, mostre a soma.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="4|10|-3|0">soma = 0
+numero = int(input("Número (0 encerra): "))
+
+while numero != 0:
+    soma += numero
+    numero = int(input("Número (0 encerra): "))
+
+print("Soma:", soma)
+</pre>
+<pre data-lang="saida">Número (0 encerra): 4
+Número (0 encerra): 10
+Número (0 encerra): -3
+Número (0 encerra): 0
+Soma: 11
+</pre>
+<p>A leitura aparece duas vezes: uma antes do laço, para haver o que testar, e outra no final do bloco. Sem a segunda, o laço somaria o mesmo número para sempre.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="potencias-de-dois">Potências de dois <span class="nivel">Básico</span></h3>
+<p>Mostre as potências de 2 menores que 500: 1, 2, 4, 8 e assim por diante.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">valor = 1
+while valor &lt; 500:
+    print(valor, end=" ")
+    valor *= 2
+print()
+</pre>
+<pre data-lang="saida">1 2 4 8 16 32 64 128 256 
+</pre>
+<p>A atualização não precisa ser uma soma. O último valor testado foi 512, que tornou a condição falsa.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="meta-de-poupanca">Meta de poupança <span class="nivel">Intermediário</span></h3>
+<p>Uma pessoa guarda R$ 400 por mês, e o saldo rende 0,7% ao mês, antes do depósito. Em quantos meses ela alcança R$ 10.000? Mostre também o saldo final.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">META = 10_000
+DEPOSITO = 400
+RENDIMENTO = 0.007
+
+saldo = 0
+meses = 0
+while saldo &lt; META:
+    saldo = saldo * (1 + RENDIMENTO) + DEPOSITO
+    meses += 1
+
+print(f"{meses} meses, saldo R$ {saldo:.2f}")
+</pre>
+<pre data-lang="saida">24 meses, saldo R$ 10413.97
+</pre>
+<p>Sem rendimento, seriam 25 meses. A diferença de um mês serve de verificação: o resultado precisa ser um pouco menor.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="sequencia-de-collatz">Sequência de Collatz <span class="nivel">Desafiador</span></h3>
+<p>A partir de um inteiro positivo: se for par, divida por 2; se for ímpar, multiplique por 3 e some 1. Repita até chegar a 1. Mostre a sequência a partir de 6, a quantidade de passos e o maior valor atingido.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">n = 6
+passos = 0
+maior = n
+
+print(n, end="")
+while n != 1:
+    if n % 2 == 0:
+        n //= 2
+    else:
+        n = 3 * n + 1
+    passos += 1
+    maior = max(maior, n)
+    print(" -&gt;", n, end="")
+
+print()
+print("Passos:", passos)
+print("Maior valor:", maior)
+</pre>
+<pre data-lang="saida">6 -&gt; 3 -&gt; 10 -&gt; 5 -&gt; 16 -&gt; 8 -&gt; 4 -&gt; 2 -&gt; 1
+Passos: 8
+Maior valor: 16
+</pre>
+<p>Use <code>//</code> para manter <code>n</code> inteiro. Curiosidade: ninguém provou que a sequência chega a 1 para todo número inicial, embora isso tenha ocorrido em todos os casos já testados.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="19-for-e-range.html">Repetição com for e range()</a></li>
+<li><a href="20-break-continue-pass.html">break, continue e pass</a></li>
+<li><a href="23-validacao.html">Validação de entradas</a>: o uso mais frequente de <code>while</code></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/compound_stmts.html#the-while-statement"><code>while</code> na referência da linguagem</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

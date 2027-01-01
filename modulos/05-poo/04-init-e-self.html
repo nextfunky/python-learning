@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/04-init-e-self.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construtores: __init__ e self | Python Learning</title>
+<meta name="description" content="Garantir que todo objeto nasça completo e válido, e entender de uma vez por todas o que é self.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Construtores: __init__ e self</h1>
+<p class="resumo">Garantir que todo objeto nasça completo e válido, e entender de uma vez por todas o que é self.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><code>__init__</code> é o método que o Python executa <strong>automaticamente</strong> logo depois de criar um objeto. Sua função é preparar o estado inicial.</p>
+<pre data-lang="python">class Livro:
+    """Um livro da estante."""
+
+    def __init__(self, titulo: str, paginas: int) -&gt; None:
+        self.titulo = titulo
+        self.paginas = paginas
+
+
+livro = Livro("Vidas Secas", 176)
+print(livro.titulo, livro.paginas)
+</pre>
+<pre data-lang="saida">Vidas Secas 176
+</pre>
+<p>Agora é impossível criar um livro incompleto. <code>Livro("Vidas Secas")</code> gera <code>TypeError: Livro.__init__() missing 1 required positional argument: 'paginas'</code>.</p>
+<p>Os nomes com dois sublinhados de cada lado indicam <strong>métodos especiais</strong>, que o Python chama em situações definidas. Pronuncia-se "dunder init", de <em>double underscore</em>.</p>
+<h2 id="self">O que é self</h2>
+<p><code>self</code> é <strong>o próprio objeto</strong> que está sendo criado ou usado. Em <code>self.titulo = titulo</code>, há dois nomes diferentes:</p>
+<div class="tabela"><table><thead><tr><th>Trecho</th><th>O que é</th></tr></thead>
+<tbody>
+<tr><td><code>titulo</code>, à direita</td><td>O parâmetro, uma variável local que desaparece no fim do método</td></tr>
+<tr><td><code>self.titulo</code>, à esquerda</td><td>O atributo, guardado no objeto, que permanece</td></tr>
+</tbody></table></div>
+<p>No rastreador, cada objeto recebe um número. Repare que <code>self</code> é o <code>Produto #1</code> em uma chamada e o <code>Produto #2</code> na outra:</p>
+<div class="rastreador">
+<pre data-lang="python">class Produto:
+    def __init__(self, nome, preco):
+        self.nome = nome
+        self.preco = preco
+
+a = Produto("Café", 12)
+b = Produto("Chá", 8)
+a.preco = 15
+print(a.preco, b.preco)
+</pre>
+<script type="application/json">[{"l": 1, "v": {}, "s": "", "t": "A classe é registrada. Nenhum objeto existe ainda."}, {"l": 6, "v": {"__init__: self": "Produto #1", "__init__: nome": "'Café'", "__init__: preco": "12"}, "s": "", "t": "O Python cria um objeto vazio e chama __init__ com ele em self."}, {"l": 3, "v": {"__init__: self": "Produto #1 (nome='Café')", "__init__: nome": "'Café'", "__init__: preco": "12"}, "s": "", "t": "O parâmetro nome é copiado para um atributo do objeto."}, {"l": 4, "v": {"a": "Produto #1 (nome='Café', preco=12)"}, "s": "", "t": "O objeto está completo. __init__ termina, e a variável a passa a apontar para ele."}, {"l": 7, "v": {"a": "Produto #1 (nome='Café', preco=12)", "__init__: self": "Produto #2", "__init__: nome": "'Chá'", "__init__: preco": "8"}, "s": "", "t": "Um segundo objeto é criado. Agora self é outro."}, {"l": 3, "v": {"a": "Produto #1 (nome='Café', preco=12)", "__init__: self": "Produto #2 (nome='Chá')", "__init__: nome": "'Chá'", "__init__: preco": "8"}, "s": "", "t": "O nome é guardado no segundo objeto. O primeiro não é afetado."}, {"l": 4, "v": {"a": "Produto #1 (nome='Café', preco=12)", "b": "Produto #2 (nome='Chá', preco=8)"}, "s": "", "t": "b está completo."}, {"l": 8, "v": {"a": "Produto #1 (nome='Café', preco=15)", "b": "Produto #2 (nome='Chá', preco=8)"}, "s": "", "t": "Altera o atributo de um objeto só."}, {"l": 9, "v": {"a": "Produto #1 (nome='Café', preco=15)", "b": "Produto #2 (nome='Chá', preco=8)"}, "s": "15 8", "t": "Cada um tem o próprio preço."}]</script>
+</div>
+<p>O nome <code>self</code> é uma convenção, e não uma palavra reservada. Qualquer nome funcionaria na primeira posição, mas <strong>use sempre <code>self</code></strong>: todo programador e toda ferramenta esperam isso.</p>
+<h2 id="como-funciona">Como funciona</h2>
+<p><code>Livro("Vidas Secas", 176)</code> faz quatro coisas:</p>
+<ol>
+<li>cria um objeto vazio do tipo <code>Livro</code>;</li>
+<li>chama <code>__init__</code> com esse objeto em <code>self</code> e os argumentos nos demais parâmetros;</li>
+<li>descarta o retorno de <code>__init__</code>, que deve ser <code>None</code>;</li>
+<li>devolve o objeto pronto.</li>
+</ol>
+<p>Você nunca escreve o argumento de <code>self</code>. É por isso que a mensagem de erro fala em "2 positional arguments" quando você acha que enviou um: o objeto também é contado.</p>
+<aside class="caixa nota"><p class="caixa-titulo">Construtor ou inicializador?</p>
+<p>A rigor, quem <strong>constrói</strong> o objeto é outro método, <code>__new__</code>, raramente usado. <code>__init__</code> recebe o objeto já criado e o inicializa. Na prática, quase todos chamam <code>__init__</code> de construtor, e este curso também.</p>
+</aside>
+<h2 id="padroes">Valores padrão e atributos calculados</h2>
+<p>Nem todo atributo precisa ser um parâmetro:</p>
+<pre data-lang="python">class Pedido:
+    def __init__(self, cliente: str, *, urgente: bool = False) -&gt; None:
+        self.cliente = cliente
+        self.urgente = urgente
+        self.itens: list[str] = []
+        self.situacao = "aberto"
+
+
+pedido = Pedido("Ana", urgente=True)
+print(vars(pedido))
+</pre>
+<pre data-lang="saida">{'cliente': 'Ana', 'urgente': True, 'itens': [], 'situacao': 'aberto'}
+</pre>
+<ul>
+<li><code>cliente</code> é obrigatório. <code>urgente</code> é opcional e exige nome.</li>
+<li><code>itens</code> e <code>situacao</code> não são parâmetros, porque todo pedido <strong>começa</strong> vazio e aberto.</li>
+<li>A lista é criada <strong>dentro</strong> do <code>__init__</code>, e cada pedido ganha a sua. Usar <code>itens=[]</code> como padrão causaria a <a href="../../modulos/04-funcoes/05-parametros-padrao.html#armadilha">armadilha dos padrões mutáveis</a>.</li>
+</ul>
+<h2 id="validar">Recusar dados inválidos</h2>
+<p>O <code>__init__</code> é a porta de entrada do objeto. Se ele recusar dados errados, nenhum objeto inválido existirá. Uma função poderia devolver <code>False</code>, mas <code>__init__</code> não pode devolver nada. A saída é <strong>interromper com um erro</strong>, usando <code>raise</code>:</p>
+<pre data-lang="python" data-erro="ValueError">class Produto:
+    def __init__(self, nome: str, preco: float) -&gt; None:
+        if not nome.strip():
+            raise ValueError("O nome não pode ser vazio.")
+        if preco &lt; 0:
+            raise ValueError(f"Preço inválido: {preco}")
+        self.nome = nome.strip()
+        self.preco = preco
+
+
+Produto("Café", -5)
+</pre>
+<p>O programa para com <code>ValueError: Preço inválido: -5</code>. Quem cria o objeto pode tratar o erro com <code>try</code> e <code>except</code>, os mesmos que você usa desde o módulo 2 para <code>float(texto)</code>:</p>
+<pre data-lang="python">class Produto:
+    def __init__(self, nome: str, preco: float) -&gt; None:
+        if preco &lt; 0:
+            raise ValueError(f"Preço inválido: {preco}")
+        self.nome = nome
+        self.preco = preco
+
+
+for preco in (12.5, -5):
+    try:
+        produto = Produto("Café", preco)
+    except ValueError as erro:
+        print("Recusado:", erro)
+    else:
+        print("Criado:", produto.nome, produto.preco)
+</pre>
+<pre data-lang="saida">Criado: Café 12.5
+Recusado: Preço inválido: -5
+</pre>
+<ul>
+<li><code>raise ValueError("mensagem")</code> sinaliza que o valor recebido não é aceitável.</li>
+<li><code>except ValueError as erro</code> guarda o erro na variável, e exibi-la mostra a mensagem.</li>
+<li><code>else</code> executa quando não houve erro.</li>
+</ul>
+<p>O <a href="../../modulos/07-excecoes/01-o-que-voce-ja-sabe.html">módulo 7</a> trata do assunto por completo. Para este módulo, isso basta.</p>
+<h2 id="exemplo-pratico">Exemplo prático: reserva de sala</h2>
+<pre data-lang="python" data-arquivo="reserva.py">class Reserva:
+    """Reserva de uma sala em um dia, com início e fim em horas inteiras."""
+
+    def __init__(self, sala: str, inicio: int, fim: int, responsavel: str = "a definir") -&gt; None:
+        if not 0 &lt;= inicio &lt; fim &lt;= 24:
+            raise ValueError(f"Horário inválido: das {inicio}h às {fim}h.")
+        self.sala = sala
+        self.inicio = inicio
+        self.fim = fim
+        self.responsavel = responsavel
+        self.duracao = fim - inicio
+
+
+pedidos = [("Azul", 9, 11, "Lia"), ("Verde", 14, 13, "Rui"), ("Azul", 16, 17)]
+reservas = []
+for pedido in pedidos:
+    try:
+        reservas.append(Reserva(*pedido))
+    except ValueError as erro:
+        print(erro)
+
+for r in reservas:
+    print(f"{r.sala}: das {r.inicio}h às {r.fim}h ({r.duracao}h), {r.responsavel}")
+</pre>
+<pre data-lang="saida">Horário inválido: das 14h às 13h.
+Azul: das 9h às 11h (2h), Lia
+Azul: das 16h às 17h (1h), a definir
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>A comparação encadeada confere tudo de uma vez: início a partir de 0, fim até 24 e início antes do fim.</li>
+<li>A validação vem <strong>antes</strong> das atribuições. Um objeto pela metade nunca chega a existir.</li>
+<li><code>Reserva(*pedido)</code> espalha a tupla, como em qualquer função.</li>
+<li><code>duracao</code> foi calculada na criação. Se alguém alterar <code>fim</code> depois, ela ficará <strong>desatualizada</strong>. A solução é calculá-la quando for pedida, com um <a href="05-metodos.html">método</a> ou uma <a href="08-properties.html">property</a>.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer <code>self.</code></strong> <code>titulo = titulo</code> dentro do <code>__init__</code> só cria uma variável local, que desaparece. O objeto fica sem o atributo.</p>
+<p><strong>Esquecer <code>self</code> nos parâmetros:</strong></p>
+<pre data-lang="python" data-erro="TypeError">class Livro:
+    def __init__(titulo):
+        titulo.nome = titulo
+
+
+Livro("Vidas Secas")
+</pre>
+<p>A mensagem é <code>Livro.__init__() takes 1 positional argument but 2 were given</code>. Os dois são o objeto e o texto.</p>
+<p><strong>Errar o nome.</strong> <code>_init_</code> ou <code>__int__</code> são métodos comuns, que ninguém chama automaticamente. O sintoma é <code>TypeError: Livro() takes no arguments</code>.</p>
+<p><strong>Fazer trabalho demais.</strong> Um <code>__init__</code> que lê arquivos, pergunta ao usuário ou acessa a internet impede criar o objeto em um teste.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Defina <strong>todos</strong> os atributos no <code>__init__</code>, mesmo os que começam vazios ou com <code>None</code>. Quem lê a classe conhece o estado completo em um só lugar.</li>
+<li>Valide no início e recuse com uma mensagem que mostre o valor recebido.</li>
+<li>Receba dados prontos. A leitura e a conversão pertencem a quem cria o objeto.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="musica">Música <span class="nivel">Básico</span></h3>
+<p>Crie a classe <code>Musica</code>, que recebe título e duração em segundos. Crie duas músicas e mostre o título da mais longa.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Musica:
+    def __init__(self, titulo: str, segundos: int) -&gt; None:
+        self.titulo = titulo
+        self.segundos = segundos
+
+
+primeira = Musica("Maré", 214)
+segunda = Musica("Neblina", 187)
+mais_longa = primeira if primeira.segundos &gt; segunda.segundos else segunda
+print(mais_longa.titulo)
+</pre>
+<pre data-lang="saida">Maré
+</pre>
+<p>Cada <code>self.x = x</code> guarda no objeto o que chegou pelo parâmetro.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="jogador">Jogador <span class="nivel">Básico</span></h3>
+<p>Crie <code>Jogador(nome)</code>, que começa com 3 vidas e uma lista vazia de itens. Só o nome é informado. Mostre os atributos de um jogador com <code>vars</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Jogador:
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+        self.vidas = 3
+        self.itens: list[str] = []
+
+
+print(vars(Jogador("Lia")))
+</pre>
+<pre data-lang="saida">{'nome': 'Lia', 'vidas': 3, 'itens': []}
+</pre>
+<p>Nem todo atributo precisa de um parâmetro. Como a lista é criada dentro do <code>__init__</code>, cada jogador tem a sua.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="recusar-um-valor-impossivel">Recusar um valor impossível <span class="nivel">Básico</span></h3>
+<p>Crie <code>Animal(nome, idade)</code>. Uma idade negativa deve ser recusada com <code>ValueError</code>. Confira com <code>try</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Animal:
+    def __init__(self, nome: str, idade: int) -&gt; None:
+        if idade &lt; 0:
+            raise ValueError(f"Idade inválida: {idade}")
+        self.nome = nome
+        self.idade = idade
+
+
+print(Animal("Mel", 4).idade)
+try:
+    Animal("Bob", -1)
+except ValueError as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">4
+Idade inválida: -1
+</pre>
+<p>A verificação vem antes das atribuições. Um objeto recusado não chega a existir.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="retangulo">Retângulo <span class="nivel">Básico</span></h3>
+<p>Crie <code>Retangulo</code>, com base e altura. Se só a base for informada, é um quadrado. Recuse medidas que não sejam positivas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Retangulo:
+    def __init__(self, base: float, altura: float | None = None) -&gt; None:
+        if altura is None:
+            altura = base
+        if base &lt;= 0 or altura &lt;= 0:
+            raise ValueError("As medidas devem ser positivas.")
+        self.base = base
+        self.altura = altura
+
+
+print(vars(Retangulo(4, 3)))
+print(vars(Retangulo(5)))
+</pre>
+<pre data-lang="saida">{'base': 4, 'altura': 3}
+{'base': 5, 'altura': 5}
+</pre>
+<p><code>altura=base</code> como valor padrão não funcionaria: os padrões são avaliados na definição, quando <code>base</code> ainda não existe.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="a-lista-emprestada">A lista emprestada <span class="nivel">Intermediário</span></h3>
+<p>O <code>or []</code> abaixo funciona em quase todos os testes. Em qual situação duas turmas passam a dividir a mesma lista?</p>
+<pre data-lang="python">class Turma:
+    def __init__(self, alunos=None):
+        self.alunos = alunos or []
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Quando a lista recebida <strong>não está vazia</strong>, a turma guarda a própria lista de quem chamou:</p>
+<pre data-lang="python">class Turma:
+    def __init__(self, alunos=None):
+        self.alunos = alunos or []
+
+
+a = Turma(["Lia"])
+b = Turma(a.alunos)
+b.alunos.append("Rui")
+print(a.alunos)
+
+c = Turma()
+d = Turma(c.alunos)
+d.alunos.append("Rui")
+print(c.alunos)
+</pre>
+<pre data-lang="saida">['Lia', 'Rui']
+[]
+</pre>
+<p>Com a lista vazia, que é falsa, <code>or []</code> cria outra, e o defeito some. Um erro que só aparece às vezes é o mais difícil de encontrar. O correto é copiar sempre: <code>self.alunos = [] if alunos is None else list(alunos)</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="tres-defeitos">Três defeitos <span class="nivel">Intermediário</span></h3>
+<p>Encontre os problemas:</p>
+<pre data-lang="python">class Turma:
+    def __init__(self, nome, alunos=[]):
+        nome = nome
+        self.alunos = alunos
+        return self
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>nome = nome</code> não cria atributo. Falta <code>self.nome = nome</code>.</li>
+<li><code>alunos=[]</code> é uma lista única, compartilhada por todas as turmas criadas sem o argumento.</li>
+<li><code>__init__</code> não pode devolver um valor. O erro seria <code>__init__() should return None, not 'Turma'</code>.</li>
+</ol>
+<pre data-lang="python">class Turma:
+    def __init__(self, nome: str, alunos: list[str] | None = None) -&gt; None:
+        self.nome = nome
+        self.alunos = list(alunos) if alunos else []
+
+
+a, b = Turma("A"), Turma("B")
+a.alunos.append("Lia")
+print(a.alunos, b.alunos)
+</pre>
+<pre data-lang="saida">['Lia'] []
+</pre>
+<p><code>list(alunos)</code> guarda uma <strong>cópia</strong>. Assim, quem criou a turma pode alterar a própria lista sem afetar o objeto.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="horario">Horário <span class="nivel">Desafiador</span></h3>
+<p>Crie <code>Horario(hora, minuto=0)</code>, que aceite também um texto como <code>"14:35"</code> no lugar da hora. Recuse valores fora do intervalo. Teste com <code>Horario(9)</code>, <code>Horario("14:35")</code> e <code>Horario(25)</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Horario:
+    """Um momento do dia, de 0:00 a 23:59."""
+
+    def __init__(self, hora: int | str, minuto: int = 0) -&gt; None:
+        if isinstance(hora, str):
+            hora, minuto = (int(parte) for parte in hora.split(":"))
+        if not (0 &lt;= hora &lt;= 23 and 0 &lt;= minuto &lt;= 59):
+            raise ValueError(f"Horário inválido: {hora}:{minuto:02d}")
+        self.hora = hora
+        self.minuto = minuto
+
+
+for valor in (9, "14:35", 25):
+    try:
+        h = Horario(valor)
+        print(f"{h.hora:02d}:{h.minuto:02d}")
+    except ValueError as erro:
+        print(erro)
+</pre>
+<pre data-lang="saida">09:00
+14:35
+Horário inválido: 25:00
+</pre>
+<p>Aceitar dois formatos no mesmo parâmetro funciona, mas complica o construtor. O capítulo 13 mostra uma alternativa melhor: um <a href="13-classmethod-e-staticmethod.html">construtor alternativo</a>, como <code>Horario.de_texto("14:35")</code>.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="05-metodos.html">Métodos</a></li>
+<li><a href="../../modulos/04-funcoes/05-parametros-padrao.html">Parâmetros padrão</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/datamodel.html#object.__init__"><code>object.__init__</code></a> e <a href="https://docs.python.org/pt-br/3/reference/simple_stmts.html#the-raise-statement">a instrução <code>raise</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

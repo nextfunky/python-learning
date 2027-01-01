@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/08-modulos-pacotes/06-collections-heapq.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coleções especializadas: collections e heapq | Python Learning</title>
+<meta name="description" content="Contar, agrupar, enfileirar e encontrar sempre o próximo item, com estruturas que já vêm prontas.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Coleções especializadas: collections e heapq</h1>
+<p class="resumo">Contar, agrupar, enfileirar e encontrar sempre o próximo item, com estruturas que já vêm prontas.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Listas, dicionários, conjuntos e tuplas resolvem quase tudo. Alguns padrões, porém, se repetem tanto que ganharam estruturas próprias:</p>
+<div class="tabela"><table><thead><tr><th>Estrutura</th><th>Resolve</th><th>Base</th></tr></thead>
+<tbody>
+<tr><td><code>Counter</code></td><td>Contar</td><td><code>dict</code></td></tr>
+<tr><td><code>defaultdict</code></td><td>Agrupar e acumular</td><td><code>dict</code></td></tr>
+<tr><td><code>deque</code></td><td>Filas e históricos</td><td>Lembra a <code>list</code></td></tr>
+<tr><td><code>namedtuple</code></td><td>Registros pequenos, com nomes</td><td><code>tuple</code></td></tr>
+<tr><td><code>heapq</code></td><td>Saber sempre qual é o menor</td><td>Uma <code>list</code> comum</td></tr>
+</tbody></table></div>
+<p>Você fez os três primeiros à mão no <a href="../../modulos/03-estruturas-de-dados/08-metodos-de-dicionarios.html">módulo 3</a>. Agora, as versões prontas.</p>
+<h2 id="counter">Counter: contar</h2>
+<pre data-lang="python">from collections import Counter
+
+votos = ["pizza", "sopa", "pizza", "salada", "sopa", "pizza"]
+contagem = Counter(votos)
+print(contagem)
+print(contagem["pizza"], contagem["lasanha"])
+print(contagem.most_common(2))
+print(contagem.total())
+</pre>
+<pre data-lang="saida">Counter({'pizza': 3, 'sopa': 2, 'salada': 1})
+3 0
+[('pizza', 3), ('sopa', 2)]
+6
+</pre>
+<p>Um <code>Counter</code> é um dicionário com três diferenças: recebe um iterável e conta, responde 0 para o que nunca viu, em vez de gerar <code>KeyError</code>, e sabe ordenar por quantidade. Consultar não cria a chave.</p>
+<p>Ele também soma e subtrai:</p>
+<pre data-lang="python">from collections import Counter
+
+despensa = Counter(ovo=6, farinha=2, leite=1)
+receita = Counter(ovo=3, leite=2)
+
+print("falta:", receita - despensa)
+print("sobra:", despensa - receita)
+despensa.update(ovo=6)
+print("ovos depois da compra:", despensa["ovo"])
+</pre>
+<pre data-lang="saida">falta: Counter({'leite': 1})
+sobra: Counter({'ovo': 3, 'farinha': 2})
+ovos depois da compra: 12
+</pre>
+<p>A subtração com <code>-</code> descarta o que ficaria zerado ou negativo. Por isso ela responde de modo direto à pergunta "o que falta?". E <code>update</code> <strong>soma</strong>, ao contrário do <code>update</code> dos dicionários, que substitui.</p>
+<h2 id="defaultdict">defaultdict: agrupar</h2>
+<p>Agrupar com um dicionário comum exige <code>setdefault</code> ou um <code>if</code>. O <code>defaultdict</code> cria o valor inicial sozinho, na primeira vez em que uma chave é usada:</p>
+<pre data-lang="python">from collections import defaultdict
+
+plantas = [("sala", "jiboia"), ("varanda", "manjericão"), ("sala", "samambaia")]
+
+por_lugar = defaultdict(list)
+for lugar, planta in plantas:
+    por_lugar[lugar].append(planta)
+
+print(dict(por_lugar))
+</pre>
+<pre data-lang="saida">{'sala': ['jiboia', 'samambaia'], 'varanda': ['manjericão']}
+</pre>
+<p>Entre parênteses vai uma <strong>função</strong> que cria o valor inicial, sem chamá-la: <code>list</code> cria <code>[]</code>, <code>int</code> cria <code>0</code>, <code>set</code> cria um conjunto vazio. Com <code>defaultdict(int)</code>, <code>gastos[mes] += valor</code> funciona desde a primeira vez.</p>
+<aside class="caixa atencao"><p class="caixa-titulo">Ler também cria</p>
+<p><code>por_lugar["cozinha"]</code>, mesmo só para consultar, acrescenta a chave com uma lista vazia. Para perguntar sem criar, use <code>in</code> ou <code>.get</code>. E, ao terminar de agrupar, converta com <code>dict(...)</code>, para que um erro de digitação volte a gerar <code>KeyError</code>.</p>
+</aside>
+<h2 id="deque">deque: filas e históricos</h2>
+<p>Retirar do <strong>começo</strong> de uma lista obriga o Python a deslocar todos os outros itens. O <code>deque</code> (pronuncia-se "dék") trabalha com a mesma rapidez nas duas pontas:</p>
+<pre data-lang="python">from collections import deque
+
+fila = deque(["Lia", "Rui"])
+fila.append("Ana")
+print("atendendo", fila.popleft())
+fila.appendleft("Caio, com prioridade")
+print(list(fila))
+</pre>
+<pre data-lang="saida">atendendo Lia
+['Caio, com prioridade', 'Rui', 'Ana']
+</pre>
+<p>Com <code>maxlen</code>, ele guarda só os últimos itens e descarta o mais antigo sozinho:</p>
+<pre data-lang="python">from collections import deque
+
+leituras = deque(maxlen=3)
+for temperatura in (20, 22, 27, 29, 31):
+    leituras.append(temperatura)
+    if len(leituras) == 3:
+        print(f"{sum(leituras) / 3:.1f}", end=" ")
+</pre>
+<pre data-lang="saida">23.0 26.0 29.0
+</pre>
+<p>Essa é uma <strong>média móvel</strong>, útil para suavizar medições. O mesmo recurso resolve "as últimas dez buscas" e "as últimas cinco linhas do arquivo": <code>deque(arquivo, maxlen=5)</code>.</p>
+<p>No meio, o <code>deque</code> é mais lento que a lista. Use-o quando o trabalho estiver nas pontas.</p>
+<h2 id="namedtuple">namedtuple: registros leves</h2>
+<pre data-lang="python">from collections import namedtuple
+
+Cidade = namedtuple("Cidade", ["nome", "uf", "populacao"])
+
+natal = Cidade("Natal", "RN", 751_300)
+print(natal.nome, natal[1], natal.populacao)
+nome, uf, _ = natal
+print(natal._replace(populacao=760_000))
+print(natal._asdict())
+</pre>
+<pre data-lang="saida">Natal RN 751300
+Cidade(nome='Natal', uf='RN', populacao=760000)
+{'nome': 'Natal', 'uf': 'RN', 'populacao': 751300}
+</pre>
+<p>O resultado <strong>é</strong> uma tupla: imutável, comparável, desempacotável, e com nomes. Há uma forma com tipos, escrita como classe:</p>
+<pre data-lang="python">from typing import NamedTuple
+
+
+class Cidade(NamedTuple):
+    nome: str
+    uf: str
+    populacao: int = 0
+
+
+print(Cidade("Natal", "RN"))
+</pre>
+<pre data-lang="saida">Cidade(nome='Natal', uf='RN', populacao=0)
+</pre>
+<div class="tabela"><table><thead><tr><th>Use</th><th>Quando</th></tr></thead>
+<tbody>
+<tr><td><code>NamedTuple</code></td><td>Resultado de função, linha de arquivo, chave de dicionário</td></tr>
+<tr><td><a href="../../modulos/05-poo/18-dataclasses.html"><code>dataclass</code></a></td><td>Há métodos, validação, valores que mudam ou muitos campos</td></tr>
+</tbody></table></div>
+<h2 id="heapq">heapq: o próximo é sempre o menor</h2>
+<p>Um pronto atendimento chama o caso mais grave, e não quem chegou primeiro. Ordenar a lista a cada chegada funciona, mas desperdiça trabalho. Uma <strong>fila de prioridade</strong> mantém só o necessário: o menor item fica sempre na posição 0.</p>
+<pre data-lang="python">import heapq
+
+espera = []
+heapq.heappush(espera, (3, "dor de garganta"))
+heapq.heappush(espera, (1, "falta de ar"))
+heapq.heappush(espera, (2, "corte profundo"))
+
+print("próximo:", espera[0])
+while espera:
+    gravidade, motivo = heapq.heappop(espera)
+    print(gravidade, motivo)
+</pre>
+<pre data-lang="saida">próximo: (1, 'falta de ar')
+1 falta de ar
+2 corte profundo
+3 dor de garganta
+</pre>
+<p><code>espera</code> é uma lista comum, que as funções do módulo organizam como um <em>heap</em>. Nunca a altere com <code>append</code> ou <code>remove</code>, ou a organização se perde. Exibi-la não mostra os itens em ordem: só a posição 0 é garantida.</p>
+<p>As tuplas são comparadas pelo primeiro campo e, se houver empate, pelo segundo. Isso cria uma armadilha:</p>
+<pre data-lang="python">import heapq
+
+tarefas = []
+heapq.heappush(tarefas, (1, {"nome": "backup"}))
+try:
+    heapq.heappush(tarefas, (1, {"nome": "limpeza"}))
+except TypeError as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">'&lt;' not supported between instances of 'dict' and 'dict'
+</pre>
+<p>Com prioridades iguais, o Python tentou comparar os dicionários. A solução é colocar no meio um número de chegada, que nunca se repete: <code>(prioridade, chegada, tarefa)</code>. Ele também garante que, no empate, seja atendido quem chegou antes.</p>
+<p>Para pegar só os extremos de uma coleção, há atalhos:</p>
+<pre data-lang="python">import heapq
+
+pontos = {"Lia": 320, "Rui": 180, "Ana": 410, "Caio": 275}
+print(heapq.nlargest(2, pontos, key=pontos.get))
+print(heapq.nsmallest(1, pontos.items(), key=lambda par: par[1]))
+</pre>
+<pre data-lang="saida">['Ana', 'Lia']
+[('Rui', 180)]
+</pre>
+<p><code>nlargest</code> guarda na memória só os itens do resultado. Para achar os 10 maiores entre milhões de linhas de um arquivo, isso faz diferença. Para uma lista pequena, <code>sorted(...)[:2]</code> é igualmente bom.</p>
+<p>Para um heap em que sai primeiro o <strong>maior</strong>, o Python 3.14 acrescentou <code>heappush_max</code> e <code>heappop_max</code>. Em versões anteriores, guarda-se o número com o sinal trocado.</p>
+<h2 id="exemplo-pratico">Exemplo prático: painel de atendimento</h2>
+<p>Um painel de assistência técnica recebe chamados com prioridade, atende na ordem certa e mostra um resumo do dia. Cada estrutura faz a sua parte:</p>
+<pre data-lang="python" data-arquivo="painel.py">import heapq
+from collections import Counter, deque
+from typing import NamedTuple
+
+
+class Chamado(NamedTuple):
+    prioridade: int
+    chegada: int
+    setor: str
+    problema: str
+
+
+class Painel:
+    """Entrega primeiro os chamados de menor prioridade numérica e, no empate, os mais antigos."""
+
+    def __init__(self) -&gt; None:
+        self._espera: list[Chamado] = []
+        self._chegadas = 0
+        self.por_setor: Counter[str] = Counter()
+        self.ultimos: deque[str] = deque(maxlen=2)
+
+    def abrir(self, setor: str, problema: str, prioridade: int = 5) -&gt; None:
+        self._chegadas += 1
+        heapq.heappush(self._espera, Chamado(prioridade, self._chegadas, setor, problema))
+        self.por_setor[setor] += 1
+
+    def atender(self) -&gt; Chamado | None:
+        """Devolve o próximo chamado, ou None se não houver."""
+        if not self._espera:
+            return None
+        chamado = heapq.heappop(self._espera)
+        self.ultimos.append(chamado.problema)
+        return chamado
+
+
+painel = Painel()
+painel.abrir("vendas", "impressora sem papel")
+painel.abrir("caixa", "sistema fora do ar", prioridade=1)
+painel.abrir("vendas", "monitor piscando")
+painel.abrir("estoque", "sem internet", prioridade=2)
+
+while chamado := painel.atender():
+    print(chamado.prioridade, chamado.setor, "-", chamado.problema)
+print("últimos:", list(painel.ultimos))
+print("quem mais chamou:", painel.por_setor.most_common(1))
+</pre>
+<pre data-lang="saida">1 caixa - sistema fora do ar
+2 estoque - sem internet
+5 vendas - impressora sem papel
+5 vendas - monitor piscando
+últimos: ['impressora sem papel', 'monitor piscando']
+quem mais chamou: [('vendas', 2)]
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>chegada</code> vem logo depois de <code>prioridade</code>. A ordem dos campos da <code>NamedTuple</code> é a ordem da comparação.</li>
+<li>Nenhum <code>if</code> testa se o setor já foi contado. O <code>Counter</code> cuida disso.</li>
+<li><code>ultimos</code> nunca passa de dois itens, e não há código para apagar os antigos.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Chamar a função no <code>defaultdict</code>.</strong> <code>defaultdict(list())</code> passa uma lista, e não a função que cria listas, e gera <code>TypeError</code>.</p>
+<p><strong>Esperar ordem em um <code>Counter</code>.</strong> A exibição vem ordenada por quantidade, mas um <code>for</code> percorre pela ordem de chegada. Use <code>most_common()</code>.</p>
+<p><strong>Percorrer um heap com <code>for</code>.</strong> A ordem não é a das prioridades. Retire com <code>heappop</code>.</p>
+<p><strong>Usar <code>namedtuple</code> para dados que mudam.</strong> <code>cidade.populacao = 1</code> gera <code>AttributeError</code>. Use uma dataclass.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Vai contar? <code>Counter</code>. Vai agrupar? <code>defaultdict</code>. Vai tirar do começo? <code>deque</code>.</li>
+<li>Não exponha um <code>defaultdict</code> fora da função que o criou. Devolva um <code>dict</code>.</li>
+<li>Em um heap, sempre inclua um desempate que não se repita.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="letras-de-um-titulo">Letras de um título <span class="nivel">Básico</span></h3>
+<p>Mostre as três letras mais frequentes de <code>"A hora da estrela"</code>, sem contar espaços nem diferenciar maiúsculas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from collections import Counter
+
+titulo = "A hora da estrela"
+contagem = Counter(titulo.lower().replace(" ", ""))
+print(contagem.most_common(3))
+</pre>
+<pre data-lang="saida">[('a', 4), ('r', 2), ('e', 2)]
+</pre>
+<p>No empate entre <code>r</code> e <code>e</code>, a ordem é a de chegada.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="filmes-por-decada">Filmes por década <span class="nivel">Básico</span></h3>
+<p>Agrupe os títulos por década com <code>defaultdict</code>: <code>[("Central do Brasil", 1998), ("Bacurau", 2019), ("Cidade de Deus", 2002), ("Carandiru", 2003)]</code>. Mostre um dicionário comum.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from collections import defaultdict
+
+filmes = [("Central do Brasil", 1998), ("Bacurau", 2019), ("Cidade de Deus", 2002), ("Carandiru", 2003)]
+por_decada = defaultdict(list)
+for titulo, ano in filmes:
+    por_decada[ano // 10 * 10].append(titulo)
+print(dict(por_decada))
+</pre>
+<pre data-lang="saida">{1990: ['Central do Brasil'], 2010: ['Bacurau'], 2000: ['Cidade de Deus', 'Carandiru']}
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="ultimas-buscas">Últimas buscas <span class="nivel">Básico</span></h3>
+<p>Crie a classe <code>Historico</code>, que guarda as três últimas buscas, da mais recente para a mais antiga. Repetir uma busca a leva para o começo, sem duplicar. Teste com <code>"sol"</code>, <code>"mar"</code>, <code>"sol"</code>, <code>"rio"</code> e <code>"lua"</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from collections import deque
+
+
+class Historico:
+    def __init__(self, tamanho: int = 3) -&gt; None:
+        self._buscas: deque[str] = deque(maxlen=tamanho)
+
+    def registrar(self, busca: str) -&gt; None:
+        if busca in self._buscas:
+            self._buscas.remove(busca)
+        self._buscas.appendleft(busca)
+
+    def listar(self) -&gt; list[str]:
+        return list(self._buscas)
+
+
+historico = Historico()
+for busca in ("sol", "mar", "sol", "rio", "lua"):
+    historico.registrar(busca)
+print(historico.listar())
+</pre>
+<pre data-lang="saida">['lua', 'rio', 'sol']
+</pre>
+<p>Com <code>appendleft</code>, quem sai quando o limite é atingido é o item da outra ponta, o mais antigo.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="resultado-com-nomes">Resultado com nomes <span class="nivel">Básico</span></h3>
+<p>Escreva <code>resumir(numeros)</code>, que devolve o menor, o maior e a média em uma <code>NamedTuple</code> chamada <code>Resumo</code>. Mostre só a amplitude (maior menos menor) e a média de <code>[4, 9, 5]</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from typing import NamedTuple
+
+
+class Resumo(NamedTuple):
+    menor: float
+    maior: float
+    media: float
+
+
+def resumir(numeros: list[float]) -&gt; Resumo:
+    return Resumo(min(numeros), max(numeros), sum(numeros) / len(numeros))
+
+
+resumo = resumir([4, 9, 5])
+print(resumo.maior - resumo.menor, resumo.media)
+</pre>
+<pre data-lang="saida">5 6.0
+</pre>
+<p>Quem chama ainda pode escrever <code>menor, maior, media = resumir(...)</code>. É a vantagem sobre uma dataclass.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="anagramas">Anagramas <span class="nivel">Intermediário</span></h3>
+<p>Duas palavras são anagramas se têm as mesmas letras, na mesma quantidade. Escreva <code>anagramas(palavras)</code>, que devolve os grupos com mais de uma palavra. Teste com <code>["amor", "roma", "casa", "ramo", "saca", "sol"]</code>. Escreva também <code>da_para_formar(palavra, letras)</code>, que diz se as letras bastam para a palavra.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from collections import Counter, defaultdict
+
+
+def anagramas(palavras: list[str]) -&gt; list[list[str]]:
+    grupos = defaultdict(list)
+    for palavra in palavras:
+        grupos["".join(sorted(palavra))].append(palavra)
+    return [grupo for grupo in grupos.values() if len(grupo) &gt; 1]
+
+
+def da_para_formar(palavra: str, letras: str) -&gt; bool:
+    return not Counter(palavra) - Counter(letras)
+
+
+print(anagramas(["amor", "roma", "casa", "ramo", "saca", "sol"]))
+print(da_para_formar("arara", "rrxaaa"), da_para_formar("arara", "rraa"))
+</pre>
+<pre data-lang="saida">[['amor', 'roma', 'ramo'], ['casa', 'saca']]
+True False
+</pre>
+<p>A chave do agrupamento é a palavra com as letras em ordem: todos os anagramas produzem a mesma. Em <code>da_para_formar</code>, a subtração deixa só o que falta, e um <code>Counter</code> vazio é falso.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="o-caminho-mais-rapido">O caminho mais rápido <span class="nivel">Desafiador</span></h3>
+<p>Um aplicativo de transporte conhece o tempo, em minutos, entre pontos vizinhos. Escreva <code>mais_rapido(mapa, origem, destino)</code>, que devolve o tempo total e a lista dos pontos, ou lança <code>SemCaminho</code>.</p>
+<pre data-lang="texto">mapa = {
+    "casa": {"praça": 5, "ponte": 12},
+    "praça": {"ponte": 4, "escola": 15},
+    "ponte": {"escola": 6},
+    "escola": {},
+    "ilha": {"casa": 30},
+}
+</pre>
+<details class="solucao"><summary>Travou? O raciocínio</summary>
+<p>Guarde em um heap tuplas de <code>(tempo até aqui, caminho percorrido)</code>. Repita: retire a <strong>menor</strong>. Se ela termina no destino, acabou, porque qualquer outra já é mais longa. Se o último ponto já foi visitado, ignore-a. Caso contrário, marque-o e coloque no heap uma tupla para cada vizinho.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import heapq
+
+
+class SemCaminho(Exception):
+    """Não há como ir de um ponto ao outro."""
+
+
+def mais_rapido(mapa: dict[str, dict[str, int]], origem: str, destino: str) -&gt; tuple[int, list[str]]:
+    """Encontra o caminho de menor tempo. Gera SemCaminho."""
+    abertos = [(0, [origem])]
+    visitados = set()
+    while abertos:
+        tempo, caminho = heapq.heappop(abertos)
+        ponto = caminho[-1]
+        if ponto == destino:
+            return tempo, caminho
+        if ponto in visitados:
+            continue
+        visitados.add(ponto)
+        for vizinho, minutos in mapa[ponto].items():
+            heapq.heappush(abertos, (tempo + minutos, [*caminho, vizinho]))
+    raise SemCaminho(f"de {origem} não se chega a {destino}")
+
+
+mapa = {
+    "casa": {"praça": 5, "ponte": 12},
+    "praça": {"ponte": 4, "escola": 15},
+    "ponte": {"escola": 6},
+    "escola": {},
+    "ilha": {"casa": 30},
+}
+print(mais_rapido(mapa, "casa", "escola"))
+try:
+    mais_rapido(mapa, "casa", "ilha")
+except SemCaminho as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">(15, ['casa', 'praça', 'ponte', 'escola'])
+de casa não se chega a ilha
+</pre>
+<p>Este é o <strong>algoritmo de Dijkstra</strong>, usado por aplicativos de mapas. O caminho com mais paradas ganhou, porque a prioridade é o tempo. Repare que ele só funciona com tempos que não sejam negativos: é isso que garante que o primeiro caminho a chegar ao destino é o melhor.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/03-estruturas-de-dados/17-qual-estrutura.html">Qual estrutura usar</a></li>
+<li>Próximo passo: <a href="07-itertools-functools.html">itertools e functools</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/collections.html"><code>collections</code></a> e <a href="https://docs.python.org/pt-br/3/library/heapq.html"><code>heapq</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

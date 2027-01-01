@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/19-duck-typing.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duck typing e protocolos | Python Learning</title>
+<meta name="description" content="O que importa é o que o objeto sabe fazer, e não de que classe ele é. E como registrar isso nas anotações.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Duck typing e protocolos</h1>
+<p class="resumo">O que importa é o que o objeto sabe fazer, e não de que classe ele é. E como registrar isso nas anotações.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>Duck typing</strong> ("tipagem do pato") vem da frase: "se anda como um pato e grasna como um pato, é um pato". Em Python, uma função não exige que o objeto seja de certa classe. Exige que ele <strong>tenha os métodos</strong> que ela usa.</p>
+<pre data-lang="python">class Pato:
+    def falar(self) -&gt; str:
+        return "Quack"
+
+
+class Robo:
+    def falar(self) -&gt; str:
+        return "Bip"
+
+
+def apresentar(quem) -&gt; str:
+    return f"Ele diz: {quem.falar()}"
+
+
+print(apresentar(Pato()), "|", apresentar(Robo()))
+</pre>
+<pre data-lang="saida">Ele diz: Quack | Ele diz: Bip
+</pre>
+<p><code>Pato</code> e <code>Robo</code> não têm uma superclasse em comum. A função aceita os dois, e aceitará qualquer outro que saiba <code>falar</code>.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Porque favorece a reutilização. <code>for</code> percorre listas, textos, arquivos e objetos seus, porque pede só que sejam iteráveis. <code>sorted</code> ordena tudo que saiba responder a <code>&lt;</code>. <code>print</code> pode escrever em qualquer objeto com o método <code>write</code>:</p>
+<pre data-lang="python">class Gravador:
+    """Guarda o que for escrito, em vez de exibir."""
+
+    def __init__(self) -&gt; None:
+        self.partes: list[str] = []
+
+    def write(self, texto: str) -&gt; None:
+        self.partes.append(texto)
+
+
+gravador = Gravador()
+print("Olá", "mundo", file=gravador)
+print(gravador.partes)
+</pre>
+<pre data-lang="saida">['Olá', ' ', 'mundo', '\n']
+</pre>
+<p><code>print</code> foi escrito décadas antes de <code>Gravador</code> e funciona com ele. Nenhuma herança foi necessária.</p>
+<h2 id="ponto-fraco">O ponto fraco</h2>
+<p>A função <code>apresentar(quem)</code> não diz o que espera. O leitor precisa examinar o corpo, e o verificador de tipos não pode ajudar. A anotação <code>quem: Pato</code> seria falsa, porque excluiria <code>Robo</code>.</p>
+<h2 id="protocolos">Protocolos</h2>
+<p>Um <strong>protocolo</strong> descreve os métodos exigidos, sem obrigar ninguém a herdar dele:</p>
+<pre data-lang="python">from typing import Protocol
+
+
+class Falante(Protocol):
+    def falar(self) -&gt; str: ...
+
+
+class Pato:
+    def falar(self) -&gt; str:
+        return "Quack"
+
+
+def apresentar(quem: Falante) -&gt; str:
+    return f"Ele diz: {quem.falar()}"
+
+
+print(apresentar(Pato()))
+</pre>
+<pre data-lang="saida">Ele diz: Quack
+</pre>
+<p><code>Pato</code> não menciona <code>Falante</code>. Mesmo assim, o verificador de tipos aceita a chamada, porque a <strong>estrutura</strong> combina: há um método <code>falar</code> que devolve <code>str</code>. Se faltasse, ele apontaria o problema antes da execução. É o duck typing com verificação.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 235" role="img" aria-label="Com classe abstrata, as classes declaram a herança. Com protocolo, a função declara o que precisa e qualquer classe com o método serve">
+<text class="meio forte" x="165" y="22">Classe abstrata</text><rect class="d-azul" x="85" y="38" width="160" height="42" rx="6"/><text class="meio mono" x="165" y="64">Falante(ABC)</text>
+<rect class="d-caixa" x="20" y="140" width="130" height="42" rx="6"/><text class="meio mono" x="85" y="166">Pato</text><rect class="d-caixa" x="180" y="140" width="130" height="42" rx="6"/><text class="meio mono" x="245" y="166">Robo</text>
+<path class="d-seta" d="M85 140L135 83"/><path class="d-seta" d="M245 140L195 83"/><text class="meio peq" x="165" y="125">herdam</text><text class="meio peq" x="165" y="215">as classes conhecem Falante</text>
+<path class="d-guia" d="M350 15V220"/>
+<text class="meio forte" x="530" y="22">Protocolo</text><rect class="d-aqui" x="440" y="38" width="180" height="42" rx="6"/><text class="meio mono" x="530" y="64">Falante(Protocol)</text>
+<rect class="d-caixa" x="385" y="140" width="130" height="42" rx="6"/><text class="meio mono" x="450" y="166">Pato</text><rect class="d-caixa" x="545" y="140" width="130" height="42" rx="6"/><text class="meio mono" x="610" y="166">Robo</text>
+<path class="d-traco" d="M450 138L500 84"/><path class="d-traco" d="M610 138L560 84"/><text class="meio peq" x="530" y="125">têm o método</text><text class="meio peq" x="530" y="215">as classes não conhecem Falante</text>
+</svg><figcaption>O protocolo pertence a quem usa o objeto. Serve até para classes de bibliotecas que você não pode alterar.</figcaption></figure>
+<h2 id="abc-ou-protocolo">Classe abstrata ou protocolo?</h2>
+<div class="tabela"><table><thead><tr><th></th><th>Classe abstrata</th><th>Protocolo</th></tr></thead>
+<tbody>
+<tr><td>Relação</td><td>Declarada: <code>class Pato(Falante)</code></td><td>Pela estrutura</td></tr>
+<tr><td>Quem confere</td><td>O Python, ao criar o objeto</td><td>O verificador de tipos, antes de executar</td></tr>
+<tr><td>Pode oferecer código pronto</td><td><strong>Sim</strong></td><td>Não é esse o objetivo</td></tr>
+<tr><td>Funciona com classes de terceiros</td><td>Não</td><td><strong>Sim</strong></td></tr>
+<tr><td>Expressa</td><td>"Você faz parte desta família"</td><td>"Preciso de algo que faça isto"</td></tr>
+</tbody></table></div>
+<p>Se há código a compartilhar, use a classe abstrata. Se só importa a capacidade, o protocolo é mais leve.</p>
+<h2 id="embutidos">Protocolos que você já usa</h2>
+<p>A biblioteca padrão traz protocolos prontos em <code>collections.abc</code>, ideais para anotar parâmetros:</p>
+<div class="tabela"><table><thead><tr><th>Anotação</th><th>Aceita</th></tr></thead>
+<tbody>
+<tr><td><code>Iterable[int]</code></td><td>Tudo que possa ser percorrido: lista, tupla, conjunto, gerador</td></tr>
+<tr><td><code>Sequence[int]</code></td><td>Tem ordem, índice e tamanho: lista, tupla, <code>range</code></td></tr>
+<tr><td><code>Mapping[str, int]</code></td><td>Consulta por chave, sem alterar</td></tr>
+<tr><td><code>Callable[[int], str]</code></td><td>Pode ser chamado com um inteiro e devolve texto</td></tr>
+<tr><td><code>Sized</code></td><td>Funciona com <code>len</code></td></tr>
+</tbody></table></div>
+<pre data-lang="python">from collections.abc import Iterable
+
+
+def media(valores: Iterable[float]) -&gt; float:
+    numeros = list(valores)
+    return sum(numeros) / len(numeros)
+
+
+print(media([7, 9]), media((7, 9)), media({7, 9}), media(range(1, 4)))
+</pre>
+<pre data-lang="saida">8.0 8.0 8.0 2.0
+</pre>
+<p>Anotar <code>list[float]</code> faria o verificador recusar as três últimas chamadas sem necessidade. A regra: <strong>seja flexível no que recebe e específico no que devolve</strong>.</p>
+<h2 id="eafp">Pedir perdão em vez de permissão</h2>
+<p>O duck typing combina com um estilo comum em Python: tentar usar o objeto e tratar o erro, em vez de perguntar o tipo antes.</p>
+<pre data-lang="python">def tamanho(objeto) -&gt; int:
+    try:
+        return len(objeto)
+    except TypeError:
+        return 1
+
+
+print(tamanho([1, 2, 3]), tamanho("oi"), tamanho(42))
+</pre>
+<pre data-lang="saida">3 2 1
+</pre>
+<p>Esse estilo é conhecido pela sigla EAFP (<em>easier to ask forgiveness than permission</em>). O oposto, verificar antes, é o LBYL (<em>look before you leap</em>). Os dois são válidos. Verifique antes quando a checagem for simples, e tente quando a pergunta certa for "isto funciona?".</p>
+<h2 id="exemplo-pratico">Exemplo prático: destinos de um aviso</h2>
+<pre data-lang="python" data-arquivo="avisos.py">from typing import Protocol
+
+
+class Destino(Protocol):
+    """Qualquer objeto capaz de receber uma mensagem."""
+
+    def receber(self, mensagem: str) -&gt; None: ...
+
+
+class Tela:
+    def receber(self, mensagem: str) -&gt; None:
+        print(f"[tela] {mensagem}")
+
+
+class Historico:
+    def __init__(self) -&gt; None:
+        self.mensagens: list[str] = []
+
+    def receber(self, mensagem: str) -&gt; None:
+        self.mensagens.append(mensagem)
+
+
+class SoUrgentes:
+    """Repassa a outro destino apenas o que for urgente."""
+
+    def __init__(self, destino: Destino) -&gt; None:
+        self.destino = destino
+
+    def receber(self, mensagem: str) -&gt; None:
+        if mensagem.startswith("!"):
+            self.destino.receber(mensagem[1:].strip())
+
+
+def avisar(destinos: list[Destino], mensagem: str) -&gt; None:
+    for destino in destinos:
+        destino.receber(mensagem)
+
+
+historico = Historico()
+destinos: list[Destino] = [SoUrgentes(Tela()), historico]
+avisar(destinos, "Backup iniciado")
+avisar(destinos, "! Disco cheio")
+print(historico.mensagens)
+</pre>
+<pre data-lang="saida">[tela] Disco cheio
+['Backup iniciado', '! Disco cheio']
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>avisar</code> depende só de <code>Destino</code>. Um destino novo, como e-mail, não exige mudança nela.</li>
+<li><code>Historico</code> serve ao programa e também aos <strong>testes</strong>: basta usá-lo e conferir a lista, sem capturar a tela.</li>
+<li><code>SoUrgentes</code> é um destino que contém outro destino. A composição se combina naturalmente com protocolos.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Verificar a classe exata.</strong> <code>if type(x) == list</code> recusa tuplas e subclasses que funcionariam. Se for preciso verificar, use <code>isinstance</code> com um tipo abrangente, como <code>Sequence</code>.</p>
+<p><strong>Usar <code>isinstance</code> com um protocolo comum.</strong> Gera <code>TypeError</code>. É preciso decorá-lo com <code>@runtime_checkable</code>, e mesmo assim só a existência dos métodos é conferida, e não a assinatura.</p>
+<p><strong>Criar um protocolo para uma única classe.</strong> Se só há um tipo possível, anote com ele.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Protocolos pequenos, com um ou dois métodos, são os mais reutilizáveis.</li>
+<li>Defina o protocolo <strong>perto de quem o usa</strong>, e não de quem o cumpre.</li>
+<li>Dê nomes que indiquem capacidade: <code>Destino</code>, <code>Ordenavel</code>, <code>Exportavel</code>.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="serve-ou-nao-serve">Serve ou não serve? <span class="nivel">Básico</span></h3>
+<p><code>def mostrar_total(x: Sized) -&gt; None: print(len(x))</code>. Quais funcionam: (1) <code>"abc"</code>; (2) <code>{1, 2}</code>; (3) <code>42</code>; (4) um objeto seu com <code>__len__</code>; (5) <code>range(10)</code>?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Funcionam 1, 2, 4 e 5. O inteiro não tem tamanho, e ocorreria <code>TypeError: object of type 'int' has no len()</code>. O objeto com <code>__len__</code> serve sem declarar nada.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="anote-com-um-protocolo">Anote com um protocolo <span class="nivel">Intermediário</span></h3>
+<p>A função aceita qualquer objeto com <code>preco</code> e <code>nome</code>. Defina o protocolo e teste com duas classes sem relação entre si.</p>
+<pre data-lang="python">def mais_barato(itens):
+    return min(itens, key=lambda item: item.preco).nome
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from collections.abc import Iterable
+from dataclasses import dataclass
+from typing import Protocol
+
+
+class Vendavel(Protocol):
+    nome: str
+    preco: float
+
+
+@dataclass
+class Livro:
+    nome: str
+    preco: float
+    autor: str
+
+
+@dataclass
+class Curso:
+    nome: str
+    preco: float
+    horas: int
+
+
+def mais_barato(itens: Iterable[Vendavel]) -&gt; str:
+    return min(itens, key=lambda item: item.preco).nome
+
+
+print(mais_barato([Livro("Dom Casmurro", 35, "Machado de Assis"), Curso("Lógica", 20, 8)]))
+</pre>
+<pre data-lang="saida">Lógica
+</pre>
+<p>Protocolos também podem exigir <strong>atributos</strong>, e não só métodos.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="12-polimorfismo.html">Polimorfismo</a></li>
+<li><a href="14-classes-abstratas.html">Classes abstratas e ABC</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/typing.html#typing.Protocol"><code>typing.Protocol</code></a> e <a href="https://docs.python.org/pt-br/3/library/collections.abc.html"><code>collections.abc</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

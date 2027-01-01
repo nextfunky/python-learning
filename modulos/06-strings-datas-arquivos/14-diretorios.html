@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/14-diretorios.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manipulação de diretórios | Python Learning</title>
+<meta name="description" content="Criar, listar, procurar, mover e apagar pastas e arquivos, com cuidado redobrado no que não tem volta.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Manipulação de diretórios</h1>
+<p class="resumo">Criar, listar, procurar, mover e apagar pastas e arquivos, com cuidado redobrado no que não tem volta.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Um <strong>diretório</strong>, ou pasta, é um recipiente para arquivos e outras pastas. Com <code>pathlib</code> e <code>shutil</code>, um programa faz tudo que você faria no explorador de arquivos, para milhares de itens de uma vez. Inclusive os erros: <strong>não há lixeira</strong> nem botão de desfazer.</p>
+<p>Os exemplos deste capítulo criam a própria estrutura, para que você possa executá-los sem risco, em uma pasta de testes.</p>
+<h2 id="criar">Criar</h2>
+<pre data-lang="python">from pathlib import Path
+
+pasta = Path("projeto/dados/2026")
+pasta.mkdir(parents=True, exist_ok=True)
+pasta.mkdir(parents=True, exist_ok=True)
+print(pasta.is_dir())
+</pre>
+<pre data-lang="saida">True
+</pre>
+<div class="tabela"><table><thead><tr><th>Parâmetro</th><th>Sem ele</th></tr></thead>
+<tbody>
+<tr><td><code>parents=True</code></td><td><code>FileNotFoundError</code> se <code>projeto</code> ou <code>dados</code> não existirem</td></tr>
+<tr><td><code>exist_ok=True</code></td><td><code>FileExistsError</code> se a pasta já existir</td></tr>
+</tbody></table></div>
+<p>Com os dois, a instrução significa "garanta que esta pasta exista".</p>
+<h2 id="listar">Listar</h2>
+<pre data-lang="python">from pathlib import Path
+
+base = Path("fotos")
+for nome in ("praia.jpg", "serra.JPG", "lista.txt", "2025/natal.jpg", "2025/junho/festa.png"):
+    caminho = base / nome
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    caminho.touch()
+
+print(sorted(item.name for item in base.iterdir()))
+print(sorted(item.name for item in base.iterdir() if item.is_dir()))
+print(sorted(item.name for item in base.glob("*.txt")))
+print(sorted(item.relative_to(base).as_posix() for item in base.rglob("*.jpg")))
+</pre>
+<pre data-lang="saida">['2025', 'lista.txt', 'praia.jpg', 'serra.JPG']
+['2025']
+['lista.txt']
+['2025/natal.jpg', 'praia.jpg', 'serra.JPG']
+</pre>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Percorre</th></tr></thead>
+<tbody>
+<tr><td><code>iterdir()</code></td><td>Só o conteúdo direto: arquivos e pastas</td></tr>
+<tr><td><code>glob("*.txt")</code></td><td>O que combina com o padrão, na própria pasta</td></tr>
+<tr><td><code>rglob("*.jpg")</code></td><td>O que combina, também em todas as subpastas</td></tr>
+<tr><td><code>walk()</code></td><td>Pasta por pasta, com as listas de subpastas e arquivos</td></tr>
+</tbody></table></div>
+<ul>
+<li>A ordem dos resultados <strong>não é garantida</strong>. Use <code>sorted</code> sempre que ela importar.</li>
+<li>No padrão, <code>*</code> significa qualquer sequência de caracteres, <code>?</code>, um caractere, e <code>**</code>, qualquer nível de pastas. Não é uma <a href="03-expressoes-regulares.html">expressão regular</a>.</li>
+<li><code>serra.JPG</code> apareceu porque o Windows não diferencia maiúsculas em nomes de arquivos. No Linux, não apareceria. Para ter o mesmo resultado em todos, filtre com <code>item.suffix.lower() == ".jpg"</code>.</li>
+</ul>
+<h2 id="copiar-e-mover">Copiar, mover e renomear</h2>
+<pre data-lang="python">import shutil
+from pathlib import Path
+
+origem = Path("relatorio.txt")
+origem.write_text("dados", encoding="utf-8")
+Path("backup").mkdir()
+
+shutil.copy2(origem, "backup/relatorio.txt")
+origem.rename("relatorio-final.txt")
+shutil.move("relatorio-final.txt", "backup")
+print(sorted(item.name for item in Path("backup").iterdir()), origem.exists())
+</pre>
+<pre data-lang="saida">['relatorio-final.txt', 'relatorio.txt'] False
+</pre>
+<div class="tabela"><table><thead><tr><th>Operação</th><th>Com</th><th>Se o destino existir</th></tr></thead>
+<tbody>
+<tr><td>Copiar um arquivo</td><td><code>shutil.copy2(a, b)</code></td><td>Substitui, sem avisar</td></tr>
+<tr><td>Copiar uma pasta inteira</td><td><code>shutil.copytree(a, b)</code></td><td><code>FileExistsError</code>, salvo com <code>dirs_exist_ok=True</code></td></tr>
+<tr><td>Renomear no mesmo disco</td><td><code>a.rename(b)</code></td><td>Erro no Windows, substitui nos demais</td></tr>
+<tr><td>Renomear substituindo</td><td><code>a.replace(b)</code></td><td>Substitui, em todos os sistemas</td></tr>
+<tr><td>Mover, mesmo entre discos</td><td><code>shutil.move(a, b)</code></td><td>Depende do sistema</td></tr>
+</tbody></table></div>
+<p>A partir do Python 3.14, <code>Path</code> também tem os métodos <code>copy</code> e <code>move</code>.</p>
+<h2 id="apagar">Apagar</h2>
+<div class="tabela"><table><thead><tr><th>Operação</th><th>O que apaga</th></tr></thead>
+<tbody>
+<tr><td><code>caminho.unlink()</code></td><td>Um arquivo. Com <code>missing_ok=True</code>, não reclama se ele não existir</td></tr>
+<tr><td><code>pasta.rmdir()</code></td><td>Uma pasta <strong>vazia</strong></td></tr>
+<tr><td><code>shutil.rmtree(pasta)</code></td><td>A pasta e <strong>tudo</strong> que houver nela</td></tr>
+</tbody></table></div>
+<aside class="caixa importante"><p class="caixa-titulo">rmtree não pergunta</p>
+<p>Um erro no cálculo do caminho pode apagar a pasta errada, por inteiro, em segundos. Antes de usar: mostre o caminho, peça confirmação e confira se ele está dentro de uma pasta que pertence ao programa. Quando possível, <strong>mova</strong> para uma pasta de descarte em vez de apagar.</p>
+</aside>
+<h2 id="simule">Primeiro simule</h2>
+<p>Todo programa que altera muitos arquivos deve ter um <strong>modo de simulação</strong>, que só mostra o que seria feito. A forma mais segura de escrevê-lo é separar o <strong>plano</strong> da <strong>execução</strong>:</p>
+<ol>
+<li>Uma função calcula a lista de ações, sem tocar em nada.</li>
+<li>A pessoa confere.</li>
+<li>Outra função executa exatamente aquela lista.</li>
+</ol>
+<h2 id="exemplo-pratico">Exemplo prático: organizar uma pasta de downloads</h2>
+<pre data-lang="python" data-arquivo="organizar.py">from pathlib import Path
+
+GRUPOS = {
+    "imagens": {".jpg", ".png", ".gif"},
+    "documentos": {".pdf", ".docx", ".txt"},
+    "planilhas": {".xlsx", ".csv"},
+}
+
+
+def grupo_de(caminho: Path) -&gt; str:
+    """Devolve o nome da pasta em que o arquivo deve ficar."""
+    for nome, extensoes in GRUPOS.items():
+        if caminho.suffix.lower() in extensoes:
+            return nome
+    return "outros"
+
+
+def planejar(pasta: Path) -&gt; list[tuple[Path, Path]]:
+    """Calcula as mudanças, sem alterar nada no disco."""
+    plano, ocupados = [], set()
+    for origem in sorted(pasta.iterdir()):
+        if not origem.is_file():
+            continue
+        destino, numero = pasta / grupo_de(origem) / origem.name, 2
+        while destino.exists() or destino in ocupados:
+            destino = destino.with_name(f"{origem.stem}-{numero}{origem.suffix}")
+            numero += 1
+        ocupados.add(destino)
+        plano.append((origem, destino))
+    return plano
+
+
+def executar(plano: list[tuple[Path, Path]]) -&gt; None:
+    for origem, destino in plano:
+        destino.parent.mkdir(exist_ok=True)
+        origem.rename(destino)
+
+
+downloads = Path("downloads")
+(downloads / "imagens").mkdir(parents=True)
+for nome in ("foto.JPG", "contrato.pdf", "gastos.csv", "musica.mp3", "imagens/foto.JPG"):
+    (downloads / nome).touch()
+
+plano = planejar(downloads)
+for origem, destino in plano:
+    print(f"{origem.name:&lt;13} -&gt; {destino.relative_to(downloads).as_posix()}")
+executar(plano)
+print(sum(item.is_file() for item in downloads.rglob("*")), "arquivos,", len(planejar(downloads)), "a organizar")
+</pre>
+<pre data-lang="saida">contrato.pdf  -&gt; documentos/contrato.pdf
+foto.JPG      -&gt; imagens/foto-2.JPG
+gastos.csv    -&gt; planilhas/gastos.csv
+musica.mp3    -&gt; outros/musica.mp3
+5 arquivos, 0 a organizar
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>planejar</code> pode ser executada quantas vezes se quiser, sem efeito algum. É nela que está toda a lógica, e é ela que deve ser testada.</li>
+<li>Já havia um <code>foto.JPG</code> na pasta de destino. O programa criou outro nome em vez de substituí-lo.</li>
+<li>Nenhum arquivo é apagado. A contagem final, igual à inicial, confirma.</li>
+<li>Só os arquivos do primeiro nível são movidos. Entrar nas subpastas desfaria a organização que a pessoa já fez.</li>
+<li>Executar de novo não altera nada. Um programa com essa propriedade, chamada <strong>idempotência</strong>, pode ser repetido sem medo depois de uma interrupção.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Alterar a pasta enquanto a percorre.</strong> Renomear dentro de um <code>for item in pasta.iterdir()</code> pode pular ou repetir itens. Crie a lista antes, com <code>sorted(...)</code> ou <code>list(...)</code>.</p>
+<p><strong>Testar na pasta de verdade.</strong> Trabalhe em uma cópia, ou com <code>TemporaryDirectory</code>.</p>
+<p><strong>Tratar tudo como arquivo.</strong> <code>iterdir</code> devolve também as pastas. Confira com <code>is_file()</code>.</p>
+<p><strong>Usar <code>rglob("*")</code> na raiz do disco.</strong> São centenas de milhares de itens, muitos sem permissão de leitura.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Separe o plano da execução.</li>
+<li>Prefira mover a apagar, e numerar a substituir.</li>
+<li>Registre o que foi feito, para que seja possível desfazer à mão.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="contar-por-extensao">Contar por extensão <span class="nivel">Básico</span></h3>
+<p>Escreva <code>contar_extensoes(pasta)</code>, que devolve quantos arquivos há de cada extensão, incluindo as subpastas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from pathlib import Path
+
+
+def contar_extensoes(pasta: Path) -&gt; dict[str, int]:
+    contagem: dict[str, int] = {}
+    for item in pasta.rglob("*"):
+        if item.is_file():
+            extensao = item.suffix.lower() or "(sem extensão)"
+            contagem[extensao] = contagem.get(extensao, 0) + 1
+    return dict(sorted(contagem.items()))
+
+
+base = Path("exemplo/sub")
+base.mkdir(parents=True)
+for nome in ("a.txt", "b.TXT", "c.py", "LEIAME"):
+    (base / nome).touch()
+print(contar_extensoes(Path("exemplo")))
+</pre>
+<pre data-lang="saida">{'(sem extensão)': 1, '.py': 1, '.txt': 2}
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="arquivos-repetidos">Arquivos repetidos <span class="nivel">Intermediário</span></h3>
+<p>Encontre arquivos com o mesmo <strong>conteúdo</strong>, não importa o nome. Compare primeiro o tamanho, que é rápido, e só leia os que empatarem.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from pathlib import Path
+
+
+def repetidos(pasta: Path) -&gt; list[list[str]]:
+    """Agrupa os nomes dos arquivos com conteúdo idêntico."""
+    por_tamanho: dict[int, list[Path]] = {}
+    for item in sorted(pasta.rglob("*")):
+        if item.is_file():
+            por_tamanho.setdefault(item.stat().st_size, []).append(item)
+
+    grupos = []
+    for candidatos in por_tamanho.values():
+        if len(candidatos) &lt; 2:
+            continue
+        por_conteudo: dict[bytes, list[str]] = {}
+        for item in candidatos:
+            por_conteudo.setdefault(item.read_bytes(), []).append(item.name)
+        grupos += [nomes for nomes in por_conteudo.values() if len(nomes) &gt; 1]
+    return grupos
+
+
+pasta = Path("textos")
+pasta.mkdir()
+for nome, conteudo in {"a.txt": "oi", "b.txt": "oi", "c.txt": "xy", "d.txt": "outro"}.items():
+    (pasta / nome).write_text(conteudo, encoding="utf-8")
+print(repetidos(pasta))
+</pre>
+<pre data-lang="saida">[['a.txt', 'b.txt']]
+</pre>
+<p>Arquivos de tamanhos diferentes não podem ser iguais, e não é preciso lê-los. Para arquivos muito grandes, guarde um resumo do conteúdo, calculado com <code>hashlib</code>, no lugar dos bytes.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="renomear-em-lote">Renomear em lote <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>planejar_nomes(pasta)</code>, que renomeia todos os arquivos para minúsculas, sem acentos e com hifens no lugar dos espaços. Devolva o plano. Se dois arquivos resultarem no mesmo nome, recuse <strong>todo</strong> o plano e diga quais conflitam.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import unicodedata
+from pathlib import Path
+
+
+def nome_simples(nome: str) -&gt; str:
+    separado = unicodedata.normalize("NFD", nome.lower())
+    return "-".join("".join(c for c in separado if not unicodedata.combining(c)).split())
+
+
+def planejar_nomes(pasta: Path) -&gt; dict[str, str]:
+    """Devolve {nome atual: nome novo}, só com os que mudam."""
+    plano = {item.name: nome_simples(item.name) for item in sorted(pasta.iterdir()) if item.is_file()}
+    origem_de: dict[str, str] = {}
+    for atual, novo in plano.items():
+        if novo in origem_de:
+            raise ValueError(f"{origem_de[novo]!r} e {atual!r} teriam o mesmo nome: {novo}")
+        origem_de[novo] = atual
+    return {atual: novo for atual, novo in plano.items() if atual != novo}
+
+
+pasta = Path("aulas")
+pasta.mkdir()
+for nome in ("Aula 1.txt", "Revisão Final.txt", "ok.txt"):
+    (pasta / nome).touch()
+print(planejar_nomes(pasta))
+(pasta / "aula-1.txt").touch()
+try:
+    planejar_nomes(pasta)
+except ValueError as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">{'Aula 1.txt': 'aula-1.txt', 'Revisão Final.txt': 'revisao-final.txt'}
+'Aula 1.txt' e 'aula-1.txt' teriam o mesmo nome: aula-1.txt
+</pre>
+<p>O conflito é descoberto antes de qualquer mudança. Recusar tudo é melhor que deixar a pasta renomeada pela metade.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="13-pathlib.html">Caminhos com pathlib</a></li>
+<li><a href="08-with-e-context-managers.html#prontos">Pastas temporárias</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/shutil.html">módulo <code>shutil</code></a> e <a href="https://docs.python.org/pt-br/3/library/pathlib.html#pathlib.Path.glob"><code>Path.glob</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

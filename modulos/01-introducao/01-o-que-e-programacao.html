@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/01-introducao/01-o-que-e-programacao.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é programação | Python Learning</title>
+<meta name="description" content="Programar é descrever a solução de um problema com precisão suficiente para que uma máquina a execute.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>O que é programação</h1>
+<p class="resumo">Programar é descrever a solução de um problema com precisão suficiente para que uma máquina a execute.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>Programação</strong> é a atividade de escrever instruções que um computador consegue executar. O conjunto dessas instruções é um <strong>programa</strong>, e o texto em que elas são escritas é o <strong>código-fonte</strong>.</p>
+<p>A definição é curta, mas esconde duas habilidades diferentes:</p>
+<ol>
+<li><strong>Resolver o problema</strong>: entender o que se quer, dividir em partes e decidir os passos.</li>
+<li><strong>Expressar a solução</strong>: escrever esses passos seguindo as regras de uma linguagem de programação.</li>
+</ol>
+<p>Iniciantes costumam concentrar a atenção na segunda, porque é nela que aparecem as mensagens de erro. Na prática profissional, a primeira ocupa a maior parte do tempo. Quem sabe resolver o problema aprende uma linguagem nova em semanas. Quem só decorou comandos fica parado diante de uma tela em branco.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Um computador executa operações simples em velocidade enorme e sem se cansar, mas não tem intenção própria. Ele não sabe o que é uma folha de pagamento, um pedido ou uma foto. Programar é a ponte entre uma necessidade humana ("quero saber quais clientes estão com pagamento atrasado") e as operações que a máquina faz.</p>
+<p>Vale a pena automatizar uma tarefa quando ela tem ao menos uma destas características:</p>
+<div class="tabela"><table><thead><tr><th>Característica</th><th>Exemplo</th></tr></thead>
+<tbody>
+<tr><td>É repetitiva</td><td>Renomear 3.000 arquivos segundo um padrão</td></tr>
+<tr><td>Exige exatidão</td><td>Calcular impostos de todas as notas do mês</td></tr>
+<tr><td>Lida com muito volume</td><td>Procurar um registro entre milhões</td></tr>
+<tr><td>Precisa acontecer sempre</td><td>Enviar um aviso todos os dias às 8h</td></tr>
+<tr><td>Precisa ser igual para todos</td><td>Aplicar a mesma regra de desconto em todas as lojas</td></tr>
+</tbody></table></div>
+<h2 id="como-funciona">Como funciona</h2>
+<p>Quase todo programa pode ser visto como uma transformação: recebe dados, processa e devolve um resultado.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 190" role="img" aria-label="Fluxo: entrada, processamento e saída, com o exemplo do cálculo de uma média">
+<rect class="d-caixa" x="10" y="20" width="190" height="70" rx="6"/><text class="meio forte" x="105" y="50">Entrada</text><text class="meio peq" x="105" y="72">dados que chegam</text>
+<path class="d-seta" d="M200 55H252"/>
+<rect class="d-azul" x="255" y="20" width="190" height="70" rx="6"/><text class="meio forte" x="350" y="50">Processamento</text><text class="meio peq" x="350" y="72">instruções executadas</text>
+<path class="d-seta" d="M445 55H497"/>
+<rect class="d-caixa" x="500" y="20" width="190" height="70" rx="6"/><text class="meio forte" x="595" y="50">Saída</text><text class="meio peq" x="595" y="72">resultado produzido</text>
+<text class="meio mono" x="105" y="135">notas 7 e 9</text><text class="meio mono" x="350" y="135">(7 + 9) / 2</text><text class="meio mono" x="595" y="135">média 8.0</text>
+<text class="meio peq" x="350" y="172">O mesmo modelo serve para um botão, um relatório ou uma página da web.</text>
+</svg><figcaption>O modelo entrada, processamento e saída. Mude as entradas e o mesmo programa produz outro resultado.</figcaption></figure>
+<p>Um buscador recebe um texto, consulta um índice e devolve uma lista. Um aplicativo de banco recebe um valor e uma chave, verifica o saldo e registra a transferência. Um jogo repete o ciclo dezenas de vezes por segundo.</p>
+<aside class="caixa analogia"><p class="caixa-titulo">Comparação: a receita</p>
+<p>Uma receita também recebe entradas (ingredientes), descreve um processamento (modo de preparo) e tem uma saída (o prato). A diferença está em quem executa. Um cozinheiro entende "tempere a gosto" porque completa a lacuna com experiência. O computador não completa lacunas: ele precisa de "acrescente 5 gramas de sal". Boa parte de aprender a programar é perceber as lacunas que normalmente deixamos para o bom senso do outro.</p>
+</aside>
+<h2 id="linguagem">Linguagem de programação</h2>
+<p>Uma <strong>linguagem de programação</strong> é uma linguagem artificial com regras rígidas, criada para que o texto tenha um único significado. O português permite ambiguidade: em "vi o menino com o telescópio", quem está com o telescópio? Uma linguagem de programação elimina esse tipo de dúvida.</p>
+<p>Toda linguagem tem dois conjuntos de regras:</p>
+<ul>
+<li><strong>Sintaxe</strong>: como escrever. Em Python, um texto fica entre aspas e um <code>if</code> termina com dois-pontos.</li>
+<li><strong>Semântica</strong>: o que o código escrito significa. Em Python, <code>"2" + "3"</code> junta textos e resulta em <code>"23"</code>, enquanto <code>2 + 3</code> soma números e resulta em <code>5</code>.</li>
+</ul>
+<p>Um programa pode estar correto na sintaxe e errado na semântica. O computador só reclama do primeiro caso com certeza. O segundo exige que <em>você</em> confira o resultado.</p>
+<h2 id="exemplo-basico">Exemplo básico</h2>
+<p>Este é um programa completo em Python. Não se preocupe em memorizar os comandos, pois todos serão estudados adiante. Tente apenas ler. No próximo capítulo você instala o Python, e a partir daí pode executar cada exemplo.</p>
+<pre data-lang="python">nota1 = 7
+nota2 = 9
+media = (nota1 + nota2) / 2
+print("Média:", media)
+</pre>
+<pre data-lang="saida">Média: 8.0
+</pre>
+<p><strong>Análise.</strong> As duas primeiras linhas guardam valores com um nome. A terceira usa esses nomes em um cálculo e guarda o resultado. A quarta mostra o resultado na tela. As instruções são executadas de cima para baixo, uma de cada vez.</p>
+<p>Avance passo a passo e observe a memória mudar:</p>
+<div class="rastreador">
+<pre data-lang="python">nota1 = 7
+nota2 = 9
+media = (nota1 + nota2) / 2
+print("Média:", media)
+</pre>
+<script type="application/json">[{"l": 1, "v": {"nota1": "7"}, "s": "", "t": "O nome nota1 passa a existir e se refere ao valor 7."}, {"l": 2, "v": {"nota1": "7", "nota2": "9"}, "s": "", "t": "O nome nota2 passa a existir e se refere ao valor 9."}, {"l": 3, "v": {"nota1": "7", "nota2": "9", "media": "8.0"}, "s": "", "t": "O lado direito é calculado primeiro: (7 + 9) / 2 dá 8.0. Só depois o resultado recebe o nome media."}, {"l": 4, "v": {"nota1": "7", "nota2": "9", "media": "8.0"}, "s": "Média: 8.0", "t": "print escreve o texto e o valor de media na saída."}]</script>
+</div>
+<h2 id="exemplo-pratico">Exemplo prático</h2>
+<p>Uma pequena loja dá 10% de desconto em compras a partir de R$ 200. Fazer a conta à mão funciona para uma venda, mas é cansativo e sujeito a erro em cinquenta.</p>
+<pre data-lang="python">compras = [120.00, 200.00, 350.50]
+
+for valor in compras:
+    if valor &gt;= 200:
+        desconto = valor * 0.10
+    else:
+        desconto = 0
+    total = valor - desconto
+    print(f"Compra de R$ {valor:.2f} -&gt; total a pagar R$ {total:.2f}")
+</pre>
+<pre data-lang="saida">Compra de R$ 120.00 -&gt; total a pagar R$ 120.00
+Compra de R$ 200.00 -&gt; total a pagar R$ 180.00
+Compra de R$ 350.50 -&gt; total a pagar R$ 315.45
+</pre>
+<p><strong>Análise.</strong> Os colchetes da primeira linha guardam vários valores em ordem. Esse conjunto se chama <strong>lista</strong>, e o <code>for</code> entrega um valor da lista por vez, com o nome <code>valor</code>.</p>
+<p>Três ideias que sustentam quase todo programa aparecem aqui:</p>
+<div class="tabela"><table><thead><tr><th>Ideia</th><th>No código</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td>Sequência</td><td>as linhas, de cima para baixo</td><td>uma instrução depois da outra</td></tr>
+<tr><td>Decisão</td><td><code>if</code> e <code>else</code></td><td>fazer uma coisa ou outra, conforme uma condição</td></tr>
+<tr><td>Repetição</td><td><code>for</code></td><td>fazer o mesmo para cada item</td></tr>
+</tbody></table></div>
+<p>Repare também na precisão exigida pela regra. "A partir de R$ 200" inclui o próprio 200, por isso o código usa <code>&gt;=</code> (maior ou igual). Com <code>&gt;</code> a segunda compra ficaria sem desconto, e nenhuma mensagem de erro avisaria.</p>
+<h2 id="dia-a-dia">O que um programador faz no dia a dia</h2>
+<p>Escrever código novo é só uma parte do trabalho. Um desenvolvedor júnior também:</p>
+<ul>
+<li>conversa com outras pessoas para entender o que precisa ser feito;</li>
+<li>lê código escrito por colegas, em geral mais do que escreve;</li>
+<li>investiga por que algo não funciona;</li>
+<li>testa o que fez e corrige o que quebrou;</li>
+<li>consulta documentação, todos os dias, em qualquer nível de experiência.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Tentar decorar comandos.</strong> O que se memoriza com o uso fica, e o resto se consulta. Invista em entender para que serve cada recurso.</li>
+<li><strong>Só ler, sem digitar.</strong> Ler código dá a sensação de ter entendido. Escrever revela o que faltou.</li>
+<li><strong>Achar que erro é sinal de incapacidade.</strong> Mensagens de erro são parte normal do trabalho de qualquer programador.</li>
+<li><strong>Copiar uma solução sem saber explicá-la.</strong> Se você não consegue dizer o que cada linha faz, ainda não aprendeu com aquele código.</li>
+</ul>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Antes de programar, escreva em uma frase o que o programa recebe e o que devolve.</li>
+<li>Execute o código a cada pequena mudança. Fica muito mais fácil saber o que quebrou.</li>
+<li>Altere os exemplos: troque valores, remova linhas, preveja o resultado e confira.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="entrada-processamento-e-saida">Entrada, processamento e saída <span class="nivel">Básico</span></h3>
+<p>Para cada situação, identifique a entrada, o processamento e a saída:</p>
+<ol>
+<li>Um caixa eletrônico realizando um saque.</li>
+<li>Um corretor ortográfico.</li>
+<li>Um aplicativo que informa a rota mais rápida.</li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Entrada</th><th>Processamento</th><th>Saída</th></tr></thead>
+<tbody>
+<tr><td>Saque</td><td>cartão, senha e valor</td><td>verificar a senha e o saldo, descontar o valor e registrar a operação</td><td>cédulas, comprovante e saldo atualizado</td></tr>
+<tr><td>Corretor</td><td>texto digitado</td><td>comparar cada palavra com um dicionário e procurar parecidas</td><td>palavras marcadas e sugestões</td></tr>
+<tr><td>Rota</td><td>origem, destino e trânsito atual</td><td>calcular o tempo de vários caminhos e comparar</td><td>rota escolhida e tempo estimado</td></tr>
+</tbody></table></div>
+<p>Observe que a entrada nem sempre vem do usuário. O trânsito atual chega de outro sistema.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="encontre-as-lacunas">Encontre as lacunas <span class="nivel">Intermediário</span></h3>
+<p>Um colega descreveu uma regra assim: "Se o cliente comprar bastante, dê um desconto bom, menos quando estiver em promoção". Liste as perguntas que você precisaria fazer antes de programar essa regra.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Algumas perguntas necessárias:</p>
+<ul>
+<li>"Bastante" se refere ao valor da compra, à quantidade de itens ou ao histórico do cliente? A partir de quanto?</li>
+<li>O valor limite está incluído na regra?</li>
+<li>"Desconto bom" é de quanto? É percentual ou valor fixo?</li>
+<li>Quem está em promoção: o produto ou a loja toda?</li>
+<li>Se só um dos itens está em promoção, o desconto vale para os demais?</li>
+<li>Existe um desconto máximo?</li>
+</ul>
+<p>Não há uma lista única correta. O importante é perceber que cada palavra vaga vira uma decisão no código. Se você não perguntar, vai decidir sozinho, e talvez errado.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li>Próximo passo: <a href="02-instalar-python.html">Instalar o Python</a>, para executar os exemplos a partir de agora</li>
+<li>A parte de resolver problemas: <a href="07-algoritmos-e-logica.html">Algoritmos e lógica de programação</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/appetite.html">Abrindo seu apetite</a>, introdução do tutorial do Python</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

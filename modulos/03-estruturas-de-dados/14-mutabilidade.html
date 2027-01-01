@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/14-mutabilidade.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mutabilidade e imutabilidade | Python Learning</title>
+<meta name="description" content="Alguns valores podem mudar por dentro. Outros, nunca. Saber qual é qual evita uma família inteira de defeitos.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Mutabilidade e imutabilidade</h1>
+<p class="resumo">Alguns valores podem mudar por dentro. Outros, nunca. Saber qual é qual evita uma família inteira de defeitos.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Um objeto é <strong>mutável</strong> quando seu conteúdo pode ser alterado depois de criado, e <strong>imutável</strong> quando não pode.</p>
+<div class="tabela"><table><thead><tr><th>Imutáveis</th><th>Mutáveis</th></tr></thead>
+<tbody>
+<tr><td><code>int</code>, <code>float</code>, <code>bool</code>, <code>None</code></td><td><code>list</code></td></tr>
+<tr><td><code>str</code></td><td><code>dict</code></td></tr>
+<tr><td><code>tuple</code></td><td><code>set</code></td></tr>
+<tr><td><code>frozenset</code>, <code>frozendict</code>, <code>range</code></td><td>A maioria dos objetos criados com <a href="../../modulos/05-poo/03-classes-e-objetos.html">classes</a> (módulo 5)</td></tr>
+</tbody></table></div>
+<pre data-lang="python">nomes = ["Ana", "Rui"]
+nomes[0] = "Bia"
+print(nomes)
+
+texto = "Ana"
+maiusculo = texto.upper()
+print(texto, maiusculo)
+</pre>
+<pre data-lang="saida">['Bia', 'Rui']
+Ana ANA
+</pre>
+<p>A lista mudou. A string, não: <code>upper</code> devolveu <strong>outra</strong> string.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Cada comportamento tem uma vantagem:</p>
+<ul>
+<li><strong>Imutável é previsível.</strong> Pode ser compartilhado entre partes do programa sem que uma estrague o dado da outra. Pode ser chave de dicionário, porque seu <a href="07-dicionarios.html#como-funciona">hash</a> nunca muda.</li>
+<li><strong>Mutável é econômico.</strong> Acrescentar um item a uma lista de um milhão não exige copiar o milhão.</li>
+</ul>
+<h2 id="trocar-ou-alterar">Trocar o alvo ou alterar o objeto?</h2>
+<p>Há duas operações que se parecem e são completamente diferentes:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 235" role="img" aria-label="À esquerda, o nome passa a apontar para outro número; à direita, a mesma lista ganha um item">
+<text class="forte" x="10" y="22">Reatribuir: n = n + 1</text>
+<rect class="d-azul" x="10" y="88" width="70" height="42" rx="6"/><text class="meio mono" x="45" y="114">n</text>
+<rect class="d-caixa" x="210" y="50" width="80" height="42" rx="21"/><text class="meio mono" x="250" y="76">5</text><rect class="d-aqui" x="210" y="130" width="80" height="42" rx="21"/><text class="meio mono" x="250" y="156">6</text>
+<path class="d-guia" fill="none" stroke-dasharray="5 4" d="M80 102L208 74"/><path class="d-seta" d="M80 116L207 148"/><text class="meio peq" x="140" y="74">antes</text><text class="meio peq" x="134" y="156">depois</text>
+<text class="peq" x="10" y="212">Outro objeto. O 5 não mudou.</text>
+<path class="d-guia" d="M345 10V222"/>
+<text class="forte" x="380" y="22">Alterar: v.append(3)</text>
+<rect class="d-azul" x="380" y="88" width="70" height="42" rx="6"/><text class="meio mono" x="415" y="114">v</text><path class="d-seta" d="M450 109H507"/>
+<rect class="d-caixa" x="510" y="88" width="55" height="42"/><rect class="d-caixa" x="565" y="88" width="55" height="42"/><rect class="d-aqui" x="620" y="88" width="55" height="42"/><text class="meio mono" x="537" y="114">1</text><text class="meio mono" x="592" y="114">2</text><text class="meio mono" x="647" y="114">3</text>
+<text class="peq" x="380" y="212">O mesmo objeto, com um item a mais.</text>
+</svg><figcaption>Reatribuir muda para onde o nome aponta. Alterar muda o objeto, e todos que apontam para ele percebem.</figcaption></figure>
+<p>A função <code>id</code> devolve um número que identifica o objeto enquanto ele existe. Com ela, dá para comprovar a diferença:</p>
+<pre data-lang="python">n = 5
+identidade = id(n)
+n = n + 1
+print("Mesmo objeto?", id(n) == identidade)
+
+v = [1, 2]
+identidade = id(v)
+v.append(3)
+print("Mesmo objeto?", id(v) == identidade)
+</pre>
+<pre data-lang="saida">Mesmo objeto? False
+Mesmo objeto? True
+</pre>
+<p>Então uma <strong>variável</strong> que guarda um texto pode mudar? Pode: <code>texto = "outro"</code> é sempre permitido. O que não muda é o <strong>objeto</strong> texto. A imutabilidade é do valor, e não do nome.</p>
+<h2 id="mais-igual">O caso do +=</h2>
+<p>O operador <code>+=</code> se comporta de duas formas, conforme o tipo:</p>
+<pre data-lang="python">a = (1, 2)
+copia_a = a
+a += (3,)
+print(a, copia_a)
+
+b = [1, 2]
+copia_b = b
+b += [3]
+print(b, copia_b)
+
+c = [1, 2]
+copia_c = c
+c = c + [3]
+print(c, copia_c)
+</pre>
+<pre data-lang="saida">(1, 2, 3) (1, 2)
+[1, 2, 3] [1, 2, 3]
+[1, 2, 3] [1, 2]
+</pre>
+<ul>
+<li>Com a tupla, imutável, <code>+=</code> cria outra e reatribui o nome.</li>
+<li>Com a lista, <code>+=</code> <strong>altera o objeto</strong>, como <code>extend</code>. O outro nome vê a mudança.</li>
+<li><code>c = c + [3]</code> cria uma lista nova, mesmo com listas. As duas escritas não são equivalentes.</li>
+</ul>
+<h2 id="contem">Imutável que contém mutável</h2>
+<p>A imutabilidade é rasa: garante que a tupla continuará com os <strong>mesmos objetos</strong>, e não que esses objetos nunca mudem.</p>
+<pre data-lang="python">configuracao = ("produção", ["log", "cache"])
+configuracao[1].append("métricas")
+print(configuracao)
+
+try:
+    print(hash(configuracao))
+except TypeError as erro:
+    print("Erro:", erro)
+</pre>
+<pre data-lang="saida">('produção', ['log', 'cache', 'métricas'])
+Erro: unhashable type: 'list'
+</pre>
+<p>Uma tupla que contém uma lista não pode ser chave de dicionário, porque seu conteúdo pode variar. Para ser <em>hashable</em>, a tupla precisa ser imutável até o último nível.</p>
+<h2 id="textos">Textos e desempenho</h2>
+<p>Como strings são imutáveis, cada <code>+=</code> em um texto cria outro texto. Para montar textos grandes a partir de muitas partes, junte as partes em uma lista e una no final:</p>
+<pre data-lang="python">partes = []
+for n in range(1, 6):
+    partes.append(f"item {n}")
+print(", ".join(partes))
+</pre>
+<pre data-lang="saida">item 1, item 2, item 3, item 4, item 5
+</pre>
+<p><code>join</code> calcula o tamanho final e monta o texto uma vez só. Para meia dúzia de partes, <code>+=</code> é aceitável.</p>
+<h2 id="exemplo-pratico">Exemplo prático: proteger as tarifas</h2>
+<p>Um programa calcula fretes e, em um ponto, precisa simular um aumento. A primeira versão estraga a tabela original:</p>
+<pre data-lang="python" data-arquivo="frete.py">TARIFAS = {"sul": 12.0, "norte": 25.0}
+
+# Versão com defeito: "simulacao" é a própria tabela
+simulacao = TARIFAS
+for regiao in simulacao:
+    simulacao[regiao] *= 2
+print("Tabela oficial:", TARIFAS)
+
+# Versão correta: a simulação é um dicionário novo
+TARIFAS = {"sul": 12.0, "norte": 25.0}
+simulacao = {regiao: valor * 2 for regiao, valor in TARIFAS.items()}
+print("Tabela oficial:", TARIFAS)
+print("Simulação:", simulacao)
+</pre>
+<pre data-lang="saida">Tabela oficial: {'sul': 24.0, 'norte': 50.0}
+Tabela oficial: {'sul': 12.0, 'norte': 25.0}
+Simulação: {'sul': 24.0, 'norte': 50.0}
+</pre>
+<p><strong>Análise.</strong> O nome em maiúsculas <a href="../../modulos/02-fundamentos/03-constantes-e-nomes.html">pede</a> para ninguém alterar, mas não impede. Com um dicionário, a convenção protege só a reatribuição, e nem isso à força. A versão correta segue uma regra simples: <strong>para obter dados modificados, produza dados novos</strong>. As comprehensions fazem isso naturalmente.</p>
+<h3 id="frozendict">Um dicionário que não muda: frozendict</h3>
+<p>O Python 3.15 trouxe o <code>frozendict</code>, a versão imutável do dicionário. Com ele, a tabela fica protegida de verdade:</p>
+<pre data-lang="python" data-erro="TypeError">TARIFAS = frozendict({"sul": 12.0, "norte": 25.0})
+print(TARIFAS["sul"])
+TARIFAS["sul"] = 24.0
+</pre>
+<p>A consulta funciona, e a tentativa de alterar gera <code>TypeError: 'frozendict' object does not support item assignment</code>. Se todos os valores também forem imutáveis, um <code>frozendict</code> pode ser chave de outro dicionário. A proteção é rasa, como a da tupla. Em versões anteriores à 3.15 ele não existe, então verifique a versão usada no projeto antes de adotá-lo.</p>
+<h2 id="qual-preferir">Qual preferir?</h2>
+<div class="tabela"><table><thead><tr><th>Use imutáveis quando</th><th>Use mutáveis quando</th></tr></thead>
+<tbody>
+<tr><td>O dado não deve mudar: coordenadas, datas, configuração</td><td>A coleção cresce ou muda ao longo do programa</td></tr>
+<tr><td>Será chave ou item de conjunto</td><td>Você constrói o resultado aos poucos</td></tr>
+<tr><td>Será compartilhado entre várias partes</td><td>Uma única parte do programa cuida dela</td></tr>
+</tbody></table></div>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Ignorar o retorno em strings.</strong> <code>nome.strip()</code> sozinho não faz nada. É preciso <code>nome = nome.strip()</code>.</p>
+<p><strong>Guardar o retorno em listas.</strong> <code>v = v.sort()</code> faz o oposto: perde a lista. A regra que resolve os dois casos: métodos de <strong>imutáveis devolvem</strong> o resultado, e métodos que <strong>alteram mutáveis</strong> devolvem <code>None</code> (<code>pop</code> é a exceção, pois devolve o item).</p>
+<p><strong>Achar que a tupla protege tudo.</strong> Só protege até o primeiro nível.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Prefira criar um dado novo a alterar um que veio de outro lugar.</li>
+<li>Constantes que são coleções ficam mais seguras em versões imutáveis: tupla no lugar de lista, <code>frozenset</code> no lugar de conjunto e, a partir do Python 3.15, <code>frozendict</code> no lugar de dicionário.</li>
+<li>Ao ler código, pergunte a cada linha: isto troca o alvo do nome ou altera o objeto?</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="altera-ou-cria">Altera ou cria? <span class="nivel">Básico</span></h3>
+<p>Diga se cada operação altera o objeto existente ou cria outro: (1) <code>v.append(1)</code>; (2) <code>s.replace("a", "b")</code>; (3) <code>v = v + [1]</code>; (4) <code>d["x"] = 1</code>; (5) <code>sorted(v)</code>; (6) <code>v.reverse()</code>; (7) <code>v[::-1]</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Alteram: 1, 4 e 6. Criam outro: 2, 3, 5 e 7.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="preveja-a-saida">Preveja a saída <span class="nivel">Intermediário</span></h3>
+<pre data-lang="python">x = [1, 2]
+y = x
+x = x + [3]
+y.append(9)
+print(x, y)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">x = [1, 2]
+y = x
+x = x + [3]
+y.append(9)
+print(x, y)
+</pre>
+<pre data-lang="saida">[1, 2, 3] [1, 2, 9]
+</pre>
+<p><code>x + [3]</code> cria uma lista, e <code>x</code> passa a apontar para ela. <code>y</code> continua com a original, que recebe o 9. Com <code>x += [3]</code>, os dois mostrariam <code>[1, 2, 3, 9]</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="o-carimbo-duplo">O carimbo duplo <span class="nivel">Desafiador</span></h3>
+<p>Explique por que o código abaixo mostra um erro <strong>e</strong> altera a lista:</p>
+<pre data-lang="python">registro = ("lote 7", [10])
+try:
+    registro[1] += [20]
+except TypeError as erro:
+    print("Erro:", erro)
+print(registro)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">registro = ("lote 7", [10])
+try:
+    registro[1] += [20]
+except TypeError as erro:
+    print("Erro:", erro)
+print(registro)
+</pre>
+<pre data-lang="saida">Erro: 'tuple' object does not support item assignment
+('lote 7', [10, 20])
+</pre>
+<p><code>registro[1] += [20]</code> são <strong>duas</strong> ações. Primeiro, a lista é alterada no lugar, o que é permitido. Depois, o resultado é atribuído a <code>registro[1]</code>, o que a tupla recusa. O erro acontece quando a alteração já foi feita. Com <code>registro[1].append(20)</code> só existe a primeira ação, e não há erro.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="15-referencias.html">Referências de objetos</a>, a continuação direta</li>
+<li><a href="05-tuplas.html#ate-que-ponto">Tuplas</a></li>
+<li><a href="../../modulos/02-fundamentos/02-variaveis.html#como-funciona">Variáveis</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/datamodel.html#objects-values-and-types">objetos, valores e tipos</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

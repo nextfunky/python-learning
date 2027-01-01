@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/24-desenvolvimento-de-algoritmos.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desenvolvimento de algoritmos em Python | Python Learning</title>
+<meta name="description" content="Do enunciado ao programa testado: um método aplicado do começo ao fim em três problemas de dificuldade crescente.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Desenvolvimento de algoritmos em Python</h1>
+<p class="resumo">Do enunciado ao programa testado: um método aplicado do começo ao fim em três problemas de dificuldade crescente.</p>
+<h2 id="o-que-muda">O que muda agora</h2>
+<p>No módulo 1 você conheceu <a href="../../modulos/01-introducao/07-algoritmos-e-logica.html">algoritmos</a> no papel. Agora tem as ferramentas para executá-los: variáveis, operadores, decisões e repetições. A dificuldade deixa de ser o comando e passa a ser a pergunta "por onde eu começo?". Este capítulo responde com um método.</p>
+<h2 id="metodo">O método em seis passos</h2>
+<div class="tabela"><table><thead><tr><th>Passo</th><th>Pergunta</th><th>Produto</th></tr></thead>
+<tbody>
+<tr><td>1. Entender</td><td>O que entra, o que sai, quais são as regras?</td><td>Tabela ou lista</td></tr>
+<tr><td>2. Exemplificar</td><td>Qual o resultado para um caso simples, à mão?</td><td>Casos de teste</td></tr>
+<tr><td>3. Esboçar</td><td>Quais são os grandes passos?</td><td>Comentários ou pseudocódigo</td></tr>
+<tr><td>4. Implementar</td><td>Qual é a menor versão que funciona?</td><td>Código executável</td></tr>
+<tr><td>5. Testar</td><td>Funciona nos casos-limite?</td><td>Correções</td></tr>
+<tr><td>6. Melhorar</td><td>Está claro? Há repetição?</td><td>Versão final</td></tr>
+</tbody></table></div>
+<p>A ordem não é burocracia. Quem pula o passo 2 não tem como saber se o programa está certo.</p>
+<h2 id="padroes">Reconhecer padrões</h2>
+<p>A maioria dos problemas iniciais é uma combinação de poucos padrões. Procure pistas no enunciado:</p>
+<div class="tabela"><table><thead><tr><th>O enunciado diz</th><th>Padrão provável</th><th>Capítulo</th></tr></thead>
+<tbody>
+<tr><td>"quantos", "quantas vezes"</td><td>Contador</td><td><a href="22-contadores-e-acumuladores.html">22</a></td></tr>
+<tr><td>"total", "soma", "média"</td><td>Acumulador</td><td><a href="22-contadores-e-acumuladores.html">22</a></td></tr>
+<tr><td>"o maior", "o mais barato"</td><td>Extremo</td><td><a href="22-contadores-e-acumuladores.html#maior-e-menor">22</a></td></tr>
+<tr><td>"existe algum", "verifique se"</td><td>Busca com sinalizador</td><td><a href="22-contadores-e-acumuladores.html#sinalizador">22</a></td></tr>
+<tr><td>"até que", "enquanto"</td><td><code>while</code></td><td><a href="18-while.html">18</a></td></tr>
+<tr><td>"para cada"</td><td><code>for</code></td><td><a href="19-for-e-range.html">19</a></td></tr>
+<tr><td>"se", "caso", "exceto"</td><td>Condicional</td><td><a href="16-condicionais.html">16</a></td></tr>
+<tr><td>"divisível", "a cada", "agrupar"</td><td><code>%</code> e <code>//</code></td><td><a href="05-inteiros.html#divisao-e-resto">05</a></td></tr>
+</tbody></table></div>
+<h2 id="problema-1">Problema 1: adivinhar o número</h2>
+<p>> O programa sorteia um número de 1 a 100. A pessoa tenta adivinhar, recebendo dicas de "maior" ou "menor". No final, mostre a quantidade de tentativas.</p>
+<p><strong>Entender.</strong> Entra: palpites. Sai: dica a cada palpite e total de tentativas. Regra: termina quando acertar.</p>
+<p><strong>Reconhecer.</strong> "Até acertar" pede <code>while</code>. "Quantidade de tentativas" pede um contador.</p>
+<p><strong>Esboçar</strong> com comentários, que depois viram código:</p>
+<pre data-lang="texto">sortear o número
+enquanto não acertar:
+    ler o palpite
+    contar a tentativa
+    comparar e dar a dica
+mostrar as tentativas
+</pre>
+<p><strong>Implementar.</strong> Para testar, comece com um número fixo no lugar do sorteio. Um resultado que muda a cada execução é difícil de conferir.</p>
+<pre data-lang="python" data-arquivo="adivinhar.py" data-entrada="50|25|37|42">secreto = 42                 # trocar por random.randint(1, 100)
+tentativas = 0
+palpite = None
+
+while palpite != secreto:
+    palpite = int(input("Palpite: "))
+    tentativas += 1
+    if palpite &lt; secreto:
+        print("O número é maior")
+    elif palpite &gt; secreto:
+        print("O número é menor")
+
+print(f"Acertou em {tentativas} tentativas")
+</pre>
+<pre data-lang="saida">Palpite: 50
+O número é menor
+Palpite: 25
+O número é maior
+Palpite: 37
+O número é maior
+Palpite: 42
+Acertou em 4 tentativas
+</pre>
+<p><strong>Análise.</strong> <code>palpite</code> começa em <code>None</code> para que a primeira comparação seja verdadeira. Funcionando com o valor fixo, acrescente <code>import random</code> no topo e troque a primeira linha por <code>secreto = random.randint(1, 100)</code>.</p>
+<p><strong>Uma observação sobre estratégia.</strong> Se cada palpite estiver no meio do intervalo restante, bastam no máximo 7 tentativas para qualquer número de 1 a 100, porque cada dica elimina metade das opções, e 2⁷ = 128. Essa ideia se chama <strong>busca binária</strong> e é um dos algoritmos mais importantes da computação.</p>
+<h2 id="problema-2">Problema 2: validar um CPF</h2>
+<p>> Verifique se os dois últimos dígitos de um CPF são coerentes com os nove primeiros.</p>
+<p><strong>Entender.</strong> O problema exige conhecer a regra. Para o primeiro dígito verificador: multiplique os 9 primeiros algarismos por 10, 9, 8... até 2 e some. Calcule soma × 10 e tome o resto da divisão por 11. Se o resto for 10, o dígito é 0. Para o segundo, repita com os 10 primeiros algarismos e pesos de 11 a 2.</p>
+<p><strong>Exemplificar.</strong> Para <code>529.982.247-25</code>, os primeiros nove são 529982247:</p>
+<p>5×10 + 2×9 + 9×8 + 9×7 + 8×6 + 2×5 + 2×4 + 4×3 + 7×2 = 295. Depois, 2950 % 11 = 2. O primeiro dígito é 2, como esperado.</p>
+<p><strong>Implementar uma parte por vez.</strong> Primeiro, só o primeiro dígito, com um valor conhecido:</p>
+<pre data-lang="python">cpf = "52998224725"
+
+soma = 0
+for i in range(9):
+    soma += int(cpf[i]) * (10 - i)
+digito = soma * 10 % 11 % 10
+print(soma, digito)
+</pre>
+<pre data-lang="saida">295 2
+</pre>
+<p>O <code>% 10</code> final transforma o caso especial 10 em 0 e mantém os demais. Batendo com a conta à mão, é seguro prosseguir.</p>
+<p><strong>Generalizar.</strong> O segundo dígito usa o mesmo cálculo com um algarismo a mais. Em vez de copiar o bloco, perceba o que muda: a quantidade, 9 ou 10. Isso pede um laço externo:</p>
+<pre data-lang="python" data-arquivo="cpf.py">for entrada in ["529.982.247-25", "529.982.247-26", "111.111.111-11", "123"]:
+    cpf = entrada.replace(".", "").replace("-", "")
+
+    if len(cpf) != 11 or not cpf.isdecimal() or cpf == cpf[0] * 11:
+        print(entrada, "inválido")
+        continue
+
+    valido = True
+    for quantidade in (9, 10):
+        soma = 0
+        for i in range(quantidade):
+            soma += int(cpf[i]) * (quantidade + 1 - i)
+        digito = soma * 10 % 11 % 10
+        if digito != int(cpf[quantidade]):
+            valido = False
+
+    print(entrada, "válido" if valido else "inválido")
+</pre>
+<pre data-lang="saida">529.982.247-25 válido
+529.982.247-26 inválido
+111.111.111-11 inválido
+123 inválido
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>A validação do formato vem primeiro. Sem ela, <code>"123"</code> causaria um <code>IndexError</code>.</li>
+<li><code>cpf == cpf[0] * 11</code> barra as sequências repetidas. Elas passam no cálculo, mas não são CPFs reais. Só se descobre isso pesquisando a regra ou testando.</li>
+<li>O programa verifica a coerência dos dígitos, e não se o CPF existe ou a quem pertence.</li>
+<li>O mesmo processo de "acerte uma parte, depois generalize" serve para CNPJ, cartões e códigos de barras.</li>
+</ul>
+<h2 id="problema-3">Problema 3: simulador de caixa eletrônico</h2>
+<p>> Mostre um menu com saldo, depósito, saque e sair. O saque só é permitido até o saldo e até R$ 1.000 por operação. No final, mostre a quantidade de operações.</p>
+<p><strong>Entender.</strong> São várias funcionalidades. Divida e construa uma por vez, testando a cada passo:</p>
+<ol>
+<li>O menu que repete e encerra.</li>
+<li>A opção de saldo.</li>
+<li>O depósito, com validação.</li>
+<li>O saque, com as duas regras.</li>
+<li>A contagem.</li>
+</ol>
+<pre data-lang="python" data-arquivo="caixa_eletronico.py" data-entrada="2|500|3|1200|3|800|3|abc|3|150|1|9|0">LIMITE_SAQUE = 1000
+
+saldo = 200.0
+operacoes = 0
+
+while True:
+    print("\n1-Saldo  2-Depósito  3-Saque  0-Sair")
+    opcao = input("Opção: ").strip()
+
+    if opcao == "0":
+        break
+
+    if opcao == "1":
+        print(f"Saldo: R$ {saldo:.2f}")
+        continue
+
+    if opcao not in ("2", "3"):
+        print("Opção inexistente")
+        continue
+
+    # Depósito e saque precisam de um valor positivo
+    try:
+        valor = float(input("Valor: ").replace(",", "."))
+    except ValueError:
+        print("Valor inválido")
+        continue
+    if not 0 &lt; valor &lt; 1_000_000:
+        print("Valor fora do permitido")
+        continue
+
+    if opcao == "2":
+        saldo += valor
+    elif valor &gt; LIMITE_SAQUE:
+        print(f"O limite por saque é R$ {LIMITE_SAQUE}")
+        continue
+    elif valor &gt; saldo:
+        print("Saldo insuficiente")
+        continue
+    else:
+        saldo -= valor
+
+    operacoes += 1
+    print("Operação realizada")
+
+print(f"\nOperações: {operacoes}. Saldo final: R$ {saldo:.2f}")
+</pre>
+<pre data-lang="saida">
+1-Saldo  2-Depósito  3-Saque  0-Sair
+Opção: 2
+Valor: 500
+Operação realizada
+
+1-Saldo  2-Depósito  3-Saque  0-Sair
+Opção: 3
+Valor: 1200
+O limite por saque é R$ 1000
+
+1-Saldo  2-Depósito  3-Saque  0-Sair
+Opção: 3
+Valor: 800
+Saldo insuficiente
+
+1-Saldo  2-Depósito  3-Saque  0-Sair
+Opção: 3
+Valor: abc
+Valor inválido
+
+1-Saldo  2-Depósito  3-Saque  0-Sair
+Opção: 3
+Valor: 150
+Operação realizada
+
+1-Saldo  2-Depósito  3-Saque  0-Sair
+Opção: 1
+Saldo: R$ 550.00
+
+1-Saldo  2-Depósito  3-Saque  0-Sair
+Opção: 9
+Opção inexistente
+
+1-Saldo  2-Depósito  3-Saque  0-Sair
+Opção: 0
+
+Operações: 2. Saldo final: R$ 550.00
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Cada situação inválida é tratada com uma mensagem e um <code>continue</code>. Quem chega às duas últimas linhas do laço realizou a operação.</li>
+<li>A leitura e a validação do valor são comuns a depósito e saque, e por isso aparecem uma vez só.</li>
+<li>Os testes cobrem sucesso, limite, saldo, texto inválido e opção inexistente. Foram planejados antes da execução.</li>
+<li>O programa tem 45 linhas e já começa a ficar longo. A sensação de que ele "pede" uma divisão em partes é o ponto de partida do <a href="../../modulos/04-funcoes/01-o-que-sao-funcoes.html">módulo 4</a>.</li>
+</ul>
+<h2 id="quando-travar">Quando travar</h2>
+<ol>
+<li><strong>Reduza o problema.</strong> Resolva para um item, depois para três, depois para qualquer quantidade.</li>
+<li><strong>Faça à mão, devagar,</strong> e narre cada passo. A narração é o algoritmo.</li>
+<li><strong>Mostre os valores.</strong> Um <code>print(f"{variavel=}")</code> dentro do laço costuma revelar o engano. Para ver tudo de uma vez, use o <a href="#depurador">depurador</a>.</li>
+<li><strong>Volte à última versão que funcionava</strong> e avance em passos menores.</li>
+<li><strong>Explique em voz alta</strong> para alguém ou para um objeto sobre a mesa. O hábito é tão comum que tem nome: <em>rubber duck debugging</em>, a depuração do pato de borracha.</li>
+</ol>
+<h2 id="depurador">Depurar com o VS Code</h2>
+<p>O <strong>depurador</strong> executa o programa parando onde você mandar e mostra o valor de cada variável naquele instante. Faz o mesmo que os rastreadores deste curso, com o seu próprio código.</p>
+<p>Este programa deveria contar os dias com menos de 15 graus. São dois, e ele mostra um:</p>
+<pre data-lang="python" data-arquivo="frio.py">temperaturas = [12, 18, 9, 21]
+
+frios = 0
+for temperatura in temperaturas:
+    if temperatura &lt; 15:
+        frios =+ 1
+
+print("Dias frios:", frios)
+</pre>
+<pre data-lang="saida">Dias frios: 1
+</pre>
+<ol>
+<li>Clique na margem à esquerda do número da linha 5. Surge um ponto vermelho, o <strong>ponto de parada</strong> (<em>breakpoint</em>).</li>
+<li>Na seta ao lado do botão ▷, escolha <strong>Python Debugger: Debug Python File</strong>.</li>
+<li>O programa para <strong>antes</strong> de executar a linha 5. O painel da esquerda mostra, em <strong>Variáveis</strong>, <code>frios</code> igual a 0 e <code>temperatura</code> igual a 12.</li>
+<li>Pressione <kbd>F10</kbd> para executar uma linha por vez e acompanhe <code>frios</code>.</li>
+</ol>
+<p>Na primeira temperatura fria, <code>frios</code> passa a 1. Na segunda, continua em 1. A linha 6 não está somando: <code>=+ 1</code> atribui "mais um", ou seja, 1. O certo é <code>+= 1</code>.</p>
+<div class="tabela"><table><thead><tr><th>Tecla</th><th>Efeito</th></tr></thead>
+<tbody>
+<tr><td><kbd>F9</kbd></td><td>Põe ou tira o ponto de parada da linha atual</td></tr>
+<tr><td><kbd>F5</kbd></td><td>Continua até o próximo ponto de parada</td></tr>
+<tr><td><kbd>F10</kbd></td><td>Executa a linha atual</td></tr>
+<tr><td><kbd>F11</kbd></td><td>Entra na função chamada na linha, útil a partir do módulo 4</td></tr>
+<tr><td><kbd>Shift</kbd> + <kbd>F5</kbd></td><td>Encerra a depuração</td></tr>
+</tbody></table></div>
+<p>Use <code>print(f"{variavel=}")</code> para uma dúvida rápida e o depurador quando não souber para qual variável olhar. O módulo 12 mostra recursos como paradas condicionais.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Escrever tudo e executar só no fim.</strong> Com cinquenta linhas novas, há cinquenta suspeitos.</li>
+<li><strong>Corrigir por tentativa.</strong> Trocar <code>&lt;</code> por <code>&lt;=</code> "para ver se funciona" sem entender a causa esconde o defeito.</li>
+<li><strong>Otimizar cedo demais.</strong> Primeiro correto, depois claro, e rápido só se for necessário.</li>
+<li><strong>Generalizar antes de ter um caso funcionando.</strong> Um programa "para qualquer quantidade de notas" que nunca funcionou com três não dá pistas de onde está o erro.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="identifique-os-padroes">Identifique os padrões <span class="nivel">Básico</span></h3>
+<p>Diga quais padrões cada enunciado exige, sem programar: (1) "Mostre a média das temperaturas acima de 30 °C"; (2) "Verifique se algum aluno faltou mais de 10 vezes"; (3) "Descubra em quantos anos uma população dobra crescendo 2% ao ano".</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Um <code>for</code> com condicional, um acumulador e um contador, os dois dentro do <code>if</code>. Atenção ao caso em que nenhuma temperatura passa de 30.</li>
+<li>Busca com sinalizador e <code>break</code>.</li>
+<li><code>while</code>, porque a quantidade de voltas é desconhecida, e um contador de anos. A resposta é 36.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="sequencia-de-fibonacci">Sequência de Fibonacci <span class="nivel">Intermediário</span></h3>
+<p>Mostre os 10 primeiros termos da sequência em que cada número é a soma dos dois anteriores, começando em 0 e 1. Depois, a soma dos termos pares entre eles.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">anterior, atual = 0, 1
+soma_pares = 0
+
+for _ in range(10):
+    print(anterior, end=" ")
+    if anterior % 2 == 0:
+        soma_pares += anterior
+    anterior, atual = atual, anterior + atual
+
+print("\nSoma dos pares:", soma_pares)
+</pre>
+<pre data-lang="saida">0 1 1 2 3 5 8 13 21 34 
+Soma dos pares: 44
+</pre>
+<p>A atribuição múltipla calcula os dois lados direitos antes de alterar qualquer variável. Em duas linhas separadas, <code>anterior = atual</code> destruiria o valor necessário para a soma.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="cifra-de-cesar">Cifra de César <span class="nivel">Desafiador</span></h3>
+<p>Na cifra de César, cada letra é trocada pela que está 3 posições à frente no alfabeto, e o fim volta ao início (x vira a). Cifre <code>"python facil"</code>, mantendo os espaços. Dica: use o texto <code>"abcdefghijklmnopqrstuvwxyz"</code>, <code>find</code> e <code>%</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">ALFABETO = "abcdefghijklmnopqrstuvwxyz"
+DESLOCAMENTO = 3
+
+mensagem = "python facil"
+cifrada = ""
+for letra in mensagem:
+    posicao = ALFABETO.find(letra)
+    if posicao == -1:
+        cifrada += letra
+    else:
+        cifrada += ALFABETO[(posicao + DESLOCAMENTO) % 26]
+print(cifrada)
+</pre>
+<pre data-lang="saida">sbwkrq idflo
+</pre>
+<p>O <code>% 26</code> faz a volta: x está na posição 23, e (23 + 3) % 26 é 0, a posição do a. Caracteres fora do alfabeto são copiados sem mudança. Para decifrar, basta usar <code>-3</code>, porque o <code>%</code> do Python funciona bem com negativos. A cifra é apenas um exercício: ela é quebrada em segundos e nunca deve proteger dados reais.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/01-introducao/07-algoritmos-e-logica.html">Algoritmos e lógica de programação</a></li>
+<li><a href="23-validacao.html">Validação de entradas</a></li>
+<li><a href="26-projeto-calculadora.html">Projeto 1: Calculadora</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/random.html">módulo <code>random</code></a> e <a href="https://code.visualstudio.com/docs/python/debugging">depuração no VS Code</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

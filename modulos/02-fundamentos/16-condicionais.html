@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/16-condicionais.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condicionais: if, elif e else | Python Learning</title>
+<meta name="description" content="Executar um trecho ou outro conforme uma condição. É aqui que os programas começam a reagir aos dados.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Condicionais: if, elif e else</h1>
+<p class="resumo">Executar um trecho ou outro conforme uma condição. É aqui que os programas começam a reagir aos dados.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>estrutura condicional</strong> executa um bloco de código somente se uma condição for verdadeira. Em Python, ela é formada por <code>if</code> ("se"), <code>elif</code> ("senão, se") e <code>else</code> ("senão").</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Um programa puramente sequencial faz sempre a mesma coisa. Situações reais têm regras: cobrar frete <em>se</em> a compra for pequena, bloquear o acesso <em>se</em> a senha estiver errada.</p>
+<h2 id="sintaxe">Sintaxe</h2>
+<pre data-lang="texto">if condição_1:
+    bloco executado se condição_1 for verdadeira
+elif condição_2:
+    bloco executado se condição_1 for falsa e condição_2 for verdadeira
+else:
+    bloco executado se nenhuma for verdadeira
+</pre>
+<ul>
+<li><code>if</code> é obrigatório e aparece uma vez.</li>
+<li><code>elif</code> é opcional e pode se repetir quantas vezes for preciso.</li>
+<li><code>else</code> é opcional, aparece no máximo uma vez, no final, e não tem condição.</li>
+<li>Cada linha termina em dois-pontos, e os blocos são <a href="../../modulos/01-introducao/10-estrutura-e-indentacao.html">recuados</a>.</li>
+</ul>
+<h2 id="simples">Condicional simples</h2>
+<pre data-lang="python">estoque = 3
+if estoque &lt; 5:
+    print("Repor o produto")
+print("Verificação concluída")
+</pre>
+<pre data-lang="saida">Repor o produto
+Verificação concluída
+</pre>
+<p>Se a condição for falsa, o bloco é pulado e o programa segue.</p>
+<h2 id="else">Duas alternativas: if e else</h2>
+<pre data-lang="python">saldo = 150
+saque = 200
+
+if saque &lt;= saldo:
+    saldo = saldo - saque
+    print("Saque realizado")
+else:
+    print("Saldo insuficiente")
+print("Saldo:", saldo)
+</pre>
+<pre data-lang="saida">Saldo insuficiente
+Saldo: 150
+</pre>
+<p>Exatamente um dos blocos é executado, nunca os dois.</p>
+<h2 id="elif">Várias alternativas: elif</h2>
+<p>As condições são testadas de cima para baixo. O Python executa o bloco da <strong>primeira</strong> que for verdadeira e ignora as demais:</p>
+<div class="rastreador">
+<pre data-lang="python">media = 7.5
+if media &gt;= 9:
+    conceito = "Excelente"
+elif media &gt;= 7:
+    conceito = "Aprovado"
+elif media &gt;= 5:
+    conceito = "Recuperação"
+else:
+    conceito = "Reprovado"
+print(conceito)
+</pre>
+<script type="application/json">[{"l": 1, "v": {"media": "7.5"}, "s": "", "t": "A média é 7.5."}, {"l": 2, "v": {"media": "7.5"}, "s": "", "t": "7.5 >= 9 é falso. O bloco é pulado e a próxima condição será testada."}, {"l": 4, "v": {"media": "7.5"}, "s": "", "t": "7.5 >= 7 é verdadeiro. Este é o bloco que será executado."}, {"l": 5, "v": {"media": "7.5", "conceito": "'Aprovado'"}, "s": "", "t": "conceito recebe \"Aprovado\"."}, {"l": 10, "v": {"media": "7.5", "conceito": "'Aprovado'"}, "s": "Aprovado", "t": "A condição media >= 5 também seria verdadeira, mas nem chegou a ser testada. A execução foi direto para depois da estrutura."}]</script>
+</div>
+<figure class="diagrama"><svg viewBox="0 0 700 330" role="img" aria-label="Fluxo do if com dois elif e um else: cada condição falsa leva à próxima">
+<path class="d-azul" d="M170 10L280 45L170 80L60 45Z"/><text class="meio mono" x="170" y="50">media &gt;= 9?</text><path class="d-seta" d="M280 45H377"/><text class="peq" x="300" y="37">sim</text><rect class="d-caixa" x="380" y="26" width="160" height="38" rx="6"/><text class="meio" x="460" y="50">Excelente</text>
+<path class="d-seta" d="M170 80V97"/><text class="peq" x="178" y="94">não</text>
+<path class="d-azul" d="M170 100L280 135L170 170L60 135Z"/><text class="meio mono" x="170" y="140">media &gt;= 7?</text><path class="d-seta" d="M280 135H377"/><text class="peq" x="300" y="127">sim</text><rect class="d-caixa" x="380" y="116" width="160" height="38" rx="6"/><text class="meio" x="460" y="140">Aprovado</text>
+<path class="d-seta" d="M170 170V187"/><text class="peq" x="178" y="184">não</text>
+<path class="d-azul" d="M170 190L280 225L170 260L60 225Z"/><text class="meio mono" x="170" y="230">media &gt;= 5?</text><path class="d-seta" d="M280 225H377"/><text class="peq" x="300" y="217">sim</text><rect class="d-caixa" x="380" y="206" width="160" height="38" rx="6"/><text class="meio" x="460" y="230">Recuperação</text>
+<path class="d-seta" d="M170 260V301H377"/><text class="peq" x="178" y="280">não (else)</text><rect class="d-caixa" x="380" y="282" width="160" height="38" rx="6"/><text class="meio" x="460" y="306">Reprovado</text>
+<path class="d-linha" d="M540 45H600V301H540M540 135H600M540 225H600"/><path class="d-seta" d="M600 170H650"/><text class="meio peq" x="668" y="174">segue</text>
+</svg><figcaption>Chegar ao segundo teste já significa que o primeiro falhou. Por isso não é preciso escrever media &gt;= 7 and media &lt; 9.</figcaption></figure>
+<h3 id="ordem">A ordem importa</h3>
+<p>Começar pela condição mais ampla torna as outras inalcançáveis:</p>
+<pre data-lang="python">media = 9.5
+if media &gt;= 5:
+    print("Recuperação")
+elif media &gt;= 7:
+    print("Aprovado")
+elif media &gt;= 9:
+    print("Excelente")
+</pre>
+<pre data-lang="saida">Recuperação
+</pre>
+<p>Vá da condição <strong>mais restritiva para a menos restritiva</strong>.</p>
+<h3 id="elif-ou-if">elif ou vários if?</h3>
+<div class="tabela"><table><thead><tr><th>Use</th><th>Quando</th><th>Exemplo</th></tr></thead>
+<tbody>
+<tr><td><code>if</code> / <code>elif</code> / <code>else</code></td><td>As opções se excluem</td><td>Faixa de idade, conceito, tipo de cliente</td></tr>
+<tr><td><code>if</code> independentes</td><td>Várias podem valer ao mesmo tempo</td><td>Adicionais de um pedido, lista de alertas</td></tr>
+</tbody></table></div>
+<pre data-lang="python">total = 100
+embrulho = True
+entrega_expressa = True
+
+if embrulho:
+    total += 8
+if entrega_expressa:
+    total += 25
+print(total)
+</pre>
+<pre data-lang="saida">133
+</pre>
+<p>Com <code>elif</code> no segundo teste, a entrega expressa não seria cobrada de quem pediu embrulho.</p>
+<h2 id="compostas">Condições compostas</h2>
+<p>Os <a href="11-operadores-relacionais-e-logicos.html">operadores lógicos</a> combinam testes em uma condição só:</p>
+<pre data-lang="python">idade = 17
+acompanhado = True
+
+if idade &gt;= 18 or (idade &gt;= 16 and acompanhado):
+    print("Entrada permitida")
+else:
+    print("Entrada não permitida")
+</pre>
+<pre data-lang="saida">Entrada permitida
+</pre>
+<h2 id="exemplo-pratico">Exemplo prático: conta de água</h2>
+<p>A tarifa é progressiva. Cada faixa de consumo tem um preço, e ele vale apenas para os metros cúbicos <strong>daquela faixa</strong>:</p>
+<div class="tabela"><table><thead><tr><th>Faixa</th><th>Preço por m³</th></tr></thead>
+<tbody>
+<tr><td>Até 10 m³</td><td>Tarifa mínima de R$ 40,00</td></tr>
+<tr><td>De 11 a 20 m³</td><td>R$ 6,00 por m³ que passar de 10</td></tr>
+<tr><td>Acima de 20 m³</td><td>R$ 9,00 por m³ que passar de 20</td></tr>
+</tbody></table></div>
+<pre data-lang="python" data-arquivo="conta_agua.py" data-entrada="26">TARIFA_MINIMA = 40.00
+PRECO_FAIXA_2 = 6.00
+PRECO_FAIXA_3 = 9.00
+
+consumo = int(input("Consumo em m³: "))
+
+if consumo &lt;= 10:
+    valor = TARIFA_MINIMA
+elif consumo &lt;= 20:
+    valor = TARIFA_MINIMA + (consumo - 10) * PRECO_FAIXA_2
+else:
+    valor = TARIFA_MINIMA + 10 * PRECO_FAIXA_2 + (consumo - 20) * PRECO_FAIXA_3
+
+print(f"Valor da conta: R$ {valor:.2f}")
+</pre>
+<pre data-lang="saida">Consumo em m³: 26
+Valor da conta: R$ 154.00
+</pre>
+<p><strong>Análise.</strong> Para 26 m³: 40,00 da mínima, 10 × 6,00 da segunda faixa inteira e 6 × 9,00 da terceira, somando 154,00. O engano mais comum é cobrar todo o consumo pelo preço da última faixa. Quem gastasse 21 m³ pagaria muito mais do que quem gastou 20. O imposto de renda usa a mesma lógica.</p>
+<p><strong>Casos de teste:</strong> 0, 10, 11, 20 e 21. São os limites das faixas, e os valores esperados são 40, 40, 46, 100 e 109.</p>
+<h2 id="alternativas">Quando a lista de opções é longa</h2>
+<p>Muitos <code>elif</code> comparando a mesma variável com valores fixos podem ser substituídos por um <a href="../../modulos/03-estruturas-de-dados/07-dicionarios.html">dicionário</a> (módulo 3) ou por <code>match</code> (módulo 9). Uma prévia:</p>
+<pre data-lang="python">operacao = "vendas"
+ramais = {"vendas": 201, "suporte": 305, "financeiro": 118}
+print(ramais.get(operacao, "setor não encontrado"))
+</pre>
+<pre data-lang="saida">201
+</pre>
+<p>Para três ou quatro opções, <code>elif</code> continua sendo a escolha mais clara.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer os dois-pontos</strong> ou o recuo. O Python avisa: <code>expected ':'</code> ou <code>expected an indented block</code>.</p>
+<p><strong>Escrever <code>else</code> com condição.</strong> <code>else media &lt; 5:</code> é inválido. Se há condição, use <code>elif</code>.</p>
+<p><strong>Colocar algo entre os blocos.</strong> Um comando sem recuo entre o <code>if</code> e o <code>else</code> encerra a estrutura, e o <code>else</code> fica solto, gerando <code>SyntaxError</code>.</p>
+<p><strong>Repetir a mesma linha em todos os blocos.</strong> Se algo acontece em qualquer caso, coloque fora da estrutura.</p>
+<p><strong>Variável criada só em um dos caminhos:</strong></p>
+<pre data-lang="python" data-erro="NameError">idade = 15
+if idade &gt;= 18:
+    categoria = "adulto"
+print(categoria)
+</pre>
+<p>Quando a condição é falsa, <code>categoria</code> nunca é criada. Acrescente um <code>else</code> ou defina um valor antes do <code>if</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Trate o caso mais simples ou o inválido primeiro.</li>
+<li>Use <code>else</code> para o inesperado: <code>print("Opção inválida")</code> evita que um caso não previsto passe em silêncio.</li>
+<li>Se a condição não cabe em uma linha confortável, dê nome às partes.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="altura-minima">Altura mínima <span class="nivel">Básico</span></h3>
+<p>Um brinquedo exige altura de ao menos 1,40 m. Leia a altura e mostre <code>Pode entrar</code> ou <code>Altura insuficiente</code>. Quem tem exatamente 1,40 m entra.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="1.40">altura = float(input("Altura em metros: "))
+
+if altura &gt;= 1.40:
+    print("Pode entrar")
+else:
+    print("Altura insuficiente")
+</pre>
+<pre data-lang="saida">Altura em metros: 1.40
+Pode entrar
+</pre>
+<p>"Ao menos" inclui o limite, por isso <code>&gt;=</code>. Testar com o próprio 1,40 é o que mostra se você escolheu o operador certo.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="par-ou-impar">Par ou ímpar <span class="nivel">Básico</span></h3>
+<p>Leia um inteiro e mostre <code>par</code> ou <code>ímpar</code>. Ele funciona para zero e para negativos?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="-7">numero = int(input("Número inteiro: "))
+
+if numero % 2 == 0:
+    print("par")
+else:
+    print("ímpar")
+</pre>
+<pre data-lang="saida">Número inteiro: -7
+ímpar
+</pre>
+<p>Funciona nos dois casos. Comparar com <code>== 0</code> é mais seguro do que com <code>== 1</code>, porque vale também nas linguagens em que o resto de um negativo é negativo.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="estado-da-agua">Estado da água <span class="nivel">Básico</span></h3>
+<p>Leia a temperatura em graus Celsius e mostre <code>gelo</code> abaixo ou igual a 0, <code>vapor</code> a partir de 100 e <code>líquida</code> entre os dois.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="36.5">temperatura = float(input("Temperatura: "))
+
+if temperatura &lt;= 0:
+    print("gelo")
+elif temperatura &lt; 100:
+    print("líquida")
+else:
+    print("vapor")
+</pre>
+<pre data-lang="saida">Temperatura: 36.5
+líquida
+</pre>
+<p>O <code>elif</code> não precisa repetir <code>temperatura &gt; 0</code>. Se o programa chegou até ele, o primeiro teste já falhou. Confira os limites: 0 e 100.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="senha-com-aviso">Senha com aviso <span class="nivel">Básico</span></h3>
+<p>Guarde uma senha em uma constante e leia a tentativa. Mostre <code>Acesso liberado</code> se for igual. Se for diferente, mostre <code>Senha incorreta</code> e, <strong>só quando a tentativa estiver vazia</strong>, também <code>Você não digitou nada</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="abre">SENHA = "girassol"
+tentativa = input("Senha: ")
+
+if tentativa == SENHA:
+    print("Acesso liberado")
+else:
+    print("Senha incorreta")
+    if tentativa == "":
+        print("Você não digitou nada")
+</pre>
+<pre data-lang="saida">Senha: abre
+Senha incorreta
+</pre>
+<p>O segundo <code>if</code> está dentro do <code>else</code>, porque só interessa quando a senha está errada. Teste as três situações: certa, errada e vazia.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="maior-de-dois">Maior de dois <span class="nivel">Básico</span></h3>
+<p>Leia dois números e informe qual é o maior ou se são iguais.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="8|8">a = float(input("Primeiro: "))
+b = float(input("Segundo: "))
+
+if a &gt; b:
+    print("O primeiro é maior")
+elif b &gt; a:
+    print("O segundo é maior")
+else:
+    print("São iguais")
+</pre>
+<pre data-lang="saida">Primeiro: 8
+Segundo: 8
+São iguais
+</pre>
+<p>O caso de igualdade costuma ser esquecido. O <code>else</code> só pode significar igualdade, porque as outras duas possibilidades já foram eliminadas.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="estacionamento-em-codigo">Estacionamento em código <span class="nivel">Intermediário</span></h3>
+<p>Nos <a href="../../modulos/01-introducao/13-exercicios.html#desafiador">exercícios do módulo 1</a>, você montou o algoritmo: R$ 8 pela primeira hora, R$ 3 por hora adicional, no máximo R$ 25. Escreva o programa e confira com a tabela de testes que você criou.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="7">horas = int(input("Horas: "))
+
+valor = 8 + (horas - 1) * 3
+if valor &gt; 25:
+    valor = 25
+
+print("Valor: R$", valor)
+</pre>
+<pre data-lang="saida">Horas: 7
+Valor: R$ 25
+</pre>
+<p>Não há <code>else</code>: abaixo do teto, o valor calculado já está certo. Os resultados esperados são 8 para 1 hora, 23 para 6, 25 para 7 e 25 para 24.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="tipo-de-triangulo">Tipo de triângulo <span class="nivel">Intermediário</span></h3>
+<p>Leia três lados. Primeiro verifique se formam um triângulo: cada lado deve ser menor que a soma dos outros dois. Se formarem, classifique em equilátero (três iguais), isósceles (dois iguais) ou escaleno (todos diferentes).</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="5|5|8">a = float(input("Lado 1: "))
+b = float(input("Lado 2: "))
+c = float(input("Lado 3: "))
+
+if a &gt;= b + c or b &gt;= a + c or c &gt;= a + b:
+    print("Não formam um triângulo")
+elif a == b == c:
+    print("Equilátero")
+elif a == b or a == c or b == c:
+    print("Isósceles")
+else:
+    print("Escaleno")
+</pre>
+<pre data-lang="saida">Lado 1: 5
+Lado 2: 5
+Lado 3: 8
+Isósceles
+</pre>
+<p>A verificação de validade vem primeiro. O equilátero precisa ser testado antes do isósceles, porque três lados iguais também satisfazem "dois iguais".</p>
+<p>Teste também: 3, 3, 3 (equilátero), 3, 4, 5 (escaleno) e 1, 2, 3 (não forma).</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="imposto-progressivo">Imposto progressivo <span class="nivel">Desafiador</span></h3>
+<p>Um imposto fictício tem as faixas: isento até R$ 2.000; 10% sobre o que passar de 2.000 até 4.000; 20% sobre o que passar de 4.000. Leia a renda, calcule o imposto e a <strong>alíquota efetiva</strong> (imposto ÷ renda). Teste com 1.500, 3.000 e 6.000.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="6000">renda = float(input("Renda: "))
+
+if renda &lt;= 2000:
+    imposto = 0
+elif renda &lt;= 4000:
+    imposto = (renda - 2000) * 0.10
+else:
+    imposto = 2000 * 0.10 + (renda - 4000) * 0.20
+
+print(f"Imposto: {imposto:.2f}, efetiva: {imposto / renda:.1%}")
+</pre>
+<pre data-lang="saida">Renda: 6000
+Imposto: 600.00, efetiva: 10.0%
+</pre>
+<p>Com 1.500, o imposto é 0. Com 3.000, é 100, e a efetiva, 3,3%.</p>
+<p>Mesmo na faixa de 20%, a alíquota efetiva é de 10%, porque cada parte da renda é tributada pela própria faixa. Ganhar um real a mais nunca reduz o valor líquido.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="11-operadores-relacionais-e-logicos.html">Operadores relacionais e lógicos</a></li>
+<li><a href="17-operador-ternario.html">Operador ternário</a></li>
+<li><a href="21-aninhadas.html">Estruturas aninhadas</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#if-statements">comando <code>if</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

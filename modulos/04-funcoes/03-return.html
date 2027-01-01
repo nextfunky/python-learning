@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/04-funcoes/03-return.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>return e a diferença para print | Python Learning</title>
+<meta name="description" content="Mostrar um valor na tela e devolvê-lo ao programa são coisas diferentes. Confundi-las é o tropeço mais comum de quem começa com funções.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>return e a diferença para print</h1>
+<p class="resumo">Mostrar um valor na tela e devolvê-lo ao programa são coisas diferentes. Confundi-las é o tropeço mais comum de quem começa com funções.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><code>return</code> encerra a função e <strong>devolve um valor</strong> ao ponto em que ela foi chamada. A partir daí, a chamada inteira passa a valer esse resultado.</p>
+<pre data-lang="python">def dobro(n):
+    return n * 2
+
+
+x = dobro(4) + 1
+print(x)
+</pre>
+<pre data-lang="saida">9
+</pre>
+<h2 id="return-e-print">return e print</h2>
+<p><code>print</code> escreve para uma <strong>pessoa</strong> ler. <code>return</code> entrega um valor para o <strong>programa</strong> usar.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 215" role="img" aria-label="print envia o valor para a tela, onde ele termina; return envia o valor de volta para o programa, que pode reutilizá-lo">
+<text class="forte" x="10" y="22">Com print</text><rect class="d-azul" x="10" y="40" width="130" height="50" rx="6"/><text class="meio" x="75" y="70">função</text><path class="d-seta" d="M140 65H217"/><text class="meio peq" x="179" y="56">10</text><rect class="d-caixa" x="220" y="40" width="130" height="50" rx="6"/><text class="meio" x="285" y="70">tela</text><text class="peq" x="370" y="61">O valor termina aqui.</text><text class="peq" x="370" y="79">O programa recebe None.</text>
+<path class="d-guia" d="M10 112H690"/>
+<text class="forte" x="10" y="140">Com return</text><rect class="d-azul" x="10" y="155" width="130" height="50" rx="6"/><text class="meio" x="75" y="185">função</text><path class="d-seta" d="M140 180H217"/><text class="meio peq" x="179" y="171">10</text><rect class="d-aqui" x="220" y="155" width="130" height="50" rx="6"/><text class="meio" x="285" y="185">programa</text><path class="d-seta" d="M350 180H407"/><text class="peq" x="415" y="166">guardar em variável, somar, comparar,</text><text class="peq" x="415" y="184">gravar em arquivo, enviar pela internet,</text><text class="peq" x="415" y="202">e também mostrar com print</text>
+</svg><figcaption>Quem recebe um valor escolhe o que fazer com ele. Quem recebe um texto na tela não pode fazer mais nada.</figcaption></figure>
+<pre data-lang="python">def somar_mostrando(a, b):
+    print(a + b)
+
+
+def somar(a, b):
+    return a + b
+
+
+primeiro = somar_mostrando(2, 3)
+segundo = somar(2, 3)
+print("primeiro:", primeiro)
+print("segundo:", segundo)
+</pre>
+<pre data-lang="saida">5
+primeiro: None
+segundo: 5
+</pre>
+<p>A primeira função mostrou 5 e devolveu <code>None</code>. Usar <code>primeiro</code> em uma conta geraria <code>TypeError</code>.</p>
+<div class="tabela"><table><thead><tr><th></th><th><code>print(valor)</code></th><th><code>return valor</code></th></tr></thead>
+<tbody>
+<tr><td>Destino</td><td>A tela</td><td>Quem chamou</td></tr>
+<tr><td>Encerra a função</td><td>Não</td><td>Sim</td></tr>
+<tr><td>O valor pode ser reutilizado</td><td>Não</td><td>Sim</td></tr>
+<tr><td>Quantas vezes por chamada</td><td>Várias</td><td>Uma</td></tr>
+</tbody></table></div>
+<aside class="caixa nota"><p class="caixa-titulo">Por que no interpretador os dois parecem iguais?</p>
+<p>O modo interativo exibe automaticamente o valor de cada expressão. Por isso <code>somar(2, 3)</code> e <code>somar_mostrando(2, 3)</code> mostram 5. Em um arquivo, só o segundo mostraria algo.</p>
+</aside>
+<h2 id="sem-return">Funções sem return</h2>
+<p>Toda função devolve alguma coisa. Se não houver <code>return</code>, ou se ele não tiver valor, o resultado é <code>None</code>. É o caso das funções que existem para <strong>agir</strong>, e não para calcular: <code>print</code>, <code>lista.append</code>, <code>lista.sort</code>.</p>
+<p>O defeito clássico é um caminho esquecido:</p>
+<pre data-lang="python">def desconto(categoria):
+    if categoria == "estudante":
+        return 0.5
+    if categoria == "idoso":
+        return 0.4
+
+
+print(desconto("estudante"))
+print(desconto("comum"))
+</pre>
+<pre data-lang="saida">0.5
+None
+</pre>
+<p>Para <code>"comum"</code>, nenhuma condição foi atendida, e a função terminou sem devolver um número. O erro só apareceria mais tarde, em uma conta. Garanta que <strong>todos os caminhos</strong> devolvam um valor do mesmo tipo: aqui, falta <code>return 0.0</code> no final.</p>
+<h2 id="encerra">return encerra a função</h2>
+<p>Nada depois de um <code>return</code> executado é alcançado. Isso permite tratar os casos especiais primeiro e deixar o caso normal sem recuo. A técnica se chama <strong>retorno antecipado</strong> ou cláusula de guarda:</p>
+<pre data-lang="python">def calcular_frete(peso, distancia):
+    if peso &lt;= 0 or distancia &lt;= 0:
+        return None
+    if peso &gt; 30:
+        return None
+    if distancia &lt; 10:
+        return 0.0
+    return 8.0 + peso * 0.5 + distancia * 0.1
+
+
+for peso, distancia in [(2, 5), (4, 100), (50, 20), (0, 10)]:
+    print(peso, distancia, calcular_frete(peso, distancia))
+</pre>
+<pre data-lang="saida">2 5 0.0
+4 100 20.0
+50 20 None
+0 10 None
+</pre>
+<p>Compare com a alternativa: quatro níveis de <code>if</code> e <code>else</code> aninhados. Observe também a distinção entre <code>0.0</code> (frete grátis) e <code>None</code> (entrega impossível). São respostas diferentes e precisam de valores diferentes.</p>
+<h3 id="sair-de-lacos">Sair de laços</h3>
+<p><code>return</code> encerra a função inteira, não importa quantos laços estejam abertos. É a solução limpa para o problema de <a href="../../modulos/02-fundamentos/21-aninhadas.html#sair-de-dois">sair de dois laços</a>:</p>
+<pre data-lang="python">def primeiro_livre(sala):
+    for fileira, poltronas in enumerate(sala, start=1):
+        for numero, estado in enumerate(poltronas, start=1):
+            if estado == "O":
+                return fileira, numero
+    return None
+
+
+print(primeiro_livre(["XXX", "XOX", "OXX"]))
+print(primeiro_livre(["XX", "XX"]))
+</pre>
+<pre data-lang="saida">(2, 2)
+None
+</pre>
+<p>O <code>return None</code> fica <strong>depois</strong> dos laços, no recuo da função. Colocá-lo dentro do laço, em um <code>else</code>, é um erro frequente: a função desistiria no primeiro item que não servisse.</p>
+<h2 id="varios">Devolver vários valores</h2>
+<p>Uma vírgula cria uma tupla, que pode ser <a href="../../modulos/03-estruturas-de-dados/05-tuplas.html#desempacotamento">desempacotada</a> por quem chamou:</p>
+<pre data-lang="python">def resumir(valores):
+    return min(valores), max(valores), sum(valores) / len(valores)
+
+
+menor, maior, media = resumir([4, 9, 2, 7])
+print(menor, maior, media)
+</pre>
+<pre data-lang="saida">2 9 5.5
+</pre>
+<p>Até três valores, a tupla é prática. Com mais, prefira um dicionário, para que quem chama não dependa da ordem.</p>
+<h2 id="separar">Separar cálculo e exibição</h2>
+<p>A consequência prática de tudo isso é uma regra de projeto: <strong>funções que calculam devolvem, e funções que exibem não calculam</strong>. Uma função que só depende dos parâmetros e só devolve um resultado, sem alterar nada fora dela, é chamada de <strong>função pura</strong>. É a mais fácil de entender, testar e reutilizar.</p>
+<h2 id="exemplo-pratico">Exemplo prático: leitura validada</h2>
+<p>No módulo 2, o <a href="../../modulos/02-fundamentos/23-validacao.html#padrao-completo">padrão de validação</a> precisava ser repetido para cada dado. Agora ele cabe em uma função:</p>
+<pre data-lang="python" data-arquivo="cadastro_atleta.py" data-entrada="quinze|15|1,75|-2|62,5">import math
+
+
+def ler_numero(mensagem, minimo, maximo):
+    while True:
+        texto = input(mensagem).strip().replace(",", ".")
+        try:
+            numero = float(texto)
+        except ValueError:
+            print("Digite apenas o número.")
+            continue
+        if math.isfinite(numero) and minimo &lt;= numero &lt;= maximo:
+            return numero
+        print(f"O valor deve estar entre {minimo} e {maximo}.")
+
+
+idade = int(ler_numero("Idade: ", 5, 100))
+altura = ler_numero("Altura (m): ", 0.8, 2.5)
+peso = ler_numero("Peso (kg): ", 15, 300)
+print(f"{idade} anos, IMC {peso / altura ** 2:.1f}")
+</pre>
+<pre data-lang="saida">Idade: quinze
+Digite apenas o número.
+Idade: 15
+Altura (m): 1,75
+Peso (kg): -2
+O valor deve estar entre 15 e 300.
+Peso (kg): 62,5
+15 anos, IMC 20.4
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>O <code>return</code> dentro do <code>while True</code> substitui o <code>break</code>: sai do laço e da função e entrega o valor.</li>
+<li>O programa principal lê três dados em três linhas, todos validados.</li>
+<li>Quem chama <code>ler_numero</code> tem uma <strong>garantia</strong>: o valor devolvido é um número dentro dos limites. Não é preciso verificar de novo.</li>
+<li><code>int(...)</code> descarta as casas decimais. Alguém que digite <code>15,9</code> será registrado com 15 anos. Uma versão mais rigorosa teria uma função <code>ler_inteiro</code>.</li>
+</ul>
+<h2 id="assert">Conferir uma função com assert</h2>
+<p>Uma função que devolve um valor pode ser conferida pelo próprio programa. <code>assert condição</code> não faz nada se a condição for verdadeira:</p>
+<pre data-lang="python">def eh_par(n):
+    return n % 2 == 0
+
+
+assert eh_par(4)
+assert not eh_par(7)
+assert eh_par(0)
+print("Tudo certo")
+</pre>
+<pre data-lang="saida">Tudo certo
+</pre>
+<p>Se for falsa, o programa para naquela linha com <code>AssertionError</code>. O texto depois da vírgula é opcional e aparece na mensagem:</p>
+<pre data-lang="python" data-erro="AssertionError">def dobro(n):
+    return n + 2
+
+
+assert dobro(2) == 4
+assert dobro(5) == 10, "dobro de 5 deveria ser 10"
+</pre>
+<p>O primeiro teste passou por coincidência, porque 2 + 2 e 2 × 2 dão o mesmo resultado. O segundo revelou o defeito. Por isso, teste com mais de um valor, e inclua o zero, o vazio e os limites.</p>
+<aside class="caixa atencao"><p class="caixa-titulo">assert é para conferir o seu código, e não os dados da pessoa</p>
+<p>O Python pode ser executado em um modo que ignora todos os <code>assert</code> (<code>python -O</code>). Para recusar o que alguém digitou, use <code>if</code>. Os testes automatizados, com ferramentas próprias, são o assunto do módulo 12.</p>
+</aside>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Ignorar o valor devolvido.</strong> <code>dobro(4)</code> sozinho calcula e joga fora. Guarde: <code>x = dobro(4)</code>.</p>
+<p><strong><code>print(mostrar_relatorio())</code>.</strong> Exibe o relatório e, em seguida, <code>None</code>, porque a função não devolve nada. Chame-a sem <code>print</code>.</p>
+<p><strong><code>return</code> com recuo errado.</strong> Dentro do <code>for</code>, a função termina na primeira volta:</p>
+<pre data-lang="python">def somar_tudo(valores):
+    total = 0
+    for valor in valores:
+        total += valor
+        return total
+
+
+print(somar_tudo([10, 20, 30]))
+</pre>
+<pre data-lang="saida">10
+</pre>
+<p><strong><code>return</code> fora de função.</strong> Gera <code>SyntaxError: 'return' outside function</code>.</p>
+<p><strong>Escrever <code>return print(x)</code>.</strong> Devolve <code>None</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Devolva sempre o mesmo tipo, ou o tipo e <code>None</code> para "não há resultado".</li>
+<li>Para uma resposta de sim ou não, devolva a própria condição: <code>return idade &gt;= 18</code>, sem <code>if</code>.</li>
+<li>Trate os casos inválidos no começo, com retornos antecipados.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="de-print-para-return">De print para return <span class="nivel">Básico</span></h3>
+<p>A função abaixo mostra o tempo de uma música em segundos. Mude-a para <strong>devolver</strong> o valor e use-a para somar a duração de duas músicas, de 3min20s e 4min05s.</p>
+<pre data-lang="python">def em_segundos(minutos, segundos):
+    print(minutos * 60 + segundos)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def em_segundos(minutos, segundos):
+    return minutos * 60 + segundos
+
+
+total = em_segundos(3, 20) + em_segundos(4, 5)
+print(total)
+</pre>
+<pre data-lang="saida">445
+</pre>
+<p>Com <code>print</code>, a soma geraria <code>TypeError</code>, porque cada chamada devolveria <code>None</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="pode-dirigir">Pode dirigir? <span class="nivel">Básico</span></h3>
+<p>Escreva <code>pode_dirigir(idade)</code>, que devolve <code>True</code> a partir de 18 anos. Confira com três <code>assert</code>: 17, 18 e 40.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def pode_dirigir(idade):
+    return idade &gt;= 18
+
+
+assert not pode_dirigir(17)
+assert pode_dirigir(18)
+assert pode_dirigir(40)
+print("Tudo certo")
+</pre>
+<pre data-lang="saida">Tudo certo
+</pre>
+<p>O teste com 18 é o mais importante: ele separa <code>&gt;=</code> de <code>&gt;</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="semaforo">Semáforo <span class="nivel">Básico</span></h3>
+<p>Escreva <code>acao(cor)</code>, que devolve <code>"siga"</code>, <code>"atenção"</code> ou <code>"pare"</code> para verde, amarelo e vermelho. Para outra cor, devolva <code>None</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def acao(cor):
+    if cor == "verde":
+        return "siga"
+    if cor == "amarelo":
+        return "atenção"
+    if cor == "vermelho":
+        return "pare"
+    return None
+
+
+print(acao("amarelo"))
+print(acao("azul"))
+</pre>
+<pre data-lang="saida">atenção
+None
+</pre>
+<p>Cada <code>return</code> encerra a função, e por isso não é preciso <code>elif</code>. O <code>return None</code> do final é opcional, mas mostra que o caso foi pensado.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="return-ou-print">return ou print? <span class="nivel">Básico</span></h3>
+<p>Para cada função, diga se deve devolver ou exibir: (1) calcular o imposto de uma nota; (2) mostrar o menu do programa; (3) verificar se um e-mail é válido; (4) formatar um valor como <code>R$ 1.234,50</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Devolver.</li>
+<li>Exibir: o propósito é aparecer na tela.</li>
+<li>Devolver <code>True</code> ou <code>False</code>.</li>
+<li><strong>Devolver</strong> o texto. Formatar não é exibir: o texto pode ir para a tela, um arquivo ou um e-mail.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="verificador-de-primos">Verificador de primos <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>eh_primo(n)</code>, com retorno antecipado, e use-a para listar os primos até 30.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import math
+
+
+def eh_primo(n):
+    if n &lt; 2:
+        return False
+    for divisor in range(2, math.isqrt(n) + 1):
+        if n % divisor == 0:
+            return False
+    return True
+
+
+print([n for n in range(31) if eh_primo(n)])
+</pre>
+<pre data-lang="saida">[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+</pre>
+<p>O <code>return False</code> dentro do laço para no primeiro divisor. O <code>return True</code> só é alcançado se nenhum for encontrado, e por isso fica fora do laço.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="moeda-brasileira">Moeda brasileira <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>formatar_moeda(valor)</code>, que devolve textos como <code>R$ 1.234,50</code> e, para negativos, <code>-R$ 80,00</code>. Dica: <code>f"{valor:,.2f}"</code> produz <code>1,234.50</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def formatar_moeda(valor):
+    sinal = "-" if valor &lt; 0 else ""
+    texto = f"{abs(valor):,.2f}"
+    texto = texto.replace(",", "_").replace(".", ",").replace("_", ".")
+    return f"{sinal}R$ {texto}"
+
+
+for valor in [1234.5, -80, 0, 9876543.219]:
+    print(formatar_moeda(valor))
+</pre>
+<pre data-lang="saida">R$ 1.234,50
+-R$ 80,00
+R$ 0,00
+R$ 9.876.543,22
+</pre>
+<p>Trocar vírgula por ponto e ponto por vírgula diretamente não funciona, porque a segunda troca desfaria a primeira. O caractere temporário <code>_</code> resolve. Guarde esta função: ela será útil em todos os projetos.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="13-organizacao.html">Organização e reutilização de funções</a></li>
+<li><a href="../../modulos/02-fundamentos/14-print.html">Saída de dados com print()</a></li>
+<li><a href="../../modulos/02-fundamentos/23-validacao.html">Validação de entradas</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/simple_stmts.html#the-return-statement">a instrução <code>return</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

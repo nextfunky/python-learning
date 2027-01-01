@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/11-json.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquivos JSON | Python Learning</title>
+<meta name="description" content="O formato que guarda listas e dicionários com todos os seus níveis, e que quase toda a internet usa para trocar dados.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Arquivos JSON</h1>
+<p class="resumo">O formato que guarda listas e dicionários com todos os seus níveis, e que quase toda a internet usa para trocar dados.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>JSON</strong> (<em>JavaScript Object Notation</em>) é um formato de texto para dados <strong>estruturados</strong>: objetos dentro de objetos, listas dentro de listas. É o formato mais usado em APIs, configurações e aplicativos.</p>
+<pre data-lang="json" data-arquivo="livro.json">{
+  "titulo": "Vidas Secas",
+  "ano": 1938,
+  "preco": 39.9,
+  "disponivel": true,
+  "desconto": null,
+  "autor": {"nome": "Graciliano Ramos"},
+  "temas": ["sertão", "família"]
+}
+</pre>
+<pre data-lang="python">import json
+
+with open("livro.json", encoding="utf-8") as arquivo:
+    livro = json.load(arquivo)
+
+print(type(livro).__name__, livro["ano"] + 1, livro["disponivel"], livro["desconto"])
+print(livro["autor"]["nome"], livro["temas"][0])
+</pre>
+<pre data-lang="saida">dict 1939 True None
+Graciliano Ramos sertão
+</pre>
+<p>Depois de <code>json.load</code>, não há mais JSON: há dicionários, listas, textos e números comuns, com os <strong>tipos corretos</strong>. É a grande diferença em relação ao CSV, em que tudo chega como texto.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Um TXT ou um CSV guarda bem uma tabela. Um pedido com um cliente, vários itens e um endereço não é uma tabela: tem níveis. O JSON representa essa estrutura diretamente, é legível por pessoas e tem suporte em praticamente todas as linguagens.</p>
+<h2 id="tipos">Como os tipos se correspondem</h2>
+<div class="tabela"><table><thead><tr><th>Python</th><th>JSON</th><th>De volta ao Python</th></tr></thead>
+<tbody>
+<tr><td><code>dict</code></td><td>objeto <code>{ }</code></td><td><code>dict</code></td></tr>
+<tr><td><code>list</code> e <code>tuple</code></td><td>lista <code>[ ]</code></td><td><code>list</code></td></tr>
+<tr><td><code>str</code></td><td>texto, só com aspas duplas</td><td><code>str</code></td></tr>
+<tr><td><code>int</code>, <code>float</code></td><td>número</td><td><code>int</code> ou <code>float</code></td></tr>
+<tr><td><code>True</code>, <code>False</code></td><td><code>true</code>, <code>false</code></td><td><code>True</code>, <code>False</code></td></tr>
+<tr><td><code>None</code></td><td><code>null</code></td><td><code>None</code></td></tr>
+<tr><td><code>date</code>, <code>set</code>, <code>Decimal</code>, objetos seus</td><td><strong>não existe</strong></td><td>Ver o <a href="12-serializacao.html">próximo capítulo</a></td></tr>
+</tbody></table></div>
+<p>Duas perdas ocorrem em silêncio: uma tupla volta como <strong>lista</strong>, e as chaves de um dicionário são sempre <strong>texto</strong>:</p>
+<pre data-lang="python">import json
+
+original = {1: "um", 2: (10, 20)}
+volta = json.loads(json.dumps(original))
+print(volta)
+print(volta.get(1), volta.get("1"))
+</pre>
+<pre data-lang="saida">{'1': 'um', '2': [10, 20]}
+None um
+</pre>
+<h2 id="funcoes">As quatro funções</h2>
+<div class="tabela"><table><thead><tr><th></th><th>Texto na memória</th><th>Arquivo</th></tr></thead>
+<tbody>
+<tr><td>Python para JSON</td><td><code>json.dumps(dados)</code></td><td><code>json.dump(dados, arquivo)</code></td></tr>
+<tr><td>JSON para Python</td><td><code>json.loads(texto)</code></td><td><code>json.load(arquivo)</code></td></tr>
+</tbody></table></div>
+<p>O <code>s</code> no final é de <em>string</em>.</p>
+<h3 id="gravar">Gravar de forma legível</h3>
+<pre data-lang="python">import json
+
+dados = {"nome": "São Luís", "notas": [8, 9.5], "ativo": True}
+print(json.dumps(dados))
+with open("aluno.json", "w", encoding="utf-8") as arquivo:
+    json.dump(dados, arquivo, ensure_ascii=False, indent=2)
+</pre>
+<pre data-lang="saida">{"nome": "S\u00e3o Lu\u00eds", "notas": [8, 9.5], "ativo": true}
+</pre>
+<pre data-lang="json" data-gerado="aluno.json">{
+  "nome": "São Luís",
+  "notas": [
+    8,
+    9.5
+  ],
+  "ativo": true
+}
+</pre>
+<ul>
+<li><code>ensure_ascii=False</code> mantém os acentos. Sem ele, o arquivo continua válido, mas ilegível para pessoas.</li>
+<li><code>indent=2</code> quebra e recua as linhas. Sem ele, tudo fica em uma só linha, o que é adequado para enviar pela rede.</li>
+<li><code>sort_keys=True</code> ordena as chaves, útil para comparar duas versões de um arquivo.</li>
+</ul>
+<h2 id="nao-e-python">JSON não é Python</h2>
+<p>A sintaxe é parecida, e as diferenças causam erros ao editar um arquivo à mão:</p>
+<pre data-lang="python">import json
+
+exemplos = {
+    "aspas simples": "{'a': 1}",
+    "vírgula no final": '{"a": 1,}',
+    "True do Python": '{"a": True}',
+    "comentário": '{"a": 1} // nota',
+    "arquivo vazio": "",
+}
+for problema, texto in exemplos.items():
+    try:
+        json.loads(texto)
+    except json.JSONDecodeError as erro:
+        print(f"{problema}: {erro}")
+</pre>
+<pre data-lang="saida">aspas simples: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+vírgula no final: Illegal trailing comma before end of object: line 1 column 8 (char 7)
+True do Python: Expecting value: line 1 column 7 (char 6)
+comentário: Extra data: line 1 column 10 (char 9)
+arquivo vazio: Expecting value: line 1 column 1 (char 0)
+</pre>
+<p>O erro é <code>json.JSONDecodeError</code>, um tipo de <code>ValueError</code>, e informa a linha e a coluna. <code>JSONDecodeError</code> na linha 1, coluna 1, quase sempre significa arquivo vazio ou que não é JSON.</p>
+<h2 id="percorrer">Percorrer dados desconhecidos</h2>
+<p>O JSON de um serviço externo pode não ter todos os campos. Use <code>get</code> com um valor padrão para o que é opcional e <code>[]</code> para o que é obrigatório, em que um <code>KeyError</code> é a resposta correta:</p>
+<pre data-lang="python">import json
+
+texto = """
+{"pedidos": [
+  {"id": 1, "cliente": {"nome": "Ana"}, "itens": [{"preco": 10, "qtd": 2}, {"preco": 5}]},
+  {"id": 2, "itens": []}
+]}
+"""
+for pedido in json.loads(texto)["pedidos"]:
+    cliente = pedido.get("cliente", {}).get("nome", "(sem cliente)")
+    total = sum(item["preco"] * item.get("qtd", 1) for item in pedido["itens"])
+    print(pedido["id"], cliente, total)
+</pre>
+<pre data-lang="saida">1 Ana 25
+2 (sem cliente) 0
+</pre>
+<h2 id="exemplo-pratico">Exemplo prático: preferências de um programa</h2>
+<p>O programa tem preferências padrão. O arquivo do usuário pode não existir, conter só algumas delas ou ter valores inválidos:</p>
+<pre data-lang="json" data-arquivo="preferencias.json">{"tema": "escuro", "fonte": "enorme", "antiga": true}
+</pre>
+<pre data-lang="python" data-arquivo="preferencias.py">import json
+from pathlib import Path
+
+PADRAO = {"tema": "claro", "fonte": 14, "salvar_ao_sair": True}
+
+
+def carregar(caminho: Path) -&gt; tuple[dict, list[str]]:
+    """Combina o arquivo com os valores padrão. Devolve também os avisos."""
+    if not caminho.exists():
+        return dict(PADRAO), []
+    lidas = json.loads(caminho.read_text(encoding="utf-8"))
+    if not isinstance(lidas, dict):
+        raise ValueError("O arquivo de preferências deve conter um objeto.")
+    preferencias, avisos = dict(PADRAO), []
+    for nome, valor in lidas.items():
+        if nome not in PADRAO:
+            avisos.append(f"{nome}: preferência desconhecida")
+        elif type(valor) is not type(PADRAO[nome]):
+            avisos.append(f"{nome}: valor inválido ({valor!r})")
+        else:
+            preferencias[nome] = valor
+    return preferencias, avisos
+
+
+def salvar(caminho: Path, preferencias: dict) -&gt; None:
+    texto = json.dumps(preferencias, ensure_ascii=False, indent=2)
+    caminho.write_text(texto + "\n", encoding="utf-8")
+
+
+caminho = Path("preferencias.json")
+preferencias, avisos = carregar(caminho)
+print(preferencias)
+print(avisos)
+preferencias["fonte"] = 18
+salvar(caminho, preferencias)
+</pre>
+<pre data-lang="saida">{'tema': 'escuro', 'fonte': 14, 'salvar_ao_sair': True}
+["fonte: valor inválido ('enorme')", 'antiga: preferência desconhecida']
+</pre>
+<pre data-lang="json" data-gerado="preferencias.json">{
+  "tema": "escuro",
+  "fonte": 18,
+  "salvar_ao_sair": true
+}
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Ao acrescentar uma preferência em uma versão futura, basta incluí-la em <code>PADRAO</code>. Os arquivos antigos continuam servindo.</li>
+<li><code>type(...) is not type(...)</code> é usado em vez de <code>isinstance</code> porque <code>True</code> é um <code>int</code> em Python, e <code>"fonte": true</code> seria aceito.</li>
+<li>Um valor inválido não derruba o programa nem é aceito: usa-se o padrão, com um aviso.</li>
+<li><code>json.dumps</code> é chamado <strong>antes</strong> de abrir o arquivo. Se algum valor não puder ser convertido, o arquivo existente não é apagado. Com <code>json.dump</code> direto no arquivo aberto em modo <code>"w"</code>, ele ficaria pela metade.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Confundir <code>load</code> e <code>loads</code>.</strong> <code>json.load("livro.json")</code> tenta ler o <strong>texto</strong> como se fosse um arquivo: <code>AttributeError: 'str' object has no attribute 'read'</code>.</p>
+<p><strong>Montar JSON com f-strings.</strong> Uma aspa no nome do cliente invalida tudo. Use sempre <code>json.dumps</code>.</p>
+<p><strong>Acrescentar com <code>"a"</code>.</strong> Dois objetos seguidos não formam um JSON válido. Leia, altere e grave de novo.</p>
+<p><strong>Gravar um conjunto.</strong> <code>TypeError: Object of type set is not JSON serializable</code>. Converta com <code>sorted(conjunto)</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Use sempre <code>encoding="utf-8"</code> e, para arquivos lidos por pessoas, <code>ensure_ascii=False</code> e <code>indent=2</code>.</li>
+<li>Não guarde senhas nem chaves em arquivos JSON que serão compartilhados.</li>
+<li>Trate dados externos como não confiáveis: confira a estrutura antes de usar.</li>
+</ul>
+<aside class="caixa pratica"><p class="caixa-titulo">JSON em linhas</p>
+<p>Para registros que só crescem, existe a convenção <strong>JSON Lines</strong>: um objeto por linha, sem colchetes em volta. Cada linha é lida com <code>json.loads</code>, e uma nova é acrescentada com o modo <code>"a"</code>.</p>
+</aside>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="guardar-preferencias">Guardar preferências <span class="nivel">Básico</span></h3>
+<p>Grave o dicionário <code>{"tema": "escuro", "fonte": 14}</code> em <code>preferencias.json</code>. Depois, leia o arquivo e mostre só o tema.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import json
+from pathlib import Path
+
+caminho = Path("preferencias.json")
+caminho.write_text(json.dumps({"tema": "escuro", "fonte": 14}), encoding="utf-8")
+
+lidas = json.loads(caminho.read_text(encoding="utf-8"))
+print(lidas["tema"])
+</pre>
+<pre data-lang="saida">escuro
+</pre>
+<p><code>dumps</code> transforma em texto, e <code>loads</code> faz o caminho de volta.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="valido-ou-invalido">Válido ou inválido? <span class="nivel">Básico</span></h3>
+<p>(1) <code>{"a": 1, "b": [1, 2]}</code>; (2) <code>{a: 1}</code>; (3) <code>["x", null]</code>; (4) <code>{"a": 'x'}</code>; (5) <code>42</code>; (6) <code>{"nota": 09}</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Válidos: 1, 3 e 5. Um número sozinho é um JSON válido. Em 2, falta a aspa da chave. Em 4, as aspas são simples. Em 6, números não podem começar com zero.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="de-csv-para-json">De CSV para JSON <span class="nivel">Intermediário</span></h3>
+<p>Converta a tabela em uma lista de objetos, com os tipos corretos: a nota como número, e <code>sim</code> ou <code>não</code> como booleano.</p>
+<pre data-lang="texto" data-arquivo="alunos.csv">nome,nota,ativo
+Ana,9.5,sim
+Rui,7,não
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import csv
+import json
+from pathlib import Path
+
+with open("alunos.csv", encoding="utf-8", newline="") as arquivo:
+    alunos = [
+        {"nome": linha["nome"], "nota": float(linha["nota"]), "ativo": linha["ativo"] == "sim"}
+        for linha in csv.DictReader(arquivo)
+    ]
+texto = json.dumps(alunos, ensure_ascii=False, indent=2)
+Path("alunos.json").write_text(texto + "\n", encoding="utf-8")
+</pre>
+<pre data-lang="json" data-gerado="alunos.json">[
+  {
+    "nome": "Ana",
+    "nota": 9.5,
+    "ativo": true
+  },
+  {
+    "nome": "Rui",
+    "nota": 7.0,
+    "ativo": false
+  }
+]
+</pre>
+<p>A conversão dos tipos é sua: o módulo <code>csv</code> não tem como saber que <code>sim</code> é um booleano.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="comparar-versoes">Comparar versões <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>diferencas(antes, depois)</code>, que compara dois objetos JSON em qualquer profundidade e devolve linhas como <code>cliente.cidade: 'Natal' -&gt; 'Recife'</code>. Use <code>(ausente)</code> quando a chave só existir em um deles. Listas são comparadas como um valor só.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def diferencas(antes: dict, depois: dict, caminho: str = "") -&gt; list[str]:
+    """Lista as mudanças entre dois dicionários, em qualquer profundidade."""
+    mudancas = []
+    for chave in sorted(antes.keys() | depois.keys()):
+        nome = f"{caminho}{chave}"
+        if isinstance(antes.get(chave), dict) and isinstance(depois.get(chave), dict):
+            mudancas += diferencas(antes[chave], depois[chave], nome + ".")
+            continue
+        velho = repr(antes[chave]) if chave in antes else "(ausente)"
+        novo = repr(depois[chave]) if chave in depois else "(ausente)"
+        if velho != novo:
+            mudancas.append(f"{nome}: {velho} -&gt; {novo}")
+    return mudancas
+
+
+antes = {"id": 1, "cliente": {"nome": "Ana", "cidade": "Natal"}, "itens": [1, 2], "obs": None}
+depois = {"id": 1, "cliente": {"nome": "Ana", "cidade": "Recife"}, "itens": [1, 2, 3], "pago": True}
+for linha in diferencas(antes, depois):
+    print(linha)
+</pre>
+<pre data-lang="saida">cliente.cidade: 'Natal' -&gt; 'Recife'
+itens: [1, 2] -&gt; [1, 2, 3]
+obs: None -&gt; (ausente)
+pago: (ausente) -&gt; True
+</pre>
+<p>A <a href="../../modulos/04-funcoes/10-recursao.html">recursão</a> acompanha a estrutura dos dados. Testar com <code>in</code>, e não com <code>get</code>, distingue uma chave ausente de uma com valor <code>None</code>.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/03-estruturas-de-dados/12-estruturas-aninhadas.html">Estruturas aninhadas</a></li>
+<li><a href="12-serializacao.html">Serialização e desserialização</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/json.html">módulo <code>json</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

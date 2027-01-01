@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/20-break-continue-pass.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>break, continue e pass | Python Learning</title>
+<meta name="description" content="Sair de um laço antes do fim, pular uma volta ou não fazer nada: três comandos parecidos no nome e diferentes no efeito.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>break, continue e pass</h1>
+<p class="resumo">Sair de um laço antes do fim, pular uma volta ou não fazer nada: três comandos parecidos no nome e diferentes no efeito.</p>
+<h2 id="visao-geral">Visão geral</h2>
+<div class="tabela"><table><thead><tr><th>Comando</th><th>Efeito</th><th>Leitura</th></tr></thead>
+<tbody>
+<tr><td><code>break</code></td><td>Encerra o laço imediatamente</td><td>"Chega"</td></tr>
+<tr><td><code>continue</code></td><td>Abandona a volta atual e passa à próxima</td><td>"Este não, próximo"</td></tr>
+<tr><td><code>pass</code></td><td>Não faz nada</td><td>"Nada a fazer aqui"</td></tr>
+</tbody></table></div>
+<figure class="diagrama"><svg viewBox="0 0 700 230" role="img" aria-label="continue volta para o início do laço; break salta para depois dele">
+<rect class="d-azul" x="230" y="12" width="240" height="40" rx="6"/><text class="meio mono" x="350" y="37">for item in itens:</text>
+<rect class="d-caixa" x="230" y="70" width="240" height="40" rx="6"/><text class="meio" x="350" y="95">primeira parte do bloco</text>
+<rect class="d-caixa" x="230" y="128" width="240" height="40" rx="6"/><text class="meio" x="350" y="153">resto do bloco</text>
+<rect class="d-verde" x="230" y="186" width="240" height="40" rx="6"/><text class="meio" x="350" y="211">código depois do laço</text>
+<path class="d-seta" d="M350 52V67"/><path class="d-seta" d="M350 110V125"/>
+<path class="d-seta" d="M230 90H120V32H227"/><text class="meio mono" x="70" y="58">continue</text><text class="meio peq" x="64" y="76">próxima volta</text>
+<path class="d-seta" d="M470 90H580V206H473"/><text class="meio mono" x="624" y="144">break</text><text class="meio peq" x="634" y="162">sai do laço</text>
+</svg><figcaption>Os dois ignoram o restante do bloco. A diferença está no destino.</figcaption></figure>
+<h2 id="break">break</h2>
+<h3 id="break-por-que">Por que existe</h3>
+<p>Depois de encontrar o que se procura, continuar repetindo é desperdício. <code>break</code> interrompe o laço na hora:</p>
+<pre data-lang="python">pedidos = [1041, 1042, 1043, 1044, 1045]
+procurado = 1043
+
+for pedido in pedidos:
+    print("Verificando", pedido)
+    if pedido == procurado:
+        print("Encontrado!")
+        break
+</pre>
+<pre data-lang="saida">Verificando 1041
+Verificando 1042
+Verificando 1043
+Encontrado!
+</pre>
+<p>Os pedidos 1044 e 1045 nem foram examinados. <code>break</code> também é a saída natural de um <code>while True</code>, como em <a href="18-while.html#while-true">Repetição com while</a>.</p>
+<h2 id="continue">continue</h2>
+<h3 id="continue-por-que">Por que existe</h3>
+<p>Serve para descartar logo os itens que não interessam e manter o restante do bloco sem mais um nível de recuo:</p>
+<pre data-lang="python">valores = [120, -5, 80, 0, 45]
+total = 0
+
+for valor in valores:
+    if valor &lt;= 0:
+        print("Ignorado:", valor)
+        continue
+    total += valor
+
+print("Total:", total)
+</pre>
+<pre data-lang="saida">Ignorado: -5
+Ignorado: 0
+Total: 245
+</pre>
+<p>O mesmo resultado sem <code>continue</code> usaria um <code>else</code> ou um <code>if</code> com a condição invertida. Para blocos curtos, o <code>if</code> é mais simples. O <code>continue</code> se justifica quando há várias verificações antes do trabalho principal.</p>
+<h2 id="comparacao">Comparando no mesmo laço</h2>
+<pre data-lang="python">print("break:   ", end=" ")
+for n in range(1, 7):
+    if n == 4:
+        break
+    print(n, end=" ")
+
+print("\ncontinue:", end=" ")
+for n in range(1, 7):
+    if n == 4:
+        continue
+    print(n, end=" ")
+print()
+</pre>
+<pre data-lang="saida">break:    1 2 3 
+continue: 1 2 3 5 6 
+</pre>
+<h2 id="pass">pass</h2>
+<p>O Python exige ao menos uma instrução em cada bloco. <code>pass</code> ocupa esse lugar sem fazer nada:</p>
+<pre data-lang="python">usuario = "admin"
+
+if usuario == "admin":
+    pass            # TODO: mostrar o painel administrativo
+else:
+    print("Acesso comum")
+print("Fim")
+</pre>
+<pre data-lang="saida">Fim
+</pre>
+<p>É útil para montar o esqueleto de um programa e preencher depois. Um comentário não basta, porque ele é ignorado e o bloco ficaria vazio, gerando <code>IndentationError</code>.</p>
+<aside class="caixa atencao"><p class="caixa-titulo">pass não interrompe nada</p>
+<p><code>pass</code> dentro de um laço não pula a volta nem sai dele. A execução segue normalmente para a linha seguinte.</p>
+</aside>
+<h2 id="else-do-laco">O else dos laços</h2>
+<p>Laços aceitam um <code>else</code>, executado <strong>somente se o laço terminar sem <code>break</code></strong>. É útil em buscas:</p>
+<pre data-lang="python">estoque = ["arroz", "feijão", "café"]
+
+for procurado in ["café", "açúcar"]:
+    for produto in estoque:
+        if produto == procurado:
+            print(procurado, "- em estoque")
+            break
+    else:
+        print(procurado, "- não encontrado")
+</pre>
+<pre data-lang="saida">café - em estoque
+açúcar - não encontrado
+</pre>
+<p>Repare no recuo: o <code>else</code> está alinhado com o <code>for</code> interno, e não com o <code>if</code>. Sem esse recurso, seria preciso uma variável <code>encontrado = False</code> antes do laço. As duas formas são aceitas. Como muita gente desconhece o <code>else</code> de laços, a variável costuma ser a escolha mais clara em equipe.</p>
+<h2 id="exemplo-pratico">Exemplo prático: processar uma lista de cobranças</h2>
+<pre data-lang="python" data-arquivo="cobrancas.py">cobrancas = [
+    ("Ana", 150.00, "pendente"),
+    ("Bruno", 90.00, "pago"),
+    ("Carla", 0.00, "pendente"),
+    ("Diego", 320.00, "pendente"),
+    ("Elisa", 75.00, "pendente"),
+]
+LIMITE_DIARIO = 450.00
+
+enviado = 0
+for cliente, valor, situacao in cobrancas:
+    if situacao == "pago":
+        continue
+    if valor &lt;= 0:
+        print(f"Aviso: {cliente} com valor inválido")
+        continue
+    if enviado + valor &gt; LIMITE_DIARIO:
+        print(f"Limite diário atingido antes de {cliente}")
+        break
+    enviado += valor
+    print(f"Cobrança enviada: {cliente}, R$ {valor:.2f}")
+
+print(f"Total enviado: R$ {enviado:.2f}")
+</pre>
+<pre data-lang="saida">Cobrança enviada: Ana, R$ 150.00
+Aviso: Carla com valor inválido
+Limite diário atingido antes de Diego
+Total enviado: R$ 150.00
+</pre>
+<p><strong>Análise.</strong> As exceções são tratadas no início do bloco, uma a uma, e o caso normal fica no final, sem recuos extras. O <code>break</code> traz uma decisão de negócio: ao encontrar Diego, o envio para, embora a cobrança de Elisa coubesse no limite. Se a regra fosse "pular quem não cabe e tentar o próximo", bastaria trocar <code>break</code> por <code>continue</code>. Uma palavra muda a política inteira.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong><code>continue</code> antes da atualização, em um <code>while</code>.</strong> Causa laço infinito:</p>
+<pre data-lang="texto">i = 0
+while i &lt; 5:
+    if i == 2:
+        continue       # i nunca passa de 2
+    print(i)
+    i += 1
+</pre>
+<p>Atualize a variável antes do <code>continue</code>, ou use <code>for</code>.</p>
+<p><strong>Achar que <code>break</code> sai de todos os laços.</strong> Ele encerra apenas o laço mais interno em que está.</p>
+<p><strong>Código depois de <code>break</code> ou <code>continue</code> no mesmo bloco.</strong> Nunca é executado.</p>
+<p><strong>Usar fora de um laço.</strong> <code>SyntaxError: 'break' outside loop</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Se a condição de parada é simples e está no início, coloque-a no próprio <code>while</code>.</li>
+<li>Evite muitos <code>break</code> no mesmo laço. Fica difícil saber por que ele terminou.</li>
+<li>Procure por <code>pass</code> esquecidos antes de considerar um trabalho concluído.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="preveja">Preveja <span class="nivel">Básico</span></h3>
+<p>O que é exibido?</p>
+<pre data-lang="python">for n in range(1, 10):
+    if n % 2 == 0:
+        continue
+    if n &gt; 7:
+        break
+    print(n, end=" ")
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p><code>1 3 5 7</code>. Os pares são pulados. Quando <code>n</code> chega a 9, que é ímpar e maior que 7, o laço termina. O 8 não chega ao segundo teste, porque é par.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="primeiro-multiplo">Primeiro múltiplo <span class="nivel">Intermediário</span></h3>
+<p>Encontre o menor número maior que 1100 que seja múltiplo de 7 e de 11 ao mesmo tempo.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">numero = 1101
+while True:
+    if numero % 7 == 0 and numero % 11 == 0:
+        break
+    numero += 1
+print(numero)
+</pre>
+<pre data-lang="saida">1155
+</pre>
+<p>Confira: 1155 é 7 × 165 e 11 × 105. Também funciona sem <code>break</code>: <code>while numero % 7 != 0 or numero % 11 != 0:</code>. Note o <code>or</code>, pelas leis de De Morgan. Com <code>and</code>, o laço pararia em 1106, que é múltiplo só de 7.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="menu-com-opcoes">Menu com opções <span class="nivel">Desafiador</span></h3>
+<p>Escreva um menu que repita as opções <code>1 - Saudação</code>, <code>2 - Contar até 5</code> e <code>0 - Sair</code>. Opção desconhecida deve mostrar um aviso e voltar ao menu.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="1|7|2|0">while True:
+    opcao = input("1-Saudação 2-Contar 0-Sair: ").strip()
+
+    if opcao == "0":
+        break
+    if opcao == "1":
+        print("Olá!")
+    elif opcao == "2":
+        for n in range(1, 6):
+            print(n, end=" ")
+        print()
+    else:
+        print("Opção inválida")
+
+print("Até logo")
+</pre>
+<pre data-lang="saida">1-Saudação 2-Contar 0-Sair: 1
+Olá!
+1-Saudação 2-Contar 0-Sair: 7
+Opção inválida
+1-Saudação 2-Contar 0-Sair: 2
+1 2 3 4 5 
+1-Saudação 2-Contar 0-Sair: 0
+Até logo
+</pre>
+<p>A opção foi mantida como texto. Converter para <code>int</code> não traria vantagem e faria o programa falhar se alguém digitasse uma letra. Essa estrutura é a base do <a href="26-projeto-calculadora.html">projeto Calculadora</a>.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="18-while.html">Repetição com while</a> e <a href="19-for-e-range.html">Repetição com for e range()</a></li>
+<li><a href="21-aninhadas.html">Estruturas aninhadas</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#break-and-continue-statements"><code>break</code>, <code>continue</code> e <code>else</code> em laços</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/12-estruturas-aninhadas.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estruturas aninhadas | Python Learning</title>
+<meta name="description" content="Coleções dentro de coleções: tabelas, tabuleiros e dados com vários níveis.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Estruturas aninhadas</h1>
+<p class="resumo">Coleções dentro de coleções: tabelas, tabuleiros e dados com vários níveis.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma estrutura é <strong>aninhada</strong> quando seus itens também são coleções. Como listas e dicionários aceitam qualquer valor, é possível combiná-los em quantos níveis for preciso.</p>
+<pre data-lang="python">vendas = [
+    [12, 15, 9, 20],
+    [8, 11, 14, 10],
+    [17, 13, 16, 19],
+]
+print(vendas[1])
+print(vendas[1][2])
+</pre>
+<pre data-lang="saida">[8, 11, 14, 10]
+14
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Muitos dados têm mais de uma dimensão. Uma planilha tem linhas e colunas. Um cliente tem vários endereços, e cada endereço tem vários campos. Representá-los em uma lista simples exigiria decorar regras como "os itens de 4 a 7 são da segunda loja".</p>
+<h2 id="matrizes">Listas de listas: tabelas</h2>
+<p>Uma lista de listas representa uma <strong>matriz</strong>. Aqui, cada linha é uma loja, e cada coluna, uma semana:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 240" role="img" aria-label="Matriz de três linhas e quatro colunas, com a linha 1 e a célula da coluna 2 destacadas">
+<text class="meio mono" x="190" y="24">[0]</text><text class="meio mono" x="280" y="24">[1]</text><text class="meio mono" x="370" y="24">[2]</text><text class="meio mono" x="460" y="24">[3]</text>
+<text class="meio mono" x="110" y="66">[0]</text><text class="meio mono" x="110" y="118">[1]</text><text class="meio mono" x="110" y="170">[2]</text>
+<rect class="d-caixa" x="145" y="36" width="90" height="48"/><rect class="d-caixa" x="235" y="36" width="90" height="48"/><rect class="d-caixa" x="325" y="36" width="90" height="48"/><rect class="d-caixa" x="415" y="36" width="90" height="48"/>
+<rect class="d-azul" x="145" y="88" width="90" height="48"/><rect class="d-azul" x="235" y="88" width="90" height="48"/><rect class="d-aqui" x="325" y="88" width="90" height="48"/><rect class="d-azul" x="415" y="88" width="90" height="48"/>
+<rect class="d-caixa" x="145" y="140" width="90" height="48"/><rect class="d-caixa" x="235" y="140" width="90" height="48"/><rect class="d-caixa" x="325" y="140" width="90" height="48"/><rect class="d-caixa" x="415" y="140" width="90" height="48"/>
+<text class="meio mono" x="190" y="65">12</text><text class="meio mono" x="280" y="65">15</text><text class="meio mono" x="370" y="65">9</text><text class="meio mono" x="460" y="65">20</text><text class="meio mono" x="190" y="117">8</text><text class="meio mono" x="280" y="117">11</text><text class="meio mono" x="370" y="117">14</text><text class="meio mono" x="460" y="117">10</text><text class="meio mono" x="190" y="169">17</text><text class="meio mono" x="280" y="169">13</text><text class="meio mono" x="370" y="169">16</text><text class="meio mono" x="460" y="169">19</text>
+<text class="peq" x="525" y="117">vendas[1] é a linha toda</text><text class="meio mono" x="325" y="222">vendas[1][2]  →  14</text>
+</svg><figcaption>O primeiro índice escolhe a linha, que é uma lista. O segundo escolhe o item dentro dela.</figcaption></figure>
+<p>Não há uma notação especial: <code>vendas[1][2]</code> são duas indexações seguidas. <code>vendas[1]</code> devolve uma lista, e <code>[2]</code> age sobre ela.</p>
+<h3 id="percorrer">Percorrer</h3>
+<pre data-lang="python">vendas = [[12, 15, 9, 20], [8, 11, 14, 10], [17, 13, 16, 19]]
+
+for loja, semanas in enumerate(vendas, start=1):
+    print(f"Loja {loja}: total {sum(semanas)}")
+
+for coluna in range(4):
+    total = sum(linha[coluna] for linha in vendas)
+    print(f"Semana {coluna + 1}: total {total}")
+
+print("Geral:", sum(sum(linha) for linha in vendas))
+</pre>
+<pre data-lang="saida">Loja 1: total 56
+Loja 2: total 43
+Loja 3: total 65
+Semana 1: total 37
+Semana 2: total 39
+Semana 3: total 39
+Semana 4: total 49
+Geral: 164
+</pre>
+<p>Linhas são fáceis: cada uma já é uma lista. Colunas não existem como objeto. É preciso visitar cada linha e pegar a mesma posição.</p>
+<h3 id="transpor">Trocar linhas por colunas</h3>
+<pre data-lang="python">vendas = [[12, 15, 9], [8, 11, 14]]
+colunas = [list(coluna) for coluna in zip(*vendas)]
+print(colunas)
+</pre>
+<pre data-lang="saida">[[12, 8], [15, 11], [9, 14]]
+</pre>
+<p>O <code>*</code> entrega cada linha a <code>zip</code> como um argumento separado, como em <code>zip(vendas[0], vendas[1])</code>. O <code>zip</code> então une os primeiros itens, os segundos e assim por diante. O módulo 4 explica o <a href="../../modulos/04-funcoes/06-args-e-kwargs.html#espalhar">asterisco em chamadas de função</a>.</p>
+<h2 id="armadilha">A armadilha da multiplicação</h2>
+<p>Para criar um tabuleiro vazio, a multiplicação parece a solução óbvia:</p>
+<div class="rastreador">
+<pre data-lang="python">linha = ["-"] * 3
+errado = [linha] * 2
+errado[0][0] = "X"
+certo = []
+for _ in range(2):
+    certo.append(["-"] * 3)
+certo[0][0] = "X"
+print(errado)
+print(certo)
+</pre>
+<script type="application/json">[{"l": 1, "v": {"linha": "['-', '-', '-']"}, "s": "", "t": "Uma linha com três traços. Até aqui, nenhum problema."}, {"l": 2, "v": {"linha": "['-', '-', '-']", "errado": "[['-', '-', '-'], ['-', '-', '-']]"}, "s": "", "t": "Parece criar duas linhas, mas repete a mesma lista duas vezes."}, {"l": 3, "v": {"linha": "['X', '-', '-']", "errado": "[['X', '-', '-'], ['X', '-', '-']]"}, "s": "", "t": "A alteração aparece nas duas linhas de errado, porque só existe uma lista. A variável linha também mudou."}, {"l": 4, "v": {"linha": "['X', '-', '-']", "errado": "[['X', '-', '-'], ['X', '-', '-']]", "certo": "[]"}, "s": "", "t": "Agora, uma linha por vez, a partir de uma lista vazia."}, {"l": 5, "v": {"linha": "['X', '-', '-']", "errado": "[['X', '-', '-'], ['X', '-', '-']]", "certo": "[]", "_": "0"}, "s": "", "t": "Primeira volta."}, {"l": 6, "v": {"linha": "['X', '-', '-']", "errado": "[['X', '-', '-'], ['X', '-', '-']]", "certo": "[['-', '-', '-']]", "_": "0"}, "s": "", "t": "[\"-\"] * 3 é executado e cria uma lista."}, {"l": 5, "v": {"linha": "['X', '-', '-']", "errado": "[['X', '-', '-'], ['X', '-', '-']]", "certo": "[['-', '-', '-']]", "_": "1"}, "s": "", "t": "Segunda volta."}, {"l": 6, "v": {"linha": "['X', '-', '-']", "errado": "[['X', '-', '-'], ['X', '-', '-']]", "certo": "[['-', '-', '-'], ['-', '-', '-']]", "_": "1"}, "s": "", "t": "[\"-\"] * 3 é executado de novo e cria outra lista, independente da primeira."}, {"l": 5, "v": {"linha": "['X', '-', '-']", "errado": "[['X', '-', '-'], ['X', '-', '-']]", "certo": "[['-', '-', '-'], ['-', '-', '-']]", "_": "1"}, "s": "", "t": "O laço termina."}, {"l": 7, "v": {"linha": "['X', '-', '-']", "errado": "[['X', '-', '-'], ['X', '-', '-']]", "certo": "[['X', '-', '-'], ['-', '-', '-']]", "_": "1"}, "s": "", "t": "Só a primeira linha é alterada."}, {"l": 8, "v": {"linha": "['X', '-', '-']", "errado": "[['X', '-', '-'], ['X', '-', '-']]", "certo": "[['X', '-', '-'], ['-', '-', '-']]", "_": "1"}, "s": "[['X', '-', '-'], ['X', '-', '-']]", "t": "O tabuleiro errado tem X nas duas linhas."}, {"l": 9, "v": {"linha": "['X', '-', '-']", "errado": "[['X', '-', '-'], ['X', '-', '-']]", "certo": "[['X', '-', '-'], ['-', '-', '-']]", "_": "1"}, "s": "[['X', '-', '-'], ['X', '-', '-']]\n[['X', '-', '-'], ['-', '-', '-']]", "t": "O certo tem X em uma só."}]</script>
+</div>
+<p>O laço cabe em uma comprehension, e esta é a forma a memorizar: <code>[[valor] * colunas for _ in range(linhas)]</code>. A explicação completa está em <a href="15-referencias.html">Referências de objetos</a>.</p>
+<h2 id="dicts">Dicionários dentro de dicionários</h2>
+<p>Quando cada item tem um nome, e não uma posição, dicionários aninhados são mais claros:</p>
+<pre data-lang="python">servidores = {
+    "web": {"ip": "10.0.0.5", "portas": [80, 443]},
+    "banco": {"ip": "10.0.0.9", "portas": [5432]},
+}
+
+print(servidores["web"]["portas"][1])
+servidores["banco"]["ativo"] = True
+servidores["cache"] = {"ip": "10.0.0.7", "portas": []}
+
+for nome, dados in servidores.items():
+    print(f"{nome}: {dados['ip']}, {len(dados['portas'])} porta(s)")
+</pre>
+<pre data-lang="saida">443
+web: 10.0.0.5, 2 porta(s)
+banco: 10.0.0.9, 1 porta(s)
+cache: 10.0.0.7, 0 porta(s)
+</pre>
+<p>Leia da esquerda para a direita, uma etapa por vez: <code>servidores["web"]</code> é um dicionário, <code>["portas"]</code> é uma lista, e <code>[1]</code> é o segundo item dela.</p>
+<h3 id="acesso-seguro">Acesso seguro em vários níveis</h3>
+<p>Se qualquer nível puder faltar, encadeie <code>get</code> com um padrão do <strong>mesmo tipo</strong> que o nível seguinte espera:</p>
+<pre data-lang="python">resposta = {"usuario": {"nome": "Lia"}}
+
+cidade = resposta.get("usuario", {}).get("endereco", {}).get("cidade", "não informada")
+print(cidade)
+</pre>
+<pre data-lang="saida">não informada
+</pre>
+<p>Cada <code>{}</code> permite que o próximo <code>get</code> funcione, mesmo sem dados. Ainda assim há um limite: se <code>"endereco"</code> existir com o valor <code>None</code>, o erro volta. Dados externos exigem <a href="../../modulos/02-fundamentos/23-validacao.html">validação</a>.</p>
+<h2 id="exibir">Exibir de forma legível</h2>
+<p><code>print</code> mostra tudo em uma linha. Para inspecionar dados com vários níveis, use <code>pprint</code>, da biblioteca padrão:</p>
+<pre data-lang="python">from pprint import pprint
+
+pedido = {
+    "numero": 1041,
+    "cliente": {"nome": "Lia", "cidade": "Natal"},
+    "itens": [("caneta", 10), ("caderno", 2)],
+}
+pprint(pedido, sort_dicts=False, width=50)
+</pre>
+<pre data-lang="saida">{'numero': 1041,
+ 'cliente': {'nome': 'Lia', 'cidade': 'Natal'},
+ 'itens': [('caneta', 10), ('caderno', 2)]}
+</pre>
+<h2 id="exemplo-pratico">Exemplo prático: reserva de assentos</h2>
+<pre data-lang="python" data-arquivo="cinema.py" data-entrada="B3|b3|Z9|A1|fim">FILEIRAS = "ABC"
+POLTRONAS = 5
+LIVRE, OCUPADO = ".", "X"
+
+sala = {letra: [LIVRE] * POLTRONAS for letra in FILEIRAS}
+sala["A"][0] = OCUPADO
+
+while True:
+    pedido = input("Assento (ex.: B3) ou fim: ").strip().upper()
+    if pedido == "FIM":
+        break
+
+    fileira, numero = pedido[:1], pedido[1:]
+    if fileira not in sala or not numero.isdecimal() or not 1 &lt;= int(numero) &lt;= POLTRONAS:
+        print("Assento inexistente")
+        continue
+
+    posicao = int(numero) - 1
+    if sala[fileira][posicao] == OCUPADO:
+        print("Já está ocupado")
+        continue
+    sala[fileira][posicao] = OCUPADO
+    print("Reservado")
+
+for letra, poltronas in sala.items():
+    print(letra, " ".join(poltronas))
+livres = sum(poltronas.count(LIVRE) for poltronas in sala.values())
+print("Livres:", livres)
+</pre>
+<pre data-lang="saida">Assento (ex.: B3) ou fim: B3
+Reservado
+Assento (ex.: B3) ou fim: b3
+Já está ocupado
+Assento (ex.: B3) ou fim: Z9
+Assento inexistente
+Assento (ex.: B3) ou fim: A1
+Já está ocupado
+Assento (ex.: B3) ou fim: fim
+A X . . . .
+B . . X . .
+C . . . . .
+Livres: 13
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><strong>Dicionário de listas.</strong> A fileira é uma letra, então serve de chave. A poltrona é um número em sequência, então serve de posição.</li>
+<li>A comprehension cria uma lista para cada fileira. <code>[LIVRE] * POLTRONAS</code> é seguro porque contém textos, que são imutáveis.</li>
+<li><code>pedido[:1]</code> não falha quando o texto está vazio, ao contrário de <code>pedido[0]</code>.</li>
+<li>As pessoas contam a partir de 1, e o Python, de 0. A conversão é feita em um lugar só.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Inverter linha e coluna.</strong> Em uma matriz quadrada, não há erro, só resultados errados. Dê nomes: <code>tabela[linha][coluna]</code>.</p>
+<p><strong>Escrever <code>vendas[1, 2]</code>.</strong> Gera <code>TypeError</code>, porque o índice seria uma tupla. A biblioteca NumPy aceita essa notação, e as listas do Python não.</p>
+<p><strong>Supor que todas as linhas têm o mesmo tamanho.</strong> Nada garante isso. <code>zip(*linhas, strict=True)</code> denuncia a diferença.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Até três níveis costuma ser legível. Além disso, guarde partes em variáveis com nome: <code>portas = servidores["web"]["portas"]</code>.</li>
+<li>Quando a estrutura representa uma entidade do problema, com regras próprias, ela pede uma <a href="../../modulos/05-poo/02-procedural-e-oo.html">classe</a> (módulo 5).</li>
+<li>Para cálculos numéricos com matrizes grandes, use NumPy.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="boletim">Boletim <span class="nivel">Básico</span></h3>
+<p>Em <code>{"Ana": [8, 9, 7], "Rui": [5, 6, 4]}</code>, mostre a média de cada aluno e o nome de quem tem a maior nota individual.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">boletim = {"Ana": [8, 9, 7], "Rui": [5, 6, 4]}
+
+for aluno, notas in boletim.items():
+    print(f"{aluno}: {sum(notas) / len(notas):.1f}")
+
+maiores = {aluno: max(notas) for aluno, notas in boletim.items()}
+print("Maior nota:", max(maiores, key=maiores.get))
+</pre>
+<pre data-lang="saida">Ana: 8.0
+Rui: 5.0
+Maior nota: Ana
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="diagonais">Diagonais <span class="nivel">Intermediário</span></h3>
+<p>Em uma matriz quadrada, some a diagonal principal (do canto superior esquerdo ao inferior direito) e a secundária. Teste com <code>[[2, 7, 6], [9, 5, 1], [4, 3, 8]]</code>, um quadrado mágico, em que linhas, colunas e diagonais têm a mesma soma. Verifique essa propriedade.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">m = [[2, 7, 6], [9, 5, 1], [4, 3, 8]]
+n = len(m)
+
+principal = sum(m[i][i] for i in range(n))
+secundaria = sum(m[i][n - 1 - i] for i in range(n))
+linhas = [sum(linha) for linha in m]
+colunas = [sum(coluna) for coluna in zip(*m)]
+
+somas = {principal, secundaria, *linhas, *colunas}
+print(principal, secundaria, linhas, colunas)
+print("Quadrado mágico:", len(somas) == 1)
+</pre>
+<pre data-lang="saida">15 15 [15, 15, 15] [15, 15, 15]
+Quadrado mágico: True
+</pre>
+<p>Colocar todas as somas em um conjunto reduz oito comparações a uma pergunta: sobrou só um valor?</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="campo-minado">Campo minado <span class="nivel">Desafiador</span></h3>
+<p>Dado um mapa em que <code>*</code> é uma mina e <code>.</code> é vazio, troque cada vazio pela quantidade de minas nas até 8 casas vizinhas.</p>
+<pre data-lang="texto">*..
+..*
+...
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">mapa = ["*..", "..*", "..."]
+altura, largura = len(mapa), len(mapa[0])
+
+resultado = []
+for l in range(altura):
+    linha = ""
+    for c in range(largura):
+        if mapa[l][c] == "*":
+            linha += "*"
+            continue
+        minas = 0
+        for vl in range(max(0, l - 1), min(altura, l + 2)):
+            for vc in range(max(0, c - 1), min(largura, c + 2)):
+                if mapa[vl][vc] == "*":
+                    minas += 1
+        linha += str(minas)
+    resultado.append(linha)
+
+print("\n".join(resultado))
+</pre>
+<pre data-lang="saida">*21
+12*
+011
+</pre>
+<p><code>max(0, ...)</code> e <code>min(altura, ...)</code> limitam a vizinhança às bordas. Sem o <code>max</code>, o índice -1 não daria erro: ele apontaria para o <strong>outro lado</strong> do mapa, um defeito difícil de notar. A própria casa é visitada, mas como não é mina, não altera a contagem.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/02-fundamentos/21-aninhadas.html">Estruturas aninhadas de decisão e repetição</a></li>
+<li><a href="13-listas-de-dicionarios.html">Listas de dicionários e dicionários com listas</a></li>
+<li><a href="15-referencias.html">Referências de objetos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/datastructures.html#nested-list-comprehensions">compreensões de lista aninhadas</a> e <a href="https://docs.python.org/pt-br/3/library/pprint.html"><code>pprint</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

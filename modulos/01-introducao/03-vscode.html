@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/01-introducao/03-vscode.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar e configurar o VS Code | Python Learning</title>
+<meta name="description" content="Preparar um editor que aponta erros, completa código e executa programas com um clique.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Instalar e configurar o VS Code</h1>
+<p class="resumo">Preparar um editor que aponta erros, completa código e executa programas com um clique.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>O <strong>Visual Studio Code</strong> (VS Code) é um editor de código gratuito da Microsoft, disponível para Windows, macOS e Linux. Sozinho ele é um editor de texto avançado. Com <strong>extensões</strong>, passa a entender linguagens específicas.</p>
+<aside class="caixa importante"><p class="caixa-titulo">O editor não é o Python</p>
+<p>São dois programas independentes. O VS Code ajuda a <em>escrever</em>. Quem <em>executa</em> é o interpretador instalado no <a href="02-instalar-python.html">capítulo anterior</a>. Quando você clica em executar, o editor apenas chama o Python por você.</p>
+</aside>
+<h2 id="por-que">Por que não usar o Bloco de Notas</h2>
+<p>É possível, pois um programa Python é só um arquivo de texto. Um editor de código, porém, acrescenta recursos que evitam erros:</p>
+<div class="tabela"><table><thead><tr><th>Recurso</th><th>O que faz por você</th></tr></thead>
+<tbody>
+<tr><td>Realce de sintaxe</td><td>Cores diferentes para textos, números e comandos</td></tr>
+<tr><td>Preenchimento automático</td><td>Sugere nomes e mostra os parâmetros das funções</td></tr>
+<tr><td>Diagnóstico enquanto digita</td><td>Sublinha problemas antes da execução</td></tr>
+<tr><td>Recuo automático</td><td>Acrescenta os espaços corretos depois de <code>:</code></td></tr>
+<tr><td>Terminal integrado</td><td>Executa sem trocar de janela</td></tr>
+<tr><td>Depurador</td><td>Pausa o programa e mostra as variáveis (<a href="../../modulos/02-fundamentos/24-desenvolvimento-de-algoritmos.html#depurador">módulo 2</a>)</td></tr>
+</tbody></table></div>
+<h2 id="instalacao">Instalação</h2>
+<ol>
+<li>Baixe o instalador em <a href="https://code.visualstudio.com/">code.visualstudio.com</a> e execute-o.</li>
+<li>No Windows, mantenha marcada a opção de adicionar ao PATH.</li>
+<li>Abra o VS Code e acesse <strong>Extensões</strong> (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd>).</li>
+<li>Procure por <strong>Python</strong> e instale a extensão publicada pela <strong>Microsoft</strong>. Ela traz junto o Pylance, que analisa o código, e o depurador.</li>
+<li>Se quiser os menus em português, instale também o <strong>Portuguese (Brazil) Language Pack</strong>.</li>
+</ol>
+<p>No macOS, troque <kbd>Ctrl</kbd> por <kbd>Cmd</kbd> na maior parte dos atalhos.</p>
+<aside class="caixa atencao"><p class="caixa-titulo">Confira quem publicou a extensão</p>
+<p>Extensões executam código no seu computador. Antes de instalar, verifique o nome do editor e o número de instalações. Cópias com nomes parecidos existem.</p>
+</aside>
+<h2 id="pasta">Organizar uma pasta de estudos</h2>
+<p>O VS Code trabalha melhor com pastas do que com arquivos soltos.</p>
+<ol>
+<li>Crie uma pasta, por exemplo <code>C:\estudos</code> ou <code>~/estudos</code>. Evite acentos e espaços no nome.</li>
+<li>No VS Code, use <strong>Arquivo > Abrir Pasta</strong> e selecione-a.</li>
+<li>No painel à esquerda, crie um arquivo chamado <code>ola.py</code>. A extensão <code>.py</code> é o que faz o editor reconhecer a linguagem.</li>
+</ol>
+<pre data-lang="texto">estudos/
+├── modulo01/
+│   ├── ola.py
+│   └── exercicios.py
+└── modulo02/
+    └── calculadora.py
+</pre>
+<h2 id="interpretador">Escolher o interpretador</h2>
+<p>Se houver mais de um Python no computador, o editor precisa saber qual usar:</p>
+<ol>
+<li>Pressione <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> para abrir a <strong>Paleta de Comandos</strong>.</li>
+<li>Digite <code>Python: Select Interpreter</code> (ou "Python: Selecionar Interpretador").</li>
+<li>Escolha a versão desejada.</li>
+</ol>
+<p>Com um arquivo <code>.py</code> aberto, a versão ativa aparece no canto inferior direito da janela.</p>
+<h2 id="executar">Executar um programa</h2>
+<p>Escreva em <code>ola.py</code>:</p>
+<pre data-lang="python" data-arquivo="ola.py">print("Meu ambiente está funcionando!")
+</pre>
+<pre data-lang="saida">Meu ambiente está funcionando!
+</pre>
+<p>Salve com <kbd>Ctrl</kbd> + <kbd>S</kbd> e clique no botão ▷ no canto superior direito. Pronto: esse é um programa seu em execução. O terminal integrado abre e mostra o resultado. Repare no comando que aparece antes dele: o editor escreveu o caminho do Python e o do seu arquivo. É o mesmo que você digitaria.</p>
+<h2 id="configuracoes">Configurações recomendadas</h2>
+<p>Abra as configurações com <kbd>Ctrl</kbd> + <kbd>,</kbd> e pesquise pelo nome. Se preferir editar o arquivo, use na Paleta de Comandos <strong>Preferences: Open User Settings (JSON)</strong>:</p>
+<pre data-lang="json">{
+  "files.autoSave": "afterDelay",
+  "editor.fontSize": 15,
+  "editor.rulers": [88],
+  "files.trimTrailingWhitespace": true,
+  "[python]": {
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true
+  }
+}
+</pre>
+<div class="tabela"><table><thead><tr><th>Configuração</th><th>Motivo</th></tr></thead>
+<tbody>
+<tr><td><code>files.autoSave</code></td><td>Evita executar uma versão antiga do arquivo</td></tr>
+<tr><td><code>editor.rulers</code></td><td>Linha vertical que lembra de quebrar linhas longas</td></tr>
+<tr><td><code>files.trimTrailingWhitespace</code></td><td>Remove espaços inúteis no fim das linhas</td></tr>
+<tr><td><code>editor.tabSize</code> e <code>insertSpaces</code></td><td>A tecla <kbd>Tab</kbd> insere 4 espaços, o padrão do Python</td></tr>
+</tbody></table></div>
+<h2 id="atalhos">Atalhos que valem a pena</h2>
+<div class="tabela"><table><thead><tr><th>Atalho</th><th>Ação</th></tr></thead>
+<tbody>
+<tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Salvar</td></tr>
+<tr><td><kbd>Ctrl</kbd> + <kbd>/</kbd></td><td>Comentar ou descomentar as linhas selecionadas</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>↑</kbd> ou <kbd>↓</kbd></td><td>Mover a linha</td></tr>
+<tr><td><kbd>Tab</kbd> e <kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Aumentar ou diminuir o recuo da seleção</td></tr>
+<tr><td><kbd>Ctrl</kbd> + <kbd>D</kbd></td><td>Selecionar a próxima ocorrência da palavra</td></tr>
+<tr><td><kbd>F2</kbd></td><td>Renomear uma variável em todos os lugares</td></tr>
+<tr><td><kbd>Ctrl</kbd> + <kbd>P</kbd></td><td>Abrir um arquivo pelo nome</td></tr>
+<tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td><td>Paleta de Comandos</td></tr>
+</tbody></table></div>
+<p>Atalhos com símbolos podem mudar conforme o teclado. A Paleta de Comandos mostra o atalho válido ao lado de cada comando.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Dar ao arquivo o nome de um módulo.</strong> Um arquivo <code>random.py</code> ou <code>calendar.py</code> na sua pasta será importado no lugar do original e causará erros estranhos.</li>
+<li><strong>Salvar como <code>ola.py.txt</code>.</strong> O Windows pode esconder a extensão. No VS Code, o nome completo aparece na aba.</li>
+<li><strong>Abrir só o arquivo, sem a pasta.</strong> O terminal começa em outro lugar, e programas que leem arquivos não os encontram.</li>
+<li><strong>Instalar dezenas de extensões no primeiro dia.</strong> Comece com a de Python e acrescente quando sentir falta de algo.</li>
+</ul>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Leia os avisos sublinhados antes de executar. Passe o mouse sobre eles para ver a explicação.</li>
+<li>Use nomes de arquivo em minúsculas, com palavras separadas por sublinhado: <code>controle_estoque.py</code>.</li>
+</ul>
+<aside class="caixa nota"><p class="caixa-titulo">Assistentes de inteligência artificial</p>
+<p>O VS Code oferece assistentes que escrevem código. Durante os primeiros módulos, considere desativar as sugestões automáticas. Elas entregam a resposta antes do raciocínio, e é o raciocínio que você está treinando. Usá-las para <em>explicar</em> um erro ajuda. Usá-las para resolver os exercícios anula o exercício.</p>
+</aside>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="primeiro-diagnostico">Primeiro diagnóstico <span class="nivel">Básico</span></h3>
+<p>Digite <code>print("teste"</code> sem o parêntese final e não execute. O que o editor mostra? Corrija e execute.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>O editor sublinha o trecho e, ao passar o mouse, informa que o parêntese não foi fechado. O painel <strong>Problemas</strong> (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd>) lista todos os avisos. A análise acontece sem executar o programa, porque erros de sintaxe podem ser detectados só pela leitura.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="um-nome-perigoso">Um nome perigoso <span class="nivel">Intermediário</span></h3>
+<p>Crie um arquivo chamado <code>random.py</code> com o código abaixo e execute. O que acontece, e como resolver?</p>
+<pre data-lang="python" data-arquivo="random.py" data-erro="AttributeError">import random
+print(random.randint(1, 6))
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>O programa termina com um <code>AttributeError</code>. A linha <code>import random</code> encontrou o <em>seu</em> arquivo antes do módulo da biblioteca padrão, e ele não tem <code>randint</code>. As versões recentes do Python chegam a sugerir essa causa na própria mensagem.</p>
+<p>A solução é renomear o arquivo, por exemplo para <code>sorteio.py</code>, e apagar a pasta <code>__pycache__</code>, se ela tiver sido criada.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li>Próximo passo: <a href="04-hello-world.html">Primeiro programa: Hello World</a></li>
+<li><a href="02-instalar-python.html">Instalar o Python</a></li>
+<li>Documentação oficial: <a href="https://code.visualstudio.com/docs/languages/python">Python no VS Code</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/06-conjuntos.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conjuntos (sets) | Python Learning</title>
+<meta name="description" content="Coleções sem repetição, feitas para responder rapidamente se algo está presente e para comparar grupos.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Conjuntos (sets)</h1>
+<p class="resumo">Coleções sem repetição, feitas para responder rapidamente se algo está presente e para comparar grupos.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Um <strong>conjunto</strong> (<code>set</code>) é uma coleção de itens <strong>únicos</strong> e <strong>sem ordem definida</strong>. É a mesma ideia dos conjuntos da matemática.</p>
+<pre data-lang="python">sorteados = {7, 21, 7, 40, 21}
+print(len(sorteados))
+print(7 in sorteados)
+</pre>
+<pre data-lang="saida">3
+True
+</pre>
+<p>Os repetidos foram descartados na criação, sem aviso.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Listas também guardam itens e também respondem a <code>in</code>. O conjunto existe por três motivos:</p>
+<ol>
+<li><strong>Unicidade garantida.</strong> Não é preciso verificar antes de adicionar.</li>
+<li><strong>Busca rápida.</strong> <code>x in conjunto</code> leva praticamente o mesmo tempo com dez ou com dez milhões de itens. Em uma lista, o tempo cresce com o tamanho.</li>
+<li><strong>Operações entre grupos.</strong> "Quem está nos dois?", "quem está só neste?" são respondidas com um operador.</li>
+</ol>
+<h2 id="criar">Criar</h2>
+<pre data-lang="python">frutas = {"uva", "pera", "uva"}
+letras = set("banana")
+de_lista = set([3, 1, 3])
+vazio = set()
+
+print(sorted(frutas))
+print(sorted(letras))
+print(sorted(de_lista))
+print(vazio, type({}).__name__)
+</pre>
+<pre data-lang="saida">['pera', 'uva']
+['a', 'b', 'n']
+[1, 3]
+set() dict
+</pre>
+<p>Lembre-se: <code>{}</code> cria um <strong>dicionário</strong> vazio, e o conjunto vazio é <code>set()</code>.</p>
+<aside class="caixa importante"><p class="caixa-titulo">A ordem não é confiável</p>
+<p>Ao exibir um conjunto de textos, a ordem pode mudar de uma execução para outra. Por isso os exemplos desta documentação usam <code>sorted</code> antes de mostrar. Pelo mesmo motivo, conjuntos não têm índice: <code>frutas[0]</code> gera <code>TypeError: 'set' object is not subscriptable</code>.</p>
+</aside>
+<h2 id="alterar">Adicionar e remover</h2>
+<div class="tabela"><table><thead><tr><th>Operação</th><th>Efeito</th><th>Se o item não existir</th></tr></thead>
+<tbody>
+<tr><td><code>s.add(x)</code></td><td>Adiciona um item. Não faz nada se já existir</td><td></td></tr>
+<tr><td><code>s.update(itens)</code></td><td>Adiciona vários</td><td></td></tr>
+<tr><td><code>s.discard(x)</code></td><td>Remove</td><td>Não faz nada</td></tr>
+<tr><td><code>s.remove(x)</code></td><td>Remove</td><td>Gera <code>KeyError</code></td></tr>
+<tr><td><code>s.pop()</code></td><td>Remove e devolve um item <strong>qualquer</strong></td><td><code>KeyError</code> se o conjunto estiver vazio</td></tr>
+<tr><td><code>s.clear()</code></td><td>Remove tudo</td><td></td></tr>
+</tbody></table></div>
+<pre data-lang="python">convidados = {"Ana", "Rui"}
+convidados.add("Lia")
+convidados.add("Ana")
+convidados.update(["Davi", "Rui"])
+convidados.discard("Zeca")
+print(len(convidados), sorted(convidados))
+</pre>
+<pre data-lang="saida">4 ['Ana', 'Davi', 'Lia', 'Rui']
+</pre>
+<p>Use <code>remove</code> quando a ausência for um defeito que você quer descobrir. Use <code>discard</code> quando não fizer diferença.</p>
+<h2 id="operacoes">Operações entre conjuntos</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 190" role="img" aria-label="Diagramas de união, interseção, diferença e diferença simétrica entre dois conjuntos A e B">
+<g transform="translate(0 0)"><text class="meio forte" x="87" y="20">união</text><path class="d-aqui" d="M85 51.3A42 42 0 1 0 85 118.7A42 42 0 1 0 85 51.3Z"/><circle class="d-linha" cx="60" cy="85" r="42"/><circle class="d-linha" cx="110" cy="85" r="42"/><text class="meio" x="42" y="90">A</text><text class="meio" x="128" y="90">B</text><text class="meio mono" x="85" y="155">A | B</text><text class="meio peq" x="85" y="178">em A ou em B</text></g>
+<g transform="translate(175 0)"><text class="meio forte" x="87" y="20">interseção</text><path class="d-aqui" d="M85 51.3A42 42 0 0 1 85 118.7A42 42 0 0 1 85 51.3Z"/><circle class="d-linha" cx="60" cy="85" r="42"/><circle class="d-linha" cx="110" cy="85" r="42"/><text class="meio" x="42" y="90">A</text><text class="meio" x="128" y="90">B</text><text class="meio mono" x="85" y="155">A &amp; B</text><text class="meio peq" x="85" y="178">nos dois</text></g>
+<g transform="translate(350 0)"><text class="meio forte" x="87" y="20">diferença</text><path class="d-aqui" d="M85 51.3A42 42 0 1 0 85 118.7A42 42 0 0 1 85 51.3Z"/><circle class="d-linha" cx="60" cy="85" r="42"/><circle class="d-linha" cx="110" cy="85" r="42"/><text class="meio" x="42" y="90">A</text><text class="meio" x="128" y="90">B</text><text class="meio mono" x="85" y="155">A - B</text><text class="meio peq" x="85" y="178">em A, mas não em B</text></g>
+<g transform="translate(525 0)"><text class="meio forte" x="87" y="20">diferença simétrica</text><path class="d-aqui" d="M85 51.3A42 42 0 1 0 85 118.7A42 42 0 0 1 85 51.3Z"/><path class="d-aqui" d="M85 51.3A42 42 0 1 1 85 118.7A42 42 0 0 0 85 51.3Z"/><circle class="d-linha" cx="60" cy="85" r="42"/><circle class="d-linha" cx="110" cy="85" r="42"/><text class="meio" x="42" y="90">A</text><text class="meio" x="128" y="90">B</text><text class="meio mono" x="85" y="155">A ^ B</text><text class="meio peq" x="85" y="178">em um só dos dois</text></g>
+</svg><figcaption>A área destacada é o resultado. Só a diferença depende da ordem: A - B não é igual a B - A.</figcaption></figure>
+<pre data-lang="repl">&gt;&gt;&gt; manha = {1, 2, 3, 4}
+&gt;&gt;&gt; tarde = {3, 4, 5}
+&gt;&gt;&gt; manha | tarde
+{1, 2, 3, 4, 5}
+&gt;&gt;&gt; manha &amp; tarde
+{3, 4}
+&gt;&gt;&gt; manha - tarde
+{1, 2}
+&gt;&gt;&gt; tarde - manha
+{5}
+&gt;&gt;&gt; manha ^ tarde
+{1, 2, 5}
+</pre>
+<p>Cada operador tem um método equivalente: <code>union</code>, <code>intersection</code>, <code>difference</code> e <code>symmetric_difference</code>. A diferença prática é que o operador exige conjuntos dos dois lados, e o método aceita qualquer coleção: <code>manha.union([8, 9])</code> funciona, e <code>manha | [8, 9]</code> gera <code>TypeError</code>.</p>
+<h3 id="perguntas">Perguntas sobre grupos</h3>
+<pre data-lang="repl">&gt;&gt;&gt; exigidos = {"RG", "CPF"}
+&gt;&gt;&gt; entregues = {"RG", "CPF", "foto"}
+&gt;&gt;&gt; exigidos &lt;= entregues
+True
+&gt;&gt;&gt; exigidos.isdisjoint({"foto", "diploma"})
+True
+&gt;&gt;&gt; {1, 2} == {2, 1}
+True
+</pre>
+<ul>
+<li><code>&lt;=</code> (ou <code>issubset</code>) verifica se todos os itens de um estão no outro.</li>
+<li><code>&gt;=</code> (ou <code>issuperset</code>) é o contrário.</li>
+<li><code>isdisjoint</code> informa se <strong>não</strong> há nenhum item em comum.</li>
+<li>Na igualdade, a ordem não conta.</li>
+</ul>
+<h2 id="hashable">O que pode entrar em um conjunto</h2>
+<p>Só itens <strong>hashable</strong>, termo que, por enquanto, pode ser lido como "imutáveis": números, textos, booleanos e tuplas de itens imutáveis.</p>
+<pre data-lang="python" data-erro="TypeError">pontos = {(0, 0), (1, 2)}
+pontos.add([3, 4])
+</pre>
+<p>O motivo está em como o conjunto encontra os itens tão depressa. Ele calcula um número a partir do conteúdo, o <strong>hash</strong>, e usa esse número para decidir onde guardar. Se o conteúdo mudasse depois, o item estaria no lugar errado e nunca mais seria encontrado. Os dicionários usam o mesmo mecanismo, <a href="07-dicionarios.html#como-funciona">explicado em detalhes</a> no próximo capítulo.</p>
+<p>Quando for preciso um conjunto dentro de outro, existe <code>frozenset</code>, a versão imutável do <code>set</code>.</p>
+<aside class="caixa nota"><p class="caixa-titulo">1, 1.0 e True são o mesmo item</p>
+<p><code>{1, 1.0, True}</code> tem um só item, porque os três são iguais entre si (<code>1 == 1.0 == True</code>). Raramente atrapalha, mas explica resultados estranhos ao misturar números e booleanos.</p>
+</aside>
+<h2 id="velocidade">Quanto a busca é mais rápida?</h2>
+<p>O programa abaixo mede o tempo para procurar um número ausente em cem mil itens. Os tempos variam conforme o computador:</p>
+<pre data-lang="python" data-arquivo="medir.py" data-pular="1">import time
+
+em_lista = list(range(100_000))
+em_conjunto = set(em_lista)
+
+inicio = time.perf_counter()          # um cronômetro, em segundos
+for _ in range(100):
+    -1 in em_lista
+lista = (time.perf_counter() - inicio) / 100
+
+inicio = time.perf_counter()
+for _ in range(100_000):
+    -1 in em_conjunto
+conjunto = (time.perf_counter() - inicio) / 100_000
+
+print(f"Lista:    {lista * 1_000_000:10.2f} microssegundos")
+print(f"Conjunto: {conjunto * 1_000_000:10.2f} microssegundos")
+</pre>
+<p>No computador em que esta página foi preparada, a lista levou cerca de 950 microssegundos, e o conjunto, cerca de 0,04: mais de vinte mil vezes menos. Para uma única busca não faz diferença. Dentro de um laço com cem mil voltas, separa um minuto e meio de uma fração de segundo.</p>
+<h2 id="exemplo-pratico">Exemplo prático: limpar uma lista de e-mails</h2>
+<p>Uma loja vai enviar uma campanha. É preciso eliminar repetidos <strong>mantendo a ordem</strong>, retirar quem cancelou o recebimento e descobrir quem ainda não é cliente:</p>
+<pre data-lang="python" data-arquivo="campanha.py">lista_bruta = [
+    "ana@exemplo.com", "RUI@exemplo.com", "lia@exemplo.com",
+    " ana@exemplo.com", "rui@exemplo.com", "davi@exemplo.com",
+]
+cancelados = {"lia@exemplo.com", "bia@exemplo.com"}
+clientes = {"ana@exemplo.com", "bia@exemplo.com"}
+
+vistos = set()
+destinatarios = []
+for email in lista_bruta:
+    email = email.strip().lower()
+    if email in vistos or email in cancelados:
+        continue
+    vistos.add(email)
+    destinatarios.append(email)
+
+print("Enviar para:", destinatarios)
+print("Ainda não são clientes:", sorted(vistos - clientes))
+print("Clientes fora da campanha:", sorted(clientes - vistos))
+</pre>
+<pre data-lang="saida">Enviar para: ['ana@exemplo.com', 'rui@exemplo.com', 'davi@exemplo.com']
+Ainda não são clientes: ['davi@exemplo.com', 'rui@exemplo.com']
+Clientes fora da campanha: ['bia@exemplo.com']
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><strong>Um conjunto ao lado de uma lista.</strong> <code>vistos</code> responde rápido à pergunta "já apareceu?", e <code>destinatarios</code> preserva a ordem. É o padrão recomendado para eliminar repetidos com ordem.</li>
+<li>A normalização com <code>strip</code> e <code>lower</code> acontece <strong>antes</strong> da comparação. Sem ela, <code>"RUI@..."</code> e <code>"rui@..."</code> seriam pessoas diferentes.</li>
+<li>As duas últimas linhas substituem laços com <code>if</code>. A ordem dos operandos muda a pergunta.</li>
+</ul>
+<p>Uma alternativa curta para eliminar repetidos com ordem é <code>list(dict.fromkeys(itens))</code>. Ela cria um dicionário com os itens como chaves. Como os <a href="07-dicionarios.html">dicionários</a>, assunto do próximo capítulo, não repetem chaves e mantêm a ordem, sobra um de cada.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Usar <code>+</code> para unir.</strong> Gera <code>TypeError: unsupported operand type(s) for +: 'set' and 'set'</code>. O operador é <code>|</code>.</p>
+<p><strong>Contar repetições depois de converter.</strong> O conjunto já as descartou. Conte na lista.</p>
+<p><strong><code>set("texto")</code> esperando um item.</strong> O texto é percorrido letra por letra. Para um conjunto com um texto, escreva <code>{"texto"}</code>.</p>
+<p><strong>Supor que <code>pop</code> remove o último.</strong> Não existe último. Ele remove um item qualquer.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Se um laço verifica <code>in</code> muitas vezes na mesma lista, converta-a em conjunto <strong>antes</strong> do laço, uma vez só.</li>
+<li>Prefira os operadores quando os dois lados já são conjuntos: <code>a &amp; b</code> é direto e conhecido.</li>
+<li>Use <code>sorted</code> ao exibir ou gravar, para que o resultado seja sempre o mesmo.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="letras-em-comum">Letras em comum <span class="nivel">Básico</span></h3>
+<p>Leia duas palavras e mostre, em ordem alfabética, as letras que aparecem nas duas e as que aparecem só na primeira.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="Python|Typo">a = set(input("Primeira: ").lower())
+b = set(input("Segunda: ").lower())
+
+print("Em comum:", sorted(a &amp; b))
+print("Só na primeira:", sorted(a - b))
+</pre>
+<pre data-lang="saida">Primeira: Python
+Segunda: Typo
+Em comum: ['o', 'p', 't', 'y']
+Só na primeira: ['h', 'n']
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="pre-requisitos">Pré-requisitos <span class="nivel">Intermediário</span></h3>
+<p>Uma vaga exige <code>{"python", "sql", "git"}</code> e deseja <code>{"docker", "testes"}</code>. Para cada candidato abaixo, diga se atende às exigências, o que falta e quantos desejáveis possui: Ana <code>{"python", "git", "sql", "testes"}</code> e Rui <code>{"python", "docker"}</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">exigidos = {"python", "sql", "git"}
+desejaveis = {"docker", "testes"}
+candidatos = [
+    ("Ana", {"python", "git", "sql", "testes"}),
+    ("Rui", {"python", "docker"}),
+]
+
+for nome, habilidades in candidatos:
+    faltam = exigidos - habilidades
+    extras = len(desejaveis &amp; habilidades)
+    if faltam:
+        print(f"{nome}: falta {', '.join(sorted(faltam))} (desejáveis: {extras})")
+    else:
+        print(f"{nome}: atende (desejáveis: {extras})")
+</pre>
+<pre data-lang="saida">Ana: atende (desejáveis: 1)
+Rui: falta git, sql (desejáveis: 1)
+</pre>
+<p><code>faltam</code> responde a duas perguntas ao mesmo tempo: se está vazio, a pessoa atende; se não está, já contém a explicação.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="validador-de-sudoku">Validador de Sudoku <span class="nivel">Desafiador</span></h3>
+<p>Uma linha de Sudoku é válida se tiver os números de 1 a 9, sem repetição. Verifique as três linhas abaixo e, para as inválidas, informe quais números faltam e quais se repetem.</p>
+<pre data-lang="python">linhas = [
+    [5, 3, 4, 6, 7, 8, 9, 1, 2],
+    [6, 7, 2, 1, 9, 5, 3, 4, 6],
+    [1, 9, 8, 3, 4, 2, 5, 0, 7],
+]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">linhas = [
+    [5, 3, 4, 6, 7, 8, 9, 1, 2],
+    [6, 7, 2, 1, 9, 5, 3, 4, 6],
+    [1, 9, 8, 3, 4, 2, 5, 0, 7],
+]
+COMPLETO = set(range(1, 10))
+
+for numero, linha in enumerate(linhas, start=1):
+    presentes = set(linha)
+    if len(linha) == 9 and presentes == COMPLETO:
+        print(f"Linha {numero}: válida")
+        continue
+
+    vistos = set()
+    repetidos = set()
+    for n in linha:
+        if n in vistos:
+            repetidos.add(n)
+        vistos.add(n)
+    print(
+        f"Linha {numero}: inválida. Faltam {sorted(COMPLETO - presentes)}, "
+        f"repetidos {sorted(repetidos)}, estranhos {sorted(presentes - COMPLETO)}"
+    )
+</pre>
+<pre data-lang="saida">Linha 1: válida
+Linha 2: inválida. Faltam [8], repetidos [6], estranhos []
+Linha 3: inválida. Faltam [6], repetidos [], estranhos [0]
+</pre>
+<p>A terceira linha não tem repetições, e mesmo assim é inválida, porque contém um 0. Quem verificasse só <code>len(set(linha)) == 9</code> a aprovaria. Comparar com o conjunto completo cobre os dois problemas.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="07-dicionarios.html">Dicionários</a>, que usam o mesmo mecanismo interno</li>
+<li><a href="11-dict-e-set-comprehension.html">Dictionary e set comprehension</a></li>
+<li><a href="17-qual-estrutura.html">Qual estrutura utilizar</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/datastructures.html#sets">conjuntos no tutorial</a> e <a href="https://docs.python.org/pt-br/3/library/stdtypes.html#set-types-set-frozenset"><code>set</code> e <code>frozenset</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

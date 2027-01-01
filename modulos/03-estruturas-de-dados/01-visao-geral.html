@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/01-visao-geral.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visão geral das estruturas de dados | Python Learning</title>
+<meta name="description" content="Uma variável guarda um valor. Uma estrutura de dados guarda muitos, e a forma de organizá-los decide o que fica fácil e o que fica difícil.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Visão geral das estruturas de dados</h1>
+<p class="resumo">Uma variável guarda um valor. Uma estrutura de dados guarda muitos, e a forma de organizá-los decide o que fica fácil e o que fica difícil.</p>
+<h2 id="antes-de-comecar">Antes de começar</h2>
+<p>Três problemas do módulo 2, para resolver sem consultar. Se dois deles travarem, revise os capítulos indicados antes de seguir.</p>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-saudacao">Aquecimento: saudação <span class="nivel">Básico</span></h3>
+<p>Leia a hora, de 0 a 23, e mostre <code>Bom dia</code> antes das 12, <code>Boa tarde</code> antes das 18 e <code>Boa noite</code> a partir daí.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="18">hora = int(input("Hora: "))
+
+if hora &lt; 12:
+    print("Bom dia")
+elif hora &lt; 18:
+    print("Boa tarde")
+else:
+    print("Boa noite")
+</pre>
+<pre data-lang="saida">Hora: 18
+Boa noite
+</pre>
+<p>Para revisar: <a href="../../modulos/02-fundamentos/16-condicionais.html">condicionais</a>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-multiplos-de-7">Aquecimento: múltiplos de 7 <span class="nivel">Básico</span></h3>
+<p>Quantos números de 1 a 100 são múltiplos de 7?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">quantidade = 0
+for n in range(1, 101):
+    if n % 7 == 0:
+        quantidade += 1
+print(quantidade)
+</pre>
+<pre data-lang="saida">14
+</pre>
+<p>Para revisar: <a href="../../modulos/02-fundamentos/19-for-e-range.html">for e range</a> e <a href="../../modulos/02-fundamentos/22-contadores-e-acumuladores.html">contadores</a>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-avaliacao-de-1-a-5">Aquecimento: avaliação de 1 a 5 <span class="nivel">Básico</span></h3>
+<p>Peça uma nota de 1 a 5 até receber um valor válido. Texto e números fora do intervalo devem ser recusados.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="ótimo|9|4">while True:
+    try:
+        nota = int(input("Nota de 1 a 5: "))
+    except ValueError:
+        print("Digite um número inteiro.")
+        continue
+    if 1 &lt;= nota &lt;= 5:
+        break
+    print("A nota vai de 1 a 5.")
+
+print("Obrigado! Nota", nota)
+</pre>
+<pre data-lang="saida">Nota de 1 a 5: ótimo
+Digite um número inteiro.
+Nota de 1 a 5: 9
+A nota vai de 1 a 5.
+Nota de 1 a 5: 4
+Obrigado! Nota 4
+</pre>
+<p>Para revisar: <a href="../../modulos/02-fundamentos/23-validacao.html#padrao-completo">validação de entradas</a>.</p>
+</details>
+</section>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>estrutura de dados</strong> é uma forma de organizar vários valores sob um único nome. Python oferece quatro de uso diário, prontas na linguagem: <strong>lista</strong>, <strong>tupla</strong>, <strong>conjunto</strong> e <strong>dicionário</strong>. Juntas, são chamadas de <strong>coleções</strong>.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Sem uma estrutura, guardar as notas de uma turma exigiria uma variável por aluno:</p>
+<pre data-lang="python">nota1 = 7.5
+nota2 = 8.0
+nota3 = 5.5
+media = (nota1 + nota2 + nota3) / 3
+print(media)
+</pre>
+<pre data-lang="saida">7.0
+</pre>
+<p>O código só funciona para três alunos. Com trinta, seriam trinta variáveis e uma soma enorme. Se entrasse mais um, o programa precisaria ser reescrito. Com uma lista, que você já usou para alimentar o <code>for</code>, nada muda:</p>
+<pre data-lang="python">notas = [7.5, 8.0, 5.5]
+print(sum(notas) / len(notas))
+
+notas.append(9.0)
+print(sum(notas) / len(notas))
+</pre>
+<pre data-lang="saida">7.0
+7.5
+</pre>
+<p>A quantidade de valores deixou de estar escrita no código e passou a fazer parte dos <strong>dados</strong>.</p>
+<h2 id="as-quatro">As quatro estruturas</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 330" role="img" aria-label="Lista e tupla com posições numeradas, conjunto sem posições e dicionário com chaves ligadas a valores">
+<text class="forte" x="10" y="22">Lista: em ordem, pode mudar</text>
+<rect class="d-azul" x="10" y="50" width="80" height="44"/><rect class="d-azul" x="90" y="50" width="80" height="44"/><rect class="d-azul" x="170" y="50" width="80" height="44"/><text class="meio mono" x="50" y="77">7.5</text><text class="meio mono" x="130" y="77">8.0</text><text class="meio mono" x="210" y="77">5.5</text><text class="meio mono" x="50" y="112">0</text><text class="meio mono" x="130" y="112">1</text><text class="meio mono" x="210" y="112">2</text><path class="d-guia" stroke-dasharray="5 4" fill="none" d="M250 50H320V94H250"/><text class="meio peq" x="285" y="76">cabe mais</text>
+<text class="forte" x="380" y="22">Tupla: em ordem, não muda</text>
+<rect class="d-caixa" x="380" y="50" width="100" height="44"/><rect class="d-caixa" x="480" y="50" width="100" height="44"/><text class="meio mono" x="430" y="77">-12.97</text><text class="meio mono" x="530" y="77">-38.50</text><text class="meio mono" x="430" y="112">0</text><text class="meio mono" x="530" y="112">1</text>
+<path class="d-guia" d="M10 140H690"/><path class="d-guia" d="M350 10V320"/>
+<text class="forte" x="10" y="172">Conjunto: sem repetição, sem posição</text>
+<ellipse class="d-verde" cx="165" cy="250" rx="150" ry="58"/><text class="meio mono" x="95" y="240">"café"</text><text class="meio mono" x="190" y="225">"arroz"</text><text class="meio mono" x="180" y="280">"feijão"</text>
+<text class="forte" x="380" y="172">Dicionário: cada chave leva a um valor</text>
+<rect class="d-azul" x="380" y="195" width="110" height="36" rx="6"/><rect class="d-azul" x="380" y="239" width="110" height="36" rx="6"/><rect class="d-azul" x="380" y="283" width="110" height="36" rx="6"/><text class="meio mono" x="435" y="218">"nome"</text><text class="meio mono" x="435" y="262">"idade"</text><text class="meio mono" x="435" y="306">"ativo"</text>
+<path class="d-seta" d="M490 213H557"/><path class="d-seta" d="M490 257H557"/><path class="d-seta" d="M490 301H557"/><rect class="d-caixa" x="560" y="195" width="110" height="36" rx="6"/><rect class="d-caixa" x="560" y="239" width="110" height="36" rx="6"/><rect class="d-caixa" x="560" y="283" width="110" height="36" rx="6"/><text class="meio mono" x="615" y="218">"Lia"</text><text class="meio mono" x="615" y="262">31</text><text class="meio mono" x="615" y="306">True</text>
+</svg><figcaption>Listas e tuplas são acessadas pela posição. Dicionários são acessados pela chave. Conjuntos respondem a uma pergunta: este item está aqui?</figcaption></figure>
+<div class="tabela"><table><thead><tr><th></th><th>Lista</th><th>Tupla</th><th>Conjunto</th><th>Dicionário</th></tr></thead>
+<tbody>
+<tr><td>Escreve-se</td><td><code>[1, 2]</code></td><td><code>(1, 2)</code></td><td><code>{1, 2}</code></td><td><code>{"a": 1}</code></td></tr>
+<tr><td>Vazia</td><td><code>[]</code></td><td><code>()</code></td><td><code>set()</code></td><td><code>{}</code></td></tr>
+<tr><td>Nome do tipo</td><td><code>list</code></td><td><code>tuple</code></td><td><code>set</code></td><td><code>dict</code></td></tr>
+<tr><td>Mantém a ordem</td><td>Sim</td><td>Sim</td><td>Não</td><td>Sim, a de inserção</td></tr>
+<tr><td>Pode ser alterada</td><td>Sim</td><td>Não</td><td>Sim</td><td>Sim</td></tr>
+<tr><td>Aceita repetição</td><td>Sim</td><td>Sim</td><td>Não</td><td>Chaves não, valores sim</td></tr>
+<tr><td>Acesso</td><td>Por posição</td><td>Por posição</td><td>Não há</td><td>Por chave</td></tr>
+</tbody></table></div>
+<aside class="caixa analogia"><p class="caixa-titulo">Comparação: quatro objetos conhecidos</p>
+<p>A <strong>lista</strong> é uma lista de tarefas: tem ordem, e itens entram e saem. A <strong>tupla</strong> é uma data impressa em um documento: dia, mês e ano, sempre nessa ordem, sem alteração. O <strong>conjunto</strong> é a lista de presença conferida na porta: importa quem veio, e ninguém é contado duas vezes. O <strong>dicionário</strong> é uma agenda telefônica: você procura pelo nome e encontra o número.</p>
+</aside>
+<h2 id="em-comum">O que todas têm em comum</h2>
+<p>Quatro operações funcionam do mesmo jeito em qualquer coleção:</p>
+<pre data-lang="python">lista = ["café", "arroz", "café"]
+tupla = ("café", "arroz", "café")
+conjunto = {"café", "arroz", "café"}
+dicionario = {"café": 18.90, "arroz": 27.50}
+
+for colecao in (lista, tupla, conjunto, dicionario):
+    print(type(colecao).__name__, len(colecao), "café" in colecao, sorted(colecao))
+</pre>
+<pre data-lang="saida">list 3 True ['arroz', 'café', 'café']
+tuple 3 True ['arroz', 'café', 'café']
+set 2 True ['arroz', 'café']
+dict 2 True ['arroz', 'café']
+</pre>
+<ul>
+<li><code>len</code> devolve a quantidade de itens. O conjunto tem 2, porque a repetição foi descartada.</li>
+<li><code>in</code> verifica se um item está presente. No dicionário, a busca é feita nas <strong>chaves</strong>.</li>
+<li><code>sorted</code> devolve uma <strong>lista</strong> nova em ordem, qualquer que seja a coleção de origem.</li>
+<li><code>for</code> percorre os itens um a um.</li>
+</ul>
+<h2 id="converter">Converter entre elas</h2>
+<p>Os nomes dos tipos servem para converter. Cada conversão adota as regras do destino:</p>
+<pre data-lang="python">senhas_chamadas = [12, 15, 12, 18, 15]
+
+print(tuple(senhas_chamadas))
+print(sorted(set(senhas_chamadas)))
+print(len(senhas_chamadas) - len(set(senhas_chamadas)), "chamadas repetidas")
+print(dict([("Ana", 9), ("Rui", 7)]))
+print(list("Oi!"))
+</pre>
+<pre data-lang="saida">(12, 15, 12, 18, 15)
+[12, 15, 18]
+2 chamadas repetidas
+{'Ana': 9, 'Rui': 7}
+['O', 'i', '!']
+</pre>
+<p>Converter para conjunto elimina repetições, mas também <strong>perde a ordem</strong>. Por isso o <code>sorted</code> na segunda linha.</p>
+<h2 id="exemplo-pratico">Exemplo prático: inscrições em um curso</h2>
+<p>As quatro estruturas costumam aparecer no mesmo programa, cada uma no papel em que é melhor:</p>
+<pre data-lang="python" data-arquivo="inscricoes.py">curso = ("Python do zero", 40)                       # tupla: dados que andam juntos
+chegada = ["Lia", "Rui", "Ana", "Rui", "Davi"]       # lista: ordem de chegada
+bolsistas = {"Ana", "Davi"}                          # conjunto: pertence ou não?
+cidades = {"Lia": "Natal", "Rui": "Belém", "Ana": "Natal", "Davi": "Goiânia"}
+
+nome_do_curso, horas = curso
+print(f"{nome_do_curso} ({horas} h)")
+
+confirmados = []
+for pessoa in chegada:
+    if pessoa in confirmados:
+        print(f"  {pessoa}: inscrição repetida")
+        continue
+    confirmados.append(pessoa)
+    tipo = "bolsista" if pessoa in bolsistas else "pagante"
+    print(f"  {pessoa}, de {cidades[pessoa]}: {tipo}")
+
+print("Total:", len(confirmados))
+</pre>
+<pre data-lang="saida">Python do zero (40 h)
+  Lia, de Natal: pagante
+  Rui, de Belém: pagante
+  Ana, de Natal: bolsista
+  Rui: inscrição repetida
+  Davi, de Goiânia: bolsista
+Total: 4
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>A ordem de chegada importa, então <code>chegada</code> e <code>confirmados</code> são listas.</li>
+<li>A pergunta sobre bolsistas é sempre "está ou não está?". É o papel do conjunto.</li>
+<li>A cidade é encontrada <strong>a partir do nome</strong>. É o papel do dicionário.</li>
+<li>Nome e carga horária formam um par fixo, desmontado em duas variáveis na mesma linha. A técnica se chama <a href="05-tuplas.html#desempacotamento">desempacotamento</a>.</li>
+</ul>
+<p>Escolher a estrutura é decidir quais perguntas o programa fará aos dados. O capítulo <a href="17-qual-estrutura.html">Qual estrutura utilizar</a> transforma essa ideia em um roteiro.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Usar <code>{}</code> para criar um conjunto vazio.</strong> <code>{}</code> é um dicionário vazio. O conjunto vazio é <code>set()</code>.</p>
+<p><strong>Esperar ordem de um conjunto.</strong> A ordem exibida pode mudar de uma execução para outra. Se ela importa, use lista ou <code>sorted</code>.</p>
+<p><strong>Chamar uma variável de <code>list</code>, <code>dict</code> ou <code>set</code>.</strong> O nome do tipo deixa de funcionar no restante do programa:</p>
+<pre data-lang="python" data-erro="TypeError">list = [3, 1, 2]
+letras = list("abc")
+</pre>
+<p>A mensagem é <code>'list' object is not callable</code>: <code>list</code> agora é a sua lista, e não o tipo. Prefira um nome que diga o que há dentro, como <code>notas</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Use nomes no plural para coleções (<code>alunos</code>) e no singular para cada item (<code>aluno</code>).</li>
+<li>Guarde em uma lista itens <strong>do mesmo tipo de coisa</strong>. Misturar nome, idade e preço na mesma lista é sinal de que falta um dicionário.</li>
+<li>Na dúvida, comece com uma lista e troque quando perceber que faz sempre a mesma pergunta difícil a ela.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="qual-estrutura">Qual estrutura? <span class="nivel">Básico</span></h3>
+<p>Para cada situação, escolha entre lista, tupla, conjunto e dicionário: (1) as músicas de uma playlist; (2) o preço de cada produto, consultado pelo código de barras; (3) os e-mails que já receberam uma mensagem; (4) a largura e a altura de uma imagem.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><strong>Lista</strong>: a ordem importa, a mesma música pode se repetir e a playlist muda.</li>
+<li><strong>Dicionário</strong>: procura-se um valor a partir de uma chave.</li>
+<li><strong>Conjunto</strong>: a pergunta é "já recebeu?", e repetições não interessam.</li>
+<li><strong>Tupla</strong>: dois valores que formam um dado só e têm posição fixa.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="quantas-visitas-unicas">Quantas visitas únicas? <span class="nivel">Intermediário</span></h3>
+<p>A lista <code>["10.0.0.5", "10.0.0.9", "10.0.0.5", "10.0.0.7", "10.0.0.9", "10.0.0.5"]</code> traz os endereços que acessaram um site. Mostre o total de acessos, a quantidade de endereços diferentes e a média de acessos por endereço.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">acessos = ["10.0.0.5", "10.0.0.9", "10.0.0.5", "10.0.0.7", "10.0.0.9", "10.0.0.5"]
+
+unicos = set(acessos)
+print("Acessos:", len(acessos))
+print("Endereços:", len(unicos))
+print(f"Média: {len(acessos) / len(unicos):.1f}")
+</pre>
+<pre data-lang="saida">Acessos: 6
+Endereços: 3
+Média: 2.0
+</pre>
+<p>Uma linha com <code>set</code> substitui um laço que verificaria se cada endereço já apareceu.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/02-fundamentos/04-tipos-de-dados.html">Tipos de dados: visão geral</a></li>
+<li><a href="02-listas.html">Listas</a> e <a href="07-dicionarios.html">Dicionários</a></li>
+<li><a href="17-qual-estrutura.html">Qual estrutura utilizar</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/datastructures.html">estruturas de dados</a>, no tutorial</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

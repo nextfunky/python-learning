@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/01-o-que-e-poo.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é POO e por que ela existe | Python Learning</title>
+<meta name="description" content="Juntar dados e as operações que cuidam deles em uma coisa só: o objeto.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>O que é POO e por que ela existe</h1>
+<p class="resumo">Juntar dados e as operações que cuidam deles em uma coisa só: o objeto.</p>
+<h2 id="antes-de-comecar">Antes de começar</h2>
+<p>Três problemas do módulo 4, para resolver sem consultar. Se dois deles travarem, revise os capítulos indicados antes de seguir.</p>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-encurtar-um-texto">Aquecimento: encurtar um texto <span class="nivel">Básico</span></h3>
+<p>Escreva <code>encurtar(texto, limite=12)</code>. Se o texto passar do limite, devolva o começo dele seguido de <code>...</code>. Se não, devolva-o inteiro.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def encurtar(texto, limite=12):
+    if len(texto) &lt;= limite:
+        return texto
+    return texto[:limite] + "..."
+
+
+print(encurtar("Python"))
+print(encurtar("Programação orientada a objetos"))
+</pre>
+<pre data-lang="saida">Python
+Programação ...
+</pre>
+<p>Para revisar: <a href="../../modulos/04-funcoes/05-parametros-padrao.html">parâmetros padrão</a> e <a href="../../modulos/04-funcoes/03-return.html">return</a>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-o-maior-ou-nada">Aquecimento: o maior, ou nada <span class="nivel">Básico</span></h3>
+<p>Escreva <code>maior(numeros)</code>, sem usar <code>max</code>. Para uma lista vazia, devolva <code>None</code>. Confira com três <code>assert</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def maior(numeros):
+    if not numeros:
+        return None
+    escolhido = numeros[0]
+    for numero in numeros:
+        if numero &gt; escolhido:
+            escolhido = numero
+    return escolhido
+
+
+assert maior([3, 9, 5]) == 9
+assert maior([-4, -2]) == -2
+assert maior([]) is None
+print("Tudo certo")
+</pre>
+<pre data-lang="saida">Tudo certo
+</pre>
+<p>Para revisar: <a href="../../modulos/04-funcoes/03-return.html#assert">assert</a>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-classificacao">Aquecimento: classificação <span class="nivel">Básico</span></h3>
+<p>Ordene <code>[{"nome": "Ana", "pontos": 7}, {"nome": "Rui", "pontos": 9}]</code> do maior para o menor número de pontos.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">atletas = [{"nome": "Ana", "pontos": 7}, {"nome": "Rui", "pontos": 9}]
+for atleta in sorted(atletas, key=lambda a: a["pontos"], reverse=True):
+    print(atleta["nome"], atleta["pontos"])
+</pre>
+<pre data-lang="saida">Rui 9
+Ana 7
+</pre>
+<p>Para revisar: <a href="../../modulos/04-funcoes/09-lambda.html#ordenacao">lambda</a>.</p>
+</details>
+</section>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>Programação orientada a objetos</strong> (POO) é um modo de organizar programas em torno de <strong>objetos</strong>. Um objeto reúne duas coisas:</p>
+<ul>
+<li><strong>estado</strong>: os dados que ele guarda, chamados de <strong>atributos</strong>;</li>
+<li><strong>comportamento</strong>: as operações que ele sabe fazer, chamadas de <strong>métodos</strong>.</li>
+</ul>
+<p>Você usa objetos desde o primeiro módulo. Um texto guarda letras e sabe fazer <code>upper()</code>. Uma lista guarda itens e sabe fazer <code>append()</code>. Neste módulo, você cria os seus próprios tipos.</p>
+<pre data-lang="python">class Conta:
+    def __init__(self, titular: str, saldo: float = 0) -&gt; None:
+        self.titular = titular
+        self.saldo = saldo
+
+    def depositar(self, valor: float) -&gt; None:
+        self.saldo += valor
+
+
+ana = Conta("Ana", 100)
+ana.depositar(50)
+print(ana.titular, ana.saldo)
+</pre>
+<pre data-lang="saida">Ana 150
+</pre>
+<p>Não se preocupe com cada palavra agora. Os próximos capítulos explicam <code>class</code>, <code>__init__</code> e <code>self</code> um a um. Observe só o resultado: <code>ana</code> guarda os próprios dados e sabe depositar.</p>
+<h2 id="classe-e-objeto">Classe e objeto</h2>
+<ul>
+<li><strong>Classe</strong> é a descrição: que atributos e métodos existem.</li>
+<li><strong>Objeto</strong>, ou <strong>instância</strong>, é cada elemento criado a partir dela, com os próprios valores.</li>
+</ul>
+<figure class="diagrama"><svg viewBox="0 0 700 235" role="img" aria-label="A classe Conta descreve titular, saldo e depositar. Dela são criados dois objetos, cada um com o próprio titular e saldo">
+<rect class="d-azul" x="20" y="45" width="220" height="140" rx="6"/><text class="meio forte" x="130" y="70">classe Conta</text><path class="d-linha" d="M20 82H240"/><text class="mono" x="36" y="106">titular</text><text class="mono" x="36" y="128">saldo</text><path class="d-linha" d="M20 142H240"/><text class="mono" x="36" y="167">depositar()</text>
+<path class="d-seta" d="M240 95L437 58"/><path class="d-seta" d="M240 135L437 172"/><text class="meio peq" x="335" y="62">Conta("Ana", 100)</text><text class="meio peq" x="335" y="182">Conta("Rui", 20)</text>
+<rect class="d-aqui" x="440" y="15" width="230" height="90" rx="6"/><text class="meio forte" x="555" y="38">objeto ana</text><text class="mono" x="458" y="66">titular = 'Ana'</text><text class="mono" x="458" y="88">saldo = 100</text>
+<rect class="d-aqui" x="440" y="130" width="230" height="90" rx="6"/><text class="meio forte" x="555" y="153">objeto rui</text><text class="mono" x="458" y="181">titular = 'Rui'</text><text class="mono" x="458" y="203">saldo = 20</text>
+</svg><figcaption>A classe existe uma vez. Os objetos podem ser milhares, cada um com o próprio estado.</figcaption></figure>
+<aside class="caixa analogia"><p class="caixa-titulo">Comparação: formulário e formulários preenchidos</p>
+<p>A classe é o modelo do formulário: diz que há um campo para nome e outro para data. Cada formulário preenchido é um objeto. Preencher um não altera os outros, e mudar o modelo afeta os próximos. A comparação termina aí: um formulário de papel não faz nada, e um objeto também tem comportamento.</p>
+</aside>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>No <a href="../../modulos/04-funcoes/15-projeto-cadastro.html">projeto do módulo 4</a>, quase todas as funções recebiam o mesmo dicionário <code>cadastro</code>. Os dados estavam em um lugar, e as operações, em outro. Isso traz três dificuldades quando o programa cresce:</p>
+<ol>
+<li><strong>Nada liga os dados às operações.</strong> Quem encontra o dicionário não sabe que existe uma função correta para alterá-lo.</li>
+<li><strong>Qualquer trecho pode quebrar as regras.</strong> <code>conta["saldo"] = -500</code> é aceito sem reclamação.</li>
+<li><strong>Os nomes se acumulam.</strong> <code>sacar_conta</code>, <code>sacar_carteira</code>, <code>listar_contas</code>, <code>listar_clientes</code>.</li>
+</ol>
+<p>Com objetos, a operação pertence ao dado (<code>conta.sacar(50)</code>), as regras ficam junto do que protegem, e cada classe tem o próprio espaço de nomes.</p>
+<h2 id="pilares">As quatro ideias centrais</h2>
+<div class="tabela"><table><thead><tr><th>Ideia</th><th>Em uma frase</th><th>Capítulo</th></tr></thead>
+<tbody>
+<tr><td><strong>Encapsulamento</strong></td><td>O objeto cuida do próprio estado, e os outros pedem em vez de mexer</td><td><a href="07-encapsulamento.html">7</a></td></tr>
+<tr><td><strong>Abstração</strong></td><td>Quem usa vê o que o objeto faz, e não como</td><td><a href="09-abstracao.html">9</a></td></tr>
+<tr><td><strong>Herança</strong></td><td>Uma classe pode ser criada a partir de outra, reaproveitando o que ela tem</td><td><a href="10-heranca.html">10</a></td></tr>
+<tr><td><strong>Polimorfismo</strong></td><td>Objetos diferentes respondem ao mesmo pedido, cada um a seu modo</td><td><a href="12-polimorfismo.html">12</a></td></tr>
+</tbody></table></div>
+<p>Elas costumam ser chamadas de pilares da POO. São ferramentas para um objetivo: <strong>permitir que o programa mude sem desmoronar</strong>.</p>
+<h2 id="tudo-e-objeto">Em Python, tudo é objeto</h2>
+<pre data-lang="python">print(type(5))
+print((5).bit_length())
+print(type("oi"), type([1]), type(print))
+</pre>
+<pre data-lang="saida">&lt;class 'int'&gt;
+3
+&lt;class 'str'&gt; &lt;class 'list'&gt; &lt;class 'builtin_function_or_method'&gt;
+</pre>
+<p>Números, textos e até funções têm tipo, atributos e métodos. <code>int</code>, <code>str</code> e <code>list</code> são classes. Escrever <code>class Conta</code> acrescenta um tipo ao lado deles.</p>
+<p>Isso não obriga você a criar classes. Python permite misturar funções, dicionários e classes no mesmo programa, e bons programas fazem isso.</p>
+<h2 id="exemplo-pratico">Exemplo prático: um termostato</h2>
+<pre data-lang="python" data-arquivo="termostato.py">class Termostato:
+    """Controla a temperatura desejada, sempre entre 16 e 30 graus."""
+
+    def __init__(self, ambiente: str, desejada: int = 23) -&gt; None:
+        self.ambiente = ambiente
+        self.desejada = desejada
+
+    def aumentar(self) -&gt; None:
+        self.desejada = min(self.desejada + 1, 30)
+
+    def diminuir(self) -&gt; None:
+        self.desejada = max(self.desejada - 1, 16)
+
+    def acao_para(self, temperatura_atual: float) -&gt; str:
+        if temperatura_atual &gt; self.desejada + 1:
+            return "resfriar"
+        if temperatura_atual &lt; self.desejada - 1:
+            return "aquecer"
+        return "manter"
+
+
+sala = Termostato("Sala")
+quarto = Termostato("Quarto", 20)
+for _ in range(10):
+    sala.aumentar()
+quarto.diminuir()
+
+for aparelho in (sala, quarto):
+    print(f"{aparelho.ambiente}: {aparelho.desejada}°, com 25° deve {aparelho.acao_para(25)}")
+</pre>
+<pre data-lang="saida">Sala: 30°, com 25° deve aquecer
+Quarto: 19°, com 25° deve resfriar
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Os dois aparelhos usam o mesmo código e têm estados independentes.</li>
+<li><code>sala.aumentar()</code> foi chamado dez vezes, e a temperatura parou em 30. A regra está <strong>dentro</strong> do objeto, e quem o usa não precisa conhecê-la.</li>
+<li>O <code>for</code> percorre objetos como percorreria números. Eles podem ficar em listas e dicionários e ser enviados a funções.</li>
+</ul>
+<h2 id="quando-nao-usar">Quando não usar classes</h2>
+<ul>
+<li>Um cálculo que recebe valores e devolve um resultado é uma <strong>função</strong>.</li>
+<li>Um script curto, que lê, transforma e grava, raramente precisa de classes.</li>
+<li>Uma classe com <code>__init__</code> e um único método costuma ser uma função disfarçada.</li>
+</ul>
+<p>Use uma classe quando houver <strong>estado que muda ao longo do tempo</strong> e <strong>regras</strong> sobre como pode mudar, ou quando vários dados formam um conceito do problema: um pedido, um aluno, uma reserva.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Confundir a classe com o objeto.</strong> <code>Conta</code> é a descrição e não tem saldo. <code>Conta("Ana")</code> cria um objeto, que tem.</p>
+<p><strong>Criar classes para tudo.</strong> Mais classes não significam um código melhor. O critério é o problema, e não a técnica.</p>
+<p><strong>Decorar os pilares sem usá-los.</strong> Em entrevistas, a definição ajuda. No trabalho, importa reconhecer qual problema cada um resolve.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Comece pelos dados e pelas regras do problema. As classes aparecem nos substantivos que têm comportamento.</li>
+<li>Dê às classes nomes no singular, com iniciais maiúsculas: <code>Conta</code>, <code>ItemDePedido</code>.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="classe-ou-objeto">Classe ou objeto? <span class="nivel">Básico</span></h3>
+<p>Classifique: (1) <code>str</code>; (2) <code>"Python"</code>; (3) <code>[1, 2]</code>; (4) <code>Termostato</code>; (5) <code>Termostato("Sala")</code>; (6) <code>list</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Classes: 1, 4 e 6. Objetos: 2, 3 e 5. Uma regra que ajuda: <code>type(objeto)</code> devolve a classe dele, como em <code>type("Python")</code>, que é <code>str</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="encontre-os-objetos">Encontre os objetos <span class="nivel">Intermediário</span></h3>
+<p>Um sistema de cinema precisa vender ingressos de sessões e impedir que a mesma poltrona seja vendida duas vezes. Liste duas ou três classes, com o estado e o comportamento de cada uma. Não escreva código.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Uma possibilidade:</p>
+<div class="tabela"><table><thead><tr><th>Classe</th><th>Estado</th><th>Comportamento</th></tr></thead>
+<tbody>
+<tr><td><code>Filme</code></td><td>título, duração, classificação</td><td>informar se é permitido para uma idade</td></tr>
+<tr><td><code>Sessao</code></td><td>filme, horário, poltronas ocupadas</td><td>vender uma poltrona, listar as livres</td></tr>
+<tr><td><code>Ingresso</code></td><td>sessão, poltrona, preço</td><td>mostrar os dados</td></tr>
+</tbody></table></div>
+<p>A regra "não vender duas vezes" fica em <code>Sessao</code>, porque é ela que conhece as poltronas ocupadas. Decidir <strong>quem é responsável por cada regra</strong> é a parte mais importante da modelagem.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="02-procedural-e-oo.html">Programação procedural e orientada a objetos</a></li>
+<li><a href="../../modulos/01-introducao/09-o-que-e-python.html">Paradigmas em Python</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/classes.html">classes</a> e <a href="https://docs.python.org/pt-br/3/reference/datamodel.html#objects-values-and-types">objetos, valores e tipos</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

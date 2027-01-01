@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/17-len-eq-lt.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métodos especiais: __len__, __eq__ e __lt__ | Python Learning</title>
+<meta name="description" content="Fazer seus objetos funcionarem com len, ==, &lt;, sorted, in e +.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Métodos especiais: __len__, __eq__ e __lt__</h1>
+<p class="resumo">Fazer seus objetos funcionarem com len, ==, <, sorted, in e +.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Este capítulo trata dos métodos especiais que integram seus objetos aos operadores e às funções da linguagem. O objetivo não é economizar letras, e sim permitir que quem já sabe Python use a sua classe sem aprender nada novo.</p>
+<h2 id="len">__len__: tamanho</h2>
+<pre data-lang="python">class Fila:
+    def __init__(self) -&gt; None:
+        self._pessoas: list[str] = []
+
+    def entrar(self, nome: str) -&gt; None:
+        self._pessoas.append(nome)
+
+    def __len__(self) -&gt; int:
+        return len(self._pessoas)
+
+
+fila = Fila()
+print(len(fila), bool(fila))
+fila.entrar("Ana")
+print(len(fila), bool(fila))
+</pre>
+<pre data-lang="saida">0 False
+1 True
+</pre>
+<p>Um efeito que surpreende: ao definir <code>__len__</code>, o objeto passa a ser <strong>falso</strong> quando o tamanho é zero, como as listas. <code>if fila:</code> deixa de significar "existe uma fila" e passa a significar "a fila tem alguém". Para testar se há um objeto, use <code>is not None</code>.</p>
+<h2 id="eq">__eq__: igualdade</h2>
+<p>Por padrão, <code>==</code> só é verdadeiro para o mesmo objeto. Quando dois objetos com os mesmos valores <strong>significam a mesma coisa</strong>, defina <code>__eq__</code>:</p>
+<pre data-lang="python">class Dinheiro:
+    def __init__(self, centavos: int, moeda: str = "BRL") -&gt; None:
+        self.centavos = centavos
+        self.moeda = moeda
+
+    def __eq__(self, outro: object) -&gt; bool:
+        if not isinstance(outro, Dinheiro):
+            return NotImplemented
+        return (self.centavos, self.moeda) == (outro.centavos, outro.moeda)
+
+
+print(Dinheiro(500) == Dinheiro(500))
+print(Dinheiro(500) == Dinheiro(500, "USD"))
+print(Dinheiro(500) == 500, Dinheiro(500) != Dinheiro(300))
+print(Dinheiro(500) in [Dinheiro(100), Dinheiro(500)])
+</pre>
+<pre data-lang="saida">True
+False
+False True
+True
+</pre>
+<ul>
+<li><code>NotImplemented</code> informa ao Python: "não sei comparar com esse tipo". Ele tenta a comparação no outro sentido e, se também não der, conclui <code>False</code>. É melhor que devolver <code>False</code> diretamente.</li>
+<li><code>!=</code> é obtido automaticamente a partir de <code>__eq__</code>.</li>
+<li><code>in</code>, <code>index</code>, <code>count</code> e <code>remove</code> passam a funcionar, porque usam <code>==</code>.</li>
+<li>Comparar tuplas é uma forma curta de comparar vários campos.</li>
+</ul>
+<h3 id="hash">Igualdade e hash</h3>
+<aside class="caixa nota"><p class="caixa-titulo">Opcional na primeira leitura</p>
+<p>Você precisará desta parte quando quiser guardar seus objetos em conjuntos ou usá-los como chaves de dicionário. As <a href="18-dataclasses.html">dataclasses</a>, no próximo capítulo, resolvem os casos comuns sozinhas.</p>
+</aside>
+<p>Ao definir <code>__eq__</code>, a classe <strong>deixa</strong> de poder ser usada em conjuntos e como chave de dicionário:</p>
+<pre data-lang="python" data-erro="TypeError">class Dinheiro:
+    def __init__(self, centavos: int) -&gt; None:
+        self.centavos = centavos
+
+    def __eq__(self, outro: object) -&gt; bool:
+        return isinstance(outro, Dinheiro) and self.centavos == outro.centavos
+
+
+print({Dinheiro(500)})
+</pre>
+<p>O motivo está no funcionamento do <a href="../../modulos/03-estruturas-de-dados/06-conjuntos.html">hash</a>: objetos iguais precisam ter o mesmo hash, e o padrão, baseado na identidade, violaria isso. Se o objeto for <strong>imutável</strong>, defina também <code>__hash__</code>, com os mesmos campos:</p>
+<pre data-lang="texto">def __hash__(self) -&gt; int:
+    return hash((self.centavos, self.moeda))
+</pre>
+<p>Se o objeto puder mudar, não defina: o hash mudaria depois de ele ser guardado, e ele não seria mais encontrado.</p>
+<h3 id="quando-nao">Quando não definir a igualdade</h3>
+<p>Duas contas com o mesmo titular e o mesmo saldo não são a mesma conta. Objetos com <strong>identidade própria</strong> (contas, pedidos, usuários) devem ser comparados pelo código, ou manter o padrão. A igualdade por valor serve para <strong>valores</strong>: dinheiro, data, ponto, cor.</p>
+<h2 id="lt">__lt__: ordem</h2>
+<p><code>&lt;</code> chama <code>__lt__</code> (<em>less than</em>). <code>sorted</code>, <code>min</code> e <code>max</code> só precisam dele:</p>
+<pre data-lang="python">class Versao:
+    """Versão de um programa, como 3.15.2."""
+
+    def __init__(self, texto: str) -&gt; None:
+        self.numeros = tuple(int(parte) for parte in texto.split("."))
+
+    def __eq__(self, outro: object) -&gt; bool:
+        if not isinstance(outro, Versao):
+            return NotImplemented
+        return self.numeros == outro.numeros
+
+    def __lt__(self, outro: "Versao") -&gt; bool:
+        if not isinstance(outro, Versao):
+            return NotImplemented
+        return self.numeros &lt; outro.numeros
+
+    def __repr__(self) -&gt; str:
+        return f"Versao('{'.'.join(map(str, self.numeros))}')"
+
+
+versoes = [Versao("3.10.1"), Versao("3.9.7"), Versao("3.15")]
+print(sorted(versoes))
+print(max(versoes), Versao("3.9.7") &gt; Versao("3.10.1"))
+print("3.9.7" &lt; "3.10.1")
+</pre>
+<pre data-lang="saida">[Versao('3.9.7'), Versao('3.10.1'), Versao('3.15')]
+Versao('3.15') False
+False
+</pre>
+<p>A última linha mostra por que a classe é útil: como texto, <code>3.9.7</code> viria depois de <code>3.10.1</code>.</p>
+<p><code>a &gt; b</code> funciona porque o Python inverte e tenta <code>b &lt; a</code>. Já <code>&lt;=</code> e <code>&gt;=</code> precisam dos próprios métodos. O decorador <code>functools.total_ordering</code> cria os que faltam a partir de <code>__eq__</code> e <code>__lt__</code>:</p>
+<pre data-lang="texto">from functools import total_ordering
+
+@total_ordering
+class Versao:
+    ...
+</pre>
+<aside class="caixa pratica"><p class="caixa-titulo">Muitas vezes, basta key</p>
+<p>Se a ordem varia conforme a situação (alunos por nome, por nota, por idade), não defina <code>__lt__</code>. Use <code>sorted(alunos, key=lambda a: a.nota)</code>. Defina a ordem na classe só quando houver <strong>uma</strong> ordem natural.</p>
+</aside>
+<h2 id="outros">Outros métodos úteis</h2>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Permite</th><th>Exemplo</th></tr></thead>
+<tbody>
+<tr><td><code>__contains__(self, item)</code></td><td><code>item in objeto</code></td><td><code>"Ana" in turma</code></td></tr>
+<tr><td><code>__iter__(self)</code></td><td><code>for x in objeto</code>, <code>list(objeto)</code></td><td>percorrer um pedido</td></tr>
+<tr><td><code>__getitem__(self, chave)</code></td><td><code>objeto[chave]</code></td><td><code>agenda["Ana"]</code></td></tr>
+<tr><td><code>__add__(self, outro)</code></td><td><code>objeto + outro</code></td><td>somar valores em dinheiro</td></tr>
+<tr><td><code>__bool__(self)</code></td><td><code>if objeto:</code></td><td>quando não houver <code>__len__</code></td></tr>
+<tr><td><code>__call__(self, ...)</code></td><td><code>objeto(...)</code></td><td>objetos que agem como funções</td></tr>
+</tbody></table></div>
+<p><code>__iter__</code> pode delegar à coleção interna com <code>return iter(self._itens)</code>. O módulo 9 explica os iteradores.</p>
+<h2 id="exemplo-pratico">Exemplo prático: turma que se comporta como coleção</h2>
+<pre data-lang="python" data-arquivo="turma.py">class Aluno:
+    def __init__(self, matricula: int, nome: str) -&gt; None:
+        self.matricula = matricula
+        self.nome = nome
+
+    def __eq__(self, outro: object) -&gt; bool:
+        if not isinstance(outro, Aluno):
+            return NotImplemented
+        return self.matricula == outro.matricula
+
+    def __hash__(self) -&gt; int:
+        return hash(self.matricula)
+
+    def __repr__(self) -&gt; str:
+        return f"Aluno({self.matricula}, {self.nome!r})"
+
+
+class Turma:
+    """Coleção de alunos sem repetição, na ordem de chegada."""
+
+    def __init__(self, *alunos: Aluno) -&gt; None:
+        self._alunos = list(dict.fromkeys(alunos))
+
+    def __len__(self) -&gt; int:
+        return len(self._alunos)
+
+    def __iter__(self):
+        return iter(self._alunos)
+
+    def __contains__(self, aluno: Aluno) -&gt; bool:
+        return aluno in self._alunos
+
+    def __add__(self, outra: "Turma") -&gt; "Turma":
+        if not isinstance(outra, Turma):
+            return NotImplemented
+        return Turma(*self, *outra)
+
+
+manha = Turma(Aluno(1, "Ana"), Aluno(2, "Rui"), Aluno(1, "Ana"))
+tarde = Turma(Aluno(2, "Rui"), Aluno(3, "Bia"))
+todos = manha + tarde
+print(len(manha), len(todos))
+print(Aluno(3, "Beatriz") in todos)
+print([aluno.nome for aluno in todos], sorted(todos, key=lambda a: a.nome)[0])
+</pre>
+<pre data-lang="saida">2 3
+True
+['Ana', 'Rui', 'Bia'] Aluno(1, 'Ana')
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Dois objetos <code>Aluno</code> com a mesma matrícula são o mesmo aluno, ainda que o nome tenha sido escrito de outra forma.</li>
+<li>A matrícula define a igualdade <strong>e</strong> o hash. <code>dict.fromkeys</code> usa os dois para eliminar repetições e manter a ordem.</li>
+<li><code>+</code> devolve uma turma nova e não altera nenhuma das duas, como acontece com listas.</li>
+<li><code>*self</code> funciona por causa de <code>__iter__</code>. Cada método especial habilita vários recursos da linguagem.</li>
+<li>A matrícula não deve mudar depois da criação. Em um programa real, seria uma <a href="08-properties.html#somente-leitura">property só de leitura</a>.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Comparar sem conferir o tipo.</strong> <code>self.numeros == outro.numeros</code> gera <code>AttributeError</code> em <code>versao == 3</code>. Use <code>isinstance</code> e <code>NotImplemented</code>.</p>
+<p><strong>Confundir <code>NotImplemented</code> com <code>NotImplementedError</code>.</strong> O primeiro é um <strong>valor</strong> devolvido por operadores. O segundo é um <strong>erro</strong>, usado com <code>raise</code>.</p>
+<p><strong><code>__add__</code> que altera o objeto.</strong> <code>a + b</code> não deve mudar <code>a</code>. Para isso existe <code>+=</code>, com <code>__iadd__</code>.</p>
+<p><strong>Operadores com significado inventado.</strong> <code>usuario + grupo</code> para incluir alguém é obscuro. <code>grupo.incluir(usuario)</code> é claro.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Só implemente o que tiver um significado evidente.</li>
+<li>Se definir <code>__eq__</code>, decida conscientemente sobre <code>__hash__</code>.</li>
+<li>Para classes que são só valores, as <a href="18-dataclasses.html">dataclasses</a> geram tudo isso.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="ponto">Ponto <span class="nivel">Básico</span></h3>
+<p>Crie <code>Ponto(x, y)</code> de modo que pontos com as mesmas coordenadas sejam iguais, <code>p + q</code> some as coordenadas e a exibição seja <code>(3, 4)</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Ponto:
+    def __init__(self, x: float, y: float) -&gt; None:
+        self.x = x
+        self.y = y
+
+    def __eq__(self, outro: object) -&gt; bool:
+        if not isinstance(outro, Ponto):
+            return NotImplemented
+        return (self.x, self.y) == (outro.x, outro.y)
+
+    def __add__(self, outro: "Ponto") -&gt; "Ponto":
+        if not isinstance(outro, Ponto):
+            return NotImplemented
+        return Ponto(self.x + outro.x, self.y + outro.y)
+
+    def __str__(self) -&gt; str:
+        return f"({self.x}, {self.y})"
+
+
+p = Ponto(1, 2) + Ponto(2, 2)
+print(p, p == Ponto(3, 4), p == (3, 4))
+</pre>
+<pre data-lang="saida">(3, 4) True False
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="cartas">Cartas <span class="nivel">Intermediário</span></h3>
+<p>Crie <code>Carta(valor, naipe)</code>, com valores de <code>2</code> a <code>A</code>. A ordem é pelo valor, e o naipe não importa para ordenar, mas importa para a igualdade. Mostre a mão ordenada e a maior carta.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Carta:
+    ORDEM = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
+
+    def __init__(self, valor: str, naipe: str) -&gt; None:
+        if valor not in self.ORDEM:
+            raise ValueError(f"Valor inválido: {valor}")
+        self.valor = valor
+        self.naipe = naipe
+
+    def __eq__(self, outra: object) -&gt; bool:
+        if not isinstance(outra, Carta):
+            return NotImplemented
+        return (self.valor, self.naipe) == (outra.valor, outra.naipe)
+
+    def __lt__(self, outra: "Carta") -&gt; bool:
+        return self.ORDEM.index(self.valor) &lt; self.ORDEM.index(outra.valor)
+
+    def __repr__(self) -&gt; str:
+        return f"{self.valor}{self.naipe}"
+
+
+mao = [Carta("10", "♠"), Carta("A", "♥"), Carta("2", "♦"), Carta("K", "♠")]
+print(sorted(mao), max(mao))
+print(Carta("A", "♥") in mao, Carta("A", "♠") in mao)
+</pre>
+<pre data-lang="saida">[2♦, 10♠, K♠, A♥] A♥
+True False
+</pre>
+<p>Como <code>Carta("A", "♥")</code> e <code>Carta("A", "♠")</code> não são iguais nem uma é menor que a outra, <code>total_ordering</code> daria respostas confusas aqui. Quando a ordem ignora campos que a igualdade considera, <code>key</code> costuma ser mais seguro.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="conjunto-de-intervalos">Conjunto de intervalos <span class="nivel">Desafiador</span></h3>
+<p>Crie <code>Intervalo(inicio, fim)</code> com inteiros, que aceite <code>5 in intervalo</code>, <code>len(intervalo)</code>, <code>for n in intervalo</code> e <code>a &amp; b</code>, que devolve a interseção ou <code>None</code>. O operador <code>&amp;</code> chama <code>__and__</code>. Os limites são inclusos.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Intervalo:
+    """Inteiros de início a fim, com os dois inclusos."""
+
+    def __init__(self, inicio: int, fim: int) -&gt; None:
+        if inicio &gt; fim:
+            raise ValueError("O início não pode ser maior que o fim.")
+        self.inicio = inicio
+        self.fim = fim
+
+    def __contains__(self, numero: int) -&gt; bool:
+        return self.inicio &lt;= numero &lt;= self.fim
+
+    def __len__(self) -&gt; int:
+        return self.fim - self.inicio + 1
+
+    def __iter__(self):
+        return iter(range(self.inicio, self.fim + 1))
+
+    def __and__(self, outro: "Intervalo") -&gt; "Intervalo | None":
+        if not isinstance(outro, Intervalo):
+            return NotImplemented
+        inicio, fim = max(self.inicio, outro.inicio), min(self.fim, outro.fim)
+        return Intervalo(inicio, fim) if inicio &lt;= fim else None
+
+    def __repr__(self) -&gt; str:
+        return f"Intervalo({self.inicio}, {self.fim})"
+
+
+a = Intervalo(3, 8)
+print(5 in a, 9 in a, len(a), list(a))
+print(a &amp; Intervalo(6, 20), a &amp; Intervalo(10, 12))
+</pre>
+<pre data-lang="saida">True False 6 [3, 4, 5, 6, 7, 8]
+Intervalo(6, 8) None
+</pre>
+<p><code>__contains__</code> responde com duas comparações, sem percorrer os números. Se ele não existisse, <code>in</code> funcionaria por meio de <code>__iter__</code>, um a um. A escolha do <code>&amp;</code> segue a dos conjuntos, em que ele também significa interseção.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/03-estruturas-de-dados/06-conjuntos.html">Conjuntos: hash</a></li>
+<li><a href="18-dataclasses.html">Dataclasses</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/datamodel.html#special-method-names">nomes de métodos especiais</a> e <a href="https://docs.python.org/pt-br/3/library/functools.html#functools.total_ordering"><code>functools.total_ordering</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

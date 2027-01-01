@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/08-modulos-pacotes/02-import-from-alias.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>import, from e alias | Python Learning</title>
+<meta name="description" content="As formas de importar, o que cada uma cria, onde o Python procura os módulos e o que fazer quando ele não encontra.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>import, from e alias</h1>
+<p class="resumo">As formas de importar, o que cada uma cria, onde o Python procura os módulos e o que fazer quando ele não encontra.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Há mais de uma maneira de importar. Todas executam o módulo do mesmo jeito. A diferença está em <strong>que nome</strong> passa a existir no seu arquivo:</p>
+<div class="tabela"><table><thead><tr><th>Instrução</th><th>Nome criado</th><th>Uso</th></tr></thead>
+<tbody>
+<tr><td><code>import math</code></td><td><code>math</code></td><td><code>math.sqrt(9)</code></td></tr>
+<tr><td><code>from math import sqrt</code></td><td><code>sqrt</code></td><td><code>sqrt(9)</code></td></tr>
+<tr><td><code>from math import sqrt as raiz</code></td><td><code>raiz</code></td><td><code>raiz(9)</code></td></tr>
+<tr><td><code>import statistics as est</code></td><td><code>est</code></td><td><code>est.mean([1, 2])</code></td></tr>
+<tr><td><code>from math import *</code></td><td>Todos os nomes públicos</td><td>Evite</td></tr>
+</tbody></table></div>
+<pre data-lang="python">import statistics as est
+from datetime import date, timedelta
+from math import pi
+
+print(est.median([4, 9, 5]))
+print(date(2026, 12, 30) + timedelta(days=5))
+print(round(pi, 4))
+</pre>
+<pre data-lang="saida">5
+2027-01-04
+3.1416
+</pre>
+<h2 id="qual-usar">Qual usar</h2>
+<p>As duas primeiras formas são boas. A escolha é de clareza:</p>
+<div class="tabela"><table><thead><tr><th>Prefira</th><th>Quando</th><th>Exemplo</th></tr></thead>
+<tbody>
+<tr><td><code>import modulo</code></td><td>O nome solto seria vago</td><td><code>json.load</code>, <code>random.choice</code>, <code>shutil.move</code></td></tr>
+<tr><td><code>from modulo import nome</code></td><td>O nome já diz tudo, ou é uma classe</td><td><code>Path</code>, <code>date</code>, <code>Counter</code>, <code>dataclass</code></td></tr>
+<tr><td><code>as</code></td><td>Há um conflito, ou o apelido é uma convenção</td><td><code>import numpy as np</code></td></tr>
+</tbody></table></div>
+<p>Lendo <code>load(arquivo)</code> no meio de um programa, ninguém sabe se é JSON, TOML ou outra coisa. Com <code>json.load(arquivo)</code>, a dúvida não existe.</p>
+<p>O <code>as</code> resolve conflitos, como dois módulos com uma função de mesmo nome. Fora isso, use só os apelidos que a comunidade inteira conhece. <code>import random as r</code> economiza cinco letras e custa a compreensão de quem lê.</p>
+<h2 id="asterisco">Por que evitar o asterisco</h2>
+<p><code>from modulo import *</code> traz todos os nomes públicos, sem dizer quais. Ele pode substituir uma função que você já usava:</p>
+<pre data-lang="python">print(pow(2, 10), pow(2, 10, 7))
+
+from math import *
+
+print(pow(2, 10))
+try:
+    print(pow(2, 10, 7))
+except TypeError as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">1024 2
+1024.0
+pow expected 2 arguments, got 3
+</pre>
+<p>O <code>pow</code> embutido foi trocado pelo de <code>math</code>, sem aviso. Além disso, o editor deixa de saber de onde vem cada nome, e uma versão nova da biblioteca pode trazer nomes a mais. O asterisco é aceitável em um teste rápido no modo interativo e, às vezes, no arquivo de testes de um projeto pequeno.</p>
+<h2 id="copia">from copia o nome, e não a ligação</h2>
+<p><code>from</code> cria no seu arquivo um nome que aponta para o mesmo valor. Se depois o módulo trocar o valor <strong>dele</strong>, o seu nome continua apontando para o antigo:</p>
+<pre data-lang="python" data-arquivo="radio.py" data-modulo="1">volume = 5
+
+
+def aumentar() -&gt; None:
+    global volume
+    volume += 1
+</pre>
+<pre data-lang="python" data-arquivo="sala.py">import radio
+from radio import volume
+
+radio.aumentar()
+print(volume, radio.volume)
+</pre>
+<pre data-lang="saida">5 6
+</pre>
+<p>Com funções, classes e constantes isso não importa, porque ninguém as troca. Com um valor que muda, acesse-o pelo módulo, como em <code>radio.volume</code>. Melhor ainda é não guardar em um módulo um estado que muda: coloque-o em um objeto.</p>
+<h2 id="onde">Onde o Python procura</h2>
+<p>Ao encontrar <code>import horas</code>, o Python procura, nesta ordem:</p>
+<ol>
+<li>entre os módulos <strong>embutidos</strong> no interpretador, como <code>sys</code> e <code>time</code>;</li>
+<li>na pasta do <strong>programa que você executou</strong>;</li>
+<li>nas pastas da variável de ambiente <code>PYTHONPATH</code>, se ela existir;</li>
+<li>na <strong>biblioteca padrão</strong>;</li>
+<li>na pasta <code>site-packages</code>, onde o <code>pip</code> instala.</li>
+</ol>
+<p>Os itens de 2 a 5 estão na lista <code>sys.path</code>, e a busca para no primeiro que servir.</p>
+<pre data-lang="python" data-pular="1">import sys
+
+for pasta in sys.path:
+    print(pasta)
+</pre>
+<pre data-lang="saida" data-pular="1">C:\estudos
+C:\Users\lia\AppData\Local\Programs\Python\Python315\python315.zip
+C:\Users\lia\AppData\Local\Programs\Python\Python315\DLLs
+C:\Users\lia\AppData\Local\Programs\Python\Python315\Lib
+C:\Users\lia\AppData\Local\Programs\Python\Python315
+C:\Users\lia\AppData\Local\Programs\Python\Python315\Lib\site-packages
+</pre>
+<p>A lista muda de um computador para outro. O primeiro item é a pasta <strong>do arquivo executado</strong>, e não a pasta em que o terminal está. É o contrário do que acontece com <code>open("dados.txt")</code>, que parte da <a href="../../modulos/06-strings-datas-arquivos/06-leitura-de-arquivos.html#onde">pasta de trabalho</a>.</p>
+<aside class="caixa atencao"><p class="caixa-titulo">Não mexa em sys.path</p>
+<p>Na internet, você encontrará a sugestão de acrescentar pastas a <code>sys.path</code> para um <code>import</code> funcionar. Isso só esconde o problema e quebra em outro computador. A solução é organizar o projeto em um <a href="04-pacotes.html">pacote</a> e executá-lo do jeito certo.</p>
+</aside>
+<h2 id="erros-de-import">Quando não encontra</h2>
+<p>Três mensagens, três causas diferentes:</p>
+<pre data-lang="python">import importlib
+
+for modulo, nome in (("matematica", "raiz"), ("math", "raiz"), ("math.sqrt", "")):
+    try:
+        conteudo = importlib.import_module(modulo)
+        getattr(conteudo, nome)
+    except (ImportError, AttributeError) as erro:
+        print(f"{type(erro).__name__}: {erro}")
+</pre>
+<pre data-lang="saida">ModuleNotFoundError: No module named 'matematica'
+AttributeError: module 'math' has no attribute 'raiz'
+ModuleNotFoundError: No module named 'math.sqrt'; 'math' is not a package
+</pre>
+<p>(<code>importlib.import_module</code> faz o mesmo que <code>import</code>, com o nome em um texto.)</p>
+<div class="tabela"><table><thead><tr><th>Mensagem</th><th>Significado</th><th>O que conferir</th></tr></thead>
+<tbody>
+<tr><td><code>No module named 'x'</code></td><td>O arquivo não foi encontrado</td><td>Nome, pasta e, se for de terceiros, a instalação</td></tr>
+<tr><td><code>cannot import name 'y' from 'x'</code></td><td>O módulo existe, mas não tem esse nome</td><td>A grafia e a versão da biblioteca</td></tr>
+<tr><td><code>module 'x' has no attribute 'y'</code></td><td>O mesmo, com <code>x.y</code></td><td>Idem. Veja também se <code>x</code> é o módulo que você pensa</td></tr>
+<tr><td><code>'x' is not a package</code></td><td>Você escreveu <code>x.y</code> e <code>x</code> não é uma pasta</td><td>Use <code>from x import y</code></td></tr>
+</tbody></table></div>
+<p><code>ModuleNotFoundError</code> é um tipo de <code>ImportError</code>. Para reagir aos dois, capture <code>ImportError</code>.</p>
+<h2 id="sombra">Quando um arquivo seu esconde outro</h2>
+<p>Como a pasta do programa vem antes da biblioteca padrão, um arquivo seu chamado <code>random.py</code> <strong>vence</strong> o original. O efeito aparece até em outro programa da mesma pasta:</p>
+<pre data-lang="python" data-arquivo="random.py" data-modulo="proximo">numero_da_sorte = 7
+</pre>
+<pre data-lang="python" data-arquivo="sorteio.py" data-erro="has the same name as the standard library module">import random
+
+print(random.randint(1, 6))
+</pre>
+<pre data-lang="saida">Traceback (most recent call last):
+  File "C:\estudos\sorteio.py", line 3, in &lt;module&gt;
+    print(random.randint(1, 6))
+          ^^^^^^^^^^^^^^
+AttributeError: module 'random' has no attribute 'randint' (consider renaming 'C:\estudos\random.py' since it has the same name as the standard library module named 'random' and prevents importing that standard library module)
+</pre>
+<p>As versões recentes do Python sugerem a causa entre parênteses. As antigas param em <code>has no attribute 'randint'</code>. Nos dois casos, renomeie o <strong>seu</strong> arquivo. Nomes que costumam causar isso: <code>random</code>, <code>calendar</code>, <code>statistics</code>, <code>email</code>, <code>test</code>, <code>types</code>, <code>token</code> e <code>code</code>.</p>
+<p>Para saber que arquivo foi importado de fato, mostre <code>random.__file__</code>.</p>
+<h2 id="ordem">Ordem e lugar dos imports</h2>
+<p>Por convenção, os <code>import</code> ficam no topo do arquivo, depois da docstring, em três grupos separados por uma linha em branco e em ordem alfabética:</p>
+<pre data-lang="python" data-pular="1">"""Envia o boletim semanal."""
+
+import json
+from pathlib import Path
+
+import requests
+
+import formatos
+from cadastro import Leitor
+</pre>
+<p>Biblioteca padrão, terceiros, seus. Quem abre o arquivo descobre em três segundos do que ele depende. Ferramentas como o Ruff, do módulo 12, arrumam a ordem sozinhas.</p>
+<p>Um <code>import</code> <strong>dentro de uma função</strong> é permitido e tem dois usos legítimos: uma biblioteca pesada que só uma opção rara do programa utiliza, e uma biblioteca opcional que pode não estar instalada. Fora desses casos, mantenha-os no topo.</p>
+<pre data-lang="python">def exibir(texto: str) -&gt; None:
+    """Mostra o texto colorido, se a biblioteca opcional existir."""
+    try:
+        import biblioteca_de_cores
+    except ImportError:
+        print(texto)
+    else:
+        biblioteca_de_cores.mostrar(texto, "verde")
+
+
+exibir("Backup concluído.")
+</pre>
+<pre data-lang="saida">Backup concluído.
+</pre>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Misturar <code>import datetime</code> e <code>from datetime import datetime</code>.</strong> O módulo e a classe têm o mesmo nome, e a segunda linha substitui a primeira. Escolha uma forma para o arquivo inteiro. Este curso usa <code>from datetime import date, datetime</code>.</p>
+<p><strong>Criar uma variável com o nome do módulo.</strong> Depois de <code>json = json.dumps(dados)</code>, o módulo ficou inacessível no resto do arquivo.</p>
+<p><strong>Deixar imports sem uso.</strong> Eles confundem quem lê e atrasam a abertura do programa. O VS Code os mostra apagados.</p>
+<p><strong>Executar o arquivo errado.</strong> Se <code>import horas</code> falha e o arquivo existe, confira a pasta em que está o programa <strong>executado</strong>. É a partir dela que a busca começa.</p>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="que-nomes-existem">Que nomes existem? <span class="nivel">Básico</span></h3>
+<p>Depois de cada trecho, diga quais nomes novos podem ser usados e se <code>sqrt(4)</code> funciona.</p>
+<ol>
+<li><code>import math</code></li>
+<li><code>from math import sqrt, pi</code></li>
+<li><code>import math as m</code></li>
+<li><code>from math import sqrt as raiz</code></li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Só <code>math</code>. <code>sqrt(4)</code> gera <code>NameError</code>. O certo é <code>math.sqrt(4)</code>.</li>
+<li><code>sqrt</code> e <code>pi</code>. Funciona. Já <code>math.pi</code> geraria <code>NameError</code>, porque o nome <code>math</code> não foi criado.</li>
+<li>Só <code>m</code>. Não funciona. O certo é <code>m.sqrt(4)</code>.</li>
+<li>Só <code>raiz</code>. Não funciona. O certo é <code>raiz(4)</code>.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="sem-asterisco">Sem asterisco <span class="nivel">Básico</span></h3>
+<p>Reescreva os <code>import</code> para que fique claro de onde vem cada nome, sem mudar o restante.</p>
+<pre data-lang="python">from math import *
+from random import *
+
+seed(3)
+lado = randint(2, 9)
+print(floor(lado * sqrt(2)) &gt; 0)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from math import floor, sqrt
+from random import randint, seed
+
+seed(3)
+lado = randint(2, 9)
+print(floor(lado * sqrt(2)) &gt; 0)
+</pre>
+<pre data-lang="saida">True
+</pre>
+<p>A outra solução é <code>import math</code> e <code>import random</code>, com <code>math.floor</code>, <code>random.seed</code> e assim por diante. Para <code>random</code>, ela é até melhor: <code>random.seed(3)</code> é mais claro do que <code>seed(3)</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="arrume-o-cabecalho">Arrume o cabeçalho <span class="nivel">Básico</span></h3>
+<p>Coloque estes <code>import</code> na ordem e nos grupos recomendados. <code>placar</code> e <code>jogador</code> são arquivos do projeto, e <code>rich</code> é de terceiros.</p>
+<pre data-lang="texto">import placar
+from rich.table import Table
+import sys
+from jogador import Jogador
+import json
+from collections import Counter
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto">import json
+import sys
+from collections import Counter
+
+from rich.table import Table
+
+import placar
+from jogador import Jogador
+</pre>
+<p>Dentro de cada grupo, as linhas com <code>import</code> costumam vir antes das com <code>from</code>. Há quem misture as duas em uma só ordem alfabética. O importante é o projeto inteiro seguir a mesma regra.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="qual-e-a-causa">Qual é a causa? <span class="nivel">Básico</span></h3>
+<p>Diga a causa provável e a correção de cada mensagem.</p>
+<ol>
+<li><code>ModuleNotFoundError: No module named 'pathlb'</code></li>
+<li><code>ImportError: cannot import name 'Date' from 'datetime'</code></li>
+<li><code>AttributeError: module 'csv' has no attribute 'reader'</code>, em uma pasta que tem um arquivo <code>csv.py</code></li>
+<li><code>ModuleNotFoundError: No module named 'requests'</code></li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Erro de digitação. É <code>pathlib</code>.</li>
+<li>O módulo existe, mas o nome é <code>date</code>, em minúsculas.</li>
+<li>O arquivo <code>csv.py</code> da pasta escondeu o da biblioteca padrão. Renomeie-o.</li>
+<li><code>requests</code> é de terceiros e não está instalado no Python que executou o programa. O <a href="09-pip-pypi.html">capítulo 9</a> trata disso.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="o-placar-que-nao-muda">O placar que não muda <span class="nivel">Intermediário</span></h3>
+<p>O programa abaixo mostra <code>0 a 0</code> para sempre. Explique o motivo e corrija de duas formas: mudando só o <code>import</code> e mudando o projeto do módulo.</p>
+<pre data-lang="python" data-arquivo="placar.py" data-modulo="1">casa = 0
+visitante = 0
+
+
+def gol_da_casa():
+    global casa
+    casa += 1
+</pre>
+<pre data-lang="python" data-arquivo="jogo.py">from placar import casa, gol_da_casa, visitante
+
+gol_da_casa()
+print(casa, "a", visitante)
+</pre>
+<pre data-lang="saida">0 a 0
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p><code>from placar import casa</code> criou em <code>jogo.py</code> um nome próprio, que aponta para o 0 inicial. <code>gol_da_casa</code> troca o valor do nome <code>casa</code> <strong>de placar.py</strong>.</p>
+<p>Mudando só o <code>import</code>:</p>
+<pre data-lang="python" data-arquivo="jogo.py">import placar
+
+placar.gol_da_casa()
+print(placar.casa, "a", placar.visitante)
+</pre>
+<pre data-lang="saida">1 a 0
+</pre>
+<p>Mudando o projeto, o estado passa para um objeto:</p>
+<pre data-lang="python" data-arquivo="placar.py" data-modulo="1">from dataclasses import dataclass
+
+
+@dataclass
+class Placar:
+    casa: int = 0
+    visitante: int = 0
+
+    def __str__(self) -&gt; str:
+        return f"{self.casa} a {self.visitante}"
+</pre>
+<pre data-lang="python" data-arquivo="jogo.py">from placar import Placar
+
+final = Placar()
+final.casa += 1
+print(final)
+</pre>
+<pre data-lang="saida">1 a 0
+</pre>
+<p>A segunda é superior: o <code>global</code> desaparece, e é possível ter vários placares ao mesmo tempo.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="detector-de-sombras">Detector de sombras <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>sombras(pasta)</code>, que recebe um <code>Path</code> e devolve, em ordem alfabética, os nomes dos arquivos <code>.py</code> e das <strong>pastas</strong> que escondem um módulo da biblioteca padrão. Uma pasta só conta se tiver ao menos um arquivo <code>.py</code>. Teste em uma pasta criada pelo próprio programa.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p><code>sys.stdlib_module_names</code> contém todos os nomes. Para um arquivo, compare <code>caminho.stem</code>. Para uma pasta, <code>caminho.name</code>.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import sys
+from pathlib import Path
+
+
+def sombras(pasta: Path) -&gt; list[str]:
+    """Lista o que, na pasta, esconde um módulo da biblioteca padrão."""
+    suspeitos = []
+    for caminho in sorted(pasta.iterdir()):
+        modulo = caminho.suffix == ".py" or (caminho.is_dir() and any(caminho.glob("*.py")))
+        if modulo and caminho.stem in sys.stdlib_module_names:
+            suspeitos.append(caminho.name)
+    return suspeitos
+
+
+projeto = Path("projeto")
+for nome in ("calendar.py", "agenda.py", "email/envio.py", "json/dados.txt", "notas.txt"):
+    arquivo = projeto / nome
+    arquivo.parent.mkdir(parents=True, exist_ok=True)
+    arquivo.touch()
+print(sombras(projeto))
+</pre>
+<pre data-lang="saida">['calendar.py', 'email']
+</pre>
+<p>Em uma pasta sem ponto no nome, <code>stem</code> e <code>name</code> são iguais, e por isso a comparação serve para os dois casos. Execute a função em uma pasta de estudos sua. É comum encontrar um <code>test.py</code> ou um <code>code.py</code> esquecido.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="01-o-que-sao-modulos.html">O que são módulos</a></li>
+<li>Próximo passo: <a href="03-modulos-proprios.html">criar módulos próprios</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/simple_stmts.html#the-import-statement">a instrução <code>import</code></a> e <a href="https://docs.python.org/pt-br/3/library/sys.html#sys.path"><code>sys.path</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

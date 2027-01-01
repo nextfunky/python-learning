@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/10-csv.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquivos CSV | Python Learning</title>
+<meta name="description" content="Ler e gravar tabelas que também abrem no Excel, sem tropeçar em aspas, separadores e acentos.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Arquivos CSV</h1>
+<p class="resumo">Ler e gravar tabelas que também abrem no Excel, sem tropeçar em aspas, separadores e acentos.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>CSV</strong> (<em>comma-separated values</em>) é um formato de texto para tabelas: uma linha por registro, com os campos separados por um caractere. Quase todo sistema exporta e importa CSV, e por isso ele é a ponte mais comum entre programas e planilhas.</p>
+<pre data-lang="texto" data-arquivo="produtos.csv">codigo,nome,preco
+C1,Café torrado,18.90
+C2,"Chá, caixa com 20",7.50
+C3,"Caneca ""Bom dia""",32.00
+</pre>
+<pre data-lang="python">import csv
+
+with open("produtos.csv", encoding="utf-8", newline="") as arquivo:
+    for linha in csv.reader(arquivo):
+        print(linha)
+</pre>
+<pre data-lang="saida">['codigo', 'nome', 'preco']
+['C1', 'Café torrado', '18.90']
+['C2', 'Chá, caixa com 20', '7.50']
+['C3', 'Caneca "Bom dia"', '32.00']
+</pre>
+<h2 id="por-que-nao-split">Por que não usar split</h2>
+<p>Parece suficiente escrever <code>linha.split(",")</code>. Não é:</p>
+<pre data-lang="python">linha = 'C2,"Chá, caixa com 20",7.50'
+print(linha.split(","))
+</pre>
+<pre data-lang="saida">['C2', '"Chá', ' caixa com 20"', '7.50']
+</pre>
+<p>O CSV tem regras: um campo que contém o separador, aspas ou quebras de linha fica entre aspas, e uma aspa dentro dele é duplicada. O módulo <code>csv</code> conhece todas. Use-o sempre, para ler e para gravar.</p>
+<h2 id="dictreader">Ler com DictReader</h2>
+<p><code>DictReader</code> usa a primeira linha como nomes e devolve um dicionário por registro. O código fica legível e não depende da ordem das colunas:</p>
+<pre data-lang="python">import csv
+
+with open("produtos.csv", encoding="utf-8", newline="") as arquivo:
+    produtos = list(csv.DictReader(arquivo))
+
+print(produtos[0])
+print(sum(float(produto["preco"]) for produto in produtos))
+</pre>
+<pre data-lang="saida">{'codigo': 'C1', 'nome': 'Café torrado', 'preco': '18.90'}
+58.4
+</pre>
+<aside class="caixa importante"><p class="caixa-titulo">Tudo é texto</p>
+<p>O CSV não tem tipos. <code>"18.90"</code>, <code>"2026-03-05"</code> e <code>"sim"</code> chegam como <code>str</code>. Converter e validar é tarefa do seu programa.</p>
+</aside>
+<h2 id="dictwriter">Gravar com DictWriter</h2>
+<pre data-lang="python">import csv
+
+vendas = [
+    {"dia": "2026-03-05", "produto": "Café", "total": 37.8},
+    {"dia": "2026-03-06", "produto": 'Caneca "Bom dia", azul', "total": 32},
+]
+with open("vendas.csv", "w", encoding="utf-8", newline="") as arquivo:
+    escritor = csv.DictWriter(arquivo, fieldnames=["dia", "produto", "total"])
+    escritor.writeheader()
+    escritor.writerows(vendas)
+</pre>
+<pre data-lang="texto" data-gerado="vendas.csv">dia,produto,total
+2026-03-05,Café,37.8
+2026-03-06,"Caneca ""Bom dia"", azul",32
+</pre>
+<p>As aspas foram colocadas só onde eram necessárias. <code>fieldnames</code> define quais colunas são gravadas e em que ordem. Uma chave que não esteja na lista gera <code>ValueError</code>, a menos que se informe <code>extrasaction="ignore"</code>.</p>
+<h3 id="newline">Por que newline=""</h3>
+<p>O módulo <code>csv</code> controla as próprias quebras de linha. Sem <code>newline=""</code>, no Windows, cada linha gravada é seguida de uma <strong>linha em branco</strong>. Coloque sempre, na leitura e na escrita.</p>
+<h2 id="brasil">CSV no Brasil: ponto e vírgula</h2>
+<p>Como a vírgula é o separador decimal em português, o Excel configurado para o Brasil separa os campos com <code>;</code>:</p>
+<pre data-lang="texto" data-arquivo="excel.csv">Data;Descrição;Valor
+05/03/2026;Salário;3.500,00
+06/03/2026;Aluguel;-1.200,50
+</pre>
+<pre data-lang="python" data-arquivo="importar_excel.py">import csv
+from datetime import datetime
+
+
+def para_centavos(texto: str) -&gt; int:
+    """Converte '-1.200,50' em -120050."""
+    return round(float(texto.replace(".", "").replace(",", ".")) * 100)
+
+
+with open("excel.csv", encoding="utf-8-sig", newline="") as arquivo:
+    for linha in csv.DictReader(arquivo, delimiter=";"):
+        data = datetime.strptime(linha["Data"], "%d/%m/%Y").date()
+        print(data, linha["Descrição"], para_centavos(linha["Valor"]))
+</pre>
+<pre data-lang="saida">2026-03-05 Salário 350000
+2026-03-06 Aluguel -120050
+</pre>
+<p>Esta conversão serve para um arquivo em que você confia. O exemplo no fim do capítulo também recusa o que estiver fora do formato.</p>
+<p>Para <strong>gerar</strong> um arquivo que o Excel brasileiro abra corretamente com dois cliques, são três cuidados:</p>
+<div class="tabela"><table><thead><tr><th>Cuidado</th><th>Motivo</th></tr></thead>
+<tbody>
+<tr><td><code>delimiter=";"</code></td><td>Separa as colunas</td></tr>
+<tr><td><code>encoding="utf-8-sig"</code></td><td>O Excel reconhece os acentos pela <a href="09-arquivos-txt.html#bom">marca inicial</a></td></tr>
+<tr><td>Números com vírgula: <code>"12,50"</code></td><td>Senão são tratados como texto ou lidos como outro número</td></tr>
+</tbody></table></div>
+<p>O formato "para Excel" serve às pessoas. Para trocar dados entre programas, prefira vírgula, ponto decimal, datas ISO e UTF-8 comum.</p>
+<h2 id="exemplo-pratico">Exemplo prático: importar vendas com relatório de erros</h2>
+<pre data-lang="texto" data-arquivo="loja.csv">data,produto,quantidade,preco
+2026-03-05,Café,2,18.90
+2026-03-05,Chá,tres,7.50
+2026-02-30,Caneca,1,32.00
+2026-03-06,Café,1,18.90
+2026-03-06,,1,5.00
+2026-03-07,Caneca,2
+2026-03-07,Chá,-2,7.50
+2026-03-08,Café,1,0.00
+2026-03-08,Bolo,1,inf
+</pre>
+<pre data-lang="python" data-arquivo="importar.py">import csv
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import date
+from typing import Self
+
+COLUNAS = {"data", "produto", "quantidade", "preco"}
+
+
+def para_centavos(texto: str) -&gt; int:
+    """Converte '18.90', '18.9' ou '18' em centavos, sem passar por float."""
+    reais, _, centavos = texto.strip().partition(".")
+    centavos = centavos.ljust(2, "0")
+    if not (reais.isdecimal() and centavos.isdecimal()) or len(centavos) &gt; 2:
+        raise ValueError(f"preço inválido: {texto!r}")
+    return int(reais) * 100 + int(centavos)
+
+
+@dataclass(frozen=True)
+class Venda:
+    data: date
+    produto: str
+    quantidade: int
+    centavos: int
+
+    def __post_init__(self) -&gt; None:
+        if not self.produto:
+            raise ValueError("produto vazio")
+        if self.quantidade &lt; 1:
+            raise ValueError(f"quantidade inválida: {self.quantidade}")
+        if self.centavos &lt; 1:
+            raise ValueError("o preço deve ser maior que zero")
+
+    @classmethod
+    def de_registro(cls, registro: dict) -&gt; Self:
+        """Converte uma linha do arquivo. Gera ValueError se algo estiver errado."""
+        if None in registro or None in registro.values():
+            raise ValueError("quantidade errada de campos")
+        return cls(
+            data=date.fromisoformat(registro["data"]),
+            produto=registro["produto"].strip(),
+            quantidade=int(registro["quantidade"]),
+            centavos=para_centavos(registro["preco"]),
+        )
+
+
+def importar(linhas: Iterable[str]) -&gt; tuple[list[Venda], list[str]]:
+    """Devolve as vendas válidas e a descrição das linhas recusadas."""
+    leitor = csv.DictReader(linhas)
+    if faltam := COLUNAS - set(leitor.fieldnames or []):
+        raise ValueError(f"Colunas ausentes: {', '.join(sorted(faltam))}")
+    vendas, recusadas = [], []
+    for registro in leitor:
+        try:
+            vendas.append(Venda.de_registro(registro))
+        except ValueError as erro:
+            recusadas.append(f"linha {leitor.line_num}: {erro}")
+    return vendas, recusadas
+
+
+with open("loja.csv", encoding="utf-8", newline="") as arquivo:
+    vendas, recusadas = importar(arquivo)
+
+print(f"{len(vendas)} vendas, R$ {sum(v.quantidade * v.centavos for v in vendas) / 100:.2f}")
+for problema in recusadas:
+    print("-", problema)
+</pre>
+<pre data-lang="saida">2 vendas, R$ 56.70
+- linha 3: invalid literal for int() with base 10: 'tres'
+- linha 4: day 30 must be in range 1..28 for month 2 in year 2026
+- linha 6: produto vazio
+- linha 7: quantidade errada de campos
+- linha 8: quantidade inválida: -2
+- linha 9: o preço deve ser maior que zero
+- linha 10: preço inválido: 'inf'
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>As colunas são conferidas <strong>antes</strong> do laço. Um arquivo errado gera um erro claro, e não mil linhas recusadas.</li>
+<li>Quando faltam campos, <code>DictReader</code> preenche com <code>None</code>. Quando sobram, guarda os extras em uma lista na chave <code>None</code>. A primeira verificação cobre os dois casos.</li>
+<li><code>leitor.line_num</code> informa a linha do <strong>arquivo</strong>, a mesma que a pessoa vê no editor.</li>
+<li><code>importar</code> recebe linhas, e pode ser testada com uma lista de textos.</li>
+<li><code>Venda</code> só existe se for válida, porque as regras estão no <code>__post_init__</code>. Depois da importação, nenhuma outra parte do programa precisa desconfiar dos dados.</li>
+<li>Um valor pode ter o tipo certo e ser absurdo: <code>-2</code> é um inteiro. Converter não basta. É preciso conferir também os limites.</li>
+<li><code>float("inf")</code> é aceito pelo Python, e o arredondamento dele geraria <code>OverflowError</code>, que não é um <code>ValueError</code> e interromperia a importação inteira. <code>para_centavos</code> só aceita dígitos.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer <code>newline=""</code>.</strong> Linhas em branco entre os registros, no Windows.</p>
+<p><strong>Abrir, conferir no Excel e salvar.</strong> O Excel pode transformar <code>00123</code> em <code>123</code>, e códigos como <code>1-2</code> em datas. Mantenha o original e trabalhe em uma cópia.</p>
+<p><strong>Supor que a primeira coluna se chama <code>codigo</code>.</strong> Com um BOM no início, ela se chama <code>\ufeffcodigo</code>, e <code>linha["codigo"]</code> gera <code>KeyError</code>. Leia com <code>utf-8-sig</code>.</p>
+<p><strong>Exportar textos de desconhecidos direto para uma planilha.</strong> Um campo que começa com <code>=</code>, <code>+</code>, <code>-</code> ou <code>@</code> pode ser executado como <strong>fórmula</strong> pelo Excel. Se os dados vierem de outras pessoas, coloque um apóstrofo antes desses valores.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Prefira <code>DictReader</code> e <code>DictWriter</code>.</li>
+<li>Converta cada linha em um objeto assim que for lida.</li>
+<li>Confira o resultado com um caso que tenha vírgula, aspas e acento no mesmo campo.</li>
+</ul>
+<p>Para análises com milhões de linhas, existem bibliotecas externas, como a <code>pandas</code>. O módulo <code>csv</code> basta para a maior parte das tarefas do dia a dia.</p>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="total-de-chuva">Total de chuva <span class="nivel">Básico</span></h3>
+<p>Some a coluna <code>mm</code> do arquivo abaixo.</p>
+<pre data-lang="texto" data-arquivo="chuva.csv">dia,mm
+segunda,12
+terça,0
+quarta,31
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import csv
+
+total = 0
+with open("chuva.csv", encoding="utf-8", newline="") as arquivo:
+    for linha in csv.DictReader(arquivo):
+        total += int(linha["mm"])
+print(total)
+</pre>
+<pre data-lang="saida">43
+</pre>
+<p><code>linha["mm"]</code> é um texto. Sem <code>int</code>, ocorreria <code>TypeError</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="filtrar-colunas-e-linhas">Filtrar colunas e linhas <span class="nivel">Básico</span></h3>
+<p>A partir de <code>produtos.csv</code>, gere <code>baratos.csv</code> só com nome e preço dos produtos abaixo de 20 reais.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import csv
+
+with open("produtos.csv", encoding="utf-8", newline="") as arquivo:
+    baratos = [produto for produto in csv.DictReader(arquivo) if float(produto["preco"]) &lt; 20]
+
+with open("baratos.csv", "w", encoding="utf-8", newline="") as arquivo:
+    escritor = csv.DictWriter(arquivo, fieldnames=["nome", "preco"], extrasaction="ignore")
+    escritor.writeheader()
+    escritor.writerows(baratos)
+</pre>
+<pre data-lang="texto" data-gerado="baratos.csv">nome,preco
+Café torrado,18.90
+"Chá, caixa com 20",7.50
+</pre>
+<p><code>extrasaction="ignore"</code> descarta o código sem precisar montar outros dicionários.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="cruzar-dois-arquivos">Cruzar dois arquivos <span class="nivel">Intermediário</span></h3>
+<p><code>itens.csv</code> tem código e quantidade. Combine-o com <code>produtos.csv</code> e mostre o subtotal de cada item. Um código inexistente deve ser avisado.</p>
+<pre data-lang="texto" data-arquivo="itens.csv">codigo,quantidade
+C3,1
+C1,2
+C9,4
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import csv
+
+
+def ler(caminho: str) -&gt; list[dict[str, str]]:
+    with open(caminho, encoding="utf-8", newline="") as arquivo:
+        return list(csv.DictReader(arquivo))
+
+
+produtos = {produto["codigo"]: produto for produto in ler("produtos.csv")}
+for item in ler("itens.csv"):
+    produto = produtos.get(item["codigo"])
+    if produto is None:
+        print(item["codigo"], "não cadastrado")
+        continue
+    subtotal = int(item["quantidade"]) * float(produto["preco"])
+    print(f"{produto['nome']:&lt;18} {subtotal:&gt;6.2f}")
+</pre>
+<pre data-lang="saida">Caneca "Bom dia"    32.00
+Café torrado        37.80
+C9 não cadastrado
+</pre>
+<p>Transformar a tabela de produtos em um dicionário pelo código evita percorrê-la a cada item. No módulo 10, o banco de dados fará esse cruzamento com uma instrução, <code>JOIN</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="descobrir-o-separador">Descobrir o separador <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>ler_tabela(texto)</code>, que aceite arquivos separados por vírgula, ponto e vírgula ou tabulação, e devolva os registros como dicionários. Use a primeira linha para decidir. Recuse se nenhum separador for encontrado.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import csv
+
+
+def ler_tabela(texto: str) -&gt; list[dict[str, str]]:
+    """Lê um CSV cujo separador é descoberto pelo cabeçalho."""
+    linhas = texto.removeprefix("\ufeff").splitlines()
+    if not linhas:
+        raise ValueError("Arquivo vazio.")
+    separador = max(",;\t", key=linhas[0].count)
+    if separador not in linhas[0]:
+        raise ValueError("Nenhum separador reconhecido.")
+    return list(csv.DictReader(linhas, delimiter=separador))
+
+
+print(ler_tabela("nome;valor\nCafé;1,50\n"))
+print(ler_tabela("nome\tvalor\nChá\t2"))
+try:
+    ler_tabela("só uma coluna\nx")
+except ValueError as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">[{'nome': 'Café', 'valor': '1,50'}]
+[{'nome': 'Chá', 'valor': '2'}]
+Nenhum separador reconhecido.
+</pre>
+<p>O cabeçalho é mais confiável que os dados, em que a vírgula pode ser decimal. O módulo tem <code>csv.Sniffer</code>, que tenta adivinhar o formato, mas às vezes erra. Separar com <code>splitlines</code> tem um limite: um campo que contenha uma quebra de linha seria partido. Ao ler de um arquivo, entregue o próprio arquivo ao <code>DictReader</code>.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/03-estruturas-de-dados/13-listas-de-dicionarios.html">Listas de dicionários</a></li>
+<li><a href="11-json.html">Arquivos JSON</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/csv.html">módulo <code>csv</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

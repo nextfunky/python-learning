@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/06-leitura-de-arquivos.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leitura de arquivos | Python Learning</title>
+<meta name="description" content="Trazer para a memória o que está no disco: inteiro, por partes ou linha a linha.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Leitura de arquivos</h1>
+<p class="resumo">Trazer para a memória o que está no disco: inteiro, por partes ou linha a linha.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Um <strong>arquivo</strong> é uma sequência de bytes guardada no disco, com um nome. Ler um arquivo de texto é copiar esses bytes para a memória e convertê-los em <code>str</code>. Neste capítulo, os exemplos usam o arquivo <code>tarefas.txt</code>:</p>
+<pre data-lang="texto" data-arquivo="tarefas.txt">comprar café
+estudar Python
+
+pagar a conta de luz
+</pre>
+<pre data-lang="python">with open("tarefas.txt", encoding="utf-8") as arquivo:
+    texto = arquivo.read()
+
+print(texto)
+print(len(texto), texto.count("\n"))
+</pre>
+<pre data-lang="saida">comprar café
+estudar Python
+
+pagar a conta de luz
+
+50 4
+</pre>
+<p>Para acompanhar, crie o arquivo no VS Code, na mesma pasta do programa, e salve.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>As variáveis desaparecem quando o programa termina. O disco é o que <a href="../../modulos/01-introducao/01-o-que-e-programacao.html">permanece</a>. Ler arquivos também permite trabalhar com dados que não foram digitados: uma planilha exportada, o registro de um servidor, um texto de mil páginas.</p>
+<h2 id="como-funciona">Como funciona</h2>
+<p>São três momentos:</p>
+<ol>
+<li><code>open</code> pede o arquivo ao sistema operacional e devolve um <strong>objeto arquivo</strong>. Nada foi lido ainda.</li>
+<li>Os métodos do objeto leem o conteúdo.</li>
+<li>O arquivo é <strong>fechado</strong>, e o sistema o libera.</li>
+</ol>
+<p>O <code>with</code> cuida do terceiro: ao sair do bloco, o arquivo é fechado, mesmo que ocorra um erro. O <a href="08-with-e-context-managers.html">capítulo 8</a> explica o mecanismo. Por ora, use sempre esta forma.</p>
+<h3 id="posicao">O arquivo lembra onde parou</h3>
+<p>O objeto arquivo mantém uma <strong>posição de leitura</strong>, que avança conforme se lê:</p>
+<div class="rastreador">
+<pre data-lang="python">with open("tarefas.txt", encoding="utf-8") as arquivo:
+    primeira = arquivo.readline()
+    segunda = arquivo.readline()
+    resto = arquivo.read()
+    fim = arquivo.read()
+print(repr(fim))
+</pre>
+<script type="application/json">[{"l": 1, "v": {"arquivo": "tarefas.txt (aberto)"}, "s": "", "t": "Abre o arquivo. A posição está no começo."}, {"l": 2, "v": {"arquivo": "tarefas.txt (aberto)", "primeira": "'comprar café\\n'"}, "s": "", "t": "readline lê até o fim da primeira linha, incluindo a quebra."}, {"l": 3, "v": {"arquivo": "tarefas.txt (aberto)", "primeira": "'comprar café\\n'", "segunda": "'estudar Python\\n'"}, "s": "", "t": "A leitura continua de onde parou."}, {"l": 4, "v": {"arquivo": "tarefas.txt (aberto)", "primeira": "'comprar café\\n'", "segunda": "'estudar Python\\n'", "resto": "'\\npagar a conta de luz\\n'"}, "s": "", "t": "read, sem argumentos, lê tudo que falta."}, {"l": 5, "v": {"arquivo": "tarefas.txt (aberto)", "primeira": "'comprar café\\n'", "segunda": "'estudar Python\\n'", "resto": "'\\npagar a conta de luz\\n'", "fim": "''"}, "s": "", "t": "Não há mais nada. read devolve um texto vazio, e não um erro."}, {"l": 1, "v": {"arquivo": "tarefas.txt (fechado)", "primeira": "'comprar café\\n'", "segunda": "'estudar Python\\n'", "resto": "'\\npagar a conta de luz\\n'", "fim": "''"}, "s": "", "t": "Fim do bloco: o with fecha o arquivo."}, {"l": 6, "v": {"arquivo": "tarefas.txt (fechado)", "primeira": "'comprar café\\n'", "segunda": "'estudar Python\\n'", "resto": "'\\npagar a conta de luz\\n'", "fim": "''"}, "s": "''", "t": "As variáveis continuam disponíveis. Só o arquivo foi fechado."}]</script>
+</div>
+<p>Ler duas vezes o mesmo arquivo aberto é uma surpresa comum: a segunda leitura vem vazia. Guarde o conteúdo em uma variável ou abra de novo.</p>
+<h2 id="formas">As formas de ler</h2>
+<div class="tabela"><table><thead><tr><th>Forma</th><th>Devolve</th><th>Use quando</th></tr></thead>
+<tbody>
+<tr><td><code>for linha in arquivo:</code></td><td>Uma linha por vez</td><td>É a forma padrão. Serve para arquivos de qualquer tamanho</td></tr>
+<tr><td><code>arquivo.read()</code></td><td>O texto inteiro</td><td>O arquivo é pequeno e interessa como um todo</td></tr>
+<tr><td><code>arquivo.read().splitlines()</code></td><td>Lista de linhas, sem as quebras</td><td>Precisa da lista na memória</td></tr>
+<tr><td><code>arquivo.readline()</code></td><td>A próxima linha</td><td>A primeira linha tem tratamento próprio</td></tr>
+<tr><td><code>Path("x.txt").read_text()</code></td><td>O texto inteiro</td><td>Ler tudo em uma linha de código</td></tr>
+</tbody></table></div>
+<h3 id="linha-por-linha">Linha por linha</h3>
+<pre data-lang="python">with open("tarefas.txt", encoding="utf-8") as arquivo:
+    for numero, linha in enumerate(arquivo, start=1):
+        linha = linha.rstrip("\n")
+        if linha:
+            print(f"{numero}. {linha}")
+</pre>
+<pre data-lang="saida">1. comprar café
+2. estudar Python
+4. pagar a conta de luz
+</pre>
+<ul>
+<li>Cada linha vem <strong>com</strong> o <code>\n</code> no final. Sem <code>rstrip("\n")</code>, <code>print</code> mostraria uma linha em branco a mais.</li>
+<li>Uma linha vazia não é <code>""</code>, e sim <code>"\n"</code>. Depois do <code>rstrip</code>, fica vazia e é falsa.</li>
+<li>Só uma linha fica na memória de cada vez. Um arquivo de 10 GB pode ser percorrido em um computador com 8 GB.</li>
+</ul>
+<h3 id="pathlib">Com pathlib</h3>
+<p>Para arquivos pequenos, a classe <code>Path</code> abre, lê e fecha em uma chamada:</p>
+<pre data-lang="python">from pathlib import Path
+
+linhas = Path("tarefas.txt").read_text(encoding="utf-8").splitlines()
+print(linhas)
+</pre>
+<pre data-lang="saida">['comprar café', 'estudar Python', '', 'pagar a conta de luz']
+</pre>
+<p>O <a href="13-pathlib.html">capítulo 13</a> trata dos caminhos em detalhe.</p>
+<h2 id="onde">Onde o Python procura</h2>
+<p><code>open("tarefas.txt")</code> usa um caminho <strong>relativo</strong>: procura na <strong>pasta de trabalho</strong>, que é aquela em que o terminal está, e <strong>não</strong> necessariamente a do programa.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 210" role="img" aria-label="O terminal está em C:\estudos e executa python projeto\programa.py. open procura tarefas.txt em C:\estudos, mas o arquivo está em C:\estudos\projeto">
+<rect class="d-azul" x="10" y="15" width="330" height="180" rx="8"/><text class="mono" x="26" y="40">C:\estudos</text><text class="peq" x="324" y="40" style="text-anchor:end">pasta de trabalho</text>
+<rect class="d-caixa" x="40" y="60" width="280" height="120" rx="6"/><text class="mono" x="56" y="84">projeto</text>
+<rect class="d-caixa" x="70" y="98" width="230" height="30" rx="4"/><text class="mono" x="84" y="118">programa.py</text><rect class="d-caixa" x="70" y="138" width="230" height="30" rx="4"/><text class="mono" x="84" y="158">tarefas.txt</text>
+<text class="peq" x="370" y="36">no terminal, em C:\estudos:</text><text class="mono" x="370" y="58">python projeto\programa.py</text>
+<rect class="d-verm" x="370" y="80" width="315" height="46" rx="6"/><text class="mono peq" x="384" y="99">open("tarefas.txt")</text><text class="peq" x="384" y="116">procura em C:\estudos e não encontra</text>
+<rect class="d-verde" x="370" y="140" width="315" height="46" rx="6"/><text class="mono peq" x="384" y="159">Path(__file__).parent / "tarefas.txt"</text><text class="peq" x="384" y="176">procura ao lado do programa</text>
+</svg><figcaption>É a causa mais comum de "mas o arquivo está lá!".</figcaption></figure>
+<p>Para localizar um arquivo <strong>ao lado do programa</strong>, não importa de onde ele seja executado:</p>
+<pre data-lang="python">from pathlib import Path
+
+PASTA = Path(__file__).parent
+print((PASTA / "tarefas.txt").exists())
+</pre>
+<pre data-lang="saida">True
+</pre>
+<p><code>__file__</code> é uma variável criada pelo Python com o caminho do arquivo em execução.</p>
+<h2 id="codificacao">Informe a codificação</h2>
+<p>O arquivo contém bytes, e é preciso saber <a href="01-strings-avancadas.html#bytes">como transformá-los em texto</a>. Escreva sempre <code>encoding="utf-8"</code>:</p>
+<ul>
+<li>Até o Python 3.14, o padrão dependia do sistema. Em um Windows em português, era cp1252, e um programa que funcionava no Linux mostrava <code>cafÃ©</code> no Windows.</li>
+<li>A partir do Python 3.15, o padrão é UTF-8 em todos os sistemas. Informar continua sendo recomendado, porque o seu programa pode ser executado em versões anteriores.</li>
+</ul>
+<p>Se o arquivo tiver sido criado em outra codificação, a leitura pode falhar:</p>
+<pre data-lang="python">from pathlib import Path
+
+Path("antigo.txt").write_text("promoção\n", encoding="cp1252")
+try:
+    Path("antigo.txt").read_text(encoding="utf-8")
+except UnicodeDecodeError as erro:
+    print(erro)
+print(Path("antigo.txt").read_text(encoding="cp1252").strip())
+</pre>
+<pre data-lang="saida">'utf-8' codec can't decode byte 0xe7 in position 5: invalid continuation byte
+promoção
+</pre>
+<p>O erro é uma boa notícia: avisa antes que um texto corrompido entre no programa.</p>
+<h2 id="exemplo-pratico">Exemplo prático: estatísticas de um registro</h2>
+<p>Um programa grava o que acontece em <code>servidor.log</code>, uma linha por evento:</p>
+<pre data-lang="texto" data-arquivo="servidor.log">2026-03-05 08:12:01 INFO servidor iniciado
+2026-03-05 08:15:44 ERRO falha ao conectar no banco
+2026-03-05 08:15:49 INFO nova tentativa
+2026-03-05 08:16:02 AVISO resposta lenta: 2300 ms
+2026-03-05 09:40:10 ERRO pagina nao encontrada
+</pre>
+<pre data-lang="python" data-arquivo="analisar.py">from collections.abc import Iterable
+
+
+def resumir(linhas: Iterable[str]) -&gt; tuple[dict[str, int], list[str]]:
+    """Conta os eventos por nível e separa as mensagens de erro."""
+    contagem: dict[str, int] = {}
+    erros: list[str] = []
+    for linha in linhas:
+        partes = linha.strip().split(" ", 3)
+        if len(partes) &lt; 4:
+            continue
+        _, hora, nivel, mensagem = partes
+        contagem[nivel] = contagem.get(nivel, 0) + 1
+        if nivel == "ERRO":
+            erros.append(f"{hora[:5]} {mensagem}")
+    return contagem, erros
+
+
+with open("servidor.log", encoding="utf-8") as arquivo:
+    contagem, erros = resumir(arquivo)
+
+print(contagem)
+for erro in erros:
+    print("-", erro)
+</pre>
+<pre data-lang="saida">{'INFO': 2, 'ERRO': 2, 'AVISO': 1}
+- 08:15 falha ao conectar no banco
+- 09:40 pagina nao encontrada
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>resumir</code> recebe <strong>linhas</strong>, e não um nome de arquivo. Aceita um arquivo aberto, e também uma lista, o que permite testá-la sem criar arquivos. É a <a href="../../modulos/04-funcoes/13-organizacao.html#camadas">separação entre entrada e regras</a>.</li>
+<li><code>split(" ", 3)</code> limita a divisão a quatro partes. A mensagem, que contém espaços, chega inteira.</li>
+<li>O arquivo é percorrido uma só vez, e as duas informações saem juntas.</li>
+<li>O <code>with</code> termina assim que a leitura acaba. O restante do programa não precisa do arquivo aberto.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Arquivo inexistente:</strong></p>
+<pre data-lang="python" data-erro="FileNotFoundError">open("nao_existe.txt", encoding="utf-8")
+</pre>
+<p>A mensagem é <code>[Errno 2] No such file or directory: 'nao_existe.txt'</code>. Confira o nome, a extensão (o Windows costuma escondê-la, e o arquivo pode se chamar <code>tarefas.txt.txt</code>) e a pasta de trabalho, com <code>print(Path.cwd())</code>.</p>
+<p><strong>Usar o arquivo depois do <code>with</code>.</strong> O erro é <code>ValueError: I/O operation on closed file</code>. Leia o que precisa dentro do bloco.</p>
+<p><strong>Barras invertidas no caminho.</strong> <code>"C:\novo\teste.txt"</code> contém <code>\n</code> e <code>\t</code>. Use barras normais, que funcionam no Windows, ou uma string bruta.</p>
+<p><strong>Esquecer que os números chegam como texto.</strong> <code>linha + 1</code> falha. Converta com <code>int(linha)</code>, que ignora o <code>\n</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Percorra com <code>for</code>. Use <code>read()</code> só quando precisar do texto inteiro.</li>
+<li>Mantenha no <code>with</code> apenas a leitura.</li>
+<li>Escreva funções que recebem linhas ou texto, e abra o arquivo fora delas.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="contar-linhas-preenchidas">Contar linhas preenchidas <span class="nivel">Básico</span></h3>
+<p>Mostre quantas linhas do arquivo abaixo não estão vazias.</p>
+<pre data-lang="texto" data-arquivo="recado.txt">Comprar tinta
+
+Medir a parede
+Chamar o pintor
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">quantidade = 0
+with open("recado.txt", encoding="utf-8") as arquivo:
+    for linha in arquivo:
+        if linha.strip():
+            quantidade += 1
+print(quantidade)
+</pre>
+<pre data-lang="saida">3
+</pre>
+<p>A linha "vazia" contém uma quebra de linha, e por isso é preciso usar <code>strip</code> antes de testar.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="maior-linha">Maior linha <span class="nivel">Básico</span></h3>
+<p>Mostre o número, o tamanho e o conteúdo da linha mais longa de <code>tarefas.txt</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">with open("tarefas.txt", encoding="utf-8") as arquivo:
+    linhas = arquivo.read().splitlines()
+
+posicao = max(range(len(linhas)), key=lambda i: len(linhas[i]))
+print(posicao + 1, len(linhas[posicao]), linhas[posicao])
+</pre>
+<pre data-lang="saida">4 20 pagar a conta de luz
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="somar-valores-com-erros">Somar valores com erros <span class="nivel">Intermediário</span></h3>
+<p>O arquivo tem um número por linha, mas algumas linhas estão vazias ou contêm texto. Calcule a soma e liste as linhas inválidas com o número.</p>
+<pre data-lang="texto" data-arquivo="valores.txt">10.5
+abc
+
+20
+1,5
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def somar(linhas) -&gt; tuple[float, list[str]]:
+    total, invalidas = 0.0, []
+    for numero, linha in enumerate(linhas, start=1):
+        linha = linha.strip()
+        if not linha:
+            continue
+        try:
+            total += float(linha)
+        except ValueError:
+            invalidas.append(f"linha {numero}: {linha}")
+    return total, invalidas
+
+
+with open("valores.txt", encoding="utf-8") as arquivo:
+    total, invalidas = somar(arquivo)
+print(total, invalidas)
+</pre>
+<pre data-lang="saida">30.5 ['linha 2: abc', 'linha 5: 1,5']
+</pre>
+<p><code>1,5</code> é recusado porque <code>float</code> só aceita ponto. Aceitar a vírgula seria uma decisão sua, com <code>linha.replace(",", ".")</code>. O importante é não ignorar a linha sem avisar.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="ultimas-linhas">Últimas linhas <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>ultimas(linhas, quantidade)</code>, que devolve as últimas linhas de um arquivo <strong>sem</strong> guardar o arquivo inteiro na memória.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from collections import deque
+from collections.abc import Iterable
+
+
+def ultimas(linhas: Iterable[str], quantidade: int) -&gt; list[str]:
+    """Devolve as últimas linhas, sem a quebra no final."""
+    return [linha.rstrip("\n") for linha in deque(linhas, maxlen=quantidade)]
+
+
+with open("servidor.log", encoding="utf-8") as arquivo:
+    for linha in ultimas(arquivo, 2):
+        print(linha)
+</pre>
+<pre data-lang="saida">2026-03-05 08:16:02 AVISO resposta lenta: 2300 ms
+2026-03-05 09:40:10 ERRO pagina nao encontrada
+</pre>
+<p>Um <code>deque</code> com <code>maxlen</code> descarta o item mais antigo quando fica cheio. O arquivo inteiro é percorrido, mas só <code>quantidade</code> linhas ficam na memória.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="07-escrita-e-modos.html">Escrita e modos de abertura</a></li>
+<li><a href="15-erros-com-arquivos.html">Erros em operações com arquivos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/functions.html#open"><code>open</code></a> e <a href="https://docs.python.org/pt-br/3/tutorial/inputoutput.html#reading-and-writing-files">leitura e escrita de arquivos</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

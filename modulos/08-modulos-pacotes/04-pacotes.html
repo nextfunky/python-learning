@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/08-modulos-pacotes/04-pacotes.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pacotes e __init__.py | Python Learning</title>
+<meta name="description" content="Uma pasta de módulos que se comporta como um só, com uma entrada pública e um jeito certo de ser executada.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Pacotes e __init__.py</h1>
+<p class="resumo">Uma pasta de módulos que se comporta como um só, com uma entrada pública e um jeito certo de ser executada.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Um <strong>pacote</strong> é uma pasta com módulos e um arquivo <code>__init__.py</code>. Se um módulo é uma gaveta, o pacote é o armário.</p>
+<pre data-lang="texto">estudos/
+    passeio.py
+    trilhas/
+        __init__.py
+        distancia.py
+        dificuldade.py
+</pre>
+<p>O <code>__init__.py</code> pode ficar vazio. A presença dele diz: "esta pasta é um pacote".</p>
+<p>Você já usa pacotes: <code>json</code>, <code>collections</code> e <code>concurrent.futures</code> são pastas da biblioteca padrão.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Com três ou quatro módulos, uma pasta comum resolve. A partir daí, surgem necessidades novas:</p>
+<ul>
+<li><strong>agrupar</strong> os arquivos que formam um programa e separá-los do resto, como testes e documentação;</li>
+<li><strong>evitar conflitos</strong>: <code>trilhas.distancia</code> e <code>mapas.distancia</code> podem existir ao mesmo tempo;</li>
+<li><strong>oferecer uma entrada simples</strong>, para que quem usa não precise saber em que arquivo está cada função;</li>
+<li><strong>instalar</strong> o programa em outros computadores. O <code>pip</code> instala pacotes, e não arquivos soltos.</li>
+</ul>
+<h2 id="criar">Criar e importar</h2>
+<pre data-lang="python" data-arquivo="trilhas/__init__.py" data-modulo="1">"""Ferramentas para planejar trilhas."""
+</pre>
+<pre data-lang="python" data-arquivo="trilhas/distancia.py" data-modulo="1">"""Cálculos de distância e tempo."""
+
+KM_POR_HORA = 4
+
+
+def tempo(km: float) -&gt; float:
+    """Estima as horas de caminhada em terreno plano."""
+    return km / KM_POR_HORA
+</pre>
+<pre data-lang="python" data-arquivo="passeio.py">import trilhas.distancia
+from trilhas import distancia
+from trilhas.distancia import tempo
+
+print(trilhas.distancia.tempo(10), distancia.tempo(10), tempo(10))
+</pre>
+<pre data-lang="saida">2.5 2.5 2.5
+</pre>
+<p>As três formas funcionam. As duas últimas são as mais usadas. O ponto separa pacote e módulo, como a barra separa pastas.</p>
+<p>O que <strong>não</strong> funciona é importar o pacote e esperar que os módulos venham juntos:</p>
+<pre data-lang="python" data-erro="has no attribute &#x27;distancia&#x27;">import trilhas
+
+print(trilhas.distancia.tempo(10))
+</pre>
+<pre data-lang="saida">Traceback (most recent call last):
+  File "C:\estudos\programa.py", line 3, in &lt;module&gt;
+    print(trilhas.distancia.tempo(10))
+          ^^^^^^^^^^^^^^^^^
+AttributeError: module 'trilhas' has no attribute 'distancia'
+</pre>
+<p><code>import trilhas</code> executa só o <code>__init__.py</code>, que está quase vazio. Isso nos leva à função principal dele.</p>
+<h2 id="init">O papel do __init__.py</h2>
+<p>O <code>__init__.py</code> é executado na primeira vez em que <strong>qualquer parte</strong> do pacote é importada. Serve para três coisas: a docstring do pacote, a versão e a <strong>vitrine</strong>, que traz para a entrada os nomes que o público usa.</p>
+<pre data-lang="python" data-arquivo="trilhas/dificuldade.py" data-modulo="1">"""Classificação de dificuldade."""
+from .distancia import tempo
+
+
+def classificar(km: float, subida: int) -&gt; str:
+    """Classifica pelo tempo, com uma hora a mais a cada 600 m de subida."""
+    horas = tempo(km) + subida / 600
+    if horas &lt; 2:
+        return "leve"
+    return "moderada" if horas &lt; 5 else "pesada"
+</pre>
+<pre data-lang="python" data-arquivo="trilhas/__init__.py" data-modulo="1">"""Ferramentas para planejar trilhas."""
+from .dificuldade import classificar
+from .distancia import tempo
+
+__all__ = ["classificar", "tempo"]
+__version__ = "1.0.0"
+</pre>
+<pre data-lang="python" data-arquivo="passeio.py">import trilhas
+
+print(trilhas.tempo(10), trilhas.classificar(10, subida=900))
+print("versão", trilhas.__version__)
+</pre>
+<pre data-lang="saida">2.5 moderada
+versão 1.0.0
+</pre>
+<p>Quem usa o pacote escreve <code>trilhas.tempo</code>, sem conhecer a organização interna. Você pode dividir <code>distancia.py</code> em dois amanhã, e nenhum programa de fora precisará mudar. É o <a href="../../modulos/05-poo/07-encapsulamento.html">encapsulamento</a>, agora entre arquivos.</p>
+<p>Mantenha o <code>__init__.py</code> curto. Ele não é lugar para regras, e tudo que importar será carregado sempre.</p>
+<h2 id="relativo">Import absoluto e relativo</h2>
+<p>Dentro de um pacote, um módulo pode se referir a outro de duas maneiras:</p>
+<div class="tabela"><table><thead><tr><th>Forma</th><th>Em <code>trilhas/dificuldade.py</code></th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td>Absoluta</td><td><code>from trilhas.distancia import tempo</code></td><td>A partir da raiz do projeto</td></tr>
+<tr><td>Relativa</td><td><code>from .distancia import tempo</code></td><td>A partir <strong>desta</strong> pasta</td></tr>
+<tr><td>Relativa, um nível acima</td><td><code>from ..config import IDIOMA</code></td><td>A partir da pasta de cima</td></tr>
+</tbody></table></div>
+<p>As duas são corretas. A relativa é curta e continua valendo se o pacote mudar de nome. A absoluta é mais explícita. Escolha uma por projeto. Este curso usa a relativa dentro dos pacotes.</p>
+<p>O que não funciona em nenhum dos casos é <code>from distancia import tempo</code>, sem o ponto. A busca começa na pasta do programa executado, que é a de fora, e lá não há <code>distancia.py</code>.</p>
+<h2 id="executar">Executar um pacote</h2>
+<p>Um arquivo <code>__main__.py</code> transforma o pacote em programa:</p>
+<pre data-lang="python" data-arquivo="trilhas/__main__.py" data-modulo="1">"""Executa o pacote: python -m trilhas"""
+from . import classificar, tempo
+
+PASSEIOS = {"Lago": (6, 100), "Mirante": (9, 700), "Pico": (18, 1400)}
+
+
+def main() -&gt; None:
+    for nome, (km, subida) in PASSEIOS.items():
+        print(f"{nome:&lt;10}{km:&gt;3} km  {tempo(km):&gt;4.1f} h  {classificar(km, subida)}")
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="sessao">&gt; python -m trilhas
+Lago        6 km   1.5 h  leve
+Mirante     9 km   2.2 h  moderada
+Pico       18 km   4.5 h  pesada
+</pre>
+<p>O comando é dado na pasta <strong>que contém</strong> <code>trilhas</code>, e não dentro dela.</p>
+<h3 id="sem-pacote">O erro que todo mundo encontra</h3>
+<p>Executar um arquivo de dentro do pacote pelo caminho quebra os imports relativos:</p>
+<pre data-lang="sessao">&gt; python trilhas/__main__.py
+Traceback (most recent call last):
+  File "C:\estudos\trilhas\__main__.py", line 2, in &lt;module&gt;
+    from . import classificar, tempo
+ImportError: attempted relative import with no known parent package
+</pre>
+<p>O Python recebeu <strong>um arquivo</strong>. Ele não sabe que esse arquivo pertence a um pacote, e o ponto do import não tem a que se referir. Com <code>python -m trilhas</code>, ele recebe o <strong>nome</strong>, sabe qual é o pacote, e tudo funciona.</p>
+<aside class="caixa importante"><p class="caixa-titulo">A regra</p>
+<p>Programas soltos: <code>python arquivo.py</code>. Qualquer coisa dentro de um pacote: <code>python -m pacote</code> ou <code>python -m pacote.modulo</code>, a partir da pasta do projeto.</p>
+<p>O botão de executar do VS Code usa a primeira forma. Em projetos com pacotes, use o terminal.</p>
+<p>Executar com <code>-m</code> um módulo que o próprio <code>__init__.py</code> já importa gera um <code>RuntimeWarning</code>, porque ele é carregado duas vezes. O <code>__main__.py</code> evita isso.</p>
+</aside>
+<h2 id="subpacotes">Pacotes dentro de pacotes</h2>
+<p>Um pacote pode conter outros, cada um com o próprio <code>__init__.py</code>:</p>
+<pre data-lang="texto">trilhas/
+    __init__.py
+    distancia.py
+    mapas/
+        __init__.py
+        desenho.py
+</pre>
+<p><code>from trilhas.mapas.desenho import tracar</code> chega ao mais interno, e dentro de <code>desenho.py</code>, <code>from ..distancia import tempo</code> sobe um nível. Dois níveis bastam para quase todos os projetos. Se você precisar de quatro pontos para chegar a uma função, a divisão passou da conta.</p>
+<aside class="caixa nota"><p class="caixa-titulo">Opcional na primeira leitura</p>
+<p>Uma pasta <strong>sem</strong> <code>__init__.py</code> também pode ser importada. Ela se torna um <em>namespace package</em>, recurso criado para dividir um mesmo pacote em várias instalações. Por isso, esquecer o arquivo não gera erro na hora, mas causa problemas mais tarde, com ferramentas de teste e de instalação. Crie sempre o <code>__init__.py</code>.</p>
+</aside>
+<h2 id="dados">Arquivos de dados do pacote</h2>
+<p>Um pacote pode trazer uma tabela ou um modelo de texto. O caminho relativo comum falharia, porque depende da pasta em que o terminal está. Parta da posição do próprio módulo:</p>
+<pre data-lang="texto" data-arquivo="trilhas/frases.txt">Leve água.
+Avise alguém do seu roteiro.
+</pre>
+<pre data-lang="python" data-arquivo="trilhas/dicas.py" data-modulo="1">"""Dicas de segurança."""
+from pathlib import Path
+
+_FRASES = Path(__file__).parent / "frases.txt"
+
+
+def dicas() -&gt; list[str]:
+    return _FRASES.read_text(encoding="utf-8").splitlines()
+</pre>
+<pre data-lang="python">from trilhas.dicas import dicas
+
+print(dicas())
+</pre>
+<pre data-lang="saida">['Leve água.', 'Avise alguém do seu roteiro.']
+</pre>
+<p>Use isso só para arquivos que <strong>acompanham</strong> o programa e nunca mudam. Os dados da pessoa não devem ser gravados dentro do pacote: uma atualização os apagaria.</p>
+<h2 id="exemplo-pratico">Exemplo prático: de um arquivo a um pacote</h2>
+<p>Um conversor de legendas de filmes cresceu até incomodar. Ele lê um arquivo no formato SRT, atrasa ou adianta os tempos e grava o resultado. A divisão segue o que muda junto:</p>
+<div class="tabela"><table><thead><tr><th>Módulo</th><th>Responsabilidade</th><th>Muda quando</th></tr></thead>
+<tbody>
+<tr><td><code>tempos.py</code></td><td>Converter <code>00:01:02,500</code> em milissegundos e de volta</td><td>A notação do tempo mudar</td></tr>
+<tr><td><code>arquivo.py</code></td><td>Ler e escrever o formato SRT</td><td>Surgir outro formato</td></tr>
+<tr><td><code>__init__.py</code></td><td>Mostrar ao público uma função, <code>sincronizar</code></td><td>Quase nunca</td></tr>
+</tbody></table></div>
+<pre data-lang="python" data-arquivo="legendas/tempos.py" data-modulo="1">"""Tempos no formato 00:01:02,500."""
+import re
+
+_TEMPO = re.compile(r"(\d{2,}):([0-5]\d):([0-5]\d),(\d{3})")
+
+
+def para_ms(texto: str) -&gt; int:
+    """Converte o tempo em milissegundos. Gera ValueError."""
+    partes = _TEMPO.fullmatch(texto.strip())
+    if partes is None:
+        raise ValueError(f"tempo inválido: {texto!r}")
+    horas, minutos, segundos, ms = map(int, partes.groups())
+    return ((horas * 60 + minutos) * 60 + segundos) * 1000 + ms
+
+
+def para_texto(ms: int) -&gt; str:
+    """Converte milissegundos em '00:01:02,500'. Valores negativos viram zero."""
+    segundos, ms = divmod(max(ms, 0), 1000)
+    minutos, segundos = divmod(segundos, 60)
+    horas, minutos = divmod(minutos, 60)
+    return f"{horas:02}:{minutos:02}:{segundos:02},{ms:03}"
+</pre>
+<pre data-lang="python" data-arquivo="legendas/arquivo.py" data-modulo="1">"""Transforma o texto de um arquivo SRT."""
+from .tempos import para_ms, para_texto
+
+_SETA = " --&gt; "
+
+
+def deslocar(srt: str, ms: int) -&gt; str:
+    """Soma ms a todos os tempos. As outras linhas não mudam."""
+    linhas = []
+    for linha in srt.splitlines():
+        if _SETA in linha:
+            linha = _SETA.join(para_texto(para_ms(tempo) + ms) for tempo in linha.split(_SETA))
+        linhas.append(linha)
+    return "\n".join(linhas) + "\n"
+</pre>
+<pre data-lang="python" data-arquivo="legendas/__init__.py" data-modulo="1">"""Sincroniza legendas de filmes."""
+from pathlib import Path
+
+from .arquivo import deslocar
+
+__all__ = ["deslocar", "sincronizar"]
+
+
+def sincronizar(origem: Path, destino: Path, segundos: float) -&gt; None:
+    """Grava em destino uma cópia da legenda, adiantada ou atrasada."""
+    destino.write_text(deslocar(origem.read_text(encoding="utf-8"), round(segundos * 1000)), encoding="utf-8")
+</pre>
+<pre data-lang="texto" data-arquivo="filme.srt">1
+00:00:58,900 --&gt; 00:01:01,250
+Você trouxe o mapa?
+
+2
+00:01:02,000 --&gt; 00:01:03,500
+Achei que estava com você.
+</pre>
+<pre data-lang="python" data-arquivo="ajustar.py">from pathlib import Path
+
+import legendas
+
+legendas.sincronizar(Path("filme.srt"), Path("filme-certo.srt"), 1.5)
+print(Path("filme-certo.srt").read_text(encoding="utf-8"))
+</pre>
+<pre data-lang="saida">1
+00:01:00,400 --&gt; 00:01:02,750
+Você trouxe o mapa?
+
+2
+00:01:03,500 --&gt; 00:01:05,000
+Achei que estava com você.
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>deslocar</code> recebe e devolve <strong>texto</strong>. Só <code>sincronizar</code> toca no disco, e por isso a regra pode ser testada sem arquivos.</li>
+<li><code>_TEMPO</code> e <code>_SETA</code> têm <code>_</code> porque só interessam ao próprio módulo.</li>
+<li>O programa de fora tem duas linhas úteis. Ele não sabe o que é um milissegundo.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Escrever <code>_init_.py</code>.</strong> São dois sublinhados de cada lado. Com um só, o arquivo é ignorado, sem aviso.</p>
+<p><strong>Executar dentro da pasta do pacote.</strong> Depois de <code>cd trilhas</code>, <code>python -m trilhas</code> gera <code>No module named trilhas</code>. Volte uma pasta.</p>
+<p><strong>Dar ao pacote o nome de um arquivo vizinho.</strong> Com <code>trilhas.py</code> e <code>trilhas/</code> na mesma pasta, o pacote vence, e o arquivo deixa de ser encontrado.</p>
+<p><strong>Encher o <code>__init__.py</code>.</strong> Se ele importa tudo, abrir o pacote fica lento, e as importações circulares aparecem. Exponha só o que o público usa.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Nomes de pacote curtos, em minúsculas e sem sublinhado, quando possível.</li>
+<li>Um <code>__main__.py</code> pequeno, que só chama <code>main()</code>.</li>
+<li>Quem está de fora importa do pacote, e não dos módulos internos.</li>
+<li>Dados da pessoa fora do pacote.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="que-import-usar">Que import usar? <span class="nivel">Básico</span></h3>
+<p>Considere esta pasta e escreva o <code>import</code> pedido em cada item.</p>
+<pre data-lang="texto">projeto/
+    principal.py
+    jogo/
+        __init__.py
+        tabuleiro.py      (classe Tabuleiro)
+        pecas.py          (função mover)
+        telas/
+            __init__.py
+            menu.py       (função abrir)
+</pre>
+<ol>
+<li>Em <code>principal.py</code>, a função <code>mover</code>.</li>
+<li>Em <code>pecas.py</code>, a classe <code>Tabuleiro</code>, de forma relativa.</li>
+<li>Em <code>menu.py</code>, a função <code>mover</code>, de forma relativa.</li>
+<li>Em <code>menu.py</code>, a função <code>mover</code>, de forma absoluta.</li>
+<li>Que comando executa <code>menu.py</code>, e em que pasta?</li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>from jogo.pecas import mover</code></li>
+<li><code>from .tabuleiro import Tabuleiro</code></li>
+<li><code>from ..pecas import mover</code></li>
+<li><code>from jogo.pecas import mover</code>, igual ao primeiro</li>
+<li><code>python -m jogo.telas.menu</code>, na pasta <code>projeto</code></li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="pacote-de-saudacoes">Pacote de saudações <span class="nivel">Básico</span></h3>
+<p>Crie o pacote <code>saudacoes</code>, com os módulos <code>formal.py</code> (função <code>cumprimentar(nome)</code>, que devolve <code>"Prezada Lia,"</code>) e <code>informal.py</code> (função <code>cumprimentar(nome)</code>, que devolve <code>"Oi, Lia!"</code>). Em um programa de fora, use as duas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="saudacoes/__init__.py" data-modulo="1">"""Formas de começar uma mensagem."""
+</pre>
+<pre data-lang="python" data-arquivo="saudacoes/formal.py" data-modulo="1">def cumprimentar(nome: str) -&gt; str:
+    return f"Prezada {nome},"
+</pre>
+<pre data-lang="python" data-arquivo="saudacoes/informal.py" data-modulo="1">def cumprimentar(nome: str) -&gt; str:
+    return f"Oi, {nome}!"
+</pre>
+<pre data-lang="python" data-arquivo="carta.py">from saudacoes import formal, informal
+
+print(formal.cumprimentar("Lia"))
+print(informal.cumprimentar("Lia"))
+</pre>
+<pre data-lang="saida">Prezada Lia,
+Oi, Lia!
+</pre>
+<p>Como as funções têm o mesmo nome, importar os <strong>módulos</strong> é a melhor escolha: o nome do módulo diz qual é qual.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="vitrine">Vitrine <span class="nivel">Básico</span></h3>
+<p>No pacote <code>saudacoes</code>, faça <code>import saudacoes</code> ser suficiente para usar <code>saudacoes.formal(nome)</code> e <code>saudacoes.informal(nome)</code> como <strong>funções</strong>. Mude só o <code>__init__.py</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="saudacoes/__init__.py" data-modulo="1">"""Formas de começar uma mensagem."""
+from .formal import cumprimentar as formal
+from .informal import cumprimentar as informal
+
+__all__ = ["formal", "informal"]
+</pre>
+<pre data-lang="python" data-arquivo="carta.py">import saudacoes
+
+print(saudacoes.formal("Lia"), saudacoes.informal("Rui"))
+</pre>
+<pre data-lang="saida">Prezada Lia, Oi, Rui!
+</pre>
+<p>O <code>as</code> resolveu o conflito de nomes. Há um custo: <code>saudacoes.formal</code> agora é a função, e o módulo de mesmo nome ficou escondido atrás dela. Em um projeto real, os módulos se chamariam <code>_formal.py</code> e <code>_informal.py</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="programa-de-pacote">Programa de pacote <span class="nivel">Básico</span></h3>
+<p>Crie o pacote <code>moedas</code>, em que <code>python -m moedas</code> mostra a soma de um cofrinho com 3 moedas de 50 centavos e 4 de 25. A função <code>total(moedas)</code> recebe um dicionário de valor em centavos para quantidade e fica em <code>cofre.py</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="moedas/__init__.py" data-modulo="1">"""Contagem de moedas."""
+</pre>
+<pre data-lang="python" data-arquivo="moedas/cofre.py" data-modulo="1">def total(moedas: dict[int, int]) -&gt; int:
+    """Soma o cofrinho, em centavos."""
+    return sum(valor * quantidade for valor, quantidade in moedas.items())
+</pre>
+<pre data-lang="python" data-arquivo="moedas/__main__.py" data-modulo="1">from .cofre import total
+
+
+def main() -&gt; None:
+    print(f"R$ {total({50: 3, 25: 4}) / 100:.2f}")
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="sessao">&gt; python -m moedas
+R$ 2.50
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="pacote-quebrado">Pacote quebrado <span class="nivel">Intermediário</span></h3>
+<p>Este pacote tem quatro defeitos. Encontre-os lendo a árvore, os arquivos e o comando, e diga como corrigir cada um.</p>
+<pre data-lang="texto">cinema/
+    _init_.py
+    sessoes.py
+    random.py
+    __main__.py
+</pre>
+<pre data-lang="texto"># sessoes.py
+from cadeiras import livres
+import random
+
+def sortear():
+    return random.choice(livres())
+</pre>
+<pre data-lang="texto"># __main__.py
+from .sessoes import sortear
+print(sortear())
+</pre>
+<pre data-lang="terminal">python cinema/__main__.py
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>_init_.py</code> tem um sublinhado de cada lado. O certo é <code>__init__.py</code>.</li>
+<li><code>from cadeiras import livres</code> não tem o ponto e, além disso, <code>cadeiras.py</code> <strong>não existe</strong> na árvore. É preciso criar o módulo e escrever <code>from .cadeiras import livres</code>.</li>
+<li><code>random.py</code> não causa problema <strong>hoje</strong>: dentro do pacote, o nome completo dele é <code>cinema.random</code>, e <code>import random</code> encontra o original. O perigo aparece com <code>python cinema/algum.py</code>, porque nesse caso a busca começa dentro de <code>cinema</code>. Renomeie-o.</li>
+<li>O comando deve ser <code>python -m cinema</code>, na pasta de cima. Do jeito que está, o import relativo de <code>__main__.py</code> falha.</li>
+</ol>
+<p>Um acréscimo: <code>print(sortear())</code> deveria ficar em uma função <code>main</code>, protegida pela condição de <code>__name__</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="pecas-de-encaixe">Peças de encaixe <span class="nivel">Desafiador</span></h3>
+<p>Escreva o pacote <code>efeitos</code>, em que cada módulo transforma um texto e tem uma constante <code>NOME</code> e uma função <code>aplicar(texto)</code>. A função <code>disponiveis()</code>, no <code>__init__.py</code>, descobre sozinha os módulos da pasta e devolve um dicionário de nome para função. Acrescentar um efeito deve exigir <strong>só</strong> criar um arquivo. Crie dois, <code>maiusculas.py</code> e <code>espelho.py</code>.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p><code>Path(__file__).parent.glob("*.py")</code> lista os arquivos do pacote. Ignore os que começam com <code>_</code>. <code>importlib.import_module(f"{__name__}.{caminho.stem}")</code> importa cada um: dentro do <code>__init__.py</code>, <code>__name__</code> é o nome do pacote.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="efeitos/__init__.py" data-modulo="1">"""Efeitos de texto. Cada módulo desta pasta é um efeito, com NOME e aplicar."""
+import importlib
+from collections.abc import Callable
+from pathlib import Path
+
+
+def disponiveis() -&gt; dict[str, Callable[[str], str]]:
+    """Descobre os efeitos da pasta, em ordem alfabética de arquivo."""
+    encontrados = {}
+    for caminho in sorted(Path(__file__).parent.glob("*.py")):
+        if not caminho.name.startswith("_"):
+            modulo = importlib.import_module(f"{__name__}.{caminho.stem}")
+            encontrados[modulo.NOME] = modulo.aplicar
+    return encontrados
+</pre>
+<pre data-lang="python" data-arquivo="efeitos/maiusculas.py" data-modulo="1">NOME = "gritar"
+
+
+def aplicar(texto: str) -&gt; str:
+    return texto.upper() + "!"
+</pre>
+<pre data-lang="python" data-arquivo="efeitos/espelho.py" data-modulo="1">NOME = "espelhar"
+
+
+def aplicar(texto: str) -&gt; str:
+    return texto[::-1]
+</pre>
+<pre data-lang="python" data-arquivo="oficina.py">import efeitos
+
+for nome, aplicar in efeitos.disponiveis().items():
+    print(f"{nome}: {aplicar('bom dia')}")
+</pre>
+<pre data-lang="saida">espelhar: aid mob
+gritar: BOM DIA!
+</pre>
+<p>O pacote oferece <strong>pontos de encaixe</strong>, como os <a href="../../modulos/05-poo/19-duck-typing.html#protocolos">protocolos</a> do módulo 5: qualquer módulo com <code>NOME</code> e <code>aplicar</code> serve. Editores de texto, jogos e sites aceitam extensões desse jeito. Um cuidado: importar é executar. Só carregue automaticamente pastas em que ninguém de fora possa gravar arquivos.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="03-modulos-proprios.html">Criação de módulos próprios</a></li>
+<li>Próximo passo: <a href="05-biblioteca-padrao.html">a biblioteca padrão</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/modules.html#packages">pacotes</a>, do tutorial</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

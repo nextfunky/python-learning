@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/16-str-e-repr.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métodos especiais: __str__ e __repr__ | Python Learning</title>
+<meta name="description" content="Como um objeto se apresenta para as pessoas e para quem está programando.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Métodos especiais: __str__ e __repr__</h1>
+<p class="resumo">Como um objeto se apresenta para as pessoas e para quem está programando.</p>
+<h2 id="metodos-especiais">O que são métodos especiais</h2>
+<p><strong>Métodos especiais</strong> têm dois sublinhados de cada lado do nome, e o Python os chama em situações definidas. <code>__init__</code> é chamado na criação. Outros são chamados por operadores e funções embutidas:</p>
+<div class="tabela"><table><thead><tr><th>Você escreve</th><th>O Python chama</th></tr></thead>
+<tbody>
+<tr><td><code>print(x)</code>, <code>str(x)</code>, <code>f"{x}"</code></td><td><code>x.__str__()</code></td></tr>
+<tr><td><code>repr(x)</code>, exibição dentro de listas</td><td><code>x.__repr__()</code></td></tr>
+<tr><td><code>len(x)</code></td><td><code>x.__len__()</code></td></tr>
+<tr><td><code>a == b</code></td><td><code>a.__eq__(b)</code></td></tr>
+<tr><td><code>a &lt; b</code></td><td><code>a.__lt__(b)</code></td></tr>
+<tr><td><code>a + b</code></td><td><code>a.__add__(b)</code></td></tr>
+</tbody></table></div>
+<p>Ao defini-los, seus objetos passam a funcionar com a própria linguagem. Você os <strong>define</strong>, mas quase nunca os chama diretamente: escreva <code>len(x)</code>, e não <code>x.__len__()</code>.</p>
+<h2 id="problema">O problema</h2>
+<p>Sem uma apresentação própria, um objeto mostra a classe e um endereço na memória, algo como <code>&lt;__main__.Produto object at 0x000001E23FC78C20&gt;</code>. Isso não ajuda nem quem usa o programa, nem quem procura um defeito.</p>
+<h2 id="str-e-repr">__str__ e __repr__</h2>
+<pre data-lang="python">class Produto:
+    def __init__(self, nome: str, preco: float) -&gt; None:
+        self.nome = nome
+        self.preco = preco
+
+    def __str__(self) -&gt; str:
+        return f"{self.nome} por R$ {self.preco:.2f}"
+
+    def __repr__(self) -&gt; str:
+        return f"Produto({self.nome!r}, {self.preco!r})"
+
+
+cafe = Produto("Café", 12.5)
+print(cafe)
+print(repr(cafe))
+print([cafe, Produto("Chá", 8)])
+print(f"Hoje: {cafe}")
+</pre>
+<pre data-lang="saida">Café por R$ 12.50
+Produto('Café', 12.5)
+[Produto('Café', 12.5), Produto('Chá', 8)]
+Hoje: Café por R$ 12.50
+</pre>
+<div class="tabela"><table><thead><tr><th></th><th><code>__str__</code></th><th><code>__repr__</code></th></tr></thead>
+<tbody>
+<tr><td>Público</td><td>Quem usa o programa</td><td>Quem programa</td></tr>
+<tr><td>Objetivo</td><td>Ser legível</td><td>Ser <strong>inequívoco</strong></td></tr>
+<tr><td>Formato</td><td>Livre</td><td>De preferência, o código que recriaria o objeto</td></tr>
+<tr><td>Usado por</td><td><code>print</code>, <code>str</code>, f-strings</td><td>Interpretador, listas, depurador, mensagens de erro</td></tr>
+</tbody></table></div>
+<p>Você já viu a diferença com textos: <code>print("oi")</code> mostra <code>oi</code>, e <code>print(["oi"])</code> mostra <code>['oi']</code>, com aspas. Dentro da lista, é usado o <code>repr</code>, que distingue o texto <code>'5'</code> do número <code>5</code>.</p>
+<h2 id="como-funciona">Como funciona</h2>
+<ul>
+<li>Se a classe não tem <code>__str__</code>, o Python usa <code>__repr__</code>. O contrário <strong>não</strong> acontece.</li>
+<li>Os dois devem <strong>devolver</strong> um texto. Se usarem <code>print</code>, o retorno é <code>None</code>, e ocorre <code>TypeError: Produto.__str__() must return a str, not NoneType</code>.</li>
+<li><code>!r</code> dentro de uma f-string aplica <code>repr</code>. É o que põe as aspas em volta do nome.</li>
+</ul>
+<p>Portanto, se for escrever só um, escreva <code>__repr__</code>: ele serve aos dois usos.</p>
+<pre data-lang="python">class Ponto:
+    def __init__(self, x: int, y: int) -&gt; None:
+        self.x = x
+        self.y = y
+
+    def __repr__(self) -&gt; str:
+        return f"Ponto(x={self.x}, y={self.y})"
+
+
+p = Ponto(3, 4)
+print(p)
+print([p])
+print(f"{p = }")
+</pre>
+<pre data-lang="saida">Ponto(x=3, y=4)
+[Ponto(x=3, y=4)]
+p = Ponto(x=3, y=4)
+</pre>
+<p>A forma <code>f"{p = }"</code> mostra o nome e o valor, e é muito prática para investigar um programa.</p>
+<h2 id="exemplo-pratico">Exemplo prático: extrato</h2>
+<pre data-lang="python" data-arquivo="extrato.py">class Lancamento:
+    """Entrada ou saída de dinheiro, em centavos."""
+
+    def __init__(self, descricao: str, centavos: int) -&gt; None:
+        self.descricao = descricao
+        self.centavos = centavos
+
+    def __str__(self) -&gt; str:
+        sinal = "-" if self.centavos &lt; 0 else "+"
+        return f"{self.descricao:&lt;12}{sinal}{abs(self.centavos) / 100:&gt;9.2f}"
+
+    def __repr__(self) -&gt; str:
+        return f"{type(self).__name__}({self.descricao!r}, {self.centavos})"
+
+
+class Extrato:
+    def __init__(self, titular: str) -&gt; None:
+        self.titular = titular
+        self._lancamentos: list[Lancamento] = []
+
+    def lancar(self, descricao: str, centavos: int) -&gt; None:
+        self._lancamentos.append(Lancamento(descricao, centavos))
+
+    @property
+    def saldo(self) -&gt; int:
+        return sum(lancamento.centavos for lancamento in self._lancamentos)
+
+    def __str__(self) -&gt; str:
+        linhas = [f"Extrato de {self.titular}", *map(str, self._lancamentos)]
+        linhas.append(str(Lancamento("Saldo", self.saldo)))
+        return "\n".join(linhas)
+
+    def __repr__(self) -&gt; str:
+        return f"&lt;Extrato de {self.titular!r}: {len(self._lancamentos)} lançamentos&gt;"
+
+
+extrato = Extrato("Lia")
+extrato.lancar("Salário", 350_000)
+extrato.lancar("Aluguel", -120_050)
+print(extrato)
+print([extrato])
+print(Lancamento("Bônus", 5000).__repr__())
+</pre>
+<pre data-lang="saida">Extrato de Lia
+Salário     +  3500.00
+Aluguel     -  1200.50
+Saldo       +  2299.50
+[&lt;Extrato de 'Lia': 2 lançamentos&gt;]
+Lancamento('Bônus', 5000)
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>O extrato <strong>delega</strong>: cada lançamento sabe se formatar, e o extrato junta as linhas.</li>
+<li>O <code>__repr__</code> do extrato não recria o objeto, porque isso exigiria todos os lançamentos. Nesses casos, a convenção é um resumo entre <code>&lt;</code> e <code>&gt;</code>.</li>
+<li><code>type(self).__name__</code> mostra o nome correto também em subclasses.</li>
+<li>Guardar centavos inteiros evita os <a href="../../modulos/02-fundamentos/06-decimais.html">erros de arredondamento</a> dos números com vírgula.</li>
+</ul>
+<h2 id="quando-nao">Quando não usar __str__</h2>
+<p><code>__str__</code> só permite uma apresentação. Se o mesmo objeto aparece de várias formas (resumido, detalhado, em HTML), crie métodos com nomes próprios, como <code>resumo()</code> e <code>ficha()</code>, ou funções de saída separadas.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Usar <code>print</code> em vez de <code>return</code>.</strong> O texto aparece, seguido de um <code>TypeError</code>.</p>
+<p><strong>Incluir dados sensíveis no <code>__repr__</code>.</strong> Ele aparece em registros e mensagens de erro. Senhas, documentos e chaves não devem estar ali.</p>
+<p><strong>Um <code>__repr__</code> que falha.</strong> Se ele usar um atributo que ainda não existe, o erro aparecerá justamente durante a investigação de outro erro.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Escreva um <code>__repr__</code> para toda classe própria. O tempo economizado em depuração compensa.</li>
+<li>Acrescente <code>__str__</code> quando houver um formato natural para as pessoas.</li>
+<li>As <a href="18-dataclasses.html">dataclasses</a> geram o <code>__repr__</code> automaticamente.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="horario">Horário <span class="nivel">Básico</span></h3>
+<p>Crie <code>Horario(hora, minuto)</code>, que aparece como <code>14:05</code> quando exibido com <code>print</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Horario:
+    def __init__(self, hora: int, minuto: int) -&gt; None:
+        self.hora = hora
+        self.minuto = minuto
+
+    def __str__(self) -&gt; str:
+        return f"{self.hora:02d}:{self.minuto:02d}"
+
+
+print(Horario(14, 5))
+</pre>
+<pre data-lang="saida">14:05
+</pre>
+<p><code>__str__</code> <strong>devolve</strong> o texto. Quem exibe é o <code>print</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="preveja-a-saida">Preveja a saída <span class="nivel">Básico</span></h3>
+<pre data-lang="python">class Nota:
+    def __init__(self, valor):
+        self.valor = valor
+
+    def __str__(self):
+        return f"nota {self.valor}"
+
+    def __repr__(self):
+        return f"Nota({self.valor})"
+
+n = Nota(8)
+print(n)
+print([n], (n,), {"a": n})
+print(f"{n} e {n!r}")
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto">nota 8
+[Nota(8)] (Nota(8),) {'a': Nota(8)}
+nota 8 e Nota(8)
+</pre>
+<p>Toda estrutura usa <code>repr</code> para os elementos.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="fracao">Fração <span class="nivel">Intermediário</span></h3>
+<p>Crie <code>Fracao(numerador, denominador)</code>. <code>str</code> mostra <code>3/4</code>, ou só <code>2</code> quando o denominador é 1. <code>repr</code> mostra <code>Fracao(3, 4)</code>. A fração deve ser <strong>simplificada</strong> na criação, com <code>math.gcd</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import math
+
+
+class Fracao:
+    def __init__(self, numerador: int, denominador: int = 1) -&gt; None:
+        if denominador == 0:
+            raise ValueError("O denominador não pode ser zero.")
+        divisor = math.gcd(numerador, denominador)
+        if denominador &lt; 0:
+            divisor = -divisor
+        self.numerador = numerador // divisor
+        self.denominador = denominador // divisor
+
+    def __str__(self) -&gt; str:
+        if self.denominador == 1:
+            return str(self.numerador)
+        return f"{self.numerador}/{self.denominador}"
+
+    def __repr__(self) -&gt; str:
+        return f"Fracao({self.numerador}, {self.denominador})"
+
+
+print(Fracao(6, 8), Fracao(10, 5), Fracao(1, -2))
+print([Fracao(6, 8), Fracao(3)])
+</pre>
+<pre data-lang="saida">3/4 2 -1/2
+[Fracao(3, 4), Fracao(3, 1)]
+</pre>
+<p>O sinal fica sempre no numerador. A biblioteca padrão tem <code>fractions.Fraction</code>, com o mesmo comportamento e todas as operações.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="17-len-eq-lt.html">Métodos especiais: <code>__len__</code>, <code>__eq__</code> e <code>__lt__</code></a></li>
+<li><a href="../../modulos/02-fundamentos/15-f-strings.html">f-strings</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/datamodel.html#object.__repr__"><code>object.__repr__</code></a> e <a href="https://docs.python.org/pt-br/3/reference/datamodel.html#object.__str__"><code>object.__str__</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

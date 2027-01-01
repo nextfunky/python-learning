@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/04-funcoes/13-organizacao.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organização e reutilização de funções | Python Learning</title>
+<meta name="description" content="Como dividir um programa em partes, por onde começar e como a calculadora do módulo 2 fica quando é bem organizada.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Organização e reutilização de funções</h1>
+<p class="resumo">Como dividir um programa em partes, por onde começar e como a calculadora do módulo 2 fica quando é bem organizada.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Saber escrever funções é uma parte. A outra é decidir <strong>quais</strong> funções criar, o que cada uma deve fazer e como elas se combinam. É o que diferencia um código que funciona de um código que outras pessoas conseguem manter.</p>
+<h2 id="responsabilidade">Uma responsabilidade por função</h2>
+<p>Uma função deve ter <strong>um motivo para mudar</strong>. A seguinte tem quatro:</p>
+<pre data-lang="python" data-entrada="8;6;10">def notas():
+    texto = input("Notas separadas por ;: ")
+    valores = [float(parte) for parte in texto.split(";")]
+    media = sum(valores) / len(valores)
+    print(f"Média: {media:.1f}")
+    print("Situação:", "aprovação" if media &gt;= 7 else "recuperação")
+
+
+notas()
+</pre>
+<pre data-lang="saida">Notas separadas por ;: 8;6;10
+Média: 8.0
+Situação: aprovação
+</pre>
+<p>Ela lê, converte, calcula e exibe. Não é possível calcular a média de notas que venham de um arquivo, nem testá-la sem digitar. Separadas, as partes servem a outros usos:</p>
+<pre data-lang="python" data-entrada="8;6;10">def converter_notas(texto: str) -&gt; list[float]:
+    return [float(parte) for parte in texto.split(";")]
+
+
+def media(notas: list[float]) -&gt; float:
+    return sum(notas) / len(notas)
+
+
+def situacao(valor: float) -&gt; str:
+    return "aprovação" if valor &gt;= 7 else "recuperação"
+
+
+resultado = media(converter_notas(input("Notas separadas por ;: ")))
+print(f"Média: {resultado:.1f}")
+print("Situação:", situacao(resultado))
+</pre>
+<pre data-lang="saida">Notas separadas por ;: 8;6;10
+Média: 8.0
+Situação: aprovação
+</pre>
+<h2 id="camadas">Entrada, regras e saída</h2>
+<p>Na maioria dos programas, há três tipos de função. Mantê-los separados é a decisão de organização que mais traz retorno:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 235" role="img" aria-label="main coordena três grupos de funções: entrada, regras e saída. As regras não usam input nem print">
+<rect class="d-caixa" x="260" y="10" width="180" height="46" rx="6"/><text class="meio mono" x="350" y="31">main()</text><text class="meio peq" x="350" y="48">coordena a ordem</text>
+<path class="d-seta" d="M290 56L130 97"/><path class="d-seta" d="M350 56V97"/><path class="d-seta" d="M410 56L570 97"/>
+<rect class="d-azul" x="20" y="100" width="200" height="120" rx="6"/><text class="meio forte" x="120" y="124">Entrada</text><text class="meio mono peq" x="120" y="150">ler_numero</text><text class="meio mono peq" x="120" y="170">escolher_opcao</text><text class="meio peq" x="120" y="202">usa input</text>
+<rect class="d-aqui" x="250" y="100" width="200" height="120" rx="6"/><text class="meio forte" x="350" y="124">Regras</text><text class="meio mono peq" x="350" y="150">calcular_frete</text><text class="meio mono peq" x="350" y="170">email_valido</text><text class="meio peq" x="350" y="202">sem input e sem print</text>
+<rect class="d-azul" x="480" y="100" width="200" height="120" rx="6"/><text class="meio forte" x="580" y="124">Saída</text><text class="meio mono peq" x="580" y="150">mostrar_tabela</text><text class="meio mono peq" x="580" y="170">mostrar_erro</text><text class="meio peq" x="580" y="202">usa print</text>
+</svg><figcaption>As regras são a parte mais valiosa. Sem input nem print, elas podem ser testadas e reaproveitadas em um site ou aplicativo.</figcaption></figure>
+<p>Um teste mental: se o programa de terminal virasse um site, quais funções continuariam iguais? Todas as <strong>regras</strong> deveriam.</p>
+<h2 id="main">A função main e o bloco final</h2>
+<p>O programa principal também merece uma função. Por convenção, ela se chama <code>main</code> e é chamada na última linha, dentro de uma condição:</p>
+<pre data-lang="python" data-arquivo="saudacao.py">def saudar(nome: str) -&gt; str:
+    return f"Olá, {nome}!"
+
+
+def main() -&gt; None:
+    print(saudar("Lia"))
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="saida">Olá, Lia!
+</pre>
+<p><code>__name__</code> é uma variável que o Python cria em todo arquivo. O valor depende de como ele foi iniciado:</p>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Valor de <code>__name__</code></th><th><code>main()</code> executa?</th></tr></thead>
+<tbody>
+<tr><td><code>python saudacao.py</code></td><td><code>"__main__"</code></td><td>Sim</td></tr>
+<tr><td><code>import saudacao</code>, em outro arquivo</td><td><code>"saudacao"</code></td><td>Não</td></tr>
+</tbody></table></div>
+<p>Assim, o mesmo arquivo serve como programa e como fonte de funções para outros. Sem a condição, importar <code>saudar</code> executaria o programa inteiro. Além disso, as variáveis de <code>main</code> são locais, e nenhuma função pode depender delas por acidente.</p>
+<h2 id="reutilizar">Reutilizar em outro arquivo</h2>
+<p>Uma função genérica pode ser usada em vários programas, sem copiar e colar. Coloque-a em um arquivo e importe-a em outro <strong>da mesma pasta</strong>:</p>
+<pre data-lang="python" data-arquivo="formatos.py" data-pular="1">"""Formatação de valores no padrão brasileiro."""
+
+
+def moeda(valor: float) -&gt; str:
+    """Formata como R$ 1.234,50."""
+    texto = f"{valor:,.2f}"
+    return "R$ " + texto.replace(",", "_").replace(".", ",").replace("_", ".")
+</pre>
+<pre data-lang="python" data-arquivo="loja.py" data-pular="1">from formatos import moeda
+
+print(moeda(1234.5))
+</pre>
+<pre data-lang="saida">R$ 1.234,50
+</pre>
+<p>O nome no <code>import</code> é o do arquivo, sem <code>.py</code>. Uma correção em <code>moeda</code> passa a valer em todos os programas que a importam. Os módulos e pacotes são o assunto do <a href="../../modulos/08-modulos-pacotes/01-o-que-sao-modulos.html">módulo 8</a>.</p>
+<h2 id="por-onde-comecar">Por onde começar</h2>
+<p>Uma técnica confiável é escrever <strong>de cima para baixo</strong>: comece pelo <code>main</code>, como se as funções já existissem.</p>
+<ol>
+<li>Escreva o programa principal em poucas linhas, chamando funções com bons nomes.</li>
+<li>Crie cada função com a assinatura, a docstring e um valor provisório.</li>
+<li>Implemente uma por vez, testando antes de seguir.</li>
+</ol>
+<pre data-lang="python" data-arquivo="viagem.py">def custo_combustivel(km: float, km_por_litro: float, preco_litro: float) -&gt; float:
+    """Calcula o gasto com combustível no trajeto."""
+    return km / km_por_litro * preco_litro
+
+
+def custo_pedagios(valores: list[float]) -&gt; float:
+    """Soma os pedágios do trajeto."""
+    return 0.0  # provisório
+
+
+def main() -&gt; None:
+    total = custo_combustivel(450, 12.5, 6.0) + custo_pedagios([9.5, 12.0])
+    print(f"Por pessoa: R$ {total / 3:.2f}")
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="saida">Por pessoa: R$ 72.00
+</pre>
+<p>O programa já executa do início ao fim, embora uma parte ainda seja provisória. Basta agora trocar <code>0.0</code> por <code>sum(valores)</code>.</p>
+<h2 id="ordem">Ordem dentro do arquivo</h2>
+<pre data-lang="texto">"""Docstring do arquivo."""
+
+import da biblioteca padrão
+
+CONSTANTES
+
+funções de regras
+funções de entrada e saída
+main()
+
+if __name__ == "__main__":
+    main()
+</pre>
+<p>Uma função pode chamar outra definida <strong>mais abaixo</strong>. O que importa é que ambas existam no momento da execução, e, como <code>main()</code> é chamada na última linha, todas já foram registradas.</p>
+<h2 id="exemplo-pratico">Exemplo prático: a calculadora com funções</h2>
+<p>No <a href="../../modulos/02-fundamentos/26-projeto-calculadora.html">projeto do módulo 2</a>, a leitura de números aparecia duas vezes, e o programa era um bloco único de quase setenta linhas. Esta versão se comporta exatamente do mesmo modo:</p>
+<pre data-lang="python" data-arquivo="calculadora.py" data-entrada="4|7,5|zero|0|2|9|1|0,1|0.2|0">"""Calculadora de terminal com as quatro operações."""
+
+import math
+import operator
+
+MENU = "1 Somar   2 Subtrair   3 Multiplicar   4 Dividir   0 Sair"
+AVISO_NUMERO = "Digite apenas o número, como 12 ou 3,5."
+OPERACOES = {
+    "1": ("+", operator.add),
+    "2": ("-", operator.sub),
+    "3": ("×", operator.mul),
+    "4": ("÷", operator.truediv),
+}
+
+
+def formatar(numero: float) -&gt; str:
+    """Mostra até 12 dígitos significativos, com vírgula decimal."""
+    return f"{numero:.12g}".replace(".", ",")
+
+
+def ler_numero(mensagem: str, *, aceita_zero: bool = True) -&gt; float:
+    """Pede um número até receber um valor finito e permitido."""
+    while True:
+        try:
+            numero = float(input(mensagem).strip().replace(",", "."))
+        except ValueError:
+            print(AVISO_NUMERO)
+            continue
+        if not math.isfinite(numero):
+            print(AVISO_NUMERO)
+        elif numero == 0 and not aceita_zero:
+            print("Não é possível dividir por zero.")
+        else:
+            return numero
+
+
+def escolher_operacao() -&gt; str | None:
+    """Mostra o menu até receber uma opção válida. Devolve None para sair."""
+    while True:
+        print(MENU)
+        opcao = input("Operação: ").strip()
+        if opcao == "0":
+            return None
+        if opcao in OPERACOES:
+            return opcao
+        print("Opção inexistente. Escolha de 0 a 4.\n")
+
+
+def main() -&gt; None:
+    calculos = 0
+    print("=== CALCULADORA ===")
+    while True:
+        opcao = escolher_operacao()
+        if opcao is None:
+            break
+        simbolo, calcular = OPERACOES[opcao]
+        a = ler_numero("Primeiro número: ")
+        b = ler_numero("Segundo número: ", aceita_zero=opcao != "4")
+        print(f"{formatar(a)} {simbolo} {formatar(b)} = {formatar(calcular(a, b))}\n")
+        calculos += 1
+    print(f"Cálculos realizados: {calculos}. Até logo!")
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="saida">=== CALCULADORA ===
+1 Somar   2 Subtrair   3 Multiplicar   4 Dividir   0 Sair
+Operação: 4
+Primeiro número: 7,5
+Segundo número: zero
+Digite apenas o número, como 12 ou 3,5.
+Segundo número: 0
+Não é possível dividir por zero.
+Segundo número: 2
+7,5 ÷ 2 = 3,75
+
+1 Somar   2 Subtrair   3 Multiplicar   4 Dividir   0 Sair
+Operação: 9
+Opção inexistente. Escolha de 0 a 4.
+
+1 Somar   2 Subtrair   3 Multiplicar   4 Dividir   0 Sair
+Operação: 1
+Primeiro número: 0,1
+Segundo número: 0.2
+0,1 + 0,2 = 0,3
+
+1 Somar   2 Subtrair   3 Multiplicar   4 Dividir   0 Sair
+Operação: 0
+Cálculos realizados: 2. Até logo!
+</pre>
+<p><strong>O que mudou.</strong></p>
+<ul>
+<li><strong>A leitura existe uma vez só.</strong> A diferença entre os dois números virou o parâmetro <code>aceita_zero</code>.</li>
+<li><strong>O <code>if</code> das operações virou dados.</strong> Para incluir potência, bastam uma linha em <code>OPERACOES</code> e a opção no menu.</li>
+<li><strong><code>main</code> conta a história do programa</strong> em poucas linhas, sem detalhes de validação.</li>
+<li><strong>O número de linhas quase não mudou.</strong> O ganho não é o tamanho, é poder ler, testar e alterar cada parte separadamente.</li>
+</ul>
+<p>Alterar a estrutura sem mudar o comportamento se chama <strong>refatorar</strong>. O modo seguro é fazer uma mudança por vez e repetir os mesmos testes depois de cada uma.</p>
+<h2 id="quanto-dividir">Quanto dividir?</h2>
+<div class="tabela"><table><thead><tr><th>Sinal</th><th>O que fazer</th></tr></thead>
+<tbody>
+<tr><td>Você precisa rolar a tela para ler a função</td><td>Dividir</td></tr>
+<tr><td>O nome tem "e": <code>ler_e_salvar</code></td><td>Provavelmente, dividir</td></tr>
+<tr><td>Há comentários separando partes: "agora calcula o total"</td><td>Cada parte pode ser uma função</td></tr>
+<tr><td>Um parâmetro <code>True</code>/<code>False</code> escolhe entre dois comportamentos sem relação</td><td>Duas funções</td></tr>
+<tr><td>A função tem uma linha óbvia e é usada uma vez</td><td>Talvez não precise existir</td></tr>
+<tr><td>Dois trechos são parecidos <strong>por coincidência</strong>, com motivos diferentes para mudar</td><td>Manter separados</td></tr>
+</tbody></table></div>
+<p>Repetir é ruim, mas unir à força o que é diferente também é. Uma regra prática comum: na segunda repetição, desconfie; na terceira, extraia.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Regras que exibem mensagens.</strong> Se <code>sacar</code> chama <code>print("Saldo insuficiente")</code>, ela não serve para um aplicativo. Devolva o resultado e deixe a exibição para quem chamou.</p>
+<p><strong><code>main()</code> chamando <code>main()</code> para repetir.</strong> Cada repetição empilha uma chamada, até o <code>RecursionError</code>. Use um laço.</p>
+<p><strong>Dar ao seu arquivo o nome de um módulo.</strong> Um arquivo <code>random.py</code> ou <code>operator.py</code> na pasta do projeto pode ser importado no lugar do original.</p>
+<p><strong>Um arquivo de "utilidades" sem critério.</strong> Agrupe por assunto: <code>formatos.py</code>, <code>validacao.py</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Leia o <code>main</code> em voz alta. Se ele descreve o que o programa faz, a divisão está boa.</li>
+<li>Mantenha as regras livres de <code>input</code> e <code>print</code>.</li>
+<li>Reorganize quando o programa funciona, e não enquanto ainda procura um defeito.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="classifique-as-funcoes">Classifique as funções <span class="nivel">Básico</span></h3>
+<p>Diga se cada uma é de entrada, de regra ou de saída: (1) <code>ler_data()</code>; (2) <code>dias_entre(inicio, fim)</code>; (3) <code>mostrar_fatura(fatura)</code>; (4) <code>cpf_valido(cpf)</code>; (5) <code>formatar_cpf(cpf)</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Entrada.</li>
+<li>Regra.</li>
+<li>Saída.</li>
+<li>Regra.</li>
+<li><strong>Regra</strong>: devolve um texto, sem exibir. Ela pode ser usada pela saída, mas não depende da tela.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="separe-as-responsabilidades">Separe as responsabilidades <span class="nivel">Intermediário</span></h3>
+<p>Reorganize em funções, com <code>main</code>:</p>
+<pre data-lang="python" data-entrada="80|40|">itens = []
+while True:
+    linha = input("Preço (vazio para terminar): ")
+    if not linha:
+        break
+    itens.append(float(linha))
+total = sum(itens)
+if total &gt; 100:
+    total = total * 0.9
+print(f"Total: {total:.2f}")
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="80|40|">LIMITE_DESCONTO = 100
+DESCONTO = 0.10
+
+
+def total_com_desconto(precos: list[float]) -&gt; float:
+    """Soma os preços e aplica o desconto acima do limite."""
+    total = sum(precos)
+    return total * (1 - DESCONTO) if total &gt; LIMITE_DESCONTO else total
+
+
+def ler_precos() -&gt; list[float]:
+    """Lê preços até receber uma linha vazia."""
+    precos = []
+    while True:
+        linha = input("Preço (vazio para terminar): ")
+        if not linha:
+            return precos
+        precos.append(float(linha))
+
+
+def main() -&gt; None:
+    print(f"Total: {total_com_desconto(ler_precos()):.2f}")
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="saida">Preço (vazio para terminar): 80
+Preço (vazio para terminar): 40
+Preço (vazio para terminar): 
+Total: 108.00
+</pre>
+<p>A regra do desconto agora pode ser conferida sem digitar nada: <code>total_com_desconto([80, 40])</code> deve ser 108.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="planeje-de-cima-para-baixo">Planeje de cima para baixo <span class="nivel">Desafiador</span></h3>
+<p>Um programa sorteia uma palavra e a pessoa tenta adivinhá-la letra a letra, com seis erros permitidos. Escreva <strong>somente</strong> o <code>main</code>, as assinaturas e as docstrings. Implemente depois as funções de regra.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>As assinaturas:</p>
+<pre data-lang="texto">def esconder(palavra: str, letras: set[str]) -&gt; str:
+    """Mostra as letras já descobertas e troca as demais por _."""
+
+def venceu(palavra: str, letras: set[str]) -&gt; bool:
+    """Indica se todas as letras da palavra foram descobertas."""
+
+def ler_letra(ja_usadas: set[str]) -&gt; str:
+    """Pede uma única letra que ainda não tenha sido usada."""
+</pre>
+<p>As regras e o programa principal, com as letras vindas de uma lista para facilitar o teste:</p>
+<pre data-lang="python">MAXIMO_DE_ERROS = 6
+
+
+def esconder(palavra: str, letras: set[str]) -&gt; str:
+    """Mostra as letras já descobertas e troca as demais por _."""
+    return " ".join(letra if letra in letras else "_" for letra in palavra)
+
+
+def venceu(palavra: str, letras: set[str]) -&gt; bool:
+    """Indica se todas as letras da palavra foram descobertas."""
+    return set(palavra) &lt;= letras
+
+
+def jogar(palavra: str, tentativas: list[str]) -&gt; bool:
+    """Processa as tentativas em ordem e devolve True em caso de vitória."""
+    usadas: set[str] = set()
+    for letra in tentativas:
+        usadas.add(letra)
+        print(esconder(palavra, usadas))
+        if venceu(palavra, usadas):
+            return True
+        if len(usadas - set(palavra)) &gt;= MAXIMO_DE_ERROS:
+            return False
+    return False
+
+
+print("Vitória!" if jogar("arara", ["e", "a", "r"]) else "Derrota.")
+</pre>
+<pre data-lang="saida">_ _ _ _ _
+a _ a _ a
+a r a r a
+Vitória!
+</pre>
+<p>Os conjuntos simplificam as regras: vencer é ter <code>set(palavra)</code> contido nas letras usadas, e os erros são a diferença entre os dois. Falta apenas trocar a lista por <code>ler_letra</code> e sortear a palavra com <code>random.choice</code>.</p>
+</details>
+</section>
+<aside class="caixa pratica"><p class="caixa-titulo">Reorganize o seu Campeonato</p>
+<p>Se você fez o <a href="../../modulos/03-estruturas-de-dados/19-projeto-campeonato.html">projeto de prática</a> do módulo 3, reescreva-o agora com funções: uma para interpretar a linha digitada, uma para registrar o jogo e uma para montar a classificação. A tabela de testes dele continua valendo: o comportamento não pode mudar.</p>
+</aside>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/02-fundamentos/26-projeto-calculadora.html">Projeto Calculadora, versão original</a></li>
+<li><a href="../../modulos/02-fundamentos/24-desenvolvimento-de-algoritmos.html">Desenvolvimento de algoritmos em Python</a></li>
+<li><a href="15-projeto-cadastro.html">Projeto 2: Cadastro de usuários</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/__main__.html"><code>__main__</code>, ambiente de código principal</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

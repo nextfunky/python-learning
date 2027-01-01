@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/04-tipos-de-dados.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipos de dados: visão geral | Python Learning</title>
+<meta name="description" content="O tipo define o que um valor representa e o que se pode fazer com ele. Um panorama antes de estudar cada tipo a fundo.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Tipos de dados: visão geral</h1>
+<p class="resumo">O tipo define o que um valor representa e o que se pode fazer com ele. Um panorama antes de estudar cada tipo a fundo.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Todo valor em Python tem um <strong>tipo</strong>. O tipo determina duas coisas: <strong>que informação</strong> o valor representa e <strong>quais operações</strong> são possíveis.</p>
+<pre data-lang="repl">&gt;&gt;&gt; type(42)
+&lt;class 'int'&gt;
+&gt;&gt;&gt; type(3.14)
+&lt;class 'float'&gt;
+&gt;&gt;&gt; type("42")
+&lt;class 'str'&gt;
+&gt;&gt;&gt; type(True)
+&lt;class 'bool'&gt;
+</pre>
+<p><code>42</code> e <code>"42"</code> parecem iguais na tela, mas são valores diferentes. O primeiro é uma quantidade. O segundo é um texto formado por dois caracteres.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Na memória só há números binários. É o tipo que diz como interpretá-los e que impede operações sem sentido. Somar dois preços faz sentido. Somar um preço com um nome, não. O mesmo operador também pode ter significados diferentes conforme o tipo:</p>
+<pre data-lang="repl">&gt;&gt;&gt; 3 + 4
+7
+&gt;&gt;&gt; "3" + "4"
+'34'
+&gt;&gt;&gt; 3 * 4
+12
+&gt;&gt;&gt; "3" * 4
+'3333'
+</pre>
+<h2 id="tipos-basicos">Os tipos básicos</h2>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Representa</th><th>Exemplos</th><th>Capítulo</th></tr></thead>
+<tbody>
+<tr><td><code>int</code></td><td>Números inteiros</td><td><code>0</code>, <code>-15</code>, <code>1_000_000</code></td><td><a href="05-inteiros.html">Inteiros</a></td></tr>
+<tr><td><code>float</code></td><td>Números com parte decimal</td><td><code>3.14</code>, <code>-0.5</code>, <code>2.0</code></td><td><a href="06-decimais.html">Decimais</a></td></tr>
+<tr><td><code>str</code></td><td>Texto</td><td><code>"Olá"</code>, <code>""</code>, <code>"123"</code></td><td><a href="07-strings.html">Strings</a></td></tr>
+<tr><td><code>bool</code></td><td>Verdadeiro ou falso</td><td><code>True</code>, <code>False</code></td><td><a href="08-booleanos.html">Booleanos</a></td></tr>
+<tr><td><code>NoneType</code></td><td>Ausência de valor</td><td><code>None</code></td><td>Abaixo</td></tr>
+</tbody></table></div>
+<p>As coleções (<code>list</code>, <code>tuple</code>, <code>set</code>, <code>dict</code>) agrupam vários valores e são o assunto do <a href="../../modulos/03-estruturas-de-dados/01-visao-geral.html">módulo 3</a>. Uma delas aparece antes, em exemplos deste módulo: a <strong>lista</strong>, escrita entre colchetes, como <code>[8, 5, 9]</code>. O capítulo de repetição traz <a href="19-for-e-range.html#minimo-listas">o mínimo sobre listas</a>.</p>
+<h3 id="none">None</h3>
+<p><code>None</code> representa "não há valor". É diferente de zero e de texto vazio, que <em>são</em> valores:</p>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Valor adequado</th></tr></thead>
+<tbody>
+<tr><td>O cliente tem saldo zero</td><td><code>0</code></td></tr>
+<tr><td>O cliente deixou a observação em branco</td><td><code>""</code></td></tr>
+<tr><td>Ainda não sabemos o telefone do cliente</td><td><code>None</code></td></tr>
+</tbody></table></div>
+<p>Para testar, use <code>is</code>:</p>
+<pre data-lang="python">telefone = None
+if telefone is None:
+    print("Telefone não informado")
+</pre>
+<pre data-lang="saida">Telefone não informado
+</pre>
+<h2 id="como-escolher">Como escolher o tipo</h2>
+<p>A pergunta certa não é "parece número?", e sim <strong>"vou fazer contas com isto?"</strong>.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 300" role="img" aria-label="Árvore de decisão para escolher entre bool, int, float e str">
+<path class="d-azul" d="M170 10L300 55L170 100L40 55Z"/><text class="meio" x="170" y="51">só há duas</text><text class="meio" x="170" y="68">respostas possíveis?</text>
+<path class="d-seta" d="M300 55H427"/><text class="peq" x="345" y="47">sim</text><rect class="d-verde" x="430" y="34" width="250" height="42" rx="6"/><text class="meio" x="555" y="60">bool: ativo, pago, maior de idade</text>
+<path class="d-seta" d="M170 100V127"/><text class="peq" x="178" y="118">não</text>
+<path class="d-azul" d="M170 130L300 170L170 210L40 170Z"/><text class="meio" x="170" y="175">vou fazer contas?</text>
+<path class="d-seta" d="M300 170H337"/><text class="peq" x="306" y="162">sim</text><path class="d-azul" d="M425 130L510 170L425 210L340 170Z"/><text class="meio" x="425" y="166">pode ter</text><text class="meio" x="425" y="183">fração?</text>
+<path class="d-seta" d="M510 170H547"/><text class="peq" x="516" y="162">sim</text><rect class="d-verde" x="550" y="149" width="130" height="42" rx="6"/><text class="meio" x="615" y="175">float</text>
+<path class="d-seta" d="M425 210V247"/><text class="peq" x="433" y="230">não</text><rect class="d-verde" x="360" y="250" width="130" height="42" rx="6"/><text class="meio" x="425" y="276">int</text>
+<path class="d-seta" d="M170 210V247"/><text class="peq" x="178" y="230">não</text><rect class="d-verde" x="70" y="250" width="200" height="42" rx="6"/><text class="meio" x="170" y="276">str: nome, CEP, telefone</text>
+</svg><figcaption>Três perguntas resolvem a maior parte dos casos.</figcaption></figure>
+<p>CPF, CEP, telefone e número de matrícula são <strong>textos</strong>. Ninguém soma dois CEPs, e guardar como número traz um problema concreto:</p>
+<pre data-lang="python">cep_como_numero = 1310100
+cep_como_texto = "01310100"
+print(cep_como_numero, "tem", len(str(cep_como_numero)), "dígitos")
+print(cep_como_texto, "tem", len(cep_como_texto), "dígitos")
+</pre>
+<pre data-lang="saida">1310100 tem 7 dígitos
+01310100 tem 8 dígitos
+</pre>
+<p>O zero à esquerda não existe em um número. Quem recebe <code>1310100</code> não tem como saber que um dígito se perdeu.</p>
+<aside class="caixa nota"><p class="caixa-titulo">E dinheiro?</p>
+<p><code>float</code> serve para estudar e para muitos cálculos, mas tem pequenas imprecisões que importam em sistemas financeiros. As alternativas estão em <a href="06-decimais.html#dinheiro">Números decimais</a>.</p>
+</aside>
+<h2 id="verificar">Verificar o tipo</h2>
+<pre data-lang="python">valor = 19.90
+print(type(valor))
+print(isinstance(valor, float))
+print(isinstance(valor, (int, float)))
+</pre>
+<pre data-lang="saida">&lt;class 'float'&gt;
+True
+True
+</pre>
+<ul>
+<li><code>type(valor)</code> informa o tipo. É útil para investigar.</li>
+<li><code>isinstance(valor, tipo)</code> responde se o valor é daquele tipo. É a forma indicada dentro de condições, e aceita vários tipos entre parênteses.</li>
+</ul>
+<h2 id="exemplo-pratico">Exemplo prático: ficha de um produto</h2>
+<pre data-lang="python" data-arquivo="produto.py">codigo_barras = "0789123456784"   # str: começa com zero, não se calcula
+descricao = "Café torrado 500 g"  # str
+quantidade = 48                   # int: não existe meio pacote
+preco = 18.75                     # float: tem centavos
+ativo = True                      # bool: vendido ou não
+fornecedor = None                 # ainda não definido
+
+valor_em_estoque = quantidade * preco
+
+print(descricao, "-", codigo_barras)
+print("Em estoque: R$", valor_em_estoque)
+print("À venda:", ativo)
+print("Fornecedor:", fornecedor)
+</pre>
+<pre data-lang="saida">Café torrado 500 g - 0789123456784
+Em estoque: R$ 900.0
+À venda: True
+Fornecedor: None
+</pre>
+<p><strong>Análise.</strong> O tipo de cada campo foi uma decisão sobre o significado do dado. Ao multiplicar <code>int</code> por <code>float</code>, o resultado é <code>float</code>, e por isso aparece <code>900.0</code>.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Pôr aspas em número.</strong> <code>idade = "30"</code> cria um texto. <code>idade + 1</code> falhará.</li>
+<li><strong>Usar vírgula decimal.</strong> <code>preco = 18,75</code> não é um erro de sintaxe: cria uma tupla com dois números, <code>(18, 75)</code>. O defeito aparece só mais tarde.</li>
+</ul>
+<pre data-lang="repl">&gt;&gt;&gt; preco = 18,75
+&gt;&gt;&gt; preco
+(18, 75)
+&gt;&gt;&gt; type(preco)
+&lt;class 'tuple'&gt;
+</pre>
+<ul>
+<li><strong>Confundir <code>None</code> com <code>"None"</code>.</strong> O segundo é um texto de quatro letras.</li>
+</ul>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Decida o tipo pelo uso, e não pela aparência.</li>
+<li>Converta os dados assim que chegam ao programa e trabalhe com o tipo certo dali em diante.</li>
+<li>Quando um resultado parecer estranho, o primeiro teste é <code>print(type(valor))</code>.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="escolha-o-tipo">Escolha o tipo <span class="nivel">Básico</span></h3>
+<p>Indique o tipo mais adequado: (1) número de filhos; (2) altura em metros; (3) placa de carro; (4) número da casa; (5) se o e-mail foi confirmado; (6) data de cancelamento de um contrato ainda ativo.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>int</code></li>
+<li><code>float</code></li>
+<li><code>str</code></li>
+<li><code>str</code>: existem "12A" e "s/n", e não se faz conta com o número da casa.</li>
+<li><code>bool</code></li>
+<li><code>None</code> enquanto não houver cancelamento. Depois, um valor de data (<a href="../../modulos/06-strings-datas-arquivos/04-date-time-datetime.html">módulo 6</a>).</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="preveja-o-resultado">Preveja o resultado <span class="nivel">Intermediário</span></h3>
+<p>O que mostra cada linha? Uma delas gera erro.</p>
+<ol>
+<li><code>print("5" * 3)</code></li>
+<li><code>print(5 * 3)</code></li>
+<li><code>print("5" + "3")</code></li>
+<li><code>print("5" + 3)</code></li>
+<li><code>print(5 + 3.0)</code></li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>555</code>: texto repetido três vezes.</li>
+<li><code>15</code></li>
+<li><code>53</code>: textos unidos.</li>
+<li><strong>Erro</strong>: <code>TypeError: can only concatenate str (not "int") to str</code>.</li>
+<li><code>8.0</code>: misturar <code>int</code> e <code>float</code> resulta em <code>float</code>.</li>
+</ol>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="09-conversao-de-tipos.html">Conversão de tipos</a></li>
+<li><a href="../../modulos/01-introducao/09-o-que-e-python.html#tipagem">O que é Python</a>: tipagem dinâmica e forte</li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/stdtypes.html">tipos embutidos</a> e <a href="https://docs.python.org/pt-br/3/library/functions.html#isinstance"><code>isinstance</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

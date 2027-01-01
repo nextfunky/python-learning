@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/07-excecoes/04-else-e-finally.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>else e finally | Python Learning</title>
+<meta name="description" content="O que fazer só quando tudo deu certo e o que fazer de qualquer jeito.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>else e finally</h1>
+<p class="resumo">O que fazer só quando tudo deu certo e o que fazer de qualquer jeito.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>A estrutura <code>try</code> aceita mais duas partes, ambas opcionais:</p>
+<ul>
+<li><code>else</code> executa quando o <code>try</code> termina <strong>sem</strong> exceção;</li>
+<li><code>finally</code> executa <strong>sempre</strong>, com exceção ou sem ela.</li>
+</ul>
+<pre data-lang="texto">try:
+    operação que pode falhar
+except Tipo:
+    reação à falha
+else:
+    continuação, só se não houve falha
+finally:
+    limpeza, em qualquer caso
+</pre>
+<p>A ordem é fixa: <code>try</code>, <code>except</code>, <code>else</code>, <code>finally</code>. O <code>else</code> exige ao menos um <code>except</code>. O <code>finally</code> pode acompanhar um <code>try</code> sem <code>except</code>.</p>
+<h2 id="caminhos">Os caminhos possíveis</h2>
+<pre data-lang="python">def testar(texto):
+    print(f"[{texto}]", end=" ")
+    try:
+        numero = int(texto)
+    except ValueError:
+        print("except", end=" ")
+    else:
+        print(f"else com {numero}", end=" ")
+    finally:
+        print("finally", end=" ")
+    print("depois")
+
+
+testar("7")
+testar("sete")
+</pre>
+<pre data-lang="saida">[7] else com 7 finally depois
+[sete] except finally depois
+</pre>
+<figure class="diagrama"><svg viewBox="0 0 700 250" role="img" aria-label="Três caminhos a partir do try. Sem falha: else, finally e depois. Com falha capturada: except, finally e depois. Com falha não capturada: finally, e a exceção continua a propagar">
+<rect class="d-caixa" x="10" y="95" width="110" height="50" rx="6"/><text class="meio mono forte" x="65" y="125">try</text>
+<path class="d-seta" d="M120 105L207 47"/><path class="d-seta" d="M120 120H207"/><path class="d-seta" d="M120 135L207 205"/>
+<text class="meio peq" x="140" y="62">sem falha</text><text class="meio peq" x="165" y="112">capturada</text><text class="meio peq" x="130" y="190">não capturada</text>
+<rect class="d-verde" x="210" y="22" width="120" height="46" rx="6"/><text class="meio mono" x="270" y="50">else</text>
+<rect class="d-verm" x="210" y="97" width="120" height="46" rx="6"/><text class="meio mono" x="270" y="125">except</text>
+<path class="d-seta" d="M330 45L417 102"/><path class="d-seta" d="M330 120H417"/><path class="d-seta" d="M213 207H395L422 145"/>
+<rect class="d-aqui" x="420" y="97" width="120" height="46" rx="6"/><text class="meio mono forte" x="480" y="125">finally</text>
+<path class="d-seta" d="M540 112L587 72"/><path class="d-seta" d="M540 130L587 170"/>
+<rect class="d-caixa" x="590" y="40" width="102" height="50" rx="6"/><text class="meio peq" x="641" y="62">o programa</text><text class="meio peq" x="641" y="78">continua</text>
+<rect class="d-verm" x="590" y="152" width="102" height="50" rx="6"/><text class="meio peq" x="641" y="174">a exceção</text><text class="meio peq" x="641" y="190">segue subindo</text>
+</svg><figcaption>Todos os caminhos passam pelo <code>finally</code>, inclusive o da falha que ninguém capturou.</figcaption></figure>
+<h2 id="else">else: manter o try pequeno</h2>
+<p>O <code>else</code> resolve um problema do capítulo anterior. Você quer proteger <strong>uma</strong> linha, mas há trabalho a fazer em seguida que só faz sentido se ela funcionou. Colocar esse trabalho dentro do <code>try</code> o deixaria protegido por engano:</p>
+<pre data-lang="python">import json
+
+
+def resumir(texto: str) -&gt; str:
+    """Resume uma lista de tarefas em JSON."""
+    try:
+        tarefas = json.loads(texto)
+    except ValueError:
+        resumo = "conteúdo inválido"
+    else:
+        feitas = sum(1 for tarefa in tarefas if tarefa["feita"])
+        resumo = f"{feitas} de {len(tarefas)} concluídas"
+    return resumo
+
+
+print(resumir('[{"nome": "Lixo", "feita": true}, {"nome": "Louça", "feita": false}]'))
+print(resumir("[{"))
+</pre>
+<pre data-lang="saida">1 de 2 concluídas
+conteúdo inválido
+</pre>
+<p>Uma exceção gerada no <code>else</code> <strong>não</strong> é capturada pelos <code>except</code> da mesma estrutura. É exatamente o que se quer: o que falhar ali não tem nada a ver com a leitura do JSON.</p>
+<p><strong>Quando ele é dispensável.</strong> Se o <code>except</code> termina com <code>return</code>, <code>continue</code> ou <code>raise</code>, o código que vem depois já só executa em caso de sucesso:</p>
+<pre data-lang="texto">try:                                try:
+    numero = int(texto)                 numero = int(texto)
+except ValueError:                  except ValueError:
+    return None                         print("inválido")
+return numero * 2                   else:
+                                        print(numero * 2)
+   sem else                            com else
+</pre>
+<p>As duas formas são corretas. Muitos programadores preferem a da esquerda, por ter menos recuo. Use o <code>else</code> quando o <code>except</code> <strong>não</strong> interrompe o fluxo.</p>
+<h2 id="finally">finally: a limpeza garantida</h2>
+<p>O <code>finally</code> serve para <strong>desfazer</strong> algo que o programa fez: fechar, apagar um arquivo temporário, devolver uma configuração ao estado anterior. Ele executa até quando há um <code>return</code> no caminho:</p>
+<pre data-lang="python">def contar() -&gt; str:
+    try:
+        print("1. dentro do try")
+        return "3. valor devolvido"
+    finally:
+        print("2. no finally, antes de entregar o valor")
+
+
+print(contar())
+</pre>
+<pre data-lang="saida">1. dentro do try
+2. no finally, antes de entregar o valor
+3. valor devolvido
+</pre>
+<p>E quando a exceção não é capturada:</p>
+<pre data-lang="python" data-erro="ZeroDivisionError">def medir(distancia, tempo):
+    print("Sensor ligado")
+    try:
+        return distancia / tempo
+    finally:
+        print("Sensor desligado")
+
+
+medir(100, 0)
+</pre>
+<pre data-lang="saida">Sensor ligado
+Sensor desligado
+Traceback (most recent call last):
+  File "C:\estudos\programa.py", line 9, in &lt;module&gt;
+    medir(100, 0)
+    ~~~~~^^^^^^^^
+  File "C:\estudos\programa.py", line 4, in medir
+    return distancia / tempo
+           ~~~~~~~~~~^~~~~~~
+ZeroDivisionError: division by zero
+</pre>
+<p>O <code>finally</code> <strong>não trata</strong> nada. Ele limpa e deixa a exceção seguir. Por isso, <code>try</code> com <code>finally</code> e sem <code>except</code> é uma combinação comum: "não sei resolver, mas não vou deixar bagunça".</p>
+<aside class="caixa nota"><p class="caixa-titulo">Existe algo que impeça o finally?</p>
+<p>Sim: queda de energia, o encerramento forçado pelo sistema e a função <code>os._exit</code>. O <code>finally</code> é uma garantia dentro do programa, e não contra o mundo exterior.</p>
+</aside>
+<h2 id="finally-ou-with">finally ou with?</h2>
+<p>O <code>with</code>, do <a href="../../modulos/06-strings-datas-arquivos/08-with-e-context-managers.html">módulo 6</a>, é um <code>try</code> com <code>finally</code> pronto, guardado dentro de um objeto. Use-o sempre que existir um gerenciador de contexto para o recurso, como no caso dos arquivos. O <code>finally</code> é para o que não tem um, ou para uma limpeza que só acontece naquele lugar.</p>
+<h2 id="exemplo-pratico">Exemplo prático: um programa por vez</h2>
+<p>Um programa de backup não pode ser executado duas vezes ao mesmo tempo, ou as cópias se misturam. Uma solução simples é criar um <strong>arquivo de trava</strong> no início e apagá-lo no final. Se ele já existir, outra execução está em andamento:</p>
+<pre data-lang="python" data-arquivo="backup.py">from collections.abc import Callable
+from pathlib import Path
+
+TRAVA = Path("backup.trava")
+
+
+def executar_sozinho(tarefa: Callable[[], None]) -&gt; bool:
+    """Executa a tarefa se nenhuma outra estiver em andamento. Informa se executou."""
+    try:
+        open(TRAVA, "x").close()
+    except FileExistsError:
+        return False
+    try:
+        tarefa()
+    finally:
+        TRAVA.unlink()
+    return True
+
+
+def copiar() -&gt; None:
+    print("Copiando. A trava existe?", TRAVA.exists())
+    print("Uma segunda execução agora:", executar_sozinho(lambda: print("não deveria aparecer")))
+
+
+def copiar_com_defeito() -&gt; None:
+    raise OSError("disco cheio")
+
+
+print("Executou:", executar_sozinho(copiar))
+try:
+    executar_sozinho(copiar_com_defeito)
+except OSError as erro:
+    print(f"Falhou ({erro}), e a trava ficou para trás? {TRAVA.exists()}")
+</pre>
+<pre data-lang="saida">Copiando. A trava existe? True
+Uma segunda execução agora: False
+Executou: True
+Falhou (disco cheio), e a trava ficou para trás? False
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>O modo <code>"x"</code> cria o arquivo <strong>ou</strong> falha, em uma só operação. Verificar antes com <code>exists()</code> deixaria uma brecha entre a pergunta e a criação.</li>
+<li>São dois <code>try</code> separados, e a separação é essencial. Se a criação da trava estivesse no mesmo bloco do <code>finally</code>, a segunda execução, ao ser recusada, apagaria a trava da <strong>primeira</strong>.</li>
+<li><code>executar_sozinho</code> não sabe o que fazer com um disco cheio, e não finge saber. Só garante que a trava não fique para trás.</li>
+<li>Há um limite: se faltar energia, a trava permanece e bloqueia a próxima execução. Programas reais guardam nela a data ou o número do processo, para reconhecer uma trava abandonada.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong><code>return</code> dentro do <code>finally</code>.</strong> Ele substitui o valor que seria devolvido e, pior, <strong>descarta a exceção</strong> que estivesse a caminho. Desde o Python 3.14, a linha gera um aviso, <code>SyntaxWarning</code>:</p>
+<pre data-lang="python" data-erro="SyntaxWarning">def converter(texto):
+    try:
+        return int(texto)
+    finally:
+        return 0
+
+
+print(converter("42"), converter("quarenta"))
+</pre>
+<pre data-lang="texto">0 0
+</pre>
+<p>O 42 desapareceu, e a falha de <code>"quarenta"</code> também. O mesmo vale para <code>break</code> e <code>continue</code> que saiam do <code>finally</code>.</p>
+<p><strong>Colocar no <code>finally</code> o que só vale em caso de sucesso.</strong> Uma mensagem como "Gravado!" no <code>finally</code> aparece até quando a gravação falhou. O lugar dela é o <code>else</code>.</p>
+<p><strong>Preparar o recurso dentro do <code>try</code>.</strong> Se <code>arquivo = open(...)</code> estiver dentro do <code>try</code> e falhar, o <code>finally</code> tentará fechar uma variável que não existe. Prepare antes, proteja depois.</p>
+<p><strong>Uma limpeza que também pode falhar.</strong> Uma exceção gerada no <code>finally</code> ocupa o lugar da original. Mantenha-o curto.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li><code>finally</code> só para limpeza, sem <code>return</code> e sem decisões.</li>
+<li><code>with</code> quando houver um gerenciador de contexto.</li>
+<li><code>else</code> quando o <code>except</code> não sai da função nem do laço.</li>
+<li>Uma estrutura com as quatro partes costuma estar fazendo demais. Veja se cabe dividi-la em duas funções.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="preveja-a-saida">Preveja a saída <span class="nivel">Básico</span></h3>
+<pre data-lang="python">def etapa(n):
+    try:
+        if n == 2:
+            raise ValueError
+        print(n, "ok")
+    except ValueError:
+        print(n, "falhou")
+    else:
+        print(n, "seguiu")
+    finally:
+        print(n, "limpou")
+
+
+for n in (1, 2):
+    etapa(n)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto">1 ok
+1 seguiu
+1 limpou
+2 falhou
+2 limpou
+</pre>
+<p><code>raise ValueError</code>, sem parênteses, também é válido: o Python cria o objeto sozinho, sem mensagem.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="cada-linha-no-seu-lugar">Cada linha no seu lugar <span class="nivel">Básico</span></h3>
+<p>Distribua estas quatro ações entre <code>try</code>, <code>except</code>, <code>else</code> e <code>finally</code>, para enviar uma foto: <code>mostrar("Enviada!")</code>, <code>enviar(foto)</code>, <code>esconder_barra_de_progresso()</code> e <code>mostrar("Sem conexão")</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto">try:
+    enviar(foto)
+except ConnectionError:
+    mostrar("Sem conexão")
+else:
+    mostrar("Enviada!")
+finally:
+    esconder_barra_de_progresso()
+</pre>
+<p>A barra precisa sumir nos dois casos. A mensagem de sucesso, só em um.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="quantas-deram-certo">Quantas deram certo <span class="nivel">Básico</span></h3>
+<p>Com <code>respostas = ["12", "x", "7", ""]</code>, percorra a lista somando os números válidos. Use <code>else</code> para somar e contar. Ao final, mostre <code>2 válidas, soma 19</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">respostas = ["12", "x", "7", ""]
+validas = soma = 0
+for resposta in respostas:
+    try:
+        numero = int(resposta)
+    except ValueError:
+        print("Ignorada:", repr(resposta))
+    else:
+        validas += 1
+        soma += numero
+print(f"{validas} válidas, soma {soma}")
+</pre>
+<pre data-lang="saida">Ignorada: 'x'
+Ignorada: ''
+2 válidas, soma 19
+</pre>
+<p>Sem o <code>else</code>, seria preciso um <code>continue</code> no <code>except</code>. As duas formas servem.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="luz-acesa">Luz acesa <span class="nivel">Básico</span></h3>
+<p>Crie <code>com_luz(acao)</code>, que mostra <code>Luz acesa</code>, executa a ação e mostra <code>Luz apagada</code>, mesmo que a ação falhe. Ela não captura nada. Teste com uma ação que funciona e com outra que gera <code>ValueError</code>, capturado por quem chamou.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def com_luz(acao):
+    """Acende, executa e apaga, em qualquer caso."""
+    print("Luz acesa")
+    try:
+        acao()
+    finally:
+        print("Luz apagada")
+
+
+com_luz(lambda: print("  lendo"))
+try:
+    com_luz(lambda: int("página"))
+except ValueError:
+    print("A leitura falhou.")
+</pre>
+<pre data-lang="saida">Luz acesa
+  lendo
+Luz apagada
+Luz acesa
+Luz apagada
+A leitura falhou.
+</pre>
+<p>A luz foi apagada <strong>antes</strong> de o <code>except</code> de fora executar. A limpeza acontece no caminho da exceção.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="configuracao-emprestada">Configuração emprestada <span class="nivel">Intermediário</span></h3>
+<p>O objeto abaixo representa a tela de um aplicativo. Escreva <code>com_zoom(tela, zoom, acao)</code>, que muda o zoom, executa a ação, devolve o resultado dela e restaura o zoom <strong>anterior</strong>, qualquer que fosse, mesmo em caso de falha.</p>
+<pre data-lang="python">class Tela:
+    def __init__(self, zoom: int = 100) -&gt; None:
+        self.zoom = zoom
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from collections.abc import Callable
+from typing import Any
+
+
+class Tela:
+    def __init__(self, zoom: int = 100) -&gt; None:
+        self.zoom = zoom
+
+
+def com_zoom(tela: Tela, zoom: int, acao: Callable[[], Any]) -&gt; Any:
+    """Executa a ação com outro zoom e devolve a tela ao estado anterior."""
+    anterior = tela.zoom
+    tela.zoom = zoom
+    try:
+        return acao()
+    finally:
+        tela.zoom = anterior
+
+
+tela = Tela(125)
+print(com_zoom(tela, 300, lambda: f"foto com zoom {tela.zoom}"), "| depois:", tela.zoom)
+try:
+    com_zoom(tela, 50, lambda: 1 / 0)
+except ZeroDivisionError:
+    print("falhou | depois:", tela.zoom)
+</pre>
+<pre data-lang="saida">foto com zoom 300 | depois: 125
+falhou | depois: 125
+</pre>
+<p>Guardar o valor anterior é o que faz a função servir para qualquer tela. Restaurar sempre para 100 seria um defeito difícil de notar, porque funcionaria na maioria dos testes.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="do-finally-ao-with">Do finally ao with <span class="nivel">Desafiador</span></h3>
+<p>Transforme a trava do exemplo prático em uma classe <code>Trava(caminho)</code>, usada assim:</p>
+<pre data-lang="texto">with Trava(Path("backup.trava")):
+    copiar()
+</pre>
+<p>Se a trava já existir, entrar no bloco gera <code>RuntimeError</code> com a mensagem <code>já existe uma execução em andamento</code>, <strong>sem</strong> apagar a trava da outra execução. Mostre que a trava some em caso de falha.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p><code>__enter__</code> cria o arquivo, e <code>__exit__</code> o apaga. Se <code>__enter__</code> gerar uma exceção, o Python não chama <code>__exit__</code>. Essa regra resolve sozinha a parte mais difícil do enunciado.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from pathlib import Path
+from typing import Self
+
+
+class Trava:
+    """Impede duas execuções ao mesmo tempo, com um arquivo."""
+
+    def __init__(self, caminho: Path) -&gt; None:
+        self._caminho = caminho
+
+    def __enter__(self) -&gt; Self:
+        try:
+            open(self._caminho, "x").close()
+        except FileExistsError:
+            raise RuntimeError("já existe uma execução em andamento")
+        return self
+
+    def __exit__(self, tipo, erro, rastro) -&gt; None:
+        self._caminho.unlink()
+
+
+caminho = Path("backup.trava")
+with Trava(caminho):
+    print("Primeira execução")
+    try:
+        with Trava(caminho):
+            print("não deveria aparecer")
+    except RuntimeError as erro:
+        print("Segunda:", erro)
+    print("A trava da primeira continua lá?", caminho.exists())
+
+try:
+    with Trava(caminho):
+        raise OSError("disco cheio")
+except OSError:
+    print("Depois da falha, existe?", caminho.exists())
+</pre>
+<pre data-lang="saida">Primeira execução
+Segunda: já existe uma execução em andamento
+A trava da primeira continua lá? True
+Depois da falha, existe? False
+</pre>
+<p>O <code>with</code> só assume a responsabilidade de limpar <strong>depois</strong> que a preparação termina. Por isso, a segunda execução não apaga a trava alheia. O <code>raise</code> dentro do <code>except</code> é o assunto do próximo capítulo, que mostra como completá-lo.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/06-strings-datas-arquivos/08-with-e-context-managers.html">with e context managers</a></li>
+<li>Próximo passo: <a href="05-raise-e-encadeamento.html">raise e encadeamento</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/errors.html#defining-clean-up-actions">definindo ações de limpeza</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

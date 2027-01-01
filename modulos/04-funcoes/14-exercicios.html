@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/04-funcoes/14-exercicios.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercícios do módulo 4 | Python Learning</title>
+<meta name="description" content="Dezoito problemas sobre funções, da primeira assinatura à recursão e à reorganização de programas inteiros.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Exercícios do módulo 4</h1>
+<p class="resumo">Dezoito problemas sobre funções, da primeira assinatura à recursão e à reorganização de programas inteiros.</p>
+<h2 id="como-aproveitar">Como aproveitar</h2>
+<ul>
+<li>Escreva primeiro a <strong>assinatura e a docstring</strong>. Só depois, o corpo.</li>
+<li>As funções devem <strong>devolver</strong> resultados. Deixe <code>print</code> para o programa que as chama, salvo indicação em contrário.</li>
+<li>Teste cada função isoladamente, com um caso comum, um caso vazio e um caso-limite.</li>
+<li>Depois de resolver, releia: o nome diz o que ela faz? Ela depende de algo além dos parâmetros?</li>
+</ul>
+<h2 id="basico">Básico</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="1-preveja-a-saida">1. Preveja a saída <span class="nivel">Básico</span></h3>
+<pre data-lang="python">def f(a):
+    print(a)
+
+def g(a):
+    return a
+    print("fim")
+
+x = f(1)
+y = g(2)
+print(x, y)
+print(f)
+</pre>
+<p>Diga o que mostram as chamadas e por que a última linha é diferente das outras.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Aparecem <code>1</code> e depois <code>None 2</code>. <code>f</code> exibe o valor, mas não devolve nada, e <code>x</code> recebe <code>None</code>. Em <code>g</code>, o texto <code>fim</code> nunca é exibido, porque <code>return</code> encerra a função antes.</p>
+<p>A última linha mostra a própria função, algo como <code>&lt;function f at 0x...&gt;</code>. Sem parênteses, nada é executado.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="2-eventos-que-se-cruzam">2. Eventos que se cruzam <span class="nivel">Básico</span></h3>
+<p>Escreva <code>cruzam(inicio_a, fim_a, inicio_b, fim_b)</code>, que indica se dois eventos ocorrem ao mesmo tempo em algum momento. Um evento que começa exatamente quando o outro termina <strong>não</strong> cruza.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def cruzam(inicio_a: float, fim_a: float, inicio_b: float, fim_b: float) -&gt; bool:
+    """Indica se os dois intervalos têm algum momento em comum."""
+    return inicio_a &lt; fim_b and inicio_b &lt; fim_a
+
+
+print(cruzam(9, 11, 10, 12))
+print(cruzam(9, 11, 11, 12))
+print(cruzam(9, 18, 10, 11))
+</pre>
+<pre data-lang="saida">True
+False
+True
+</pre>
+<p>A condição já é um valor booleano, e por isso é devolvida diretamente, sem <code>if</code>. O terceiro teste, com um evento dentro do outro, é o que as soluções com muitos <code>if</code> costumam errar.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="3-etiqueta-configuravel">3. Etiqueta configurável <span class="nivel">Básico</span></h3>
+<p>Escreva <code>etiqueta(produto, preco, *, moeda="R$", destaque=False)</code>, que devolve <code>Café: R$ 12.50</code>. Com destaque, o nome vem em maiúsculas e há <code>***</code> antes e depois.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def etiqueta(produto: str, preco: float, *, moeda: str = "R$", destaque: bool = False) -&gt; str:
+    """Monta o texto da etiqueta de preço de um produto."""
+    nome = produto.upper() if destaque else produto
+    texto = f"{nome}: {moeda} {preco:.2f}"
+    return f"*** {texto} ***" if destaque else texto
+
+
+print(etiqueta("Café", 12.5))
+print(etiqueta("Café", 2.3, moeda="US$", destaque=True))
+</pre>
+<pre data-lang="saida">Café: R$ 12.50
+*** CAFÉ: US$ 2.30 ***
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="4-resumo-de-temperaturas">4. Resumo de temperaturas <span class="nivel">Básico</span></h3>
+<p>Escreva <code>resumir(temperaturas)</code>, que devolve a menor, a maior e a amplitude (diferença entre as duas). Para uma lista vazia, devolva <code>None</code>. Mostre como chamar a função com segurança.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def resumir(temperaturas: list[float]) -&gt; tuple[float, float, float] | None:
+    """Devolve (menor, maior, amplitude), ou None se não houver dados."""
+    if not temperaturas:
+        return None
+    menor, maior = min(temperaturas), max(temperaturas)
+    return menor, maior, maior - menor
+
+
+for dados in ([18, 25, 21], []):
+    resumo = resumir(dados)
+    if resumo is None:
+        print("Sem medições.")
+    else:
+        menor, maior, amplitude = resumo
+        print(f"De {menor} a {maior}, amplitude {amplitude}")
+</pre>
+<pre data-lang="saida">De 18 a 25, amplitude 7
+Sem medições.
+</pre>
+<p>Desempacotar diretamente, com <code>menor, maior, amplitude = resumir([])</code>, geraria <code>TypeError</code>. A anotação <code>| None</code> avisa quem chama.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="5-conserte-as-chamadas">5. Conserte as chamadas <span class="nivel">Básico</span></h3>
+<p>Dada <code>def reservar(sala, dia, hora=9, *, projetor=False)</code>, explique e corrija: (1) <code>reservar("A")</code>; (2) <code>reservar("A", 12, 14, True)</code>; (3) <code>reservar("A", hora=14, 12)</code>; (4) <code>reservar("A", 12, sala="B")</code>; (5) <code>reservar("A", 12, projector=True)</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Falta <code>dia</code>, que é obrigatório: <code>reservar("A", 12)</code>.</li>
+<li><code>projetor</code> só aceita nome: <code>reservar("A", 12, 14, projetor=True)</code>.</li>
+<li>Um posicional não pode vir depois de um nomeado: <code>reservar("A", 12, hora=14)</code>.</li>
+<li><code>sala</code> recebe dois valores: <code>reservar("B", 12)</code>.</li>
+<li>O nome está errado, e o Python sugere o correto: <code>reservar("A", 12, projetor=True)</code>.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="6-quem-muda-o-que">6. Quem muda o quê? <span class="nivel">Básico</span></h3>
+<p>O que é exibido, e por quê?</p>
+<pre data-lang="python">def ajustar(numero, lista, texto):
+    numero += 1
+    lista += [1]
+    texto += "!"
+
+n, v, t = 5, [], "oi"
+ajustar(n, v, t)
+print(n, v, t)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Mostra <code>5 [1] oi</code>. Números e textos são imutáveis, então <code>+=</code> cria outro objeto e o associa ao nome <strong>local</strong>. Em listas, <code>+=</code> altera o próprio objeto, como <code>extend</code>, e a mudança é visível fora. Com <code>lista = lista + [1]</code>, a lista de fora não mudaria.</p>
+</details>
+</section>
+<h2 id="intermediario">Intermediário</h2>
+<section class="exercicio" data-nivel="intermediario"><h3 id="7-validador-de-cpf">7. Validador de CPF <span class="nivel">Intermediário</span></h3>
+<p>Os dois últimos dígitos de um CPF são calculados a partir dos anteriores. Para o primeiro, multiplique os 9 dígitos iniciais por 10, 9, 8 até 2 e some. Se o resto da divisão por 11 for menor que 2, o dígito é 0. Senão, é 11 menos o resto. Para o segundo, repita com 10 dígitos e pesos de 11 a 2. Escreva <code>cpf_valido(cpf)</code>, que aceita pontos e traço.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def digito_verificador(numeros: list[int]) -&gt; int:
+    """Calcula o próximo dígito a partir dos anteriores."""
+    pesos = range(len(numeros) + 1, 1, -1)
+    resto = sum(numero * peso for numero, peso in zip(numeros, pesos)) % 11
+    return 0 if resto &lt; 2 else 11 - resto
+
+
+def cpf_valido(cpf: str) -&gt; bool:
+    """Confere os dígitos verificadores. Não consulta se o CPF existe."""
+    digitos = cpf.strip().replace(".", "").replace("-", "")
+    if len(digitos) != 11 or not digitos.isdecimal() or len(set(digitos)) == 1:
+        return False
+    numeros = [int(digito) for digito in digitos]
+    return (
+        numeros[9] == digito_verificador(numeros[:9])
+        and numeros[10] == digito_verificador(numeros[:10])
+    )
+
+
+for cpf in ("111.444.777-35", "111.444.777-36", "111.111.111-11", "123", "abc"):
+    print(cpf, cpf_valido(cpf))
+</pre>
+<pre data-lang="saida">111.444.777-35 True
+111.444.777-36 False
+111.111.111-11 False
+123 False
+abc False
+</pre>
+<p>O mesmo cálculo serve aos dois dígitos, porque os pesos dependem da quantidade de números recebidos. Sequências repetidas passam na conta, mas não são CPFs válidos, e por isso há um teste específico.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="8-montador-de-enderecos">8. Montador de endereços <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>montar_url(base, *partes, **parametros)</code>. <code>montar_url("https://example.com/", "produtos", 42, cor="azul claro")</code> deve produzir um endereço válido. Use <code>quote</code> e <code>urlencode</code>, do módulo <code>urllib.parse</code>, para tratar espaços e símbolos.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from urllib.parse import quote, urlencode
+
+
+def montar_url(base: str, *partes: object, **parametros: object) -&gt; str:
+    """Junta a base, as partes do caminho e os parâmetros de busca."""
+    caminho = "/".join([base.rstrip("/"), *(quote(str(parte), safe="") for parte in partes)])
+    return f"{caminho}?{urlencode(parametros)}" if parametros else caminho
+
+
+print(montar_url("https://example.com/", "produtos", 42, cor="azul claro", pagina=2))
+print(montar_url("https://example.com", "a/b"))
+</pre>
+<pre data-lang="saida">https://example.com/produtos/42?cor=azul+claro&amp;pagina=2
+https://example.com/a%2Fb
+</pre>
+<p>A segunda chamada mostra por que <code>quote</code> importa: a barra que faz parte do <strong>dado</strong> não pode ser confundida com a que separa o caminho. <code>object</code> indica que qualquer tipo é aceito, pois tudo será convertido em texto.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="9-cupom-sem-efeito-colateral">9. Cupom sem efeito colateral <span class="nivel">Intermediário</span></h3>
+<p>Um carrinho é <code>{"cliente": "Ana", "itens": [{"nome": "Livro", "preco": 50.0}]}</code>. Escreva <code>aplicar_cupom(carrinho, percentual)</code>, que devolve um carrinho com os preços reduzidos <strong>sem alterar</strong> o original, nem os itens dele.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def aplicar_cupom(carrinho: dict, percentual: float) -&gt; dict:
+    """Devolve um novo carrinho com desconto. O original não é alterado."""
+    fator = 1 - percentual / 100
+    itens = [{**item, "preco": round(item["preco"] * fator, 2)} for item in carrinho["itens"]]
+    return {**carrinho, "itens": itens}
+
+
+original = {"cliente": "Ana", "itens": [{"nome": "Livro", "preco": 50.0}]}
+novo = aplicar_cupom(original, 10)
+print(novo)
+print(original)
+</pre>
+<pre data-lang="saida">{'cliente': 'Ana', 'itens': [{'nome': 'Livro', 'preco': 45.0}]}
+{'cliente': 'Ana', 'itens': [{'nome': 'Livro', 'preco': 50.0}]}
+</pre>
+<p><code>carrinho.copy()</code> não bastaria: a cópia rasa compartilharia a lista e os itens. Aqui são recriados só os níveis que mudam. Veja <a href="../../modulos/03-estruturas-de-dados/16-copias.html">Cópias rasas e profundas</a>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="10-listagem-de-arquivos">10. Listagem de arquivos <span class="nivel">Intermediário</span></h3>
+<p>Ordene como um gerenciador de arquivos: pastas primeiro e, dentro de cada grupo, do maior para o menor, com empate resolvido pelo nome, sem diferenciar maiúsculas.</p>
+<pre data-lang="python">arquivos = [
+    {"nome": "notas.txt", "pasta": False, "tamanho": 10},
+    {"nome": "Fotos", "pasta": True, "tamanho": 900},
+    {"nome": "Agenda.txt", "pasta": False, "tamanho": 10},
+    {"nome": "docs", "pasta": True, "tamanho": 1200},
+    {"nome": "video.mp4", "pasta": False, "tamanho": 5000},
+]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">arquivos = [
+    {"nome": "notas.txt", "pasta": False, "tamanho": 10},
+    {"nome": "Fotos", "pasta": True, "tamanho": 900},
+    {"nome": "Agenda.txt", "pasta": False, "tamanho": 10},
+    {"nome": "docs", "pasta": True, "tamanho": 1200},
+    {"nome": "video.mp4", "pasta": False, "tamanho": 5000},
+]
+
+
+def ordem_de_exibicao(arquivo: dict) -&gt; tuple[bool, int, str]:
+    """Chave de ordenação: pastas, maiores e, no empate, nome."""
+    return (not arquivo["pasta"], -arquivo["tamanho"], arquivo["nome"].lower())
+
+
+print([a["nome"] for a in sorted(arquivos, key=ordem_de_exibicao)])
+</pre>
+<pre data-lang="saida">['docs', 'Fotos', 'video.mp4', 'Agenda.txt', 'notas.txt']
+</pre>
+<p><code>not arquivo["pasta"]</code> é <code>False</code> para pastas, e <code>False</code> vem antes de <code>True</code>. Com três critérios, uma função com nome e docstring é mais clara que uma lambda.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="11-interpretador-de-comandos">11. Interpretador de comandos <span class="nivel">Intermediário</span></h3>
+<p>Crie um dicionário de comandos e a função <code>executar(linha)</code>. <code>executar("somar 2 3")</code> deve devolver <code>5.0</code>, <code>executar("inverter abc")</code>, <code>cba</code>, e <code>executar("repetir ha 3")</code>, <code>hahaha</code>. Trate comando desconhecido, linha vazia e quantidade errada de argumentos.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def somar(a: str, b: str) -&gt; str:
+    return str(float(a) + float(b))
+
+
+def inverter(texto: str) -&gt; str:
+    return texto[::-1]
+
+
+def repetir(texto: str, vezes: str) -&gt; str:
+    return texto * int(vezes)
+
+
+COMANDOS = {"somar": (somar, 2), "inverter": (inverter, 1), "repetir": (repetir, 2)}
+
+
+def executar(linha: str) -&gt; str:
+    """Interpreta 'comando arg1 arg2' e devolve o resultado ou a explicação do erro."""
+    partes = linha.split()
+    if not partes:
+        return "Digite um comando."
+    nome, *argumentos = partes
+    if nome not in COMANDOS:
+        return f"Comando desconhecido: {nome}. Use {', '.join(COMANDOS)}."
+    funcao, quantidade = COMANDOS[nome]
+    if len(argumentos) != quantidade:
+        return f"{nome} precisa de {quantidade} argumento(s), e não de {len(argumentos)}."
+    return funcao(*argumentos)
+
+
+for linha in ("somar 2 3", "inverter abc", "repetir ha 3", "somar 2", "voar", ""):
+    print(executar(linha))
+</pre>
+<pre data-lang="saida">5.0
+cba
+hahaha
+somar precisa de 2 argumento(s), e não de 1.
+Comando desconhecido: voar. Use somar, inverter, repetir.
+Digite um comando.
+</pre>
+<p><code>executar("somar dois 3")</code> ainda falharia, com <code>ValueError</code>. Cada comando poderia validar os próprios argumentos. O módulo 7 mostra <a href="../../modulos/07-excecoes/07-capturar-ou-propagar.html#fronteira">uma forma melhor</a>, que trata isso em um lugar só.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="12-a-funcao-misteriosa">12. A função misteriosa <span class="nivel">Intermediário</span></h3>
+<p>Descubra o que faz, dê bons nomes e acrescente anotações de tipo e uma docstring com exemplos testáveis:</p>
+<pre data-lang="python">def x(l, n=1):
+    r = {}
+    for i in l:
+        r[i] = r.get(i, 0) + 1
+    return sorted([k for k in r if r[k] &gt; n])
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def repetidos(itens: list[str], limite: int = 1) -&gt; list[str]:
+    """Lista, em ordem alfabética, os itens que aparecem mais que o limite.
+
+    &gt;&gt;&gt; repetidos(["b", "a", "b", "c", "a", "b"])
+    ['a', 'b']
+    &gt;&gt;&gt; repetidos(["b", "a", "b", "c", "a", "b"], limite=2)
+    ['b']
+    &gt;&gt;&gt; repetidos([])
+    []
+    """
+    contagem: dict[str, int] = {}
+    for item in itens:
+        contagem[item] = contagem.get(item, 0) + 1
+    return sorted(item for item, vezes in contagem.items() if vezes &gt; limite)
+
+
+import doctest
+
+print(doctest.testmod())
+</pre>
+<pre data-lang="saida">TestResults(failed=0, attempted=3)
+</pre>
+<p>O comportamento é idêntico. O que mudou foi o tempo que a próxima pessoa levará para entender. Repare no "mais que o limite": com <code>limite=2</code>, é preciso aparecer três vezes.</p>
+</details>
+</section>
+<h2 id="desafiador">Desafiador</h2>
+<section class="exercicio" data-nivel="desafiador"><h3 id="13-todas-as-ordens-possiveis">13. Todas as ordens possíveis <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>permutacoes(texto)</code>, recursiva, que devolve todas as formas de ordenar as letras. Para <code>"sol"</code>, são 6.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def permutacoes(texto: str) -&gt; list[str]:
+    """Devolve todas as ordenações das letras do texto."""
+    if len(texto) &lt;= 1:
+        return [texto]
+    resultado = []
+    for i, letra in enumerate(texto):
+        restante = texto[:i] + texto[i + 1:]
+        for final in permutacoes(restante):
+            resultado.append(letra + final)
+    return resultado
+
+
+print(permutacoes("sol"))
+print(len(permutacoes("python")))
+</pre>
+<pre data-lang="saida">['sol', 'slo', 'osl', 'ols', 'lso', 'los']
+720
+</pre>
+<p>O raciocínio: cada letra pode ser a primeira, e o restante é o mesmo problema com uma letra a menos. A quantidade é o fatorial do tamanho. Com 12 letras, já seriam 479 milhões. A biblioteca tem <code>itertools.permutations</code>, que as produz uma por vez.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="14-torre-de-hanoi">14. Torre de Hanói <span class="nivel">Desafiador</span></h3>
+<p>Há discos de tamanhos diferentes empilhados no pino A, do maior, embaixo, ao menor. Mova todos para C, um por vez, sem nunca colocar um maior sobre um menor. Escreva <code>hanoi(discos, origem, destino, apoio)</code>, que devolve a lista de movimentos.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Para mover <code>n</code> discos de A para C: mova os <code>n - 1</code> de cima para B, mova o maior para C e, por fim, mova os <code>n - 1</code> de B para C.</p>
+<pre data-lang="python">def hanoi(discos: int, origem: str = "A", destino: str = "C", apoio: str = "B") -&gt; list[str]:
+    """Devolve os movimentos necessários, em ordem."""
+    if discos == 0:
+        return []
+    return [
+        *hanoi(discos - 1, origem, apoio, destino),
+        f"{origem}→{destino}",
+        *hanoi(discos - 1, apoio, destino, origem),
+    ]
+
+
+print(hanoi(2))
+print(hanoi(3))
+print([len(hanoi(n)) for n in range(1, 11)])
+</pre>
+<pre data-lang="saida">['A→B', 'A→C', 'B→C']
+['A→C', 'A→B', 'C→B', 'A→C', 'B→A', 'B→C', 'A→C']
+[1, 3, 7, 15, 31, 63, 127, 255, 511, 1023]
+</pre>
+<p>É o melhor exemplo da confiança recursiva: não é preciso imaginar todos os movimentos, só supor que a função já sabe mover <code>n - 1</code> discos. A quantidade é 2ⁿ - 1, o mínimo possível.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="15-lembrar-resultados">15. Lembrar resultados <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>memorizar(funcao)</code>, que devolve uma versão da função que guarda os resultados e não repete cálculos para os mesmos argumentos. Não use <code>functools</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from collections.abc import Callable
+
+
+def memorizar(funcao: Callable) -&gt; Callable:
+    """Devolve uma versão que guarda o resultado de cada combinação de argumentos."""
+    guardados = {}
+
+    def versao(*args):
+        if args not in guardados:
+            guardados[args] = funcao(*args)
+        return guardados[args]
+
+    return versao
+
+
+def quadrado_lento(n: int) -&gt; int:
+    print(f"calculando {n}...")
+    return n * n
+
+
+quadrado = memorizar(quadrado_lento)
+print(quadrado(4))
+print(quadrado(4))
+print(quadrado(5))
+</pre>
+<pre data-lang="saida">calculando 4...
+16
+16
+calculando 5...
+25
+</pre>
+<p><code>args</code> é uma tupla e, portanto, serve como chave, desde que os argumentos sejam imutáveis. O teste <code>args not in guardados</code> funciona mesmo quando o resultado é <code>None</code>, o que não aconteceria com <code>guardados.get(args)</code>. Você acabou de escrever, em essência, um decorador.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="16-conversa-com-respostas">16. Conversa com respostas <span class="nivel">Desafiador</span></h3>
+<p>Cada comentário tem <code>autor</code>, <code>texto</code> e <code>respostas</code>, uma lista de comentários. Escreva <code>contar(comentarios)</code>, com o total em todos os níveis, e <code>formatar(comentarios)</code>, que devolve as linhas com recuo.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def contar(comentarios: list[dict]) -&gt; int:
+    """Conta os comentários e todas as respostas, em qualquer nível."""
+    return sum(1 + contar(comentario["respostas"]) for comentario in comentarios)
+
+
+def formatar(comentarios: list[dict], nivel: int = 0) -&gt; list[str]:
+    """Devolve uma linha por comentário, recuada conforme o nível."""
+    linhas = []
+    for comentario in comentarios:
+        linhas.append(f"{'    ' * nivel}{comentario['autor']}: {comentario['texto']}")
+        linhas.extend(formatar(comentario["respostas"], nivel + 1))
+    return linhas
+
+
+conversa = [
+    {"autor": "Ana", "texto": "Gostei do artigo.", "respostas": [
+        {"autor": "Rui", "texto": "Eu também!", "respostas": [
+            {"autor": "Ana", "texto": "Já leu a parte 2?", "respostas": []},
+        ]},
+    ]},
+    {"autor": "Leo", "texto": "Onde está o código?", "respostas": []},
+]
+print(contar(conversa), "comentários")
+print("\n".join(formatar(conversa)))
+</pre>
+<pre data-lang="saida">4 comentários
+Ana: Gostei do artigo.
+    Rui: Eu também!
+        Ana: Já leu a parte 2?
+Leo: Onde está o código?
+</pre>
+<p>Em <code>contar</code>, o caso base está implícito: a soma de uma lista vazia é 0. <code>formatar</code> devolve linhas em vez de exibi-las, e o mesmo resultado poderia ir para um arquivo.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="17-reorganize-o-programa">17. Reorganize o programa <span class="nivel">Desafiador</span></h3>
+<p>O código funciona, mas só para um produto. Reorganize-o em regras sem <code>print</code>, com dependências explícitas e uma função <code>main</code>.</p>
+<pre data-lang="python">estoque = {"caneta": 10}
+vendas = []
+ultima = None
+
+def vender():
+    global ultima
+    quantidade = 3
+    if estoque["caneta"] &gt;= quantidade:
+        estoque["caneta"] = estoque["caneta"] - quantidade
+        vendas.append(("caneta", quantidade))
+        ultima = "caneta"
+        print("Vendido!")
+    else:
+        print("Estoque insuficiente")
+
+vender()
+print(estoque)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def vender(estoque: dict[str, int], produto: str, quantidade: int) -&gt; bool:
+    """Baixa o estoque, se houver o suficiente. Indica se a venda foi feita."""
+    if quantidade &lt;= 0 or estoque.get(produto, 0) &lt; quantidade:
+        return False
+    estoque[produto] -= quantidade
+    return True
+
+
+def processar(estoque: dict[str, int], pedidos: list[tuple[str, int]]) -&gt; list[tuple[str, int]]:
+    """Tenta vender cada pedido, em ordem, e devolve os que foram atendidos."""
+    atendidos = []
+    for produto, quantidade in pedidos:
+        if vender(estoque, produto, quantidade):
+            atendidos.append((produto, quantidade))
+    return atendidos
+
+
+def main() -&gt; None:
+    estoque = {"caneta": 10, "caderno": 2}
+    vendas = processar(estoque, [("caneta", 3), ("caderno", 5), ("régua", 1)])
+    print("Atendidos:", vendas)
+    print("Estoque:", estoque)
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="saida">Atendidos: [('caneta', 3)]
+Estoque: {'caneta': 7, 'caderno': 2}
+</pre>
+<ul>
+<li>As três globais desapareceram. <code>ultima</code> era redundante: é <code>vendas[-1]</code>, quando houver vendas.</li>
+<li>Produto inexistente e quantidade negativa, que antes não eram tratados, agora são recusados. Com quantidade negativa, a venda <strong>aumentaria</strong> o estoque.</li>
+<li><code>processar</code> usa um laço, e não uma comprehension, porque cada volta <strong>altera</strong> o estoque. Comprehensions são para construir valores.</li>
+</ul>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="18-encontre-os-defeitos">18. Encontre os defeitos <span class="nivel">Desafiador</span></h3>
+<p><code>somar_distintos</code> deveria somar os valores sem contar repetições e devolver 0 para uma lista vazia. Há quatro defeitos. Encontre-os antes de executar.</p>
+<pre data-lang="python">def somar_distintos(valores, vistos=[]):
+    sum = 0
+    for valor in valores:
+        if valor in vistos:
+            continue
+        vistos.append(valor)
+        sum += valor
+        return sum
+    print(0)
+
+
+print(somar_distintos([1, 2, 2, 3]))
+print(somar_distintos([1, 2, 2, 3]))
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>As duas chamadas deveriam mostrar 6, mas mostram 1 e 2.</p>
+<ol>
+<li><strong><code>vistos=[]</code> é compartilhada entre as chamadas.</strong> Na segunda, o 1 já foi "visto".</li>
+<li><strong>O <code>return</code> está dentro do laço</strong> e encerra a função no primeiro valor novo.</li>
+<li><strong><code>print(0)</code> no lugar de <code>return</code>.</strong> Para uma lista vazia, a função devolve <code>None</code>.</li>
+<li><strong><code>sum</code> esconde a função embutida.</strong> Aqui não causa erro, mas impede usá-la, e ela resolveria tudo.</li>
+</ol>
+<pre data-lang="python">def somar_distintos(valores: list[int]) -&gt; int:
+    """Soma os valores, contando cada um apenas uma vez."""
+    return sum(set(valores))
+
+
+print(somar_distintos([1, 2, 2, 3]))
+print(somar_distintos([1, 2, 2, 3]))
+print(somar_distintos([]))
+</pre>
+<pre data-lang="saida">6
+6
+0
+</pre>
+<p>Corrigir os quatro pontos seria aceitável. Mas a estrutura adequada, um conjunto, elimina o laço, a lista auxiliar e o parâmetro.</p>
+</details>
+</section>
+<h2 id="autoavaliacao">O que você já deve saber</h2>
+<ul>
+<li>Escrever uma função com parâmetros, valor padrão, retorno, docstring e anotações, sem consultar.</li>
+<li>Explicar a diferença entre <code>print</code> e <code>return</code> para outra pessoa.</li>
+<li>Decidir quais argumentos devem ser posicionais e quais devem exigir nome.</li>
+<li>Prever se uma função altera os dados de quem a chamou.</li>
+<li>Enviar uma função como argumento, com <code>def</code> ou com <code>lambda</code>.</li>
+<li>Identificar o caso base e o passo recursivo.</li>
+<li>Separar entrada, regras e saída em um programa.</li>
+</ul>
+<p>O primeiro e o último são os mais importantes para o restante do curso. Se ainda houver dúvida, refaça os exercícios dos capítulos <a href="03-return.html">3</a> e <a href="13-organizacao.html">13</a> antes de iniciar o projeto.</p>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="15-projeto-cadastro.html">Projeto 2: Cadastro de usuários</a>, o próximo passo</li>
+<li><a href="../../trilha.html#etapa-3">Trilha de estudos</a></li>
+<li><a href="../../modulos/03-estruturas-de-dados/18-exercicios.html">Exercícios do módulo 3</a>, para revisar as estruturas</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/08-modulos-pacotes/14-exercicios.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercícios do módulo 8 | Python Learning</title>
+<meta name="description" content="Dezoito problemas sobre dividir programas, usar o que já existe e entregar algo que outra pessoa consiga executar.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Exercícios do módulo 8</h1>
+<p class="resumo">Dezoito problemas sobre dividir programas, usar o que já existe e entregar algo que outra pessoa consiga executar.</p>
+<h2 id="como-aproveitar">Como aproveitar</h2>
+<ul>
+<li>Use uma pasta para cada exercício com mais de um arquivo, e o terminal aberto nela.</li>
+<li>Antes de escrever uma função genérica, procure na <a href="05-biblioteca-padrao.html#mapa">biblioteca padrão</a>.</li>
+<li>Em cada programa, pergunte: se eu importar este arquivo, acontece alguma coisa? Não deveria.</li>
+<li>As soluções mostram um caminho. Se o seu passa nos mesmos testes, compare a organização, e não as linhas.</li>
+</ul>
+<h2 id="basico">Básico</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="1-preveja-a-saida">1. Preveja a saída <span class="nivel">Básico</span></h3>
+<p>Há dois arquivos. O que aparece ao executar <code>principal.py</code>?</p>
+<pre data-lang="python" data-arquivo="contador.py" data-modulo="1">print("carregando")
+total = 0
+
+
+def somar(n):
+    global total
+    total += n
+</pre>
+<pre data-lang="python" data-arquivo="principal.py">import contador
+from contador import somar, total
+
+somar(5)
+somar(2)
+print(total, contador.total)
+import contador
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto">carregando
+0 7
+</pre>
+<ul>
+<li>O módulo é executado uma vez, no primeiro <code>import</code>. Os outros dois só criam nomes.</li>
+<li><code>from contador import total</code> copiou a <strong>referência</strong> que <code>total</code> tinha naquele momento, o 0. <code>somar</code> fez o nome <code>total</code>, de dentro do módulo, apontar para outro número. <code>contador.total</code> consulta o módulo e vê o valor atual.</li>
+<li>Para um valor que muda, importe o módulo ou, melhor ainda, use um objeto.</li>
+</ul>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="2-arrume-o-comeco">2. Arrume o começo <span class="nivel">Básico</span></h3>
+<p>Reescreva os imports deste arquivo conforme as convenções do <a href="02-import-from-alias.html#ordem">capítulo 2</a>. <code>receitas</code> é um módulo do próprio projeto, e o código usa <code>sqrt</code>, <code>pi</code>, <code>Path</code>, <code>emojize</code> e três funções de <code>receitas</code>.</p>
+<pre data-lang="texto">from math import *
+import receitas as r, sys
+from emoji import emojize
+import os
+from pathlib import Path
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto">from math import pi, sqrt
+from pathlib import Path
+
+from emoji import emojize
+
+import receitas
+</pre>
+<ul>
+<li>Três grupos, separados por uma linha: biblioteca padrão, pacotes de terceiros e módulos próprios.</li>
+<li><code>sys</code> e <code>os</code> não são usados. Saem.</li>
+<li>O asterisco dá lugar aos nomes, e <code>r</code> era um apelido que só o autor entenderia.</li>
+</ul>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="3-aves-no-parque">3. Aves no parque <span class="nivel">Básico</span></h3>
+<p>Em duas manhãs, um grupo anotou as aves que viu. Mostre o total de cada espécie nas duas manhãs, da mais vista para a menos vista, e quais apareceram <strong>mais</strong> na segunda manhã, com a diferença.</p>
+<pre data-lang="texto">sabado  = ["sabiá", "bem-te-vi", "sabiá", "joão-de-barro"]
+domingo = ["bem-te-vi", "sabiá", "bem-te-vi", "bem-te-vi", "garça"]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from collections import Counter
+
+sabado = Counter(["sabiá", "bem-te-vi", "sabiá", "joão-de-barro"])
+domingo = Counter(["bem-te-vi", "sabiá", "bem-te-vi", "bem-te-vi", "garça"])
+
+for ave, vezes in (sabado + domingo).most_common():
+    print(f"{ave}: {vezes}")
+print("Mais no domingo:", dict(domingo - sabado))
+</pre>
+<pre data-lang="saida">bem-te-vi: 4
+sabiá: 3
+joão-de-barro: 1
+garça: 1
+Mais no domingo: {'bem-te-vi': 2, 'garça': 1}
+</pre>
+<p>A subtração já descarta quem empatou ou diminuiu.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="4-roda-gigante">4. Roda-gigante <span class="nivel">Básico</span></h3>
+<p>Cada cabine leva até quatro pessoas. Dada a fila <code>["Ana", "Bia", "Caio", "Davi", "Eva", "Fábio"]</code>, mostre quem vai em cada cabine e quantos lugares ficam vazios na última.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from itertools import batched
+
+fila = ["Ana", "Bia", "Caio", "Davi", "Eva", "Fábio"]
+LUGARES = 4
+cabines = list(batched(fila, LUGARES))
+for numero, pessoas in enumerate(cabines, start=1):
+    print(f"Cabine {numero}: {', '.join(pessoas)}")
+print("Lugares vazios:", LUGARES - len(cabines[-1]))
+</pre>
+<pre data-lang="saida">Cabine 1: Ana, Bia, Caio, Davi
+Cabine 2: Eva, Fábio
+Lugares vazios: 2
+</pre>
+<p>Com a fila vazia, <code>cabines[-1]</code> geraria <code>IndexError</code>. Se isso puder acontecer, <code>-len(fila) % LUGARES</code> calcula os lugares vazios sem consultar a lista.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="5-passos-em-quilometros">5. Passos em quilômetros <span class="nivel">Básico</span></h3>
+<p>Escreva <code>passos.py</code>, que recebe uma quantidade de passos e as opções <code>--passada</code>, em centímetros, com padrão 70, e <code>--meta</code>, em quilômetros, sem padrão. Mostre a distância e, se houver meta, se ela foi atingida.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="passos.py" data-modulo="1">"""Converte passos em quilômetros."""
+import argparse
+
+
+def em_km(passos: int, passada: float) -&gt; float:
+    return passos * passada / 100_000
+
+
+def main(argumentos: list[str] | None = None) -&gt; None:
+    leitor = argparse.ArgumentParser(description=__doc__)
+    leitor.add_argument("passos", type=int)
+    leitor.add_argument("--passada", type=float, default=70, metavar="CM", help="padrão: %(default)s")
+    leitor.add_argument("--meta", type=float, metavar="KM")
+    opcoes = leitor.parse_args(argumentos)
+
+    distancia = em_km(opcoes.passos, opcoes.passada)
+    print(f"{distancia:.1f} km")
+    if opcoes.meta is not None:
+        print("Meta atingida." if distancia &gt;= opcoes.meta else f"Faltam {opcoes.meta - distancia:.1f} km.")
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="sessao">&gt; python passos.py 8000
+5.6 km
+
+&gt; python passos.py 8000 --passada 62.5 --meta 6
+5.0 km
+Faltam 1.0 km.
+</pre>
+<p><code>is not None</code> é necessário. Com um simples <code>if opcoes.meta</code>, a meta 0 seria ignorada.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="6-quais-comandos-funcionam">6. Quais comandos funcionam? <span class="nivel">Básico</span></h3>
+<p><code>total.py</code> define uma função, <code>__main__.py</code> tem <code>from .total import somar</code>, e <code>principal.py</code> tem <code>from vendas.total import somar</code>. Diga o resultado de cada comando.</p>
+<pre data-lang="texto">loja/
+    principal.py
+    vendas/
+        __init__.py
+        __main__.py
+        total.py
+</pre>
+<ol>
+<li>Em <code>loja</code>: <code>python principal.py</code></li>
+<li>Em <code>loja</code>: <code>python vendas/__main__.py</code></li>
+<li>Em <code>loja</code>: <code>python -m vendas</code></li>
+<li>Em <code>loja</code>: <code>python -m vendas.total.py</code></li>
+<li>Em <code>vendas</code>: <code>python -m vendas</code></li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Funciona. A busca começa em <code>loja</code>, e <code>vendas</code> está lá.</li>
+<li>Falha: <code>attempted relative import with no known parent package</code>. O arquivo foi executado sem o pacote.</li>
+<li>Funciona. É a forma certa.</li>
+<li>Falha. Depois de <code>-m</code> vai um <strong>nome</strong>, e não um arquivo. A própria mensagem sugere retirar o <code>.py</code>.</li>
+<li>Falha: <code>No module named vendas</code>. Dentro da pasta, ela mesma não está à vista.</li>
+</ol>
+</details>
+</section>
+<h2 id="intermediario">Intermediário</h2>
+<section class="exercicio" data-nivel="intermediario"><h3 id="7-podio-com-empate">7. Pódio com empate <span class="nivel">Intermediário</span></h3>
+<p>Recebendo um dicionário de nome para tempo, em segundos, devolva uma lista de <code>(posição, nomes)</code>, em que pessoas com o mesmo tempo dividem a posição e a seguinte é pulada: depois de dois segundos lugares vem o quarto. Teste com <code>{"Lia": 62, "Rui": 58, "Ana": 62, "Caio": 71}</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from itertools import groupby
+
+
+def classificar(tempos: dict[str, int]) -&gt; list[tuple[int, list[str]]]:
+    """Agrupa os empatados. A posição conta quantas pessoas foram mais rápidas."""
+    classificacao, posicao = [], 1
+    for _, grupo in groupby(sorted(tempos, key=tempos.get), key=tempos.get):
+        nomes = list(grupo)
+        classificacao.append((posicao, nomes))
+        posicao += len(nomes)
+    return classificacao
+
+
+for posicao, nomes in classificar({"Lia": 62, "Rui": 58, "Ana": 62, "Caio": 71}):
+    print(f"{posicao}º {' e '.join(nomes)}")
+</pre>
+<pre data-lang="saida">1º Rui
+2º Lia e Ana
+4º Caio
+</pre>
+<p>A mesma chave ordena e agrupa. Se fossem diferentes, um empate apareceria em pedaços.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="8-que-versao-agrada-a-todos">8. Que versão agrada a todos? <span class="nivel">Intermediário</span></h3>
+<p>Salve a função <code>atende</code>, do <a href="09-pip-pypi.html#exercicios">capítulo de pip</a>, em <code>versoes.py</code>. Em outro arquivo, escreva <code>melhor_versao(disponiveis, pedidos)</code>, em que <code>pedidos</code> é um dicionário de quem pede para a condição. Devolva a versão mais nova que atende a todos. Se não houver, lance <code>Conflito</code> com os pedidos que discordam.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="versoes.py" data-modulo="1">"""Comparação de versões formadas por números e pontos."""
+import operator
+
+COMPARACOES = {
+    "&gt;=": operator.ge, "&lt;=": operator.le, "==": operator.eq,
+    "!=": operator.ne, "&gt;": operator.gt, "&lt;": operator.lt,
+}
+
+
+def partes(versao: str) -&gt; tuple[int, ...]:
+    """Converte '2.10.0' em (2, 10). Os zeros finais não contam."""
+    numeros = [int(parte) for parte in versao.strip().split(".")]
+    while numeros and numeros[-1] == 0:
+        numeros.pop()
+    return tuple(numeros)
+
+
+def atende(versao: str, regra: str) -&gt; bool:
+    """Diz se a versão obedece a todas as condições, separadas por vírgula."""
+    for condicao in regra.split(","):
+        condicao = condicao.strip()
+        sinal = next((s for s in COMPARACOES if condicao.startswith(s)), None)
+        if sinal is None:
+            raise ValueError(f"condição desconhecida: {condicao!r}")
+        if not COMPARACOES[sinal](partes(versao), partes(condicao.removeprefix(sinal))):
+            return False
+    return True
+</pre>
+<pre data-lang="python" data-arquivo="escolher.py">from versoes import atende, partes
+
+
+class Conflito(Exception):
+    """Nenhuma versão atende a todos os pedidos."""
+
+
+def melhor_versao(disponiveis: list[str], pedidos: dict[str, str]) -&gt; str:
+    """Devolve a versão mais nova aceita por todos. Gera Conflito."""
+    boas = [versao for versao in disponiveis if all(atende(versao, regra) for regra in pedidos.values())]
+    if not boas:
+        raise Conflito("; ".join(f"{quem} pede {regra}" for quem, regra in pedidos.items()))
+    return max(boas, key=partes)
+
+
+existentes = ["1.9", "1.10", "2.0", "2.1"]
+print(melhor_versao(existentes, {"grafico": "&lt;2", "meu projeto": "&gt;=1.5"}))
+try:
+    melhor_versao(existentes, {"grafico": "&lt;2", "painel": "&gt;=2"})
+except Conflito as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">1.10
+grafico pede &lt;2; painel pede &gt;=2
+</pre>
+<p><code>max(..., key=partes)</code> é indispensável: entre os textos, <code>"1.9"</code> seria maior que <code>"1.10"</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="9-configuracao-em-camadas">9. Configuração em camadas <span class="nivel">Intermediário</span></h3>
+<p>Um jogo tem valores padrão, que podem ser trocados por um arquivo TOML, depois por variáveis de ambiente com o prefixo <code>JOGO_</code> e, por fim, por argumentos. Cada camada vence a anterior. Escreva:</p>
+<ul>
+<li><code>do_ambiente(ambiente, padrao)</code>, que procura <code>JOGO_LARGURA</code>, <code>JOGO_IDIOMA</code> e assim por diante, e converte para o tipo do valor padrão;</li>
+<li><code>juntar(padrao, *camadas)</code>, que ignora valores <code>None</code> e recusa nomes desconhecidos com <code>ValueError</code>.</li>
+</ul>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import tomllib
+from collections.abc import Mapping
+
+PADRAO = {"largura": 800, "altura": 600, "idioma": "pt"}
+
+
+def do_ambiente(ambiente: Mapping[str, str], padrao: dict) -&gt; dict:
+    """Lê as variáveis JOGO_*, com o tipo do valor padrão."""
+    return {
+        nome: type(valor)(ambiente[f"JOGO_{nome.upper()}"])
+        for nome, valor in padrao.items()
+        if f"JOGO_{nome.upper()}" in ambiente
+    }
+
+
+def juntar(padrao: dict, *camadas: dict) -&gt; dict:
+    """Aplica as camadas em ordem. Gera ValueError para nomes desconhecidos."""
+    resultado = dict(padrao)
+    for camada in camadas:
+        if desconhecidos := camada.keys() - padrao.keys():
+            raise ValueError(f"opção desconhecida: {', '.join(sorted(desconhecidos))}")
+        resultado |= {nome: valor for nome, valor in camada.items() if valor is not None}
+    return resultado
+
+
+arquivo = tomllib.loads('largura = 1024\nidioma = "es"')
+ambiente = {"JOGO_IDIOMA": "en", "JOGO_ALTURA": "768", "PATH": "..."}
+argumentos = {"largura": None, "altura": 900, "idioma": None}
+print(juntar(PADRAO, arquivo, do_ambiente(ambiente, PADRAO), argumentos))
+try:
+    juntar(PADRAO, {"larguar": 10})
+except ValueError as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">{'largura': 1024, 'altura': 900, 'idioma': 'en'}
+opção desconhecida: larguar
+</pre>
+<ul>
+<li>Opções do <code>argparse</code> que não foram digitadas valem <code>None</code>, e por isso não podem vencer.</li>
+<li>A recusa de nomes desconhecidos transforma um erro de digitação silencioso em uma mensagem.</li>
+<li><code>type(valor)(texto)</code> funciona para <code>int</code>, <code>float</code> e <code>str</code>, mas <strong>não</strong> para <code>bool</code>, pelo motivo visto no <a href="13-variaveis-de-ambiente.html#texto">capítulo 13</a>.</li>
+</ul>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="10-da-gaveta-ao-armario">10. Da gaveta ao armário <span class="nivel">Intermediário</span></h3>
+<p>Este programa diz que plantas precisam de água. Transforme-o no pacote <code>horta</code>, executado com <code>python -m horta 2026-05-10</code>. A regra não pode conhecer o arquivo, e nada pode acontecer em um <code>import</code>.</p>
+<pre data-lang="texto"># rega.py
+import json, sys
+from datetime import date, timedelta
+
+plantas = json.load(open("plantas.json", encoding="utf-8"))
+hoje = date.fromisoformat(sys.argv[1])
+for p in plantas:
+    proxima = date.fromisoformat(p["ultima"]) + timedelta(days=p["intervalo"])
+    if proxima &lt;= hoje:
+        print("Regar", p["nome"], "- atraso de", (hoje - proxima).days, "dia(s)")
+</pre>
+<pre data-lang="json" data-arquivo="plantas.json">[
+  {"nome": "alface", "ultima": "2026-05-08", "intervalo": 1},
+  {"nome": "alecrim", "ultima": "2026-05-06", "intervalo": 7},
+  {"nome": "tomate", "ultima": "2026-05-07", "intervalo": 3}
+]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="horta/__init__.py" data-modulo="1">"""Controle de rega."""
+</pre>
+<pre data-lang="python" data-arquivo="horta/plantas.py" data-modulo="1">"""A regra: quando cada planta precisa de água."""
+from dataclasses import dataclass
+from datetime import date, timedelta
+
+
+@dataclass(frozen=True)
+class Planta:
+    nome: str
+    ultima: date
+    intervalo: int
+
+    @property
+    def proxima(self) -&gt; date:
+        return self.ultima + timedelta(days=self.intervalo)
+
+
+def para_regar(plantas: list[Planta], hoje: date) -&gt; list[Planta]:
+    """Devolve as plantas com rega vencida, a começar pela mais atrasada."""
+    return sorted((planta for planta in plantas if planta.proxima &lt;= hoje), key=lambda planta: planta.proxima)
+</pre>
+<pre data-lang="python" data-arquivo="horta/arquivo.py" data-modulo="1">"""Lê as plantas de um arquivo JSON."""
+import json
+from datetime import date
+from pathlib import Path
+
+from .plantas import Planta
+
+
+def ler(caminho: Path) -&gt; list[Planta]:
+    registros = json.loads(caminho.read_text(encoding="utf-8"))
+    return [Planta(item["nome"], date.fromisoformat(item["ultima"]), item["intervalo"]) for item in registros]
+</pre>
+<pre data-lang="python" data-arquivo="horta/__main__.py" data-modulo="1">"""Mostra o que regar: python -m horta [DIA] [--arquivo CAMINHO]"""
+import argparse
+from datetime import date
+from pathlib import Path
+
+from .arquivo import ler
+from .plantas import para_regar
+
+
+def main() -&gt; None:
+    leitor = argparse.ArgumentParser(prog="horta")
+    leitor.add_argument("dia", nargs="?", type=date.fromisoformat, default=date.today())
+    leitor.add_argument("--arquivo", type=Path, default=Path("plantas.json"))
+    opcoes = leitor.parse_args()
+    for planta in para_regar(ler(opcoes.arquivo), opcoes.dia):
+        print(f"Regar {planta.nome} - atraso de {(opcoes.dia - planta.proxima).days} dia(s)")
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="sessao">&gt; python -m horta 2026-05-10
+Regar alface - atraso de 1 dia(s)
+Regar tomate - atraso de 0 dia(s)
+</pre>
+<p><code>date.fromisoformat</code> serve de <code>type</code> sem nenhuma adaptação: recebe um texto e gera <code>ValueError</code>. Com o dia opcional, o uso mais comum ficou mais curto: <code>python -m horta</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="11-o-que-aconteceu-aqui">11. O que aconteceu aqui? <span class="nivel">Intermediário</span></h3>
+<p>Para cada mensagem, diga a causa mais provável e a correção.</p>
+<pre data-lang="texto">A. ModuleNotFoundError: No module named 'requests'
+   (o pip diz "Requirement already satisfied")
+B. AttributeError: module 'statistics' has no attribute 'mean'
+   (consider renaming 'C:\estudos\statistics.py' since it has the same name
+   as the standard library module named 'statistics' ...)
+C. ImportError: attempted relative import with no known parent package
+D. ModuleNotFoundError: No module named 'vendas.total.somar'; 'vendas.total' is not a package
+E. AttributeError: module 'vendas' has no attribute 'total'
+F. error: externally-managed-environment
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<div class="tabela"><table><thead><tr><th></th><th>Causa</th><th>Correção</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>O pacote está em outro Python</td><td><code>python -m pip install requests</code>, com o ambiente do projeto ativado</td></tr>
+<tr><td>B</td><td>Um arquivo seu esconde o da biblioteca padrão</td><td>Renomear <code>statistics.py</code></td></tr>
+<tr><td>C</td><td>Um arquivo de pacote foi executado pelo caminho</td><td><code>python -m pacote.modulo</code>, a partir da raiz</td></tr>
+<tr><td>D</td><td><code>import vendas.total.somar</code> trata uma função como módulo</td><td><code>from vendas.total import somar</code></td></tr>
+<tr><td>E</td><td><code>import vendas</code> não carrega os módulos de dentro</td><td><code>import vendas.total</code>, ou <code>from vendas import total</code></td></tr>
+<tr><td>F</td><td>O Python do sistema operacional não aceita instalações</td><td>Criar um ambiente virtual</td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="12-quantas-linhas">12. Quantas linhas? <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>linhas.py</code>, que recebe uma pasta e conta, em cada arquivo <code>.py</code>, as linhas de código, de comentário (que começam com <code>#</code>) e em branco. Mostre uma tabela, do arquivo com mais código para o que tem menos, e o total. Ignore <code>.venv</code>. A opção <code>--ext</code> muda a extensão.</p>
+<pre data-lang="python" data-arquivo="jogo/mapa.py" data-modulo="1"># Mapa do jogo
+LARGURA = 10
+
+ALTURA = 8
+SAIDA = (9, 7)
+</pre>
+<pre data-lang="python" data-arquivo="jogo/telas/menu.py" data-modulo="1"># Opções
+OPCOES = ["jogar", "sair"]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="linhas.py" data-modulo="1">"""Conta as linhas de código de uma pasta."""
+import argparse
+from collections import Counter
+from pathlib import Path
+
+
+def contar(texto: str) -&gt; Counter[str]:
+    """Classifica cada linha em código, comentário ou branco."""
+    def tipo(linha: str) -&gt; str:
+        if not linha.strip():
+            return "branco"
+        return "comentário" if linha.lstrip().startswith("#") else "código"
+
+    return Counter(tipo(linha) for linha in texto.splitlines())
+
+
+def main(argumentos: list[str] | None = None) -&gt; None:
+    leitor = argparse.ArgumentParser(description=__doc__)
+    leitor.add_argument("pasta", type=Path)
+    leitor.add_argument("--ext", default=".py", help="extensão (padrão: %(default)s)")
+    opcoes = leitor.parse_args(argumentos)
+
+    contagens = {
+        caminho.relative_to(opcoes.pasta).as_posix(): contar(caminho.read_text(encoding="utf-8"))
+        for caminho in opcoes.pasta.rglob(f"*{opcoes.ext}")
+        if ".venv" not in caminho.parts
+    }
+    em_ordem = sorted(contagens.items(), key=lambda par: (-par[1]["código"], par[0]))
+    print(f"{'arquivo':&lt;16}{'código':&gt;8}{'coment.':&gt;9}{'branco':&gt;8}")
+    for nome, contagem in [*em_ordem, ("total", sum(contagens.values(), Counter()))]:
+        print(f"{nome:&lt;16}{contagem['código']:&gt;8}{contagem['comentário']:&gt;9}{contagem['branco']:&gt;8}")
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="sessao">&gt; python linhas.py jogo
+arquivo           código  coment.  branco
+mapa.py                3        1       1
+telas/menu.py          1        1       0
+total                  4        2       1
+</pre>
+<ul>
+<li>Um <code>Counter</code> responde 0 para o que não contou. Por isso, <code>menu.py</code> não precisa de um caso especial.</li>
+<li><code>sum</code> aceita um valor inicial. Com <code>Counter()</code>, soma contagens em vez de números.</li>
+<li>Docstrings entram como código. Distingui-las exigiria o módulo <code>ast</code>.</li>
+</ul>
+</details>
+</section>
+<h2 id="desafiador">Desafiador</h2>
+<section class="exercicio" data-nivel="desafiador"><h3 id="13-quem-importa-quem">13. Quem importa quem <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>dependencias(pacote)</code>, que lê os arquivos de uma pasta e devolve um dicionário de módulo para o conjunto de módulos <strong>do mesmo pacote</strong> que ele importa, na forma <code>from .nome import ...</code>. Depois, com a classe <code>TopologicalSorter</code>, do módulo <code>graphlib</code>, mostre uma ordem em que cada módulo aparece depois dos que ele usa, ou o círculo, se houver.</p>
+<details class="solucao"><summary>Travou? O que consultar</summary>
+<ul>
+<li><code>ast.ImportFrom</code> tem <code>level</code>, que vale 1 para um ponto, e <code>module</code>.</li>
+<li><code>TopologicalSorter(dicionario).static_order()</code> produz a ordem. Com um círculo, gera <code>graphlib.CycleError</code>, e o caminho está em <code>erro.args[1]</code>.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import ast
+from graphlib import CycleError, TopologicalSorter
+from pathlib import Path
+
+
+def dependencias(pacote: Path) -&gt; dict[str, set[str]]:
+    """Mapeia cada módulo para os do mesmo pacote que ele importa."""
+    return {
+        caminho.stem: {
+            no.module for no in ast.walk(ast.parse(caminho.read_text(encoding="utf-8")))
+            if isinstance(no, ast.ImportFrom) and no.level == 1 and no.module
+        }
+        for caminho in sorted(pacote.glob("*.py"))
+    }
+
+
+def descrever(grafo: dict[str, set[str]]) -&gt; str:
+    try:
+        return "ordem: " + ", ".join(TopologicalSorter(grafo).static_order())
+    except CycleError as erro:
+        return "círculo: " + " - ".join(erro.args[1])
+
+
+pasta = Path("loja")
+pasta.mkdir()
+for nome, codigo in {
+    "erros": "", "precos": "from .erros import Invalido", "cli": "from .precos import total\nimport sys",
+}.items():
+    (pasta / f"{nome}.py").write_text(codigo, encoding="utf-8")
+print(descrever(dependencias(pasta)))
+
+(pasta / "erros.py").write_text("from .cli import mostrar", encoding="utf-8")
+print("círculo" in descrever(dependencias(pasta)))
+</pre>
+<pre data-lang="saida">ordem: erros, precos, cli
+True
+</pre>
+<p>Essa é também a ordem em que vale a pena <strong>escrever</strong> os módulos, e a ordem em que o pip instala pacotes que dependem uns dos outros. A mesma ideia serve para receitas, obras e disciplinas com pré-requisitos.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="14-fila-do-supermercado">14. Fila do supermercado <span class="nivel">Desafiador</span></h3>
+<p>Cada cliente tem o minuto de chegada e a duração do atendimento. Há uma fila única e vários caixas: quem está na frente vai para o primeiro que ficar livre. Escreva <code>simular(clientes, caixas)</code>, que devolve a espera média e o minuto em que tudo termina. Depois, descubra o menor número de caixas com espera média de até 3 minutos.</p>
+<pre data-lang="texto">clientes = [(0, 8), (1, 5), (2, 9), (2, 3), (4, 7), (6, 4), (7, 6)]
+</pre>
+<details class="solucao"><summary>Travou? O raciocínio</summary>
+<p>Não simule minuto a minuto. Guarde em um heap o momento em que <strong>cada caixa ficará livre</strong>, todos começando em 0. Para cada cliente, na ordem de chegada, retire o menor. O atendimento começa nesse momento ou na chegada do cliente, o que for mais tarde. Devolva ao heap o novo momento em que o caixa ficará livre.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import heapq
+import statistics
+from itertools import count
+
+
+def simular(clientes: list[tuple[int, int]], caixas: int) -&gt; tuple[float, int]:
+    """Devolve a espera média e o minuto em que o último cliente sai."""
+    livres, esperas = [0] * caixas, []
+    for chegada, duracao in sorted(clientes, key=lambda cliente: cliente[0]):
+        inicio = max(chegada, heapq.heappop(livres))
+        esperas.append(inicio - chegada)
+        heapq.heappush(livres, inicio + duracao)
+    return statistics.mean(esperas), max(livres)
+
+
+clientes = [(0, 8), (1, 5), (2, 9), (2, 3), (4, 7), (6, 4), (7, 6)]
+for caixas in (1, 2, 3):
+    espera, fim = simular(clientes, caixas)
+    print(f"{caixas} caixa(s): espera de {espera:.1f} min, fim no minuto {fim}")
+print("bastam", next(caixas for caixas in count(1) if simular(clientes, caixas)[0] &lt;= 3))
+</pre>
+<pre data-lang="saida">1 caixa(s): espera de 16.3 min, fim no minuto 42
+2 caixa(s): espera de 5.3 min, fim no minuto 24
+3 caixa(s): espera de 2.1 min, fim no minuto 17
+bastam 3
+</pre>
+<ul>
+<li><code>[0] * caixas</code> já é um heap válido, porque todos os valores são iguais.</li>
+<li>A chave da ordenação usa só a chegada. Sem ela, entre dois clientes que chegaram juntos, o mais rápido passaria na frente.</li>
+<li><code>next</code> com <code>count</code> procura o primeiro número que serve. A busca termina, porque com um caixa para cada cliente a espera é zero.</li>
+</ul>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="15-um-pip-em-miniatura">15. Um pip em miniatura <span class="nivel">Desafiador</span></h3>
+<p>Com o <code>versoes.py</code> do exercício 8, escreva <code>resolver(pedidos, indice)</code>, que escolhe uma versão de cada pacote, incluindo as dependências das dependências. Prefira sempre a mais nova. Se uma escolha levar a um conflito, <strong>volte atrás</strong> e tente a anterior. Sem saída, lance <code>SemSolucao</code>.</p>
+<pre data-lang="texto">indice = {
+    "site":    {"2.0": {"molde": "&gt;=2"}, "1.0": {"molde": "&lt;2"}},
+    "grafico": {"1.0": {"molde": "&lt;2"}},
+    "molde":   {"2.1": {}, "1.9": {}, "1.10": {}},
+}
+pedidos = {"site": "&gt;=1", "grafico": "&gt;=1"}
+</pre>
+<details class="solucao"><summary>Travou? O raciocínio</summary>
+<p>Use <a href="../../modulos/04-funcoes/10-recursao.html">recursão</a>. Os parâmetros são a lista do que falta resolver e o que já foi escolhido. Pegue o primeiro item da lista:</p>
+<ul>
+<li>se o pacote já foi escolhido, confira se a versão serve. Se servir, siga. Se não, lance <code>SemSolucao</code>;</li>
+<li>se não, tente cada versão que atenda, da mais nova para a mais antiga. Para cada uma, chame a função com as dependências dela acrescentadas à lista. Se a chamada lançar <code>SemSolucao</code>, passe para a próxima versão.</li>
+</ul>
+<p>Nunca altere o dicionário de escolhidos. Crie outro, e voltar atrás não exigirá desfazer nada.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="instalador.py">from versoes import atende, partes
+
+Indice = dict[str, dict[str, dict[str, str]]]
+
+
+class SemSolucao(Exception):
+    """Nenhuma combinação de versões atende a todos."""
+
+
+def resolver(pedidos: dict[str, str], indice: Indice) -&gt; dict[str, str]:
+    """Escolhe as versões, preferindo as mais novas. Gera SemSolucao."""
+    def tentar(pendentes: list[tuple[str, str]], escolhidos: dict[str, str]) -&gt; dict[str, str]:
+        if not pendentes:
+            return escolhidos
+        (nome, regra), *resto = pendentes
+        if nome in escolhidos:
+            if atende(escolhidos[nome], regra):
+                return tentar(resto, escolhidos)
+            raise SemSolucao(f"{nome} {escolhidos[nome]} não atende a {regra}")
+        for versao in sorted(indice.get(nome, {}), key=partes, reverse=True):
+            if atende(versao, regra):
+                try:
+                    return tentar([*resto, *indice[nome][versao].items()], {**escolhidos, nome: versao})
+                except SemSolucao:
+                    continue
+        raise SemSolucao(f"nenhuma versão de {nome} serve")
+
+    return tentar(list(pedidos.items()), {})
+
+
+indice = {
+    "site": {"2.0": {"molde": "&gt;=2"}, "1.0": {"molde": "&lt;2"}},
+    "grafico": {"1.0": {"molde": "&lt;2"}},
+    "molde": {"2.1": {}, "1.9": {}, "1.10": {}},
+}
+print(resolver({"site": "&gt;=1"}, indice))
+print(resolver({"site": "&gt;=1", "grafico": "&gt;=1"}, indice))
+try:
+    resolver({"site": "&gt;=2", "grafico": "&gt;=1"}, indice)
+except SemSolucao as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">{'site': '2.0', 'molde': '2.1'}
+{'site': '1.0', 'grafico': '1.0', 'molde': '1.10'}
+nenhuma versão de site serve
+</pre>
+<ul>
+<li>No segundo caso, <code>site 2.0</code> foi tentado primeiro. Ele exige <code>molde</code> 2, <code>grafico</code> recusa, e a função voltou até <code>site 1.0</code>. A técnica se chama <strong>retrocesso</strong> (<em>backtracking</em>) e resolve também sudokus e labirintos.</li>
+<li><code>except SemSolucao: continue</code> não é um erro engolido: a falha de uma tentativa é esperada, e há outra a fazer.</li>
+<li>No pior caso, o número de combinações explode. É por isso que o pip às vezes demora, e que faixas de versão bem escolhidas ajudam.</li>
+</ul>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="16-o-sensor-mentiroso">16. O sensor mentiroso <span class="nivel">Desafiador</span></h3>
+<p>Um sensor de temperatura às vezes envia um valor absurdo. Escreva <code>anomalias(leituras, janela=5, tolerancia=3.0)</code>, que devolve <code>(posição, valor)</code> das leituras que se afastam mais que a tolerância da <strong>mediana</strong> das últimas leituras boas. Uma leitura estranha não entra na janela. Mas <strong>três seguidas</strong> indicam uma mudança real, como um aquecedor ligado: elas não são anomalias, e a janela recomeça com elas.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p>Mantenha um <code>deque</code> com <code>maxlen</code> para as leituras boas e uma lista de suspeitas. Uma leitura normal confirma que as suspeitas eram anomalias. A terceira suspeita seguida absolve todas. Cuidado com as suspeitas que restarem no final.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import statistics
+from collections import deque
+
+
+def anomalias(leituras: list[float], janela: int = 5, tolerancia: float = 3.0) -&gt; list[tuple[int, float]]:
+    """Aponta leituras isoladas que fogem da mediana recente."""
+    recentes: deque[float] = deque(maxlen=janela)
+    achadas, suspeitas = [], []
+    for posicao, valor in enumerate(leituras):
+        if recentes and abs(valor - statistics.median(recentes)) &gt; tolerancia:
+            suspeitas.append((posicao, valor))
+            if len(suspeitas) == 3:
+                recentes = deque((valor for _, valor in suspeitas), maxlen=janela)
+                suspeitas = []
+        else:
+            achadas += suspeitas
+            suspeitas = []
+            recentes.append(valor)
+    return achadas + suspeitas
+
+
+print(anomalias([20.1, 20.3, 35.0, 20.2, 20.4, -50.0, 99.0, 20.5]))
+print(anomalias([20.1, 20.3, 26.0, 26.2, 26.1, 26.3, 20.0]))
+print(anomalias([]))
+</pre>
+<pre data-lang="saida">[(2, 35.0), (5, -50.0), (6, 99.0)]
+[(6, 20.0)]
+[]
+</pre>
+<ul>
+<li>A mediana resiste a um valor absurdo. Com a média, um único 99 estragaria as comparações seguintes.</li>
+<li>Há um ponto fraco conhecido: se a <strong>primeira</strong> leitura for absurda, ela vira a referência, e as três seguintes, corretas, é que a corrigem. Diga isso na documentação de uma função como esta.</li>
+</ul>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="17-convites-personalizados">17. Convites personalizados <span class="nivel">Desafiador</span></h3>
+<p>Crie o pacote <code>convites</code>, que lê uma planilha CSV e grava um arquivo de texto para cada linha, a partir de um modelo que acompanha o pacote. Use <code>string.Template</code>, em que <code>$nome</code> é trocado por um valor. Requisitos:</p>
+<ul>
+<li><code>python -m convites lista.csv --saida prontos</code>, e <code>--simular</code>, que só mostra os nomes dos arquivos;</li>
+<li>o nome do arquivo vem do nome da pessoa, sem acentos nem espaços: <code>joao-avila.txt</code>;</li>
+<li>se faltar uma coluna, ou se duas pessoas gerarem o mesmo arquivo, <strong>nada</strong> é gravado, e o código de saída é 1.</li>
+</ul>
+<pre data-lang="texto" data-arquivo="lista.csv">nome,mesa
+João Ávila,4
+Lia Prado,2
+</pre>
+<pre data-lang="texto" data-arquivo="convites/modelo.txt">Olá, $nome!
+Seu lugar é na mesa $mesa.
+</pre>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li>O modelo está ao lado do módulo: <code>Path(__file__).parent / "modelo.txt"</code>.</li>
+<li><code>Template(texto).substitute(dados)</code> gera <code>KeyError</code> se faltar um campo. <code>erro.args[0]</code> é o nome dele.</li>
+<li>Monte <strong>todos</strong> os convites em um dicionário de nome de arquivo para texto. Só depois crie a pasta e grave.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="convites/__init__.py" data-modulo="1">"""Gera convites a partir de uma planilha."""
+</pre>
+<pre data-lang="python" data-arquivo="convites/textos.py" data-modulo="1">"""Monta os convites. Não grava nada."""
+import re
+import unicodedata
+from pathlib import Path
+from string import Template
+
+_MODELO = Path(__file__).parent / "modelo.txt"
+
+
+class ConviteInvalido(Exception):
+    """A planilha não permite montar todos os convites."""
+
+
+def nome_de_arquivo(nome: str) -&gt; str:
+    """Converte 'João Ávila' em 'joao-avila.txt'."""
+    sem_acentos = unicodedata.normalize("NFD", nome).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", sem_acentos.lower()).strip("-") + ".txt"
+
+
+def montar(pessoas: list[dict[str, str]]) -&gt; dict[str, str]:
+    """Devolve o texto de cada arquivo. Gera ConviteInvalido."""
+    modelo, convites = Template(_MODELO.read_text(encoding="utf-8")), {}
+    for pessoa in pessoas:
+        try:
+            arquivo, texto = nome_de_arquivo(pessoa["nome"]), modelo.substitute(pessoa)
+        except KeyError as erro:
+            raise ConviteInvalido(f"falta a coluna {erro.args[0]}") from None
+        if arquivo in convites:
+            raise ConviteInvalido(f"mais de uma pessoa geraria {arquivo}")
+        convites[arquivo] = texto
+    return convites
+</pre>
+<pre data-lang="python" data-arquivo="convites/__main__.py" data-modulo="1">"""Interface: python -m convites PLANILHA --saida PASTA"""
+import argparse
+import csv
+import sys
+from pathlib import Path
+
+from .textos import ConviteInvalido, montar
+
+
+def main(argumentos: list[str] | None = None) -&gt; int:
+    leitor = argparse.ArgumentParser(prog="convites", description="Gera um convite para cada linha da planilha.")
+    leitor.add_argument("planilha", type=Path)
+    leitor.add_argument("--saida", type=Path, default=Path("convites-prontos"), metavar="PASTA")
+    leitor.add_argument("--simular", action="store_true", help="mostra os nomes, sem gravar")
+    opcoes = leitor.parse_args(argumentos)
+    try:
+        with open(opcoes.planilha, encoding="utf-8-sig", newline="") as arquivo:
+            convites = montar(list(csv.DictReader(arquivo)))
+        if not opcoes.simular:
+            opcoes.saida.mkdir(parents=True, exist_ok=True)
+            for nome, texto in convites.items():
+                (opcoes.saida / nome).write_text(texto, encoding="utf-8")
+    except (ConviteInvalido, OSError, UnicodeDecodeError) as erro:
+        print(f"Erro: {erro}", file=sys.stderr)
+        return 1
+    print(*convites, sep="\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+</pre>
+<pre data-lang="texto" data-arquivo="repetida.csv">nome,mesa
+Lia Prado,2
+LIA PRADO,5
+</pre>
+<pre data-lang="sessao">&gt; python -m convites lista.csv --saida prontos
+joao-avila.txt
+lia-prado.txt
+
+&gt; python -c "print(open('prontos/joao-avila.txt', encoding='utf-8').read())"
+Olá, João Ávila!
+Seu lugar é na mesa 4.
+
+&gt; python -m convites repetida.csv
+Erro: mais de uma pessoa geraria lia-prado.txt
+
+&gt; echo $LASTEXITCODE
+1
+</pre>
+<p>Um nome escrito só com letras que o ASCII não conhece, como <code>李</code>, viraria <code>.txt</code>. Para uma lista internacional, acrescente o número da linha ao nome do arquivo.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="18-revisao-de-codigo">18. Revisão de código <span class="nivel">Desafiador</span></h3>
+<p>Uma pessoa da equipe enviou este pacote para revisão. Ele deveria acrescentar um sócio com <code>python -m clube NOME</code> e recusar quando o clube estiver cheio. Encontre ao menos oito problemas, separe os que <strong>impedem</strong> o funcionamento dos que causarão dor mais tarde, e reescreva-o.</p>
+<pre data-lang="texto"># clube/__init__.py
+from .banco import *
+from .painel import iniciar
+iniciar()
+
+# clube/banco.py
+import os, json
+from painel import mostrar
+SENHA = os.environ.get("CLUBE_SENHA", "clube2026")
+dados = json.load(open("socios.json"))
+
+def salvar():
+    json.dump(dados, open("socios.json", "w"))
+    mostrar("salvo")
+
+# clube/painel.py
+import sys
+from .banco import dados, salvar
+
+def mostrar(x):
+    print(x)
+
+def iniciar():
+    limite = os.environ["CLUBE_LIMITE"]
+    if len(dados) &lt; limite:
+        dados.append(sys.argv[1])
+        salvar()
+
+# requirements.txt
+json
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p><strong>Impedem o funcionamento:</strong></p>
+<ol>
+<li><code>from painel import mostrar</code>, sem o ponto: o módulo não é encontrado.</li>
+<li>Com o ponto, <code>banco</code> e <code>painel</code> se importariam em círculo.</li>
+<li>Não há <code>__main__.py</code>, e <code>python -m clube</code> não tem o que executar.</li>
+<li><code>painel.py</code> usa <code>os</code> sem importar.</li>
+<li><code>limite</code> é um texto, e <code>&lt;</code> entre <code>int</code> e <code>str</code> gera <code>TypeError</code>.</li>
+<li><code>json</code> no <code>requirements.txt</code>: é da biblioteca padrão, e o pip para por não encontrar esse pacote.</li>
+<li>Na primeira vez, <code>socios.json</code> não existe, e o programa para.</li>
+</ol>
+<p><strong>Causarão dor mais tarde:</strong></p>
+<ol>
+<li><code>iniciar()</code> no <code>__init__.py</code>: qualquer <code>import clube</code> altera os dados.</li>
+<li>A leitura acontece no <code>import</code>, com o arquivo aberto, sem codificação definida e com um caminho que depende do terminal.</li>
+<li>A senha tem um valor padrão no código. Além disso, ela não é usada.</li>
+<li>Gravar com <code>open(..., "w")</code> direto pode deixar o arquivo pela metade.</li>
+<li>Com o clube cheio, o programa não diz nada, e o código de saída é 0.</li>
+<li>O módulo de dados mostra mensagens.</li>
+</ol>
+<pre data-lang="python" data-arquivo="clube/__init__.py" data-modulo="1">"""Cadastro de sócios de um clube."""
+</pre>
+<pre data-lang="python" data-arquivo="clube/socios.py" data-modulo="1">"""A regra de admissão."""
+
+
+class ClubeCheio(Exception):
+    """O limite de sócios foi atingido."""
+
+
+def admitir(socios: list[str], nome: str, limite: int) -&gt; list[str]:
+    """Devolve uma lista com o novo sócio. Gera ClubeCheio."""
+    if len(socios) &gt;= limite:
+        raise ClubeCheio(f"o clube já tem {limite} sócio(s)")
+    return [*socios, nome]
+</pre>
+<pre data-lang="python" data-arquivo="clube/arquivo.py" data-modulo="1">"""Lê e grava a lista de sócios."""
+import json
+from pathlib import Path
+
+
+def ler(caminho: Path) -&gt; list[str]:
+    try:
+        return json.loads(caminho.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+
+
+def gravar(caminho: Path, socios: list[str]) -&gt; None:
+    temporario = caminho.with_name(caminho.name + ".tmp")
+    temporario.write_text(json.dumps(socios, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporario.replace(caminho)
+</pre>
+<pre data-lang="python" data-arquivo="clube/__main__.py" data-modulo="1">"""Admite um sócio: python -m clube NOME"""
+import argparse
+import os
+import sys
+from pathlib import Path
+
+from .arquivo import gravar, ler
+from .socios import ClubeCheio, admitir
+
+
+def main(argumentos: list[str] | None = None) -&gt; int:
+    leitor = argparse.ArgumentParser(prog="clube")
+    leitor.add_argument("nome")
+    leitor.add_argument("--arquivo", type=Path, default=Path("socios.json"))
+    leitor.add_argument("--limite", type=int, default=os.environ.get("CLUBE_LIMITE", "100"))
+    opcoes = leitor.parse_args(argumentos)
+    try:
+        gravar(opcoes.arquivo, admitir(ler(opcoes.arquivo), opcoes.nome, opcoes.limite))
+    except (ClubeCheio, OSError, ValueError) as erro:
+        print(f"Erro: {erro}", file=sys.stderr)
+        return 1
+    print(f"{opcoes.nome} agora é sócio.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+</pre>
+<pre data-lang="sessao">&gt; $env:CLUBE_LIMITE = "1"
+&gt; python -m clube Lia
+Lia agora é sócio.
+
+&gt; python -m clube Rui
+Erro: o clube já tem 1 sócio(s)
+
+&gt; $env:CLUBE_LIMITE = "dez"
+&gt; python -m clube Rui
+usage: clube [-h] [--arquivo ARQUIVO] [--limite LIMITE] nome
+clube: error: argument --limite: invalid int value: 'dez'
+</pre>
+<ul>
+<li>O <code>argparse</code> aplica <code>type</code> também ao valor padrão, quando ele é um texto. Assim, a variável de ambiente é validada sem código extra.</li>
+<li>Uma boa revisão explica a <strong>consequência</strong> de cada problema. "Falta <code>encoding</code>" convence menos do que "os acentos mudarão em outro computador".</li>
+<li>O <code>requirements.txt</code> correto é não ter um: o programa só usa a biblioteca padrão.</li>
+</ul>
+</details>
+</section>
+<h2 id="autoavaliacao">O que você já deve saber</h2>
+<ul>
+<li>Explicar o que acontece em um <code>import</code>, e por que ele só executa o módulo uma vez.</li>
+<li>Dividir um programa em módulos com uma frase para cada um, e sem importações em círculo.</li>
+<li>Criar um pacote, escolher entre import relativo e absoluto e executá-lo com <code>python -m</code>.</li>
+<li>Encontrar um módulo da biblioteca padrão e usá-lo a partir da documentação.</li>
+<li>Escolher entre <code>Counter</code>, <code>defaultdict</code>, <code>deque</code> e <code>heapq</code>.</li>
+<li>Escrever um programa com argumentos, ajuda, subcomandos e código de saída.</li>
+<li>Criar um ambiente virtual, instalar pacotes e registrar as dependências.</li>
+<li>Manter segredos e configurações fora do código.</li>
+</ul>
+<p>Se a diferença entre executar um arquivo e executar um módulo ainda parecer confusa, releia o capítulo <a href="04-pacotes.html#executar">4</a> antes do projeto.</p>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="15-projeto-biblioteca.html">Projeto 5: Sistema de biblioteca</a>, o próximo passo</li>
+<li><a href="../../modulos/07-excecoes/10-exercicios.html">Exercícios do módulo 7</a>, para revisar as exceções</li>
+<li><a href="../../trilha.html">Trilha de estudos</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

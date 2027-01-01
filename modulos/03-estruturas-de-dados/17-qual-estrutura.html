@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/17-qual-estrutura.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qual estrutura utilizar | Python Learning</title>
+<meta name="description" content="Um roteiro de decisão baseado nas perguntas que o programa fará aos dados.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Qual estrutura utilizar</h1>
+<p class="resumo">Um roteiro de decisão baseado nas perguntas que o programa fará aos dados.</p>
+<h2 id="o-que-esta-em-jogo">O que está em jogo</h2>
+<p>A mesma informação pode ser guardada de várias formas. A escolha não muda o que é possível fazer, mas muda o quanto custa: em linhas de código, em tempo de execução e em risco de erro. Com a estrutura certa, o algoritmo costuma ficar óbvio. Com a errada, cada operação vira um pequeno problema.</p>
+<h2 id="roteiro">O roteiro</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 340" role="img" aria-label="Fluxo de decisão entre dicionário, conjunto, tupla e lista">
+<path class="d-azul" d="M200 10L380 48L200 86L20 48Z"/><text class="meio" x="200" y="44">Vou procurar por um nome,</text><text class="meio" x="200" y="62">código ou outra chave?</text><path class="d-seta" d="M380 48H507"/><text class="peq" x="420" y="40">sim</text><rect class="d-verde" x="510" y="27" width="150" height="42" rx="6"/><text class="meio" x="585" y="53">dicionário</text>
+<path class="d-seta" d="M200 86V103"/><text class="peq" x="208" y="99">não</text>
+<path class="d-azul" d="M200 106L380 144L200 182L20 144Z"/><text class="meio" x="200" y="140">Só importa quais itens</text><text class="meio" x="200" y="158">existem, sem repetir?</text><path class="d-seta" d="M380 144H507"/><text class="peq" x="420" y="136">sim</text><rect class="d-verde" x="510" y="123" width="150" height="42" rx="6"/><text class="meio" x="585" y="149">conjunto</text>
+<path class="d-seta" d="M200 182V199"/><text class="peq" x="208" y="195">não</text>
+<path class="d-azul" d="M200 202L380 240L200 278L20 240Z"/><text class="meio" x="200" y="236">Quantidade fixa, cada</text><text class="meio" x="200" y="254">posição com um papel?</text><path class="d-seta" d="M380 240H507"/><text class="peq" x="420" y="232">sim</text><rect class="d-verde" x="510" y="219" width="150" height="42" rx="6"/><text class="meio" x="585" y="245">tupla</text>
+<path class="d-seta" d="M200 278V311H507"/><text class="peq" x="208" y="297">não</text><rect class="d-verde" x="510" y="290" width="150" height="42" rx="6"/><text class="meio" x="585" y="316">lista</text>
+</svg><figcaption>A lista é o caso geral. As outras se justificam por uma necessidade específica.</figcaption></figure>
+<h2 id="comparacao">Comparação completa</h2>
+<div class="tabela"><table><thead><tr><th></th><th><code>list</code></th><th><code>tuple</code></th><th><code>set</code></th><th><code>dict</code></th></tr></thead>
+<tbody>
+<tr><td>Pergunta que responde bem</td><td>Quais são, em que ordem?</td><td>Quais são as partes?</td><td>Está presente?</td><td>Qual é o valor de...?</td></tr>
+<tr><td>Ordem</td><td>Sim</td><td>Sim</td><td>Não</td><td>De inserção</td></tr>
+<tr><td>Repetição</td><td>Sim</td><td>Sim</td><td>Não</td><td>Só nos valores</td></tr>
+<tr><td>Mutável</td><td>Sim</td><td>Não</td><td>Sim</td><td>Sim</td></tr>
+<tr><td>Pode ser chave</td><td>Não</td><td>Sim, se só tiver imutáveis</td><td>Não (<code>frozenset</code>, sim)</td><td>Não (<code>frozendict</code>, sim)</td></tr>
+<tr><td><code>x in c</code></td><td>Lento se for grande</td><td>Lento se for grande</td><td>Rápido</td><td>Rápido (nas chaves)</td></tr>
+<tr><td>Acesso por posição</td><td>Rápido</td><td>Rápido</td><td>Não há</td><td>Não há</td></tr>
+<tr><td>Acrescentar</td><td>Rápido no fim</td><td>Não há</td><td>Rápido</td><td>Rápido</td></tr>
+<tr><td>Memória</td><td>Menor</td><td>A menor</td><td>Maior</td><td>Maior</td></tr>
+</tbody></table></div>
+<p>"Lento" e "rápido" só fazem diferença com milhares de itens ou com muitas repetições. Para vinte itens, escolha pela clareza.</p>
+<h2 id="perguntas">Perguntas que ajudam</h2>
+<ol>
+<li><strong>Como vou encontrar um item?</strong> Pela posição, por uma chave ou por um critério?</li>
+<li><strong>A ordem significa algo?</strong> Ordem de chegada, etapas e classificação pedem lista.</li>
+<li><strong>Repetição é um dado ou um erro?</strong> Duas vendas iguais são dados. Dois cadastros com o mesmo CPF são um erro.</li>
+<li><strong>A coleção muda depois de criada?</strong></li>
+<li><strong>Quem vai ler o código entende o que cada parte significa?</strong></li>
+</ol>
+<h2 id="combinacoes">Combinações frequentes</h2>
+<div class="tabela"><table><thead><tr><th>Problema</th><th>Estrutura</th></tr></thead>
+<tbody>
+<tr><td>Tabela de registros</td><td>Lista de dicionários</td></tr>
+<tr><td>Cadastro com busca por código</td><td>Dicionário de dicionários</td></tr>
+<tr><td>Itens por categoria</td><td>Dicionário de listas</td></tr>
+<tr><td>Quem segue quem, quem acessa o quê</td><td>Dicionário de conjuntos</td></tr>
+<tr><td>Tabuleiro denso, imagem, planilha</td><td>Lista de listas</td></tr>
+<tr><td>Tabuleiro quase vazio, mapa</td><td>Dicionário com tupla <code>(linha, coluna)</code> como chave</td></tr>
+<tr><td>Pares fixos: nome e preço</td><td>Lista de tuplas</td></tr>
+<tr><td>Desfazer, histórico de navegação</td><td>Lista como pilha: <code>append</code> e <code>pop</code></td></tr>
+<tr><td>Eliminar repetidos mantendo a ordem</td><td>Lista com um conjunto auxiliar</td></tr>
+</tbody></table></div>
+<h2 id="exemplo-pratico">Exemplo prático: a mesma agenda em três versões</h2>
+<p><strong>Versão 1: listas paralelas.</strong> Encontrar um telefone exige descobrir a posição em uma lista e usá-la na outra:</p>
+<pre data-lang="python">nomes = ["Ana", "Rui", "Lia"]
+telefones = ["1111", "2222", "3333"]
+
+if "Rui" in nomes:
+    print(telefones[nomes.index("Rui")])
+
+nomes.sort()
+print(nomes[1], telefones[1])
+</pre>
+<pre data-lang="saida">2222
+Lia 2222
+</pre>
+<p>A última linha mostra o risco. Ordenar uma lista e esquecer a outra entregou o telefone de Rui para Lia, sem nenhum erro.</p>
+<p><strong>Versão 2: lista de dicionários.</strong> Os dados de cada pessoa ficam juntos, e ordenar é seguro. A busca ainda percorre a lista:</p>
+<pre data-lang="python">from operator import itemgetter
+
+agenda = [
+    {"nome": "Rui", "telefone": "2222"},
+    {"nome": "Ana", "telefone": "1111"},
+]
+agenda.sort(key=itemgetter("nome"))
+for contato in agenda:
+    if contato["nome"] == "Rui":
+        print(contato["telefone"])
+</pre>
+<pre data-lang="saida">2222
+</pre>
+<p><strong>Versão 3: dicionário pela chave de busca.</strong> Se a pergunta principal é "qual o telefone de...?", a estrutura já é a resposta:</p>
+<pre data-lang="python">agenda = {
+    "Rui": {"telefone": "2222", "cidade": "Belém"},
+    "Ana": {"telefone": "1111", "cidade": "Natal"},
+}
+print(agenda["Rui"]["telefone"])
+for nome in sorted(agenda):
+    print(nome, agenda[nome]["cidade"])
+</pre>
+<pre data-lang="saida">2222
+Ana Natal
+Rui Belém
+</pre>
+<p><strong>Análise.</strong> A versão 3 impõe uma decisão: o nome precisa ser único. Se houver duas Anas, a segunda apaga a primeira. Uma agenda real usaria um identificador ou o próprio telefone como chave. <strong>A chave de um dicionário é uma regra do negócio</strong>, e não um detalhe técnico.</p>
+<h2 id="sinais">Sinais de que a escolha está errada</h2>
+<div class="tabela"><table><thead><tr><th>Sinal no código</th><th>Provável melhoria</th></tr></thead>
+<tbody>
+<tr><td>Duas ou mais listas percorridas com o mesmo índice</td><td>Lista de dicionários ou de tuplas</td></tr>
+<tr><td><code>registro[0]</code>, <code>registro[3]</code>, <code>registro[7]</code></td><td>Dicionário</td></tr>
+<tr><td><code>if x not in lista: lista.append(x)</code> em um laço grande</td><td>Conjunto auxiliar</td></tr>
+<tr><td>Um laço para achar o item de certo código, repetido em vários lugares</td><td>Dicionário por código</td></tr>
+<tr><td>Chaves <code>"item1"</code>, <code>"item2"</code>, <code>"item3"</code></td><td>Lista</td></tr>
+<tr><td><code>nota1</code>, <code>nota2</code>, <code>nota3</code></td><td>Lista</td></tr>
+<tr><td>Dicionário com valores todos <code>True</code></td><td>Conjunto</td></tr>
+</tbody></table></div>
+<h2 id="alem">Além das quatro</h2>
+<p>A biblioteca padrão traz especializações, estudadas no <a href="../../modulos/08-modulos-pacotes/06-collections-heapq.html">módulo 8</a>:</p>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Para quê</th></tr></thead>
+<tbody>
+<tr><td><code>collections.Counter</code></td><td>Contar ocorrências</td></tr>
+<tr><td><code>collections.defaultdict</code></td><td>Agrupar e somar sem testar se a chave existe</td></tr>
+<tr><td><code>collections.deque</code></td><td>Filas: retirar do começo com rapidez</td></tr>
+<tr><td><code>collections.namedtuple</code></td><td>Tuplas com nomes</td></tr>
+<tr><td><code>heapq</code></td><td>Obter sempre o menor item de uma coleção que muda</td></tr>
+</tbody></table></div>
+<p>No <a href="../../modulos/05-poo/01-o-que-e-poo.html">módulo 5</a>, classes unem dados e comportamento, e passam a ser a melhor opção quando os registros têm regras próprias.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Escreva primeiro as perguntas que o programa fará. Depois escolha.</li>
+<li>Não tenha medo de manter uma estrutura principal e criar outra, temporária, para uma tarefa. Converter costuma custar uma linha.</li>
+<li>Troque cedo. Quanto mais código depender da estrutura errada, mais caro fica mudar.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="escolha-e-justifique">Escolha e justifique <span class="nivel">Básico</span></h3>
+<p>(1) Placar de um jogo com pontuação por jogador; (2) palavras proibidas em um chat; (3) etapas de uma receita; (4) resultado de uma função que devolve mínimo e máximo; (5) alunos matriculados em cada disciplina.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><strong>Dicionário</strong> <code>{jogador: pontos}</code>.</li>
+<li><strong>Conjunto</strong>: a pergunta é "esta palavra está na lista?", feita a cada mensagem.</li>
+<li><strong>Lista</strong>: a ordem é essencial.</li>
+<li><strong>Tupla</strong>: dois valores com papéis fixos.</li>
+<li><strong>Dicionário de conjuntos</strong>, pois ninguém se matricula duas vezes. Se a ordem de matrícula importar, dicionário de listas.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="refatore">Refatore <span class="nivel">Intermediário</span></h3>
+<p>O código funciona. Reescreva com uma estrutura melhor e a mesma saída:</p>
+<pre data-lang="python">produtos = ["caneta", "lápis", "cola"]
+precos = [2.5, 1.2, 4.0]
+qtds = [10, 0, 3]
+for i in range(len(produtos)):
+    if qtds[i] &gt; 0:
+        print(produtos[i], precos[i] * qtds[i])
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">estoque = [
+    {"produto": "caneta", "preco": 2.5, "quantidade": 10},
+    {"produto": "lápis", "preco": 1.2, "quantidade": 0},
+    {"produto": "cola", "preco": 4.0, "quantidade": 3},
+]
+for item in estoque:
+    if item["quantidade"] &gt; 0:
+        print(item["produto"], item["preco"] * item["quantidade"])
+</pre>
+<pre data-lang="saida">caneta 25.0
+cola 12.0
+</pre>
+<p>Não há mais índices, e é impossível desalinhar as listas. Se os dados chegarem em listas separadas, um <code>zip</code> faz a conversão uma vez, na entrada.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="projete-a-estrutura">Projete a estrutura <span class="nivel">Desafiador</span></h3>
+<p>Um sistema de transporte precisa responder: (a) por quais paradas a linha 10 passa, e em que ordem? (b) quais linhas passam na parada "Praça"? (c) quais linhas servem <strong>tanto</strong> "Praça" quanto "Escola"? Projete as estruturas, partindo de <code>[("10", ["Terminal", "Praça", "Escola"]), ("22", ["Praça", "Hospital"]), ("35", ["Escola", "Praça", "Mercado"])]</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">dados = [
+    ("10", ["Terminal", "Praça", "Escola"]),
+    ("22", ["Praça", "Hospital"]),
+    ("35", ["Escola", "Praça", "Mercado"]),
+]
+
+paradas_por_linha = dict(dados)
+linhas_por_parada = {}
+for linha, paradas in dados:
+    for parada in paradas:
+        linhas_por_parada.setdefault(parada, set()).add(linha)
+
+print("a)", " &gt; ".join(paradas_por_linha["10"]))
+print("b)", sorted(linhas_por_parada["Praça"]))
+print("c)", sorted(linhas_por_parada["Praça"] &amp; linhas_por_parada["Escola"]))
+</pre>
+<pre data-lang="saida">a) Terminal &gt; Praça &gt; Escola
+b) ['10', '22', '35']
+c) ['10', '35']
+</pre>
+<p>Duas estruturas para as mesmas informações, cada uma ajustada a uma pergunta. Em (a) a ordem importa, então os valores são listas. Em (b) e (c) importa quem está presente, então são conjuntos, e (c) vira uma interseção. A segunda é <strong>derivada</strong> da primeira por código, e por isso as duas não divergem.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="01-visao-geral.html">Visão geral das estruturas de dados</a></li>
+<li><a href="13-listas-de-dicionarios.html">Listas de dicionários e dicionários com listas</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/collections.html">módulo <code>collections</code></a> e <a href="https://docs.python.org/pt-br/3/faq/design.html#how-are-lists-implemented-in-cpython">como listas</a> e <a href="https://docs.python.org/pt-br/3/faq/design.html#how-are-dictionaries-implemented-in-cpython">dicionários são implementados</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

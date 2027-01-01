@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/08-modulos-pacotes/12-estrutura-de-projetos.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estruturação de projetos | Python Learning</title>
+<meta name="description" content="Onde fica cada coisa em um projeto de Python, do primeiro arquivo ao pacote instalável.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Estruturação de projetos</h1>
+<p class="resumo">Onde fica cada coisa em um projeto de Python, do primeiro arquivo ao pacote instalável.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Estruturar um projeto é decidir onde ficam o código, os testes, os dados e as instruções. O Python não obriga a nada. Existem, porém, convenções que toda a comunidade conhece. Quem abre um projeto organizado por elas encontra tudo sem perguntar.</p>
+<h2 id="etapas">Cresça por etapas</h2>
+<p>Não comece pela estrutura mais completa. Cada etapa resolve um incômodo <strong>que já apareceu</strong>:</p>
+<div class="tabela"><table><thead><tr><th>Etapa</th><th>O incômodo</th><th>A resposta</th></tr></thead>
+<tbody>
+<tr><td>Um arquivo</td><td>Nenhum. Até umas 300 linhas, está ótimo</td><td><code>tarefas.py</code></td></tr>
+<tr><td>Alguns módulos</td><td>Procurar uma função demora, e mudanças em um assunto afetam outro</td><td>Arquivos por assunto, na mesma pasta</td></tr>
+<tr><td>Um pacote</td><td>Testes, dados e documentação se misturam ao código</td><td>Uma pasta para o código, e o resto em volta</td></tr>
+<tr><td>Um pacote instalável</td><td>Outras pessoas usam, ou o comando precisa funcionar em qualquer pasta</td><td><code>pyproject.toml</code></td></tr>
+</tbody></table></div>
+<h2 id="estrutura">A estrutura de um projeto</h2>
+<pre data-lang="texto">clima/                      raiz do projeto: é aqui que você abre o terminal
+    clima/                  o pacote, com o código
+        __init__.py
+        __main__.py
+        cli.py
+        medidas.py
+        armazenamento.py
+    testes/
+        teste_medidas.py
+    README.md               o que é e como usar
+    pyproject.toml          ou requirements.txt
+    .gitignore              o que não vai para o Git
+    .venv/                  ambiente, fora do Git
+</pre>
+<div class="tabela"><table><thead><tr><th>Item</th><th>Papel</th></tr></thead>
+<tbody>
+<tr><td>Pasta da raiz</td><td>Tem o nome do projeto. Pode ter hífen: <code>meu-clima</code></td></tr>
+<tr><td>Pasta do pacote</td><td>Tem o nome do <code>import</code>. <strong>Não</strong> pode ter hífen nem espaço</td></tr>
+<tr><td><code>README.md</code></td><td>Primeira coisa que alguém lê. Uma frase sobre o que faz, como instalar e um exemplo</td></tr>
+<tr><td><code>testes/</code></td><td>Fora do pacote, porque quem usa o programa não precisa deles. Muitos projetos usam <code>tests/</code></td></tr>
+<tr><td><code>.gitignore</code></td><td><code>.venv/</code>, <code>__pycache__/</code>, <code>.env</code> e os arquivos de dados da pessoa</td></tr>
+</tbody></table></div>
+<p>O nome repetido, <code>clima/clima</code>, estranha no começo. A pasta de fora é o <strong>projeto</strong>, e a de dentro, o <strong>pacote</strong>.</p>
+<h3 id="src">Com src ou sem?</h3>
+<p>Você verá projetos em que o pacote fica dentro de uma pasta <code>src</code>:</p>
+<pre data-lang="texto">clima/
+    src/
+        clima/
+            __init__.py
+    testes/
+</pre>
+<div class="tabela"><table><thead><tr><th></th><th>Pacote na raiz</th><th>Pacote em <code>src</code></th></tr></thead>
+<tbody>
+<tr><td>Executar</td><td><code>python -m clima</code>, direto</td><td>Só depois de <code>pip install -e .</code></td></tr>
+<tr><td>Vantagem</td><td>Simples</td><td>Os testes usam o pacote <strong>instalado</strong>, e um arquivo esquecido na instalação aparece logo</td></tr>
+<tr><td>Indicado para</td><td>Programas próprios, estudos</td><td>Pacotes publicados</td></tr>
+</tbody></table></div>
+<p>Este curso usa o pacote na raiz.</p>
+<h2 id="dividir">Dividir o pacote</h2>
+<p>Uma divisão que serve para a maioria dos programas pequenos:</p>
+<div class="tabela"><table><thead><tr><th>Módulo</th><th>Responsabilidade</th><th>Pode usar <code>print</code> ou <code>input</code>?</th></tr></thead>
+<tbody>
+<tr><td><code>modelos.py</code></td><td>As classes do assunto, com as regras de cada uma</td><td>Não</td></tr>
+<tr><td><code>servicos.py</code>, ou um nome do assunto</td><td>Operações que envolvem vários objetos</td><td>Não</td></tr>
+<tr><td><code>armazenamento.py</code></td><td>Ler e gravar</td><td>Não</td></tr>
+<tr><td><code>erros.py</code></td><td>As exceções próprias</td><td>Não</td></tr>
+<tr><td><code>configuracao.py</code></td><td>Valores que mudam de um computador para outro</td><td>Não</td></tr>
+<tr><td><code>cli.py</code></td><td>Argumentos, mensagens, códigos de saída</td><td><strong>Sim</strong>, e só ele</td></tr>
+<tr><td><code>__main__.py</code></td><td>Duas linhas que chamam <code>cli.main()</code></td><td>Não</td></tr>
+</tbody></table></div>
+<p>CLI é a sigla de <em>command line interface</em>, a interface do terminal.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 212" role="img" aria-label="cli importa servicos, armazenamento e configuracao. servicos e armazenamento importam modelos. modelos importa erros. Nenhuma seta sobe">
+<rect class="d-azul" x="270" y="10" width="160" height="40" rx="6"/><text class="meio mono" x="350" y="35">cli.py</text>
+<rect class="d-caixa" x="50" y="86" width="160" height="40" rx="6"/><text class="meio mono peq" x="130" y="110">armazenamento.py</text>
+<rect class="d-caixa" x="270" y="86" width="160" height="40" rx="6"/><text class="meio mono peq" x="350" y="110">servicos.py</text>
+<rect class="d-caixa" x="490" y="86" width="160" height="40" rx="6"/><text class="meio mono peq" x="570" y="110">configuracao.py</text>
+<rect class="d-verde" x="160" y="162" width="160" height="40" rx="6"/><text class="meio mono peq" x="240" y="186">modelos.py</text>
+<rect class="d-verde" x="420" y="162" width="160" height="40" rx="6"/><text class="meio mono peq" x="500" y="186">erros.py</text>
+<path class="d-seta" d="M290 50L160 84"/><path class="d-seta" d="M350 50V83"/><path class="d-seta" d="M410 50L540 84"/>
+<path class="d-seta" d="M150 126L210 160"/><path class="d-seta" d="M330 126L270 160"/><path class="d-seta" d="M390 126L470 160"/><path class="d-seta" d="M320 182H417"/>
+</svg><figcaption>As importações descem. Os módulos de baixo não sabem quem os usa. Trocar o terminal por um site mexe só no de cima.</figcaption></figure>
+<p>O módulo 11 aprofunda essa separação em camadas. Por enquanto, guarde a regra: <strong>só um módulo conversa com a pessoa, e nenhum outro o importa</strong>.</p>
+<h2 id="dados">Onde ficam os dados</h2>
+<p>Três tipos de arquivo, três lugares:</p>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>Lugar</th><th>Como encontrar</th></tr></thead>
+<tbody>
+<tr><td>Acompanha o programa e não muda, como uma tabela de estados</td><td>Dentro do pacote</td><td><a href="04-pacotes.html#dados"><code>Path(__file__).parent</code></a></td></tr>
+<tr><td>Pertence à pessoa, como notas e cadastros</td><td>Na pasta dela</td><td><code>Path.home() / ".clima"</code>, ou um caminho informado</td></tr>
+<tr><td>Temporário</td><td>Pasta do sistema</td><td><a href="../../modulos/06-strings-datas-arquivos/13-pathlib.html"><code>tempfile</code></a></td></tr>
+</tbody></table></div>
+<p>Um caminho como <code>Path("dados.json")</code> depende da pasta em que o terminal está. Em um programa chamado de qualquer lugar, isso cria um arquivo novo em cada pasta, e a pessoa acha que os dados sumiram. Aceite o caminho como <a href="08-linha-de-comando.html">opção</a> ou <a href="13-variaveis-de-ambiente.html">variável de ambiente</a>, com um padrão fixo.</p>
+<h2 id="exemplo-pratico">Exemplo prático: um gerador de projetos</h2>
+<p>Criar sempre as mesmas pastas à mão é trabalho para um programa:</p>
+<pre data-lang="python" data-arquivo="criar_projeto.py" data-modulo="1">"""Cria a estrutura inicial de um projeto de Python."""
+import argparse
+import sys
+from keyword import iskeyword
+from pathlib import Path
+
+MODELOS = {
+    "README.md": "# {nome}\n\nO que o projeto faz, em uma frase.\n\n## Como usar\n\n    python -m {pacote}\n",
+    ".gitignore": ".venv/\n__pycache__/\n.env\n",
+    "requirements.txt": "",
+    "{pacote}/__init__.py": '"""{nome}."""\n',
+    "{pacote}/__main__.py": "import sys\n\nfrom .cli import main\n\nsys.exit(main())\n",
+    "{pacote}/cli.py": 'def main() -&gt; int:\n    print("{nome} funcionando.")\n    return 0\n',
+    "testes/teste_cli.py": "from {pacote}.cli import main\n\nassert main() == 0\n",
+}
+
+
+def nome_de_pacote(nome: str) -&gt; str:
+    """Converte 'Meu Clima' em 'meu_clima'. Gera ValueError se o resultado não servir."""
+    pacote = nome.strip().lower().replace("-", "_").replace(" ", "_")
+    if not pacote.isidentifier() or iskeyword(pacote):
+        raise ValueError(f"{nome!r} não pode virar nome de pacote")
+    if pacote in sys.stdlib_module_names:
+        raise ValueError(f"{pacote!r} é um módulo da biblioteca padrão")
+    return pacote
+
+
+def criar(nome: str, onde: Path) -&gt; list[Path]:
+    """Cria as pastas e os arquivos. Gera FileExistsError se o projeto já existir."""
+    pacote = nome_de_pacote(nome)
+    raiz = onde / pacote.replace("_", "-")
+    raiz.mkdir(parents=True)
+    criados = []
+    for caminho, conteudo in MODELOS.items():
+        arquivo = raiz / caminho.format(pacote=pacote)
+        arquivo.parent.mkdir(exist_ok=True)
+        arquivo.write_text(conteudo.format(nome=nome, pacote=pacote), encoding="utf-8")
+        criados.append(arquivo)
+    return criados
+
+
+def main(argumentos: list[str] | None = None) -&gt; int:
+    leitor = argparse.ArgumentParser(description=__doc__)
+    leitor.add_argument("nome")
+    leitor.add_argument("--pasta", type=Path, default=Path("."), help="onde criar (padrão: a pasta atual)")
+    opcoes = leitor.parse_args(argumentos)
+    try:
+        for arquivo in criar(opcoes.nome, opcoes.pasta):
+            print(arquivo.as_posix())
+    except (ValueError, FileExistsError) as erro:
+        print(f"Não foi possível criar: {erro}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+</pre>
+<pre data-lang="sessao">&gt; python criar_projeto.py "Meu Clima"
+meu-clima/README.md
+meu-clima/.gitignore
+meu-clima/requirements.txt
+meu-clima/meu_clima/__init__.py
+meu-clima/meu_clima/__main__.py
+meu-clima/meu_clima/cli.py
+meu-clima/testes/teste_cli.py
+
+&gt; python criar_projeto.py Random
+Não foi possível criar: 'random' é um módulo da biblioteca padrão
+</pre>
+<p>Dentro da pasta criada, o projeto já funciona:</p>
+<pre data-lang="terminal">cd meu-clima
+python -m meu_clima
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>mkdir</code> <strong>sem</strong> <code>exist_ok=True</code> é uma decisão: se a pasta já existe, o programa para antes de sobrescrever qualquer coisa.</li>
+<li><code>sys.stdlib_module_names</code> contém os nomes de todos os módulos da biblioteca padrão. Com ele, evita-se o <a href="02-import-from-alias.html#sombra">erro de sombra</a> antes de acontecer. <code>iskeyword</code> recusa palavras reservadas, como <code>class</code>.</li>
+<li>Os modelos ficam em um dicionário de dados. Acrescentar um arquivo não muda a função.</li>
+</ul>
+<h2 id="testes">Executar os testes</h2>
+<p><code>testes/teste_cli.py</code> importa o pacote, que está na pasta de cima. Se você executar <code>python testes/teste_cli.py</code>, a busca começa em <code>testes</code>, e o pacote não é encontrado. A partir da raiz, use <code>-m</code>, que começa a busca na pasta atual:</p>
+<pre data-lang="terminal">python -m testes.teste_cli
+</pre>
+<p>No módulo 12, o <code>pytest</code> encontra e executa todos os testes sozinho.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Começar pela estrutura completa.</strong> Sete arquivos vazios não organizam nada, e escolhas feitas cedo demais costumam estar erradas.</p>
+<p><strong>Uma pasta por classe.</strong> Python não é uma linguagem em que cada classe exige um arquivo. Classes que mudam juntas ficam juntas.</p>
+<p><strong>Nome com hífen no pacote.</strong> <code>import meu-clima</code> é uma subtração para o Python, e gera <code>SyntaxError</code>.</p>
+<p><strong>Dados da pessoa no Git.</strong> Um <code>clientes.json</code> enviado por engano continua no histórico mesmo depois de apagado.</p>
+<p><strong>README vazio.</strong> Daqui a seis meses, a pessoa que não sabe como executar o projeto será você.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Terminal sempre aberto na raiz do projeto.</li>
+<li>Regras sem <code>print</code>, e um só módulo que conversa com a pessoa.</li>
+<li>Importações em uma direção só.</li>
+<li>README com um comando que funciona, copiado e testado.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="cada-coisa-em-seu-lugar">Cada coisa em seu lugar <span class="nivel">Básico</span></h3>
+<p>Distribua em uma estrutura de projeto: <code>calcular_rota</code>, a classe <code>Entrega</code>, <code>ler_pedidos</code> (de um CSV), a função que monta o <code>argparse</code>, uma tabela fixa de bairros, os pedidos do dia, a exceção <code>BairroDesconhecido</code> e um teste de <code>calcular_rota</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto">entregas/
+    entregas/
+        __init__.py
+        __main__.py
+        cli.py              o argparse
+        rotas.py            calcular_rota
+        modelos.py          Entrega
+        erros.py            BairroDesconhecido
+        armazenamento.py    ler_pedidos
+        bairros.csv         tabela fixa, que acompanha o programa
+    testes/
+        teste_rotas.py
+    README.md
+</pre>
+<p>Os pedidos do dia não fazem parte do projeto. O caminho deles é informado na execução. Em um programa pequeno, a exceção poderia morar em <code>rotas.py</code> ou em <code>modelos.py</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="nomes-validos">Nomes válidos <span class="nivel">Básico</span></h3>
+<p>Quais destes servem para um pacote? Corrija os outros: <code>Meu Jogo</code>, <code>jogo2</code>, <code>2jogos</code>, <code>jogo-da-velha</code>, <code>email</code>, <code>class</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<div class="tabela"><table><thead><tr><th>Nome</th><th>Situação</th></tr></thead>
+<tbody>
+<tr><td><code>Meu Jogo</code></td><td>Espaço e maiúsculas: <code>meu_jogo</code></td></tr>
+<tr><td><code>jogo2</code></td><td>Serve</td></tr>
+<tr><td><code>2jogos</code></td><td>Não pode começar com número: <code>jogos2</code></td></tr>
+<tr><td><code>jogo-da-velha</code></td><td>Hífen: <code>jogo_da_velha</code>, ou <code>velha</code></td></tr>
+<tr><td><code>email</code></td><td>Permitido, mas esconderia o módulo da biblioteca padrão: <code>correio</code></td></tr>
+<tr><td><code>class</code></td><td>Palavra reservada: <code>turma</code></td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="o-caminho-certo">O caminho certo <span class="nivel">Básico</span></h3>
+<p>Um programa grava em <code>Path("historico.json")</code>. A pessoa reclama que o histórico some "às vezes". Explique e corrija com uma função <code>caminho_do_historico()</code>, que usa a pasta <code>.calculadora</code>, dentro da pasta da pessoa.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>O caminho é relativo à pasta do terminal. Cada pasta de onde o programa é chamado ganha um histórico próprio.</p>
+<pre data-lang="python">from pathlib import Path
+
+
+def caminho_do_historico(casa: Path | None = None) -&gt; Path:
+    """Devolve o caminho do histórico e garante que a pasta exista."""
+    pasta = (casa or Path.home()) / ".calculadora"
+    pasta.mkdir(parents=True, exist_ok=True)
+    return pasta / "historico.json"
+
+
+caminho = caminho_do_historico(Path("pessoa"))
+print(caminho.as_posix(), caminho.parent.is_dir())
+</pre>
+<pre data-lang="saida">pessoa/.calculadora/historico.json True
+</pre>
+<p>O parâmetro permite testar sem criar nada na pasta verdadeira.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="mapa-de-um-projeto">Mapa de um projeto <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>desenhar(pasta)</code>, que devolve as linhas de uma árvore como as deste capítulo, com quatro espaços por nível, pastas antes de arquivos e uma barra no final das pastas. Ignore <code>.venv</code>, <code>__pycache__</code> e <code>.git</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from pathlib import Path
+
+IGNORADAS = {".venv", "__pycache__", ".git"}
+
+
+def desenhar(pasta: Path, nivel: int = 0) -&gt; list[str]:
+    """Desenha a árvore de uma pasta, com as subpastas primeiro."""
+    linhas = [f"{'    ' * nivel}{pasta.name}/"]
+    for item in sorted(pasta.iterdir(), key=lambda caminho: (caminho.is_file(), caminho.name.lower())):
+        if item.is_dir():
+            if item.name not in IGNORADAS:
+                linhas += desenhar(item, nivel + 1)
+        else:
+            linhas.append(f"{'    ' * (nivel + 1)}{item.name}")
+    return linhas
+
+
+raiz = Path("clima")
+for caminho in ("clima/__init__.py", "clima/__pycache__/x.pyc", "testes/teste.py", "README.md"):
+    (raiz / caminho).parent.mkdir(parents=True, exist_ok=True)
+    (raiz / caminho).touch()
+print("\n".join(desenhar(raiz)))
+</pre>
+<pre data-lang="saida">clima/
+    clima/
+        __init__.py
+    testes/
+        teste.py
+    README.md
+</pre>
+<p>A chave da ordenação aproveita que <code>False</code> vem antes de <code>True</code>: pastas têm <code>is_file()</code> falso.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="fiscal-de-camadas">Fiscal de camadas <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>fiscalizar(pacote)</code>, que lê os módulos de um pacote e devolve as violações de duas regras: (1) só <code>cli.py</code> usa <code>print</code> ou <code>input</code>; (2) nenhum módulo importa <code>cli</code>, com exceção de <code>__main__.py</code>. Informe o arquivo e a linha. Use <code>ast</code>, como no <a href="11-dependencias.html#exercicios">exercício do capítulo anterior</a>.</p>
+<details class="solucao"><summary>Travou? O que procurar na árvore</summary>
+<p>Uma chamada é um <code>ast.Call</code>. Em <code>print(...)</code>, <code>no.func</code> é um <code>ast.Name</code>, com o atributo <code>id</code>. Em <code>from .cli import main</code>, há um <code>ast.ImportFrom</code> com <code>module</code> igual a <code>"cli"</code>. Em <code>from . import cli</code>, <code>module</code> é <code>None</code>, e o nome está em <code>no.names</code>. Todo nó tem <code>lineno</code>.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import ast
+from pathlib import Path
+
+
+def fiscalizar(pacote: Path) -&gt; list[str]:
+    """Procura print e input fora da interface, e imports que apontam para ela."""
+    violacoes = []
+    for caminho in sorted(pacote.glob("*.py")):
+        if caminho.name == "cli.py":
+            continue
+        for no in ast.walk(ast.parse(caminho.read_text(encoding="utf-8"))):
+            if isinstance(no, ast.Call) and isinstance(no.func, ast.Name) and no.func.id in ("print", "input"):
+                violacoes.append(f"{caminho.name}:{no.lineno}: usa {no.func.id}")
+            elif isinstance(no, (ast.Import, ast.ImportFrom)) and caminho.name != "__main__.py":
+                nomes = [item.name for item in no.names] + [getattr(no, "module", None) or ""]
+                if any(nome.split(".")[-1] == "cli" for nome in nomes):
+                    violacoes.append(f"{caminho.name}:{no.lineno}: importa a interface")
+    return violacoes
+
+
+pacote = Path("loja")
+pacote.mkdir()
+(pacote / "cli.py").write_text("from .regras import total\nprint(total([1]))\n", encoding="utf-8")
+(pacote / "__main__.py").write_text("from .cli import main\n", encoding="utf-8")
+(pacote / "regras.py").write_text("from . import cli\n\ndef total(v):\n    print(v)\n    return sum(v)\n", encoding="utf-8")
+print("\n".join(fiscalizar(pacote)))
+</pre>
+<pre data-lang="saida">regras.py:1: importa a interface
+regras.py:4: usa print
+</pre>
+<p>Uma regra de organização que depende só da memória das pessoas é esquecida. Transformada em um programa, pode ser verificada a cada mudança. Ferramentas como o <code>ruff</code>, do módulo 12, trazem centenas de verificações desse tipo.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="04-pacotes.html">Pacotes e <code>__init__.py</code></a></li>
+<li><a href="../../modulos/05-poo/20-solid.html">Separar responsabilidades</a></li>
+<li>Próximo passo: <a href="13-variaveis-de-ambiente.html">variáveis de ambiente</a></li>
+<li>Referência: <a href="https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/">src e flat layout</a>, no guia de pacotes, em inglês</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

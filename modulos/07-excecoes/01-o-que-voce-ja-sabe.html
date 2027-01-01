@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/07-excecoes/01-o-que-voce-ja-sabe.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que você já sabe sobre exceções | Python Learning</title>
+<meta name="description" content="Um diagnóstico rápido, o vocabulário do assunto e o caminho que a exceção percorre até alguém reagir.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>O que você já sabe sobre exceções</h1>
+<p class="resumo">Um diagnóstico rápido, o vocabulário do assunto e o caminho que a exceção percorre até alguém reagir.</p>
+<h2 id="antes-de-comecar">Antes de começar</h2>
+<p>Três problemas do módulo 6, para resolver sem consultar. Se dois deles travarem, revise os capítulos indicados antes de seguir.</p>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-dias-de-viagem">Aquecimento: dias de viagem <span class="nivel">Básico</span></h3>
+<p>Uma viagem começa em 28 de dezembro de 2026 e termina em 4 de janeiro de 2027. Mostre quantas noites ela tem e o dia de volta no formato <code>04/01/2027</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from datetime import date
+
+ida = date(2026, 12, 28)
+volta = date(2027, 1, 4)
+print((volta - ida).days, "noites")
+print(f"{volta:%d/%m/%Y}")
+</pre>
+<pre data-lang="saida">7 noites
+04/01/2027
+</pre>
+<p>Para revisar: <a href="../../modulos/06-strings-datas-arquivos/05-timedelta.html">timedelta</a>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-a-trilha-mais-longa">Aquecimento: a trilha mais longa <span class="nivel">Básico</span></h3>
+<p>Leia o arquivo abaixo com <code>csv.DictReader</code> e mostre o nome da trilha mais longa.</p>
+<pre data-lang="texto" data-arquivo="trilhas.csv">nome,km
+Pedra Azul,7
+Vale do Sol,12
+Mirante,4
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import csv
+
+with open("trilhas.csv", encoding="utf-8", newline="") as arquivo:
+    trilhas = list(csv.DictReader(arquivo))
+
+maior = max(trilhas, key=lambda trilha: int(trilha["km"]))
+print(maior["nome"])
+</pre>
+<pre data-lang="saida">Vale do Sol
+</pre>
+<p>Sem <code>int</code>, a comparação seria entre textos, e <code>"7"</code> é maior que <code>"12"</code>. Para revisar: <a href="../../modulos/06-strings-datas-arquivos/10-csv.html">arquivos CSV</a>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-recordes-de-um-jogo">Aquecimento: recordes de um jogo <span class="nivel">Básico</span></h3>
+<p>Escreva <code>carregar(caminho)</code>, que lê um dicionário de um arquivo JSON. Na primeira vez que o jogo é aberto, o arquivo ainda não existe, e a função deve devolver <code>{}</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import json
+from pathlib import Path
+
+
+def carregar(caminho: Path) -&gt; dict[str, int]:
+    """Lê os recordes. Sem arquivo, devolve um dicionário vazio."""
+    try:
+        return json.loads(caminho.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+
+
+caminho = Path("recordes.json")
+print(carregar(caminho))
+caminho.write_text('{"Lia": 320}', encoding="utf-8")
+print(carregar(caminho))
+</pre>
+<pre data-lang="saida">{}
+{'Lia': 320}
+</pre>
+<p>Para revisar: <a href="../../modulos/06-strings-datas-arquivos/11-json.html">arquivos JSON</a> e <a href="../../modulos/06-strings-datas-arquivos/15-erros-com-arquivos.html">erros com arquivos</a>.</p>
+</details>
+</section>
+<h2 id="ponto-de-partida">De onde você parte</h2>
+<p>Você convive com exceções desde o módulo 1. Este módulo não recomeça do zero:</p>
+<div class="tabela"><table><thead><tr><th>Onde</th><th>O que você aprendeu</th></tr></thead>
+<tbody>
+<tr><td><a href="../../modulos/01-introducao/12-erros.html#traceback">Módulo 1</a></td><td>Ler um traceback, de baixo para cima</td></tr>
+<tr><td><a href="../../modulos/02-fundamentos/23-validacao.html#try-except">Módulo 2</a></td><td><code>try</code> e <code>except ValueError</code>, para repetir uma pergunta</td></tr>
+<tr><td><a href="../../modulos/04-funcoes/03-return.html#assert">Módulo 4</a></td><td><code>assert</code>, para conferir o próprio código</td></tr>
+<tr><td><a href="../../modulos/05-poo/04-init-e-self.html">Módulo 5</a></td><td><code>raise ValueError(...)</code>, para recusar um objeto inválido</td></tr>
+<tr><td><a href="../../modulos/06-strings-datas-arquivos/15-erros-com-arquivos.html">Módulo 6</a></td><td>Vários <code>except</code>, <code>OSError</code> e a diferença entre tratar e esconder</td></tr>
+</tbody></table></div>
+<p>Com isso, você já escreveu programas que resistem a uma digitação errada e a um arquivo corrompido. Falta entender o mecanismo por completo: por que um <code>except</code> serve para vários erros, como criar os seus próprios tipos, como contar a história inteira de uma falha e, o mais difícil, <strong>em que parte do programa</strong> reagir.</p>
+<h2 id="vocabulario">O vocabulário</h2>
+<p>Estes termos aparecem na documentação e em conversas de trabalho. O restante do módulo os usa com este sentido:</p>
+<div class="tabela"><table><thead><tr><th>Termo</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td><strong>Exceção</strong></td><td>Um objeto que descreve algo que impediu a operação</td></tr>
+<tr><td><strong>Lançar</strong> (ou gerar)</td><td>Criar o sinal e interromper o fluxo normal. Em inglês, <em>raise</em></td></tr>
+<tr><td><strong>Propagar</strong></td><td>Passar de uma função para quem a chamou, até encontrar um <code>except</code> que sirva</td></tr>
+<tr><td><strong>Capturar</strong></td><td>Interromper a propagação com um <code>except</code></td></tr>
+<tr><td><strong>Tratar</strong></td><td>Fazer algo útil depois de capturar: perguntar de novo, usar um padrão, avisar</td></tr>
+<tr><td><strong>Traceback</strong></td><td>O relatório com o caminho que a exceção percorreu</td></tr>
+</tbody></table></div>
+<p>Capturar e tratar não são sinônimos. Um <code>except</code> com <code>pass</code> captura e não trata nada.</p>
+<h2 id="caminho">O caminho de uma exceção</h2>
+<p>Uma exceção não fica parada na linha em que nasceu. Ela abandona a função atual, depois a que chamou essa, e assim por diante. Acompanhe:</p>
+<div class="rastreador">
+<pre data-lang="python">def converter(texto):
+    numero = int(texto)
+    return numero
+
+def somar(textos):
+    total = 0
+    for texto in textos:
+        total += converter(texto)
+    return total
+
+try:
+    resultado = somar(["4", "x", "9"])
+    print("Total:", resultado)
+except ValueError as erro:
+    print("Falhou:", erro)
+print("Fim")
+</pre>
+<script type="application/json">[{"l": 1, "v": {}, "s": "", "t": "A função converter é definida. Nada é executado ainda."}, {"l": 5, "v": {}, "s": "", "t": "A função somar é definida."}, {"l": 11, "v": {}, "s": "", "t": "O bloco try começa. A partir daqui, um ValueError pode ser capturado."}, {"l": 12, "v": {"somar: textos": "['4', 'x', '9']"}, "s": "", "t": "somar é chamada com três textos."}, {"l": 6, "v": {"somar: textos": "['4', 'x', '9']", "somar: total": "0"}, "s": "", "t": "Dentro de somar, o acumulador começa em zero."}, {"l": 7, "v": {"somar: textos": "['4', 'x', '9']", "somar: total": "0", "somar: texto": "'4'"}, "s": "", "t": "O laço pega o primeiro texto, \"4\"."}, {"l": 8, "v": {"somar: textos": "['4', 'x', '9']", "somar: total": "0", "somar: texto": "'4'", "converter: texto": "'4'"}, "s": "", "t": "converter é chamada com \"4\"."}, {"l": 2, "v": {"somar: textos": "['4', 'x', '9']", "somar: total": "0", "somar: texto": "'4'", "converter: texto": "'4'", "converter: numero": "4"}, "s": "", "t": "A conversão funciona, e numero vale 4."}, {"l": 3, "v": {"somar: textos": "['4', 'x', '9']", "somar: total": "4", "somar: texto": "'4'"}, "s": "", "t": "converter devolve 4, que é somado ao total."}, {"l": 7, "v": {"somar: textos": "['4', 'x', '9']", "somar: total": "4", "somar: texto": "'x'"}, "s": "", "t": "O laço pega o segundo texto, \"x\"."}, {"l": 8, "v": {"somar: textos": "['4', 'x', '9']", "somar: total": "4", "somar: texto": "'x'", "converter: texto": "'x'"}, "s": "", "t": "converter é chamada com \"x\"."}, {"l": 2, "v": {}, "s": "", "t": "int(\"x\") lança ValueError. converter é abandonada, e somar também. O return de cada uma nunca acontece."}, {"l": 14, "v": {"erro": "ValueError(\"invalid literal for int() with base 10: 'x'\")"}, "s": "", "t": "O Python procura um except que sirva. Este serve, e erro passa a ser o objeto da exceção."}, {"l": 15, "v": {}, "s": "Falhou: invalid literal for int() with base 10: 'x'", "t": "A mensagem da exceção é exibida. O print do total foi pulado."}, {"l": 16, "v": {}, "s": "Falhou: invalid literal for int() with base 10: 'x'\nFim", "t": "O programa continua normalmente depois do try. Repare que a variável erro deixou de existir."}]</script>
+</div>
+<p>Três consequências:</p>
+<ul>
+<li>O <code>"9"</code> nunca foi examinado. Uma exceção interrompe também o laço.</li>
+<li><code>converter</code> e <code>somar</code> não têm <code>try</code>, e mesmo assim ninguém recebeu um resultado errado. <strong>Não tratar também é uma decisão</strong>, e muitas vezes a melhor.</li>
+<li>O total parcial, 4, se perdeu com as variáveis de <code>somar</code>. Se ele fosse importante, o tratamento precisaria estar dentro do laço. O <a href="03-try-e-except.html#dentro-ou-fora">capítulo 3</a> compara as duas formas.</li>
+</ul>
+<p>Se nenhum <code>except</code> servir, a exceção chega ao topo do programa. O Python mostra o traceback e encerra.</p>
+<h2 id="exercicios">Diagnóstico</h2>
+<p>Responda sem executar. Os capítulos indicados nas respostas são os que merecem mais atenção.</p>
+<section class="exercicio" data-nivel="basico"><h3 id="oito-perguntas">Oito perguntas <span class="nivel">Básico</span></h3>
+<ol>
+<li>O que <code>except LookupError</code> captura: <code>[][0]</code>, <code>{}["a"]</code>, ou os dois?</li>
+<li>Um bloco tem <code>except OSError</code> e, abaixo, <code>except FileNotFoundError</code>. O arquivo não existe. Qual dos dois executa?</li>
+<li>Um programa tem <code>except:</code> em volta do laço principal. O que acontece quando a pessoa pressiona <kbd>Ctrl</kbd> + <kbd>C</kbd>?</li>
+<li>Depois do bloco <code>except ValueError as erro:</code>, a variável <code>erro</code> ainda existe?</li>
+<li>Uma função tem <code>return</code> dentro do <code>try</code> e um <code>finally</code>. O <code>finally</code> executa?</li>
+<li>Dentro de um <code>except</code>, o que faz a palavra <code>raise</code> sozinha?</li>
+<li>Seu programa captura <code>ValueError</code> para avisar "código inválido". Um defeito <strong>seu</strong> também gera <code>ValueError</code>. O que a pessoa vê?</li>
+<li>Uma função que procura um contato não o encontra. Ela deve devolver <code>None</code> ou lançar uma exceção?</li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<div class="tabela"><table><thead><tr><th>Pergunta</th><th>Resposta</th><th>Onde é explicado</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Os dois. <code>IndexError</code> e <code>KeyError</code> são tipos de <code>LookupError</code></td><td><a href="02-hierarquia.html">Hierarquia</a></td></tr>
+<tr><td>2</td><td><code>except OSError</code>, porque é testado primeiro e também serve. O segundo nunca executa</td><td><a href="03-try-e-except.html#ordem">try e except</a></td></tr>
+<tr><td>3</td><td>Nada, ou pior: o programa trata a interrupção como mais um erro e continua</td><td><a href="08-boas-praticas.html#nunca-capturar">O que nunca capturar</a></td></tr>
+<tr><td>4</td><td>Não. O Python a apaga ao sair do bloco</td><td><a href="03-try-e-except.html#objeto">try e except</a></td></tr>
+<tr><td>5</td><td>Sim, antes de o valor ser entregue</td><td><a href="04-else-e-finally.html#finally">else e finally</a></td></tr>
+<tr><td>6</td><td>Relança a mesma exceção, que continua a propagar</td><td><a href="05-raise-e-encadeamento.html#relancar">raise</a></td></tr>
+<tr><td>7</td><td>"Código inválido", e o defeito fica escondido</td><td><a href="06-excecoes-personalizadas.html">Exceções personalizadas</a></td></tr>
+<tr><td>8</td><td>Depende: não encontrar é um resultado normal dessa busca?</td><td><a href="07-capturar-ou-propagar.html#none-ou-excecao">Capturar ou propagar</a></td></tr>
+</tbody></table></div>
+<p>Com seis acertos ou mais, leia os capítulos 2 a 4 em ritmo rápido e concentre-se do 5 em diante. Com menos, siga na ordem.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="encontre-os-problemas">Encontre os problemas <span class="nivel">Intermediário</span></h3>
+<p>Este código funciona quando tudo está certo. Anote tudo que você mudaria nele e guarde a lista. No <a href="08-boas-praticas.html#exercicios">capítulo 8</a>, você vai reescrevê-lo e comparar.</p>
+<pre data-lang="python">def carregar_recordes(caminho):
+    try:
+        recordes = []
+        with open(caminho) as arquivo:
+            for linha in arquivo:
+                nome, pontos = linha.split(";")
+                recordes.append((nome, int(pontos)))
+        return recordes
+    except:
+        print("Erro")
+        return []
+
+
+print(carregar_recordes("recordes.txt"))
+</pre>
+<pre data-lang="saida">Erro
+[]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Não há resposta aqui de propósito. Uma pista: imagine três situações (o arquivo ainda não existe, uma linha está estragada, o arquivo está aberto em outro programa) e pergunte o que a pessoa vê e o que acontece com os dados em cada uma.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li>Próximo passo: <a href="02-hierarquia.html">Erros de sintaxe, exceções e hierarquia</a></li>
+<li><a href="../../modulos/01-introducao/12-erros.html">Erros de sintaxe e erros de execução</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/errors.html">erros e exceções</a>, do tutorial</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

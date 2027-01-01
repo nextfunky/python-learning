@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/14-print.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saída de dados com print() | Python Learning</title>
+<meta name="description" content="Mostrar resultados que uma pessoa entenda, e usar o print também como ferramenta de investigação.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Saída de dados com print()</h1>
+<p class="resumo">Mostrar resultados que uma pessoa entenda, e usar o print também como ferramenta de investigação.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><code>print()</code> envia texto para a saída do programa, normalmente o terminal. Você a conheceu no <a href="../../modulos/01-introducao/04-hello-world.html">primeiro programa</a>. Este capítulo mostra como ela funciona por completo.</p>
+<h2 id="sintaxe">Sintaxe</h2>
+<pre data-lang="texto">print(valor1, valor2, ..., sep=" ", end="\n")
+</pre>
+<div class="tabela"><table><thead><tr><th>Parte</th><th>Função</th><th>Padrão</th></tr></thead>
+<tbody>
+<tr><td>Valores</td><td>O que será exibido, em qualquer quantidade e de qualquer tipo</td><td>Nenhum (linha em branco)</td></tr>
+<tr><td><code>sep</code></td><td>O que vai <strong>entre</strong> os valores</td><td>Um espaço</td></tr>
+<tr><td><code>end</code></td><td>O que vai <strong>depois</strong> do último</td><td>Uma quebra de linha</td></tr>
+</tbody></table></div>
+<h2 id="como-funciona">Como funciona</h2>
+<p>Para cada valor, <code>print</code> faz a conversão para texto, como <code>str(valor)</code>. Depois junta tudo com <code>sep</code> e acrescenta <code>end</code>. É por isso que aceita números sem conversão, ao contrário do operador <code>+</code>:</p>
+<pre data-lang="python">total = 3
+print("Itens:", total)
+print("Itens: " + str(total))
+print(f"Itens: {total}")
+</pre>
+<pre data-lang="saida">Itens: 3
+Itens: 3
+Itens: 3
+</pre>
+<div class="tabela"><table><thead><tr><th>Forma</th><th>Vantagem</th><th>Limitação</th></tr></thead>
+<tbody>
+<tr><td>Vírgulas</td><td>Simples, aceita qualquer tipo</td><td>O espaço entre os valores é automático</td></tr>
+<tr><td>Concatenação com <code>+</code></td><td>Controle total dos espaços</td><td>Exige <code>str()</code> e fica longa</td></tr>
+<tr><td>f-string</td><td>Legível e com formatação</td><td>Nenhuma relevante</td></tr>
+</tbody></table></div>
+<p>Para mensagens com mais de um valor, prefira a <a href="15-f-strings.html">f-string</a>.</p>
+<h2 id="sep-end">Controlar separador e final</h2>
+<pre data-lang="python">print(2027, 3, 9, sep="-")
+print("a", "b", "c", sep="")
+print("um", "dois", "três", sep="\n")
+</pre>
+<pre data-lang="saida">2027-3-9
+abc
+um
+dois
+três
+</pre>
+<p><code>end</code> permite continuar na mesma linha:</p>
+<pre data-lang="python">for numero in range(1, 6):
+    print(numero, end=" ")
+print()
+print("Linha nova")
+</pre>
+<pre data-lang="saida">1 2 3 4 5 
+Linha nova
+</pre>
+<p>O <code>print()</code> vazio depois da repetição fecha a linha. Sem ele, "Linha nova" apareceria ao lado do 5.</p>
+<h2 id="legibilidade">Montar saídas legíveis</h2>
+<pre data-lang="python" data-arquivo="extrato.py">LARGURA = 34
+
+print("=" * LARGURA)
+print("EXTRATO".center(LARGURA))
+print("=" * LARGURA)
+print("Salário".ljust(20, "."), "3500.00".rjust(13))
+print("Aluguel".ljust(20, "."), "-1200.00".rjust(13))
+print("Mercado".ljust(20, "."), "-845.30".rjust(13))
+print("-" * LARGURA)
+print("Saldo".ljust(20), "1454.70".rjust(13))
+</pre>
+<pre data-lang="saida">==================================
+             EXTRATO
+==================================
+Salário.............       3500.00
+Aluguel.............      -1200.00
+Mercado.............       -845.30
+----------------------------------
+Saldo                      1454.70
+</pre>
+<p><strong>Análise.</strong> <code>ljust</code>, <code>rjust</code> e <code>center</code> completam um texto até a largura indicada, alinhando à esquerda, à direita ou ao centro. O segundo argumento é o caractere de preenchimento. Valores ficam alinhados à direita para que as casas decimais coincidam. A constante <code>LARGURA</code> mantém tudo consistente.</p>
+<h2 id="nao-e-return">print não é return</h2>
+<p><code>print</code> <strong>mostra</strong> um valor, mas não o <strong>entrega</strong> ao programa. Ela devolve <code>None</code>:</p>
+<pre data-lang="python">resultado = print("Processando")
+print(resultado)
+</pre>
+<pre data-lang="saida">Processando
+None
+</pre>
+<p>A distinção será central no <a href="../../modulos/04-funcoes/03-return.html">módulo 4</a>, quando você criar as próprias funções.</p>
+<h2 id="investigacao">print como ferramenta de investigação</h2>
+<p>Para entender por que um cálculo está errado, mostre os valores intermediários. A f-string com <code>=</code> exibe a expressão e o valor:</p>
+<pre data-lang="python">preco = 120
+quantidade = 3
+desconto = 0.15
+
+subtotal = preco * quantidade
+print(f"{subtotal=}")
+print(f"{subtotal * desconto=}")
+total = subtotal - subtotal * desconto
+print(f"{total=}")
+</pre>
+<pre data-lang="saida">subtotal=360
+subtotal * desconto=54.0
+total=306.0
+</pre>
+<p>Remova essas linhas ao terminar. Quando os valores a observar são muitos, o <a href="24-desenvolvimento-de-algoritmos.html#depurador">depurador do VS Code</a> mostra todos sem mudar o código.</p>
+<h2 id="exemplo-pratico">Exemplo prático: barra de progresso</h2>
+<p>O caractere <code>\r</code> leva o cursor de volta ao início da linha sem pular para a próxima. O próximo <code>print</code> escreve por cima:</p>
+<pre data-lang="python" data-arquivo="progresso.py" data-pular="1">import time
+
+ETAPAS = 20
+
+for feito in range(1, ETAPAS + 1):
+    barra = "#" * feito + "." * (ETAPAS - feito)
+    percentual = feito * 100 // ETAPAS
+    print(f"\r[{barra}] {percentual}%", end="", flush=True)
+    time.sleep(0.1)
+
+print("\nConcluído")
+</pre>
+<p><strong>Análise.</strong> Execute no terminal para ver a barra avançar. <code>end=""</code> impede a quebra de linha, e <code>flush=True</code> obriga o texto a aparecer imediatamente. Normalmente, o Python acumula a saída e a envia em blocos, por eficiência. <code>time.sleep(0.1)</code> simula um trabalho demorado.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer a vírgula entre os valores.</strong> <code>print("Total" total)</code> gera <code>SyntaxError</code>.</p>
+<p><strong>Vírgula dentro das aspas.</strong> <code>print("Total:, total")</code> mostra literalmente <code>Total:, total</code>.</p>
+<p><strong>Espaço antes da pontuação.</strong> <code>print("Olá", nome, "!")</code> mostra <code>Olá Ana !</code>. Com f-string: <code>print(f"Olá {nome}!")</code>.</p>
+<p><strong>Concatenar número com <code>+</code>.</strong> Gera <code>TypeError</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Identifique cada valor: rótulo e unidade.</li>
+<li>Alinhe números à direita e textos à esquerda.</li>
+<li>Não use <code>print</code> para avisar de erros graves em sistemas. Para isso existem exceções e logs.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="uma-chamada-so">Uma chamada só <span class="nivel">Básico</span></h3>
+<p>Com um único <code>print</code> e usando <code>sep</code>, produza <code>ana@exemplo.com</code> a partir de <code>"ana"</code> e <code>"exemplo.com"</code>. Com outro, produza <code>10 &gt; 20 &gt; 30</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">print("ana", "exemplo.com", sep="@")
+print(10, 20, 30, sep=" &gt; ")
+</pre>
+<pre data-lang="saida">ana@exemplo.com
+10 &gt; 20 &gt; 30
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="tabela-de-precos">Tabela de preços <span class="nivel">Intermediário</span></h3>
+<p>Mostre três produtos com nome à esquerda e preço à direita, em colunas alinhadas de 15 e 10 caracteres, usando <code>ljust</code> e <code>rjust</code>. Acrescente um cabeçalho.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">print("Produto".ljust(15) + "Preço".rjust(10))
+print("-" * 25)
+print("Caderno".ljust(15) + "18.90".rjust(10))
+print("Caneta azul".ljust(15) + "2.50".rjust(10))
+print("Mochila".ljust(15) + "159.00".rjust(10))
+</pre>
+<pre data-lang="saida">Produto             Preço
+-------------------------
+Caderno             18.90
+Caneta azul          2.50
+Mochila            159.00
+</pre>
+<p>Os preços estão como texto. Se fossem números, <code>(2.50).rjust</code> não existiria. O <a href="15-f-strings.html">próximo capítulo</a> mostra como alinhar e formatar números diretamente.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="15-f-strings.html">Formatação de strings e f-strings</a></li>
+<li><a href="../../modulos/01-introducao/12-erros.html#metodo">Erros de sintaxe e erros de execução</a>: o <code>print</code> no método de correção</li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/functions.html#print"><code>print</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

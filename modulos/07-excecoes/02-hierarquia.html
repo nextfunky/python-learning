@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/07-excecoes/02-hierarquia.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erros de sintaxe, exceções e hierarquia | Python Learning</title>
+<meta name="description" content="Por que um except serve para vários erros: toda exceção é um objeto, e toda classe de exceção pertence a uma família.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Erros de sintaxe, exceções e hierarquia</h1>
+<p class="resumo">Por que um except serve para vários erros: toda exceção é um objeto, e toda classe de exceção pertence a uma família.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Toda exceção é um <strong>objeto</strong>, e o tipo dela é uma <strong>classe</strong>. Essas classes formam uma árvore de herança, como as que você construiu no <a href="../../modulos/05-poo/10-heranca.html">módulo 5</a>. Conhecer a árvore é o que permite capturar exatamente o que interessa: nem de menos, nem de mais.</p>
+<p>Antes dela, uma distinção.</p>
+<h2 id="sintaxe">Erro de sintaxe não é como os outros</h2>
+<p>O Python lê o arquivo <strong>inteiro</strong> antes de executar a primeira linha. Se a escrita estiver errada, nada é executado, nem o <code>try</code> que deveria proteger o trecho:</p>
+<pre data-lang="python" data-erro="SyntaxError">print("Começou")
+try:
+    total = 3 +
+except SyntaxError:
+    print("Capturado")
+</pre>
+<pre data-lang="saida">  File "C:\estudos\programa.py", line 3
+    total = 3 +
+               ^
+SyntaxError: invalid syntax
+</pre>
+<p>Nem <code>Começou</code> apareceu. Compare os três momentos em que um programa pode falhar:</p>
+<div class="tabela"><table><thead><tr><th>Momento</th><th>Exemplo</th><th>Pode ser capturado?</th></tr></thead>
+<tbody>
+<tr><td>Antes de executar</td><td><code>SyntaxError</code>, <code>IndentationError</code></td><td>Não, dentro do próprio arquivo</td></tr>
+<tr><td>Durante a execução</td><td><code>ValueError</code>, <code>FileNotFoundError</code></td><td>Sim</td></tr>
+<tr><td>Nunca avisa</td><td>Fórmula errada, condição invertida</td><td>Não há o que capturar. Só testes revelam</td></tr>
+</tbody></table></div>
+<p><code>SyntaxError</code> também é uma classe de exceção, e é possível capturá-la quando o código com defeito está em <strong>outro</strong> arquivo, no momento do <code>import</code>. Na prática, não faça isso: um erro de sintaxe se corrige, e não se trata.</p>
+<h2 id="objeto">Uma exceção é um objeto</h2>
+<p>Você pode criar uma exceção, guardá-la em uma variável e examiná-la, sem que nada seja interrompido:</p>
+<pre data-lang="repl">&gt;&gt;&gt; erro = ValueError("idade inválida", -3)
+&gt;&gt;&gt; type(erro)
+&lt;class 'ValueError'&gt;
+&gt;&gt;&gt; erro.args
+('idade inválida', -3)
+&gt;&gt;&gt; str(ValueError("idade inválida"))
+'idade inválida'
+&gt;&gt;&gt; ValueError("idade inválida")
+ValueError('idade inválida')
+</pre>
+<ul>
+<li><code>args</code> é uma tupla com o que foi passado ao criar o objeto.</li>
+<li><code>str(erro)</code>, que o <code>print</code> usa, dá a mensagem.</li>
+<li><code>repr(erro)</code> mostra também o tipo, e por isso é mais útil ao investigar.</li>
+</ul>
+<p>Criar não é lançar. Quem interrompe o programa é a instrução <code>raise</code>.</p>
+<h2 id="arvore">A árvore</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 430" role="img" aria-label="Árvore das exceções. BaseException tem como filhas SystemExit, KeyboardInterrupt e Exception. De Exception descendem LookupError, com IndexError e KeyError; ArithmeticError, com ZeroDivisionError e OverflowError; ValueError, com UnicodeDecodeError e JSONDecodeError; OSError, com FileNotFoundError, FileExistsError e PermissionError; e outras, como TypeError, NameError e AttributeError">
+<rect class="d-caixa" x="270" y="10" width="160" height="34" rx="6"/><text class="meio mono" x="350" y="32">BaseException</text>
+<path class="d-traco" d="M350 44V62M110 78V62H590V78M350 62V78"/>
+<rect class="d-verm" x="20" y="78" width="180" height="34" rx="6"/><text class="meio mono" x="110" y="100">KeyboardInterrupt</text>
+<rect class="d-aqui" x="270" y="78" width="160" height="34" rx="6"/><text class="meio mono forte" x="350" y="100">Exception</text>
+<rect class="d-verm" x="510" y="78" width="160" height="34" rx="6"/><text class="meio mono" x="590" y="100">SystemExit</text>
+<text class="meio peq" x="110" y="130">Ctrl + C</text><text class="meio peq" x="590" y="130">sys.exit()</text>
+<path class="d-traco" d="M350 112V160M85 176V160H617V176M262 160V176M440 160V176"/>
+<rect class="d-azul" x="10" y="176" width="150" height="34" rx="6"/><text class="meio mono" x="85" y="198">LookupError</text>
+<rect class="d-azul" x="187" y="176" width="150" height="34" rx="6"/><text class="meio mono" x="262" y="198">ArithmeticError</text>
+<rect class="d-azul" x="365" y="176" width="150" height="34" rx="6"/><text class="meio mono" x="440" y="198">ValueError</text>
+<rect class="d-azul" x="542" y="176" width="150" height="34" rx="6"/><text class="meio mono" x="617" y="198">OSError</text>
+<path class="d-traco" d="M85 210V226M262 210V226M440 210V226M617 210V226"/>
+<text class="meio mono peq" x="85" y="244">IndexError</text><text class="meio mono peq" x="85" y="264">KeyError</text>
+<text class="meio mono peq" x="262" y="244">ZeroDivisionError</text><text class="meio mono peq" x="262" y="264">OverflowError</text>
+<text class="meio mono peq" x="440" y="244">UnicodeDecodeError</text><text class="meio mono peq" x="440" y="264">JSONDecodeError</text>
+<text class="meio mono peq" x="617" y="244">FileNotFoundError</text><text class="meio mono peq" x="617" y="264">FileExistsError</text><text class="meio mono peq" x="617" y="284">PermissionError</text>
+<path class="d-traco" d="M350 160V322"/>
+<rect class="d-caixa" x="60" y="322" width="580" height="60" rx="6"/><text class="meio mono peq" x="350" y="346">TypeError   NameError   AttributeError   AssertionError   ImportError</text><text class="meio mono peq" x="350" y="368">RuntimeError   SyntaxError   EOFError   MemoryError</text>
+<text class="meio peq" x="350" y="410">As de cima, em azul, reúnem uma família. Estas descendem direto de Exception.</text>
+</svg><figcaption>Uma seleção das classes mais frequentes. Tudo que o seu programa deve tratar está abaixo de <code>Exception</code>.</figcaption></figure>
+<p>Um objeto de uma subclasse <strong>é também</strong> um objeto da superclasse. Por isso, <code>except LookupError</code> captura <code>IndexError</code> e <code>KeyError</code>: o <code>except</code> funciona como um <code>isinstance</code>.</p>
+<pre data-lang="python">def pegar(colecao, chave):
+    """Devolve o item, ou None se a posição ou a chave não existir."""
+    try:
+        return colecao[chave]
+    except LookupError:
+        return None
+
+
+print(pegar(["a", "b"], 1), pegar(["a", "b"], 7), pegar({"x": 1}, "y"))
+</pre>
+<pre data-lang="saida">b None None
+</pre>
+<h2 id="familias">As famílias</h2>
+<div class="tabela"><table><thead><tr><th>Classe</th><th>Captura também</th><th>Quando aparece</th></tr></thead>
+<tbody>
+<tr><td><code>LookupError</code></td><td><code>IndexError</code>, <code>KeyError</code></td><td>Posição ou chave inexistente</td></tr>
+<tr><td><code>ArithmeticError</code></td><td><code>ZeroDivisionError</code>, <code>OverflowError</code></td><td>Conta impossível ou grande demais</td></tr>
+<tr><td><code>ValueError</code></td><td><code>UnicodeDecodeError</code>, <code>json.JSONDecodeError</code></td><td>Tipo certo, conteúdo inaceitável</td></tr>
+<tr><td><code>OSError</code></td><td><code>FileNotFoundError</code>, <code>PermissionError</code>, <code>ConnectionError</code>, <code>TimeoutError</code></td><td>O sistema operacional ou a rede recusou</td></tr>
+<tr><td><code>ImportError</code></td><td><code>ModuleNotFoundError</code></td><td>O <code>import</code> falhou</td></tr>
+<tr><td><code>RuntimeError</code></td><td><code>RecursionError</code>, <code>NotImplementedError</code></td><td>Problemas que não cabem nas outras</td></tr>
+<tr><td><code>NameError</code></td><td><code>UnboundLocalError</code></td><td>Nome que não existe. É sempre um defeito do código</td></tr>
+<tr><td><code>TypeError</code></td><td>nenhuma</td><td>Operação incompatível com o tipo. Quase sempre é um defeito</td></tr>
+</tbody></table></div>
+<p>A última coluna sugere uma divisão que vai orientar o módulo inteiro. <code>OSError</code> e a maioria dos <code>ValueError</code> vêm de <strong>fora</strong>: da pessoa, do disco, da rede. Um programa correto precisa conviver com eles. <code>NameError</code>, <code>TypeError</code> e <code>AttributeError</code> vêm de <strong>dentro</strong>: são defeitos, e a resposta certa é corrigir o código.</p>
+<h2 id="fora">O que fica fora de Exception</h2>
+<p><code>KeyboardInterrupt</code> e <code>SystemExit</code> descendem direto de <code>BaseException</code>. Não são erros: são <strong>pedidos de encerramento</strong>. O primeiro acontece quando a pessoa pressiona <kbd>Ctrl</kbd> + <kbd>C</kbd>. O segundo, quando o programa chama <code>sys.exit()</code>.</p>
+<p>Eles ficaram de fora para que <code>except Exception</code> não os capture por acidente:</p>
+<pre data-lang="python" data-erro="Encerrado a pedido">import sys
+
+try:
+    sys.exit("Encerrado a pedido.")
+except Exception:
+    print("Isto não aparece")
+print("Nem isto")
+</pre>
+<pre data-lang="saida">Encerrado a pedido.
+</pre>
+<aside class="caixa nota"><p class="caixa-titulo">Opcional na primeira leitura</p>
+<p>Há mais duas classes fora de <code>Exception</code>. <code>GeneratorExit</code> é usada internamente pelos generators, do módulo 9. <code>BaseExceptionGroup</code> e <code>ExceptionGroup</code> reúnem várias exceções em uma só, para programas que executam tarefas simultâneas. São capturadas com uma forma própria, <code>except*</code>. Você não precisará delas neste módulo.</p>
+</aside>
+<h2 id="consultar">Consultar a família</h2>
+<p><code>issubclass</code> compara classes, e <code>__mro__</code>, a <a href="../../modulos/05-poo/10-heranca.html">ordem de busca</a> das superclasses, mostra a linhagem completa:</p>
+<pre data-lang="repl">&gt;&gt;&gt; issubclass(KeyError, LookupError)
+True
+&gt;&gt;&gt; issubclass(KeyError, ValueError)
+False
+&gt;&gt;&gt; [classe.__name__ for classe in FileNotFoundError.__mro__]
+['FileNotFoundError', 'OSError', 'Exception', 'BaseException', 'object']
+</pre>
+<p>Para uma biblioteca que você não conhece, essa consulta diz em um segundo quais <code>except</code> servem.</p>
+<h2 id="exemplo-pratico">Exemplo prático: a linhagem de cada falha</h2>
+<p>O programa provoca sete falhas e mostra a família de cada uma:</p>
+<pre data-lang="python">import json
+from collections.abc import Callable
+
+
+def linhagem(erro: BaseException) -&gt; str:
+    """Descreve a família do erro, da classe mais geral à mais específica."""
+    classes = type(erro).__mro__[:-1]
+    return " &gt; ".join(classe.__name__ for classe in reversed(classes))
+
+
+operacoes: dict[str, Callable[[], object]] = {
+    "converter": lambda: int("doze"),
+    "posição": lambda: [10, 20][5],
+    "chave": lambda: {"a": 1}["b"],
+    "número enorme": lambda: 10**400 / 3,
+    "arquivo": lambda: open("nada.txt", encoding="utf-8"),
+    "JSON": lambda: json.loads("{"),
+    "tipos": lambda: "idade: " + 30,
+}
+
+for nome, operacao in operacoes.items():
+    try:
+        operacao()
+    except Exception as erro:
+        print(f"{nome}: {linhagem(erro).removeprefix('BaseException &gt; Exception &gt; ')}")
+</pre>
+<pre data-lang="saida">converter: ValueError
+posição: LookupError &gt; IndexError
+chave: LookupError &gt; KeyError
+número enorme: ArithmeticError &gt; OverflowError
+arquivo: OSError &gt; FileNotFoundError
+JSON: ValueError &gt; JSONDecodeError
+tipos: TypeError
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>__mro__</code> termina em <code>object</code>, e a fatia <code>[:-1]</code> o retira.</li>
+<li><code>10**400</code> é um inteiro válido, mas o resultado da divisão seria um <code>float</code>, que não chega a esse tamanho.</li>
+<li>O <code>except Exception</code> é aceitável aqui porque o objetivo é justamente examinar qualquer falha. Em um programa comum, ele costuma ser um engano, como mostra o <a href="08-boas-praticas.html">capítulo 8</a>.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Procurar o tipo pelo nome em português.</strong> O nome da classe está na última linha do traceback. Copie-o de lá.</p>
+<p><strong>Achar que <code>except ValueError</code> captura <code>TypeError</code>.</strong> São irmãs, e não mãe e filha. <code>int("x")</code> gera a primeira, e <code>int([])</code>, a segunda.</p>
+<p><strong>Capturar a família quando só um membro interessa.</strong> <code>except OSError</code> inclui disco cheio e falta de permissão. Se a reação serve só para arquivo ausente, use <code>FileNotFoundError</code>.</p>
+<p><strong>Esperar capturar um erro de sintaxe do próprio arquivo.</strong> Ele impede a execução inteira.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Capture a classe mais específica para a qual a sua reação faz sentido.</li>
+<li>Use a superclasse quando a reação for a mesma para toda a família.</li>
+<li>Na dúvida sobre que erro uma função gera, provoque-o no modo interativo e leia a última linha.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="quem-captura">Quem captura? <span class="nivel">Básico</span></h3>
+<p>Para cada falha, diga quais destas classes a capturariam: <code>Exception</code>, <code>LookupError</code>, <code>ValueError</code>, <code>OSError</code>.</p>
+<ol>
+<li><code>"abc".index("z")</code></li>
+<li><code>["a", "b"][2]</code></li>
+<li><code>Path("x").read_text()</code>, com uma pasta chamada <code>x</code></li>
+<li><code>b"\xff".decode("utf-8")</code></li>
+<li><code>"5" + 5</code></li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>ValueError</code> e <code>Exception</code>. O método <code>index</code> avisa com <code>ValueError</code> que não encontrou.</li>
+<li><code>LookupError</code> e <code>Exception</code>. O erro é <code>IndexError</code>.</li>
+<li><code>OSError</code> e <code>Exception</code>. No Windows, aparece <code>PermissionError</code>, e em outros sistemas, <code>IsADirectoryError</code>. Capturar a família resolve os dois.</li>
+<li><code>ValueError</code> e <code>Exception</code>. O erro é <code>UnicodeDecodeError</code>.</li>
+<li>Só <code>Exception</code>, porque é <code>TypeError</code>.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="um-parentesco">Um parentesco <span class="nivel">Básico</span></h3>
+<p>Com <code>issubclass</code>, mostre se cada uma destas classes é um tipo de <code>OSError</code>: <code>TimeoutError</code>, <code>KeyError</code> e <code>ConnectionError</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">for classe in (TimeoutError, KeyError, ConnectionError):
+    print(classe.__name__, issubclass(classe, OSError))
+</pre>
+<pre data-lang="saida">TimeoutError True
+KeyError False
+ConnectionError True
+</pre>
+<p>Classes são objetos comuns e podem ficar em uma tupla. Repare que <code>classe</code> aparece sem parênteses: nada está sendo criado.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="conta-protegida">Conta protegida <span class="nivel">Básico</span></h3>
+<p>Escreva <code>calcular(operacao)</code>, que recebe uma função sem parâmetros, executa-a e devolve o resultado. Se a conta for impossível ou grande demais, devolve <code>"impossível"</code>, com <strong>um só</strong> <code>except</code>. Teste com <code>lambda: 10 / 4</code>, <code>lambda: 10 / 0</code> e <code>lambda: 10.0**400</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def calcular(operacao):
+    """Executa a conta. Devolve "impossível" em qualquer erro de aritmética."""
+    try:
+        return operacao()
+    except ArithmeticError:
+        return "impossível"
+
+
+print(calcular(lambda: 10 / 4))
+print(calcular(lambda: 10 / 0))
+print(calcular(lambda: 10.0**400))
+</pre>
+<pre data-lang="saida">2.5
+impossível
+impossível
+</pre>
+<p><code>ArithmeticError</code> é a família de <code>ZeroDivisionError</code> e de <code>OverflowError</code>. Um erro de outra família, como <code>"a" / 2</code>, continuaria aparecendo, e é o que se quer.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="desenhar-a-arvore">Desenhar a árvore <span class="nivel">Intermediário</span></h3>
+<p>Toda classe tem o método <code>__subclasses__()</code>, que devolve a lista das subclasses diretas. Escreva <code>desenhar(classe)</code>, recursiva, que mostra a classe e as descendentes, com dois espaços a mais por nível e em ordem alfabética. Teste com <code>ArithmeticError</code> e com <code>ConnectionError</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def desenhar(classe: type, nivel: int = 0) -&gt; None:
+    """Mostra a classe e todas as subclasses, com recuo por nível."""
+    print("  " * nivel + classe.__name__)
+    for filha in sorted(classe.__subclasses__(), key=lambda c: c.__name__):
+        desenhar(filha, nivel + 1)
+
+
+desenhar(ArithmeticError)
+desenhar(ConnectionError)
+</pre>
+<pre data-lang="saida">ArithmeticError
+  FloatingPointError
+  OverflowError
+  ZeroDivisionError
+ConnectionError
+  BrokenPipeError
+  ConnectionAbortedError
+  ConnectionRefusedError
+  ConnectionResetError
+</pre>
+<p>O caso base está escondido no <code>for</code>: uma classe sem filhas devolve uma lista vazia, e o laço não executa. Experimente com <code>Exception</code>. A lista muda conforme os módulos importados, porque bibliotecas criam as próprias classes, como <code>json.JSONDecodeError</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="um-except-que-nunca-executa">Um except que nunca executa <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>inuteis(classes)</code>, que recebe as classes de uma sequência de <code>except</code>, na ordem em que aparecem, e devolve os nomes das que nunca serão usadas, por já estarem cobertas por uma anterior. Teste com <code>[FileNotFoundError, OSError, PermissionError, ValueError, UnicodeDecodeError]</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def inuteis(classes: list[type[BaseException]]) -&gt; list[str]:
+    """Devolve as classes já cobertas por outra que veio antes."""
+    encontradas = []
+    for posicao, classe in enumerate(classes):
+        if any(issubclass(classe, anterior) for anterior in classes[:posicao]):
+            encontradas.append(classe.__name__)
+    return encontradas
+
+
+print(inuteis([FileNotFoundError, OSError, PermissionError, ValueError, UnicodeDecodeError]))
+print(inuteis([KeyError, LookupError, Exception]))
+</pre>
+<pre data-lang="saida">['PermissionError', 'UnicodeDecodeError']
+[]
+</pre>
+<p><code>FileNotFoundError</code> antes de <code>OSError</code> está certo: o específico vem primeiro. <code>PermissionError</code> depois de <code>OSError</code> nunca é alcançado. <code>issubclass(X, X)</code> é verdadeiro, e por isso uma classe repetida também é apontada.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/05-poo/10-heranca.html">Herança</a></li>
+<li>Próximo passo: <a href="03-try-e-except.html">try e except em detalhe</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/exceptions.html">exceções embutidas</a>, com a <a href="https://docs.python.org/pt-br/3/library/exceptions.html#exception-hierarchy">hierarquia completa</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

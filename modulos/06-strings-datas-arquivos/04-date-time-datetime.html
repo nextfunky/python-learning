@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/04-date-time-datetime.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>date, time e datetime | Python Learning</title>
+<meta name="description" content="Datas e horários como objetos: criar, comparar, ler do que foi digitado e mostrar no formato brasileiro.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>date, time e datetime</h1>
+<p class="resumo">Datas e horários como objetos: criar, comparar, ler do que foi digitado e mostrar no formato brasileiro.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>O módulo <code>datetime</code> representa datas e horários como <strong>objetos</strong>, que conhecem o calendário: quantos dias tem fevereiro, que dia da semana foi 7 de setembro de 1822, qual de duas datas vem antes.</p>
+<pre data-lang="python">from datetime import date
+
+natal = date(2026, 12, 25)
+print(natal, natal.year, natal.month, natal.day)
+print(natal &gt; date(2026, 7, 1), natal.weekday())
+</pre>
+<pre data-lang="saida">2026-12-25 2026 12 25
+True 4
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Uma data guardada como texto não pode ser calculada nem ordenada corretamente:</p>
+<pre data-lang="python">datas = ["05/03/2026", "12/01/2026", "01/12/2025"]
+print(sorted(datas))
+print("31/02/2026" &gt; "01/03/2026")
+</pre>
+<pre data-lang="saida">['01/12/2025', '05/03/2026', '12/01/2026']
+True
+</pre>
+<p>A lista foi ordenada pelo <strong>dia</strong>, e não pela data, e o dia 31 de fevereiro foi aceito. Com objetos <code>date</code>, a ordem é a do calendário, e uma data impossível é recusada na criação:</p>
+<pre data-lang="python" data-erro="ValueError">from datetime import date
+
+date(2026, 2, 31)
+</pre>
+<p>A mensagem é clara: <code>day 31 must be in range 1..28 for month 2 in year 2026</code>.</p>
+<h2 id="tipos">Os tipos</h2>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Representa</th><th>Exemplo</th></tr></thead>
+<tbody>
+<tr><td><code>date</code></td><td>Um dia</td><td><code>date(2026, 12, 25)</code></td></tr>
+<tr><td><code>time</code></td><td>Um horário, sem dia</td><td><code>time(14, 30)</code></td></tr>
+<tr><td><code>datetime</code></td><td>Um dia com horário</td><td><code>datetime(2026, 12, 25, 14, 30)</code></td></tr>
+<tr><td><code>timedelta</code></td><td>Uma <strong>duração</strong></td><td><code>timedelta(days=7)</code>, no <a href="05-timedelta.html">próximo capítulo</a></td></tr>
+</tbody></table></div>
+<p>Todos são imutáveis, comparáveis e podem ser chaves de dicionário. Escolha o mais simples que atenda: um aniversário é <code>date</code>. O registro de uma compra é <code>datetime</code>.</p>
+<pre data-lang="python">from datetime import date, datetime, time
+
+reuniao = datetime(2026, 3, 5, 14, 30)
+print(reuniao)
+print(reuniao.date(), reuniao.time(), reuniao.hour)
+print(datetime.combine(date(2026, 3, 6), time(9)))
+print(reuniao.replace(hour=16, minute=0))
+</pre>
+<pre data-lang="saida">2026-03-05 14:30:00
+2026-03-05 14:30:00 14
+2026-03-06 09:00:00
+2026-03-05 16:00:00
+</pre>
+<p><code>replace</code> devolve uma cópia com partes trocadas.</p>
+<h2 id="hoje">A data de hoje</h2>
+<pre data-lang="python">from datetime import date, datetime
+
+hoje = date.today()
+agora = datetime.now()
+print(hoje, hoje.year)
+print(agora)
+</pre>
+<p>O resultado muda a cada execução, algo como:</p>
+<pre data-lang="texto">2026-12-31 2026
+2026-12-31 15:42:07.318204
+</pre>
+<aside class="caixa pratica"><p class="caixa-titulo">Receba a data de hoje como parâmetro</p>
+<p>Uma função que chama <code>date.today()</code> por dentro dá um resultado diferente a cada dia e não pode ser testada. Escreva <code>def idade(nascimento, hoje)</code> e deixe quem chama informar a data. É a mesma ideia do relógio do <a href="../../modulos/05-poo/09-abstracao.html#exemplo-pratico">cronômetro</a>.</p>
+</aside>
+<h2 id="formatar">De objeto para texto: formatar</h2>
+<p>Os códigos de formato começam com <code>%</code> e podem ser usados diretamente em uma f-string:</p>
+<pre data-lang="python">from datetime import datetime
+
+momento = datetime(2026, 3, 5, 9, 7)
+print(f"{momento:%d/%m/%Y}")
+print(f"{momento:%d/%m/%y às %H:%M}")
+print(f"{momento:%H}h{momento:%M}")
+print(momento.strftime("%Y-%m-%d"), momento.isoformat())
+</pre>
+<pre data-lang="saida">05/03/2026
+05/03/26 às 09:07
+09h07
+2026-03-05 2026-03-05T09:07:00
+</pre>
+<div class="tabela"><table><thead><tr><th>Código</th><th>Significado</th><th>Código</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td><code>%d</code></td><td>Dia, com 2 dígitos</td><td><code>%H</code></td><td>Hora, de 00 a 23</td></tr>
+<tr><td><code>%m</code></td><td><strong>Mês</strong>, com 2 dígitos</td><td><code>%M</code></td><td><strong>Minuto</strong></td></tr>
+<tr><td><code>%Y</code></td><td>Ano, com 4 dígitos</td><td><code>%S</code></td><td>Segundo</td></tr>
+<tr><td><code>%y</code></td><td>Ano, com 2 dígitos</td><td><code>%j</code></td><td>Dia do ano</td></tr>
+</tbody></table></div>
+<h3 id="em-portugues">Nomes em português</h3>
+<p><code>%A</code> e <code>%B</code> mostram o nome do dia e do mês, mas em inglês, salvo se o programa mudar a configuração regional, o que varia de um computador para outro. Uma tupla é mais simples e sempre funciona:</p>
+<pre data-lang="python" data-arquivo="por_extenso.py">from datetime import date
+
+DIAS = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
+MESES = (
+    "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+    "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+)
+
+
+def por_extenso(data: date) -&gt; str:
+    """Devolve, por exemplo, 'quinta, 5 de março de 2026'."""
+    return f"{DIAS[data.weekday()]}, {data.day} de {MESES[data.month - 1]} de {data.year}"
+
+
+print(por_extenso(date(2026, 3, 5)))
+print(por_extenso(date(1822, 9, 7)))
+</pre>
+<pre data-lang="saida">quinta, 5 de março de 2026
+sábado, 7 de setembro de 1822
+</pre>
+<p><code>weekday()</code> vai de 0, segunda, a 6, domingo. Os meses vão de 1 a 12, e daí vem o <code>- 1</code>.</p>
+<h2 id="ler">De texto para objeto: ler</h2>
+<p><code>strptime</code> recebe o texto e o formato em que ele está:</p>
+<pre data-lang="python">from datetime import date, datetime
+
+print(datetime.strptime("05/03/2026 14:30", "%d/%m/%Y %H:%M"))
+print(datetime.strptime("05/03/2026", "%d/%m/%Y").date())
+print(date.fromisoformat("2026-03-05"))
+for texto in ("05-03-2026", "31/02/2026", "amanhã"):
+    try:
+        datetime.strptime(texto, "%d/%m/%Y")
+    except ValueError as erro:
+        print(erro)
+</pre>
+<pre data-lang="saida">2026-03-05 14:30:00
+2026-03-05
+2026-03-05
+time data '05-03-2026' does not match format '%d/%m/%Y'
+day 31 must be in range 1..28 for month 2 in year 2026
+time data 'amanhã' does not match format '%d/%m/%Y'
+</pre>
+<ul>
+<li>O formato precisa corresponder ao texto inteiro, inclusive os separadores.</li>
+<li><code>strptime</code> confere o formato <strong>e</strong> o calendário. Por isso, substitui com vantagem uma <a href="03-expressoes-regulares.html">expressão regular</a>.</li>
+<li><code>datetime.strptime</code> sempre devolve um <code>datetime</code>. Para obter só o dia, chame <code>.date()</code>. A partir do Python 3.14, existe também <code>date.strptime</code>.</li>
+</ul>
+<h3 id="iso">O formato ISO 8601</h3>
+<p><code>2026-03-05</code> é o formato internacional, do maior para o menor: ano, mês, dia. Ele tem duas vantagens para <strong>guardar</strong> e <strong>trocar</strong> dados: não há dúvida entre 5 de março e 3 de maio, e a ordem alfabética coincide com a cronológica. <code>isoformat</code> e <code>fromisoformat</code> fazem a conversão.</p>
+<p>A regra: <strong>ISO nos arquivos, formato brasileiro na tela</strong>.</p>
+<h2 id="fusos">Fusos horários</h2>
+<p><code>datetime.now()</code> é um objeto <strong>ingênuo</strong> (<em>naive</em>): não sabe a que fuso pertence. Para um programa usado em um só lugar, isso basta. Se os dados cruzam fusos ou vão para um servidor, use objetos <strong>conscientes</strong> (<em>aware</em>):</p>
+<pre data-lang="python">from datetime import UTC, datetime, timedelta, timezone
+
+BRASILIA = timezone(timedelta(hours=-3))
+partida = datetime(2026, 3, 5, 22, 30, tzinfo=BRASILIA)
+print(partida.isoformat())
+print(partida.astimezone(UTC))
+print(partida == datetime(2026, 3, 6, 1, 30, tzinfo=UTC))
+</pre>
+<pre data-lang="saida">2026-03-05T22:30:00-03:00
+2026-03-06 01:30:00+00:00
+True
+</pre>
+<ul>
+<li><strong>UTC</strong> é o horário de referência mundial. Sistemas costumam guardar tudo em UTC e converter só para exibir.</li>
+<li><code>datetime.now(UTC)</code> devolve o instante atual com o fuso.</li>
+<li>Misturar os dois tipos em uma subtração ou comparação gera <code>TypeError</code>, o que evita contas erradas.</li>
+<li>Um deslocamento fixo não acompanha horários de verão. Para regiões reais, use <code>ZoneInfo("America/Sao_Paulo")</code>, do módulo <code>zoneinfo</code>. No Windows, ele precisa do pacote <code>tzdata</code>, instalado como mostra o <a href="../../modulos/08-modulos-pacotes/09-pip-pypi.html#tzdata">módulo 8</a>.</li>
+</ul>
+<h2 id="exemplo-pratico">Exemplo prático: aceitar datas digitadas</h2>
+<pre data-lang="python" data-arquivo="datas.py">from datetime import date, datetime
+
+FORMATOS = ("%d/%m/%Y", "%d/%m/%y", "%d-%m-%Y", "%d%m%Y", "%Y-%m-%d")
+
+
+def ler_data(texto: str, hoje: date) -&gt; date:
+    """Converte o que foi digitado em data. Aceita 'hoje' e '5/3', do ano atual."""
+    texto = texto.strip().lower()
+    if texto in ("", "hoje"):
+        return hoje
+    if texto.count("/") == 1:
+        texto = f"{texto}/{hoje.year}"
+    for formato in FORMATOS:
+        try:
+            return datetime.strptime(texto, formato).date()
+        except ValueError:
+            continue
+    raise ValueError(f"Data inválida: {texto}. Use o formato 25/12/2026.")
+
+
+hoje = date(2026, 3, 10)
+for texto in ("25/12/2026", "5/3", "05032026", "1/2/26", "", "30/02/2026", "ontem"):
+    try:
+        print(f"{texto!r:&lt;14} {ler_data(texto, hoje):%d/%m/%Y}")
+    except ValueError as erro:
+        print(f"{texto!r:&lt;14} {erro}")
+</pre>
+<pre data-lang="saida">'25/12/2026'   25/12/2026
+'5/3'          05/03/2026
+'05032026'     05/03/2026
+'1/2/26'       01/02/2026
+''             10/03/2026
+'30/02/2026'   Data inválida: 30/02/2026. Use o formato 25/12/2026.
+'ontem'        Data inválida: ontem. Use o formato 25/12/2026.
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Cada formato é tentado em ordem, e o primeiro que servir encerra a função. <code>continue</code> passa ao próximo.</li>
+<li><code>%d</code> aceita <code>5</code> e <code>05</code> na leitura, embora sempre escreva dois dígitos.</li>
+<li>O ano é acrescentado <strong>antes</strong> da conversão. O Python 3.15 recusa ler um dia e um mês sem ano, porque não haveria como saber se 29 de fevereiro existe.</li>
+<li>Aceitar muitos formatos é confortável, mas pode esconder erros. <code>03/05/2026</code> digitado por um estrangeiro significaria 5 de março, e o programa não teria como saber.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Trocar <code>%m</code> e <code>%M</code>.</strong> <code>%m</code> é mês, <code>%M</code> é minuto. O resultado parece plausível e está errado.</p>
+<p><strong>Comparar <code>date</code> com <code>datetime</code>.</strong> A ordem gera <code>TypeError</code>, e a igualdade é sempre falsa. Converta um dos lados com <code>.date()</code>.</p>
+<p><strong>Usar a data de hoje como valor padrão.</strong> Em <code>def registrar(dia=date.today())</code>, a data é calculada uma única vez, quando a função é definida. Em um programa que fica aberto por dias, ela envelhece. Use <code>None</code>, como na <a href="../../modulos/04-funcoes/05-parametros-padrao.html">armadilha das listas</a>.</p>
+<p><strong>Chamar um arquivo de <code>datetime.py</code>.</strong> O <code>import</code> encontrará o seu arquivo, e não o da biblioteca.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Converta o texto em data assim que ele entrar. No interior do programa, circulem só objetos.</li>
+<li>Guarde em ISO 8601 e mostre no formato local.</li>
+<li>Use <code>date</code> quando o horário não importar.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="data-no-formato-brasileiro">Data no formato brasileiro <span class="nivel">Básico</span></h3>
+<p>Crie a data de 7 de setembro de 2026 e mostre-a como <code>07/09/2026</code>. Mostre também só o ano.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from datetime import date
+
+feriado = date(2026, 9, 7)
+print(f"{feriado:%d/%m/%Y}")
+print(feriado.year)
+</pre>
+<pre data-lang="saida">07/09/2026
+2026
+</pre>
+<p>Em <code>date</code>, a ordem é ano, mês, dia: do maior para o menor.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="dia-da-semana">Dia da semana <span class="nivel">Básico</span></h3>
+<p>Escreva <code>dia_da_semana(texto)</code>, que recebe <code>"15/11/2026"</code> e devolve <code>"domingo"</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from datetime import datetime
+
+DIAS = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
+
+
+def dia_da_semana(texto: str) -&gt; str:
+    return DIAS[datetime.strptime(texto, "%d/%m/%Y").weekday()]
+
+
+print(dia_da_semana("15/11/2026"), dia_da_semana("01/01/2027"))
+</pre>
+<pre data-lang="saida">domingo sexta
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="ordenar-mensagens">Ordenar mensagens <span class="nivel">Intermediário</span></h3>
+<p>As mensagens chegam como <code>"05/03/2026 14:30 - Lia: Oi"</code>. Escreva uma função que devolva a lista em ordem cronológica. Linhas fora do formato devem ir para o fim, na ordem original.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from datetime import datetime
+
+
+def momento(mensagem: str) -&gt; datetime:
+    """Extrai a data. Sem uma data válida, devolve o último instante possível."""
+    try:
+        return datetime.strptime(mensagem.partition(" - ")[0], "%d/%m/%Y %H:%M")
+    except ValueError:
+        return datetime.max
+
+
+mensagens = [
+    "06/03/2026 08:00 - Rui: Bom dia",
+    "sistema reiniciado",
+    "05/03/2026 14:30 - Lia: Oi",
+    "05/03/2026 09:15 - Ana: Chegou?",
+]
+for mensagem in sorted(mensagens, key=momento):
+    print(mensagem)
+</pre>
+<pre data-lang="saida">05/03/2026 09:15 - Ana: Chegou?
+05/03/2026 14:30 - Lia: Oi
+06/03/2026 08:00 - Rui: Bom dia
+sistema reiniciado
+</pre>
+<p><code>datetime.max</code> é a maior data possível, no ano 9999. Ele funciona como sentinela e evita misturar tipos na comparação. Como a ordenação é estável, várias linhas inválidas manteriam a ordem entre si.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="calendario-do-mes">Calendário do mês <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>calendario(ano, mes)</code>, que devolve o calendário do mês em texto, com as semanas começando na segunda-feira. <code>calendar.monthrange(ano, mes)</code> devolve o dia da semana em que o mês começa e a quantidade de dias.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import calendar
+
+
+def calendario(ano: int, mes: int) -&gt; str:
+    inicio, dias = calendar.monthrange(ano, mes)
+    celulas = ["  "] * inicio + [f"{dia:&gt;2}" for dia in range(1, dias + 1)]
+    semanas = [" ".join(celulas[i : i + 7]) for i in range(0, len(celulas), 7)]
+    return "\n".join(["Se Te Qu Qu Se Sá Do", *semanas])
+
+
+print(calendario(2026, 3))
+</pre>
+<pre data-lang="saida">Se Te Qu Qu Se Sá Do
+                   1
+ 2  3  4  5  6  7  8
+ 9 10 11 12 13 14 15
+16 17 18 19 20 21 22
+23 24 25 26 27 28 29
+30 31
+</pre>
+<p>As células vazias do início resolvem o alinhamento sem nenhum <code>if</code>. O próprio módulo <code>calendar</code> tem essa função pronta, com nomes em inglês: <code>calendar.month(2026, 3)</code>.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="05-timedelta.html">timedelta e cálculos com datas</a></li>
+<li><a href="../../modulos/02-fundamentos/15-f-strings.html">f-strings</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/datetime.html">módulo <code>datetime</code></a>, <a href="https://docs.python.org/pt-br/3/library/datetime.html#strftime-and-strptime-format-codes">códigos de formato</a> e <a href="https://docs.python.org/pt-br/3/library/zoneinfo.html"><code>zoneinfo</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

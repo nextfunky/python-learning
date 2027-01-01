@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/01-introducao/05-interpretador-e-terminal.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interpretador, terminal e execução de arquivos | Python Learning</title>
+<meta name="description" content="As duas formas de usar o Python: conversar com ele uma linha por vez ou executar um arquivo inteiro.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Interpretador, terminal e execução de arquivos</h1>
+<p class="resumo">As duas formas de usar o Python: conversar com ele uma linha por vez ou executar um arquivo inteiro.</p>
+<h2 id="tres-coisas">Três coisas que costumam ser confundidas</h2>
+<div class="tabela"><table><thead><tr><th>O que é</th><th>Papel</th><th>Como reconhecer</th></tr></thead>
+<tbody>
+<tr><td><strong>Terminal</strong></td><td>Janela que recebe comandos do <em>sistema</em></td><td>O prompt termina em <code>&gt;</code> ou <code>$</code>, geralmente com o nome da pasta</td></tr>
+<tr><td><strong>Interpretador Python</strong></td><td>Programa que executa código <em>Python</em></td><td>No modo interativo, o prompt é <code>&gt;&gt;&gt;</code></td></tr>
+<tr><td><strong>Editor</strong></td><td>Programa para escrever arquivos</td><td>Tem menus, abas e numeração de linhas</td></tr>
+</tbody></table></div>
+<p>Comandos do sistema não funcionam no <code>&gt;&gt;&gt;</code>, e código Python não funciona direto no terminal. Olhar o prompt antes de digitar evita boa parte dos erros da primeira semana.</p>
+<h2 id="terminal">O terminal</h2>
+<p>O terminal está sempre "dentro" de uma pasta, chamada de <strong>diretório atual</strong>. Os comandos agem em relação a ela.</p>
+<div class="tabela"><table><thead><tr><th>Ação</th><th>Windows (PowerShell)</th><th>macOS e Linux</th></tr></thead>
+<tbody>
+<tr><td>Mostrar a pasta atual</td><td><code>pwd</code></td><td><code>pwd</code></td></tr>
+<tr><td>Listar o conteúdo</td><td><code>ls</code> ou <code>dir</code></td><td><code>ls</code></td></tr>
+<tr><td>Entrar em uma pasta</td><td><code>cd estudos</code></td><td><code>cd estudos</code></td></tr>
+<tr><td>Voltar uma pasta</td><td><code>cd ..</code></td><td><code>cd ..</code></td></tr>
+<tr><td>Criar uma pasta</td><td><code>mkdir modulo01</code></td><td><code>mkdir modulo01</code></td></tr>
+<tr><td>Limpar a tela</td><td><code>cls</code></td><td><code>clear</code></td></tr>
+<tr><td>Interromper o programa</td><td><kbd>Ctrl</kbd> + <kbd>C</kbd></td><td><kbd>Ctrl</kbd> + <kbd>C</kbd></td></tr>
+</tbody></table></div>
+<p>Dois hábitos economizam tempo: a tecla <kbd>Tab</kbd> completa nomes de pastas e arquivos, e a seta <kbd>↑</kbd> repete comandos anteriores. Nomes com espaço precisam de aspas: <code>cd "Meus Projetos"</code>.</p>
+<p>No VS Code, o terminal integrado abre pelo menu <strong>Terminal > Novo Terminal</strong>, já na pasta do projeto.</p>
+<h2 id="repl">O modo interativo (REPL)</h2>
+<p>Digite <code>python</code> no terminal, sem mais nada. O prompt muda para <code>&gt;&gt;&gt;</code>:</p>
+<pre data-lang="repl">&gt;&gt;&gt; 2 + 3
+5
+&gt;&gt;&gt; nome = "Ana"
+&gt;&gt;&gt; nome
+'Ana'
+&gt;&gt;&gt; print(nome)
+Ana
+&gt;&gt;&gt; len(nome)
+3
+</pre>
+<p>O interpretador repete um ciclo: lê (<em>read</em>), executa (<em>evaluate</em>), mostra (<em>print</em>) e volta ao início (<em>loop</em>). Daí a sigla <strong>REPL</strong>.</p>
+<aside class="caixa importante"><p class="caixa-titulo">O modo interativo mostra resultados sem <code>print</code></p>
+<p>Ao digitar <code>nome</code>, o REPL exibiu <code>'Ana'</code>, com aspas, porque mostra a <em>representação</em> do valor. Com <code>print(nome)</code> sai o texto, sem aspas. Em um arquivo, uma linha só com <code>nome</code> não exibe nada. Essa diferença surpreende quem copia código do REPL para um arquivo.</p>
+</aside>
+<h3 id="recursos-repl">Recursos úteis</h3>
+<ul>
+<li><code>_</code> guarda o último resultado: depois de <code>2 + 3</code>, digitar <code>_ * 10</code> resulta em <code>50</code>.</li>
+<li><code>help(print)</code> mostra a documentação de uma função. Para sair da tela de ajuda, pressione <kbd>q</kbd>.</li>
+<li>Blocos recuados mostram <code>...</code> no lugar de <code>&gt;&gt;&gt;</code>. Uma linha vazia encerra o bloco.</li>
+<li>Para sair, digite <code>exit()</code> ou <code>quit()</code>. A partir do Python 3.13, <code>exit</code> sem parênteses também funciona.</li>
+</ul>
+<pre data-lang="repl">&gt;&gt;&gt; for numero in range(3):
+...     print(numero)
+...
+0
+1
+2
+</pre>
+<h2 id="arquivo">Executar um arquivo</h2>
+<p>O modo interativo não guarda o que você digitou. Programas de verdade ficam em arquivos. Crie <code>saudacao.py</code>:</p>
+<pre data-lang="python" data-arquivo="saudacao.py">nome = "Ana"
+print("Olá,", nome)
+print("Seu nome tem", len(nome), "letras")
+</pre>
+<pre data-lang="saida">Olá, Ana
+Seu nome tem 3 letras
+</pre>
+<p>No terminal, entre na pasta do arquivo e execute:</p>
+<pre data-lang="terminal">cd C:\estudos\modulo01
+python saudacao.py
+</pre>
+<p>O Python lê o arquivo do início ao fim, executa e termina, devolvendo o controle ao terminal.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 235" role="img" aria-label="Comparação entre o modo interativo, que repete um ciclo, e a execução de arquivo, que vai do início ao fim">
+<text class="forte" x="10" y="22">Modo interativo</text>
+<rect class="d-caixa" x="10" y="40" width="110" height="44" rx="6"/><text class="meio" x="65" y="67">lê uma linha</text><path class="d-seta" d="M120 62H167"/><rect class="d-azul" x="170" y="40" width="110" height="44" rx="6"/><text class="meio" x="225" y="67">executa</text><path class="d-seta" d="M280 62H327"/><rect class="d-caixa" x="330" y="40" width="130" height="44" rx="6"/><text class="meio" x="395" y="67">mostra o valor</text><path class="d-seta" d="M395 84V108H65V87"/><text class="peq" x="180" y="126">espera a próxima linha</text>
+<text class="forte" x="10" y="160">Execução de arquivo</text>
+<rect class="d-caixa" x="10" y="176" width="110" height="44" rx="6"/><text class="meio" x="65" y="203">lê o arquivo</text><path class="d-seta" d="M120 198H167"/><rect class="d-azul" x="170" y="176" width="290" height="44" rx="6"/><text class="meio" x="315" y="203">executa todas as linhas, em ordem</text><path class="d-seta" d="M460 198H507"/><rect class="d-verde" x="510" y="176" width="110" height="44" rx="6"/><text class="meio" x="565" y="203">encerra</text>
+</svg><figcaption>O modo interativo serve para experimentar. O arquivo serve para guardar e repetir.</figcaption></figure>
+<h2 id="quando-usar">Quando usar cada um</h2>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Melhor opção</th></tr></thead>
+<tbody>
+<tr><td>Testar o que uma função devolve</td><td>Modo interativo</td></tr>
+<tr><td>Fazer uma conta rápida</td><td>Modo interativo</td></tr>
+<tr><td>Escrever algo que será executado de novo</td><td>Arquivo</td></tr>
+<tr><td>Resolver um exercício com mais de três linhas</td><td>Arquivo</td></tr>
+</tbody></table></div>
+<h2 id="opcoes">Outras formas de chamar o Python</h2>
+<div class="tabela"><table><thead><tr><th>Comando</th><th>Efeito</th></tr></thead>
+<tbody>
+<tr><td><code>python arquivo.py</code></td><td>Executa o arquivo</td></tr>
+<tr><td><code>python -c "print(2 ** 10)"</code></td><td>Executa o texto entre aspas</td></tr>
+<tr><td><code>python -i arquivo.py</code></td><td>Executa e, ao final, abre o modo interativo com as variáveis disponíveis</td></tr>
+<tr><td><code>python -m modulo</code></td><td>Executa um módulo instalado, como em <code>python -m pip</code></td></tr>
+</tbody></table></div>
+<p>A opção <code>-i</code> é ótima para investigar: o programa roda e você continua a conversa com os dados já carregados.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Digitar um comando do terminal dentro do Python.</strong></p>
+<pre data-lang="repl" data-pular="1">&gt;&gt;&gt; python saudacao.py
+  File "&lt;python-input-0&gt;", line 1
+    python saudacao.py
+           ^^^^^^^^
+SyntaxError: invalid syntax
+</pre>
+<p>O <code>&gt;&gt;&gt;</code> mostra que você já está no interpretador. Saia com <code>exit()</code> e repita o comando no terminal.</p>
+<p><strong>Executar de outra pasta.</strong> A mensagem <code>can't open file ... No such file or directory</code> significa que não existe um arquivo com esse nome na pasta atual. Use <code>ls</code> para conferir e <code>cd</code> para chegar à pasta certa.</p>
+<p><strong>Copiar os sinais <code>&gt;&gt;&gt;</code> para o arquivo.</strong> Eles são o prompt, e não parte do código. O botão "Copiar" desta documentação já os remove.</p>
+<p><strong>Programa que não termina.</strong> Uma repetição infinita prende o terminal. <kbd>Ctrl</kbd> + <kbd>C</kbd> interrompe a execução e mostra <code>KeyboardInterrupt</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Mantenha um terminal interativo aberto enquanto estuda. Teste uma dúvida em segundos em vez de supor.</li>
+<li>Quando um teste interativo passar de poucas linhas, leve-o para um arquivo.</li>
+<li>Aprenda a executar pelo terminal, mesmo que o botão do editor seja mais rápido. Servidores e ferramentas de automação não têm botão.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="calculadora-interativa">Calculadora interativa <span class="nivel">Básico</span></h3>
+<p>No modo interativo, calcule quantos segundos há em um dia. Depois, usando <code>_</code>, descubra quantos há em uma semana.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="repl" data-pular="1">&gt;&gt;&gt; 24 * 60 * 60
+86400
+&gt;&gt;&gt; _ * 7
+604800
+</pre>
+<p>O <code>_</code> só tem esse significado no modo interativo. Em um arquivo, guarde o valor em uma variável com nome.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="por-que-nada-aparece">Por que nada aparece? <span class="nivel">Básico</span></h3>
+<p>Uma pessoa criou o arquivo abaixo, executou e o terminal não mostrou nada. Não houve erro. Explique e corrija.</p>
+<pre data-lang="python">preco = 50
+preco * 2
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>A segunda linha calcula 100, mas ninguém pede para exibir ou guardar o resultado, então ele é descartado. No modo interativo o valor apareceria. Em um arquivo, é preciso usar <code>print</code>:</p>
+<pre data-lang="python">preco = 50
+print(preco * 2)
+</pre>
+<pre data-lang="saida">100
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="navegacao">Navegação <span class="nivel">Intermediário</span></h3>
+<p>A partir da sua pasta de usuário, escreva a sequência de comandos para criar a pasta <code>estudos</code>, dentro dela <code>modulo01</code>, entrar nesta última e executar um arquivo <code>teste.py</code> que esteja lá.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="terminal">mkdir estudos
+cd estudos
+mkdir modulo01
+cd modulo01
+python teste.py
+</pre>
+<p>Também seria possível executar sem entrar na pasta, informando o caminho: <code>python estudos/modulo01/teste.py</code>. Nesse caso o diretório atual continua sendo a pasta de usuário, o que faz diferença quando o programa lê ou grava arquivos.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="06-como-o-computador-executa.html">Como o computador executa instruções</a></li>
+<li><a href="02-instalar-python.html#path">Instalar o Python</a>: o que é o PATH</li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/interpreter.html">usando o interpretador</a> e <a href="https://docs.python.org/pt-br/3/using/cmdline.html">opções de linha de comando</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

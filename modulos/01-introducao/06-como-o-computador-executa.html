@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/01-introducao/06-como-o-computador-executa.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como o computador executa instruções | Python Learning</title>
+<meta name="description" content="O que acontece entre o arquivo que você escreve e o resultado na tela: processador, memória, disco e sistema operacional.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Como o computador executa instruções</h1>
+<p class="resumo">O que acontece entre o arquivo que você escreve e o resultado na tela: processador, memória, disco e sistema operacional.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Executar um programa significa que o <strong>processador</strong> (CPU) lê instruções da <strong>memória</strong> e as realiza, uma após a outra. Cada instrução é elementar: copiar um valor, somar dois números, comparar, pular para outro ponto do programa. Tudo o que um computador faz, de vídeos a planilhas, é composto por enormes quantidades dessas operações.</p>
+<h2 id="por-que">Por que saber isso</h2>
+<p>É possível programar em Python sem conhecer hardware. Ainda assim, um modelo mental simples responde perguntas que aparecem logo no início:</p>
+<ul>
+<li>Por que o programa "esquece" tudo quando fecha?</li>
+<li>Por que preciso salvar o arquivo antes de executar?</li>
+<li>Por que ler um arquivo é muito mais lento do que fazer uma conta?</li>
+</ul>
+<h2 id="componentes">Os componentes envolvidos</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 270" role="img" aria-label="Disco, memória RAM e processador, com o caminho dos dados entre eles">
+<rect class="d-caixa" x="10" y="30" width="180" height="150" rx="6"/><text class="meio forte" x="100" y="58">Disco (SSD ou HD)</text><text class="meio mono" x="100" y="92">programa.py</text><text class="meio mono" x="100" y="114">fotos, documentos</text><text class="meio peq" x="100" y="160">permanente e lento</text>
+<path class="d-seta" d="M190 85H257"/><text class="meio peq" x="223" y="74">carrega</text><path class="d-seta" d="M260 135H193"/><text class="meio peq" x="225" y="155">salva</text>
+<rect class="d-aqui" x="260" y="30" width="180" height="150" rx="6"/><text class="meio forte" x="350" y="58">Memória RAM</text><text class="meio mono" x="350" y="92">instruções</text><text class="meio mono" x="350" y="114">nota1 = 7</text><text class="meio peq" x="350" y="160">temporária e rápida</text>
+<path class="d-seta" d="M440 85H507"/><text class="meio peq" x="474" y="74">busca</text><path class="d-seta" d="M510 135H443"/><text class="meio peq" x="476" y="155">grava</text>
+<rect class="d-azul" x="510" y="30" width="180" height="150" rx="6"/><text class="meio forte" x="600" y="58">Processador (CPU)</text><text class="meio mono" x="600" y="92">somar</text><text class="meio mono" x="600" y="114">comparar</text><text class="meio peq" x="600" y="160">executa instruções</text>
+<rect class="d-caixa" x="10" y="212" width="680" height="44" rx="6"/><text class="meio" x="350" y="239">Sistema operacional: organiza o acesso de todos os programas a esses recursos</text>
+</svg><figcaption>O programa fica guardado no disco, mas só executa depois de carregado na memória.</figcaption></figure>
+<div class="tabela"><table><thead><tr><th>Componente</th><th>Papel</th><th>Mantém os dados sem energia?</th></tr></thead>
+<tbody>
+<tr><td><strong>Processador (CPU)</strong></td><td>Executa as instruções</td><td>Não</td></tr>
+<tr><td><strong>Memória RAM</strong></td><td>Guarda o programa em execução e seus dados</td><td>Não</td></tr>
+<tr><td><strong>Disco (SSD ou HD)</strong></td><td>Guarda arquivos</td><td>Sim</td></tr>
+<tr><td><strong>Entrada e saída</strong></td><td>Teclado, tela, rede: troca de dados com o mundo externo</td><td>Não se aplica</td></tr>
+<tr><td><strong>Sistema operacional</strong></td><td>Windows, Linux ou macOS: inicia programas e controla o acesso ao hardware</td><td>É, ele próprio, um programa guardado no disco</td></tr>
+</tbody></table></div>
+<aside class="caixa analogia"><p class="caixa-titulo">Comparação: a mesa de trabalho</p>
+<p>O disco é o arquivo de aço, com muito espaço e acesso demorado. A memória é a mesa, menor e ao alcance da mão. O processador é a pessoa que trabalha. Ela pega uma pasta do arquivo, abre sobre a mesa e trabalha ali. No fim do expediente a mesa é limpa, e o que não voltou para o arquivo se perde. A comparação só falha na escala: o processador executa bilhões de operações por segundo.</p>
+</aside>
+<h2 id="ciclo">Como funciona: o ciclo de instrução</h2>
+<p>O processador repete continuamente três passos:</p>
+<ol>
+<li><strong>Buscar</strong> a próxima instrução na memória.</li>
+<li><strong>Decodificar</strong>: identificar que operação ela representa.</li>
+<li><strong>Executar</strong>: realizar a operação e, se for o caso, guardar o resultado.</li>
+</ol>
+<p>As instruções que o processador entende são números, chamados de <strong>código de máquina</strong>, e variam conforme o modelo. Um processador de celular (arquitetura ARM) e um de PC (arquitetura x86-64) usam conjuntos de instruções diferentes. Os números são representados em <strong>binário</strong>, com apenas dois símbolos, 0 e 1, porque é simples e confiável construir circuitos que distinguem dois estados elétricos.</p>
+<p>Você pode ver valores em binário pelo próprio Python, no <a href="05-interpretador-e-terminal.html#repl">modo interativo</a>:</p>
+<pre data-lang="repl">&gt;&gt;&gt; bin(5)
+'0b101'
+&gt;&gt;&gt; bin(10)
+'0b1010'
+&gt;&gt;&gt; ord("A")
+65
+&gt;&gt;&gt; bin(65)
+'0b1000001'
+</pre>
+<p><code>bin</code> mostra um número em binário (<code>0b</code> é só um prefixo que avisa a base). <code>ord</code> revela que a letra <code>A</code> é representada pelo número 65. Textos, imagens e sons também são números, interpretados segundo convenções.</p>
+<h2 id="do-clique-ao-resultado">Do clique ao resultado</h2>
+<p>Quando você executa <code>python programa.py</code>, acontece o seguinte:</p>
+<ol>
+<li>O terminal pede ao sistema operacional que inicie o programa <code>python</code>.</li>
+<li>O sistema reserva uma área de memória e carrega o interpretador, criando um <strong>processo</strong> (um programa em execução).</li>
+<li>O interpretador lê o texto de <code>programa.py</code> no disco.</li>
+<li>O texto é verificado e traduzido para instruções internas.</li>
+<li>Essas instruções são executadas uma a uma. As variáveis vivem na memória do processo.</li>
+<li>Quando o programa termina, o sistema recupera a memória e as variáveis deixam de existir.</li>
+</ol>
+<p>O passo 4 é detalhado em <a href="08-compiladas-e-interpretadas.html">Linguagens compiladas e interpretadas</a>.</p>
+<h2 id="exemplo-basico">Exemplo básico: a memória é temporária</h2>
+<pre data-lang="python">contador = 0
+contador = contador + 1
+print("Este programa já executou", contador, "vez")
+</pre>
+<pre data-lang="saida">Este programa já executou 1 vez
+</pre>
+<p>Execute quantas vezes quiser: o resultado será sempre <code>1</code>. Cada execução cria um processo novo, com memória nova, e <code>contador</code> recomeça do zero.</p>
+<h2 id="exemplo-pratico">Exemplo prático: guardando no disco</h2>
+<p>Para o valor sobreviver, é preciso gravá-lo em um arquivo. O código usa recursos do <a href="../../modulos/06-strings-datas-arquivos/13-pathlib.html">módulo 6</a>, então leia apenas a ideia geral:</p>
+<pre data-lang="python">from pathlib import Path
+
+arquivo = Path("contador.txt")
+
+if arquivo.exists():
+    contador = int(arquivo.read_text())   # do disco para a memória
+else:
+    contador = 0
+
+contador = contador + 1                   # alteração na memória
+arquivo.write_text(str(contador))         # da memória para o disco
+
+print("Este programa já executou", contador, "vez(es)")
+</pre>
+<pre data-lang="saida">Este programa já executou 1 vez(es)
+</pre>
+<p><strong>Análise.</strong> Na segunda execução o arquivo já existe, o valor <code>1</code> é lido e o programa mostra <code>2</code>. É exatamente o que um editor faz quando você salva: copia o conteúdo da memória para o disco. Toda aplicação que "lembra" de algo, de um jogo a um banco, usa alguma versão dessa ideia.</p>
+<h2 id="velocidade">Diferenças de velocidade</h2>
+<p>Os números exatos dependem do equipamento, mas a ordem de grandeza se mantém:</p>
+<div class="tabela"><table><thead><tr><th>Operação</th><th>Tempo aproximado</th></tr></thead>
+<tbody>
+<tr><td>Uma operação simples no processador</td><td>menos de 1 nanossegundo</td></tr>
+<tr><td>Ler um valor na memória RAM</td><td>cerca de 100 nanossegundos</td></tr>
+<tr><td>Ler um dado em um SSD</td><td>dezenas a centenas de microssegundos</td></tr>
+<tr><td>Pedir algo a um servidor pela internet</td><td>dezenas a centenas de milissegundos</td></tr>
+</tbody></table></div>
+<p>Um milissegundo equivale a um milhão de nanossegundos. Por isso, programas lentos quase sempre estão esperando o disco ou a rede, e não fazendo contas. Essa constatação será o ponto de partida da programação assíncrona, no módulo 9.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Executar sem salvar.</strong> O interpretador lê o arquivo do disco. O que está só na memória do editor não existe para ele. Se a mudança "não fez efeito", verifique se salvou.</li>
+<li><strong>Confundir memória com armazenamento.</strong> "Meu computador tem 512 GB de memória" quase sempre se refere ao disco.</li>
+<li><strong>Achar que o computador interpreta intenções.</strong> Ele executa o que está escrito, inclusive quando não é o que você quis dizer.</li>
+</ul>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Ative o salvamento automático no editor. Veja <a href="03-vscode.html">Instalar e configurar o VS Code</a>.</li>
+<li>Ao planejar um programa, separe os dados que podem desaparecer dos que precisam ser guardados.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="onde-esta-o-dado">Onde está o dado? <span class="nivel">Básico</span></h3>
+<p>Diga se cada dado está na memória, no disco ou nos dois:</p>
+<ol>
+<li>Um texto digitado há dez segundos e ainda não salvo.</li>
+<li>Uma foto que você não abriu hoje.</li>
+<li>Uma planilha aberta, salva e sem alterações desde então.</li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Só na memória. Se faltar energia, ele se perde (a não ser que o editor salve cópias automáticas).</li>
+<li>Só no disco.</li>
+<li>Nos dois. O disco tem o arquivo e a memória tem a cópia com que o programa trabalha. No instante em que você altera uma célula, as duas versões passam a ser diferentes.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="explique-o-comportamento">Explique o comportamento <span class="nivel">Intermediário</span></h3>
+<p>Uma pessoa altera uma linha do programa no editor, executa pelo terminal e o resultado antigo aparece. Ela executa mais três vezes e nada muda. Qual é a causa mais provável? Como você confirmaria?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>A causa mais provável é que o arquivo não foi salvo: o terminal executa a versão do disco. Para confirmar, procure no editor o sinal de alteração pendente (no VS Code, um círculo no lugar do "X" da aba) e salve com <kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>
+<p>A segunda hipótese é estar executando <em>outro</em> arquivo, com o mesmo nome em outra pasta. Para testar, acrescente um <code>print("versão nova")</code> no início. Se a mensagem não aparecer, o arquivo executado não é o que você está editando.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="08-compiladas-e-interpretadas.html">Linguagens compiladas e interpretadas</a>: quem traduz o seu código</li>
+<li><a href="05-interpretador-e-terminal.html">Interpretador, terminal e execução de arquivos</a>: a prática deste capítulo</li>
+<li>Documentação oficial: funções <a href="https://docs.python.org/pt-br/3/library/functions.html#bin"><code>bin</code></a> e <a href="https://docs.python.org/pt-br/3/library/functions.html#ord"><code>ord</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

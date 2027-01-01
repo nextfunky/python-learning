@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/10-heranca.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herança e super() | Python Learning</title>
+<meta name="description" content="Criar uma classe a partir de outra, reaproveitando o que é comum e acrescentando o que é específico.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Herança e super()</h1>
+<p class="resumo">Criar uma classe a partir de outra, reaproveitando o que é comum e acrescentando o que é específico.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>Herança</strong> é o mecanismo pelo qual uma classe recebe os atributos e métodos de outra. A classe original é a <strong>superclasse</strong> (ou classe base, ou mãe). A nova é a <strong>subclasse</strong> (ou derivada, ou filha).</p>
+<pre data-lang="python">class Funcionario:
+    def __init__(self, nome: str, salario: float) -&gt; None:
+        self.nome = nome
+        self.salario = salario
+
+    def descrever(self) -&gt; str:
+        return f"{self.nome}, R$ {self.salario:.2f}"
+
+
+class Gerente(Funcionario):
+    def aprovar_ferias(self, funcionario: Funcionario) -&gt; str:
+        return f"{self.nome} aprovou as férias de {funcionario.nome}"
+
+
+rui = Funcionario("Rui", 2500)
+lia = Gerente("Lia", 6000)
+print(lia.descrever())
+print(lia.aprovar_ferias(rui))
+</pre>
+<pre data-lang="saida">Lia, R$ 6000.00
+Lia aprovou as férias de Rui
+</pre>
+<p><code>Gerente</code> não define <code>__init__</code> nem <code>descrever</code>. Recebeu os dois de <code>Funcionario</code> e acrescentou um método.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Para expressar a relação <strong>"é um"</strong>: todo gerente <strong>é um</strong> funcionário, e tudo que vale para funcionários vale para gerentes. O código comum fica em um lugar, e um objeto da subclasse pode ser usado onde se espera a superclasse.</p>
+<p>O reaproveitamento sozinho <strong>não</strong> justifica a herança. Se a frase "X é um Y" soa errada, a relação é outra, e o capítulo 15 mostra <a href="15-composicao.html">a alternativa</a>.</p>
+<h2 id="como-funciona">Como funciona</h2>
+<p>Ao procurar um atributo ou método, o Python olha no objeto, na classe dele e depois em cada superclasse, até <code>object</code>, da qual todas herdam:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 290" role="img" aria-label="Busca de lia.descrever: não está no objeto nem em Gerente, e é encontrado em Funcionario">
+<rect class="d-caixa" x="230" y="10" width="220" height="38" rx="6"/><text class="meio mono" x="340" y="34">object</text>
+<rect class="d-aqui" x="230" y="78" width="220" height="72" rx="6"/><text class="meio forte" x="340" y="100">Funcionario</text><path class="d-linha" d="M230 110H450"/><text class="meio mono peq" x="340" y="135">__init__, descrever</text>
+<rect class="d-azul" x="230" y="180" width="220" height="56" rx="6"/><text class="meio forte" x="340" y="201">Gerente</text><path class="d-linha" d="M230 210H450"/><text class="meio mono peq" x="340" y="228">aprovar_ferias</text>
+<path class="d-seta" d="M340 78V51"/><path class="d-seta" d="M340 180V153"/>
+<rect class="d-caixa" x="10" y="190" width="150" height="38" rx="6"/><text class="meio mono" x="85" y="214">lia</text><path class="d-seta" d="M160 209H227"/>
+<text class="peq" x="475" y="205">1. lia.descrever: não está</text><text class="peq" x="475" y="222">em Gerente</text><text class="peq" x="475" y="110">2. está em Funcionario:</text><text class="peq" x="475" y="127">a busca termina</text><text class="peq" x="475" y="34">não chega até aqui</text>
+<text class="meio peq" x="340" y="268">a seta entre classes significa "herda de" e aponta para a superclasse</text>
+</svg><figcaption>É a mesma busca dos atributos de classe, estendida para cima.</figcaption></figure>
+<pre data-lang="python">class Funcionario:
+    pass
+
+
+class Gerente(Funcionario):
+    pass
+
+
+lia = Gerente()
+print(isinstance(lia, Gerente), isinstance(lia, Funcionario))
+print(issubclass(Gerente, Funcionario), issubclass(Funcionario, Gerente))
+print([classe.__name__ for classe in Gerente.__mro__])
+</pre>
+<pre data-lang="saida">True True
+True False
+['Gerente', 'Funcionario', 'object']
+</pre>
+<p><code>__mro__</code> (<em>method resolution order</em>) é a ordem de busca. <code>type(lia) == Funcionario</code> seria falso. Por isso, prefira <code>isinstance</code> para perguntar o tipo.</p>
+<h2 id="super">super(): completar o que foi herdado</h2>
+<p>Se a subclasse define o próprio <code>__init__</code>, o da superclasse <strong>não</strong> é executado automaticamente. <code>super()</code> dá acesso à versão herdada:</p>
+<div class="rastreador">
+<pre data-lang="python">class Funcionario:
+    def __init__(self, nome, salario):
+        self.nome = nome
+        self.salario = salario
+
+class Vendedor(Funcionario):
+    def __init__(self, nome, salario, comissao):
+        super().__init__(nome, salario)
+        self.comissao = comissao
+
+ana = Vendedor("Ana", 2000, 5)
+print(ana.nome, ana.comissao)
+</pre>
+<script type="application/json">[{"l": 1, "v": {}, "s": "", "t": "Registra a superclasse."}, {"l": 6, "v": {}, "s": "", "t": "Registra a subclasse, que tem um __init__ próprio."}, {"l": 11, "v": {"__init__ (1ª): self": "Vendedor #1", "__init__ (1ª): nome": "'Ana'", "__init__ (1ª): salario": "2000", "__init__ (1ª): comissao": "5"}, "s": "", "t": "Cria um Vendedor e chama o __init__ dele."}, {"l": 8, "v": {"__init__ (1ª): self": "Vendedor #1", "__init__ (1ª): nome": "'Ana'", "__init__ (1ª): salario": "2000", "__init__ (1ª): comissao": "5", "__init__ (2ª): self": "Vendedor #1", "__init__ (2ª): nome": "'Ana'", "__init__ (2ª): salario": "2000"}, "s": "", "t": "super() encontra a versão de Funcionario e a chama com o mesmo objeto."}, {"l": 3, "v": {"__init__ (1ª): self": "Vendedor #1 (nome='Ana')", "__init__ (1ª): nome": "'Ana'", "__init__ (1ª): salario": "2000", "__init__ (1ª): comissao": "5", "__init__ (2ª): self": "Vendedor #1 (nome='Ana')", "__init__ (2ª): nome": "'Ana'", "__init__ (2ª): salario": "2000"}, "s": "", "t": "Dentro do __init__ de Funcionario, self continua sendo o Vendedor #1."}, {"l": 4, "v": {"__init__ (1ª): self": "Vendedor #1 (nome='Ana', salario=2000)", "__init__ (1ª): nome": "'Ana'", "__init__ (1ª): salario": "2000", "__init__ (1ª): comissao": "5"}, "s": "", "t": "O nome já foi guardado. Agora, o salário."}, {"l": 9, "v": {"ana": "Vendedor #1 (nome='Ana', salario=2000, comissao=5)"}, "s": "", "t": "De volta ao __init__ de Vendedor, só falta o que é específico."}, {"l": 12, "v": {"ana": "Vendedor #1 (nome='Ana', salario=2000, comissao=5)"}, "s": "Ana 5", "t": "O objeto tem os três atributos."}]</script>
+</div>
+<p>Sem a chamada a <code>super().__init__</code>, o objeto não teria <code>nome</code> nem <code>salario</code>, e o erro só apareceria ao usá-los. Chame-a na <strong>primeira linha</strong> do <code>__init__</code> da subclasse, salvo se houver um motivo para fazer algo antes.</p>
+<h2 id="exemplo-pratico">Exemplo prático: conteúdo de uma plataforma</h2>
+<pre data-lang="python" data-arquivo="plataforma.py">class Conteudo:
+    """Item publicado em uma plataforma de cursos."""
+
+    def __init__(self, titulo: str, autor: str) -&gt; None:
+        self.titulo = titulo
+        self.autor = autor
+        self._concluido_por: set[str] = set()
+
+    def concluir(self, aluno: str) -&gt; None:
+        self._concluido_por.add(aluno)
+
+    @property
+    def conclusoes(self) -&gt; int:
+        return len(self._concluido_por)
+
+
+class Video(Conteudo):
+    def __init__(self, titulo: str, autor: str, segundos: int) -&gt; None:
+        super().__init__(titulo, autor)
+        self.segundos = segundos
+
+    @property
+    def duracao(self) -&gt; str:
+        return f"{self.segundos // 60}min{self.segundos % 60:02d}s"
+
+
+class Teste(Conteudo):
+    def __init__(self, titulo: str, autor: str, gabarito: str) -&gt; None:
+        super().__init__(titulo, autor)
+        self._gabarito = gabarito
+
+    def corrigir(self, aluno: str, respostas: str) -&gt; int:
+        """Devolve a quantidade de acertos e registra a conclusão."""
+        self.concluir(aluno)
+        return sum(r == g for r, g in zip(respostas, self._gabarito))
+
+
+aula = Video("Herança", "Lia", 754)
+teste = Teste("Revisão", "Lia", "abcd")
+aula.concluir("Rui")
+aula.concluir("Rui")
+print(aula.duracao, aula.conclusoes)
+print(teste.corrigir("Rui", "abdd"), teste.conclusoes)
+</pre>
+<pre data-lang="saida">12min34s 1
+3 1
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Título, autor e conclusões estão em um lugar só. Um novo tipo, como <code>Artigo</code>, ganha tudo isso de graça.</li>
+<li><code>corrigir</code> usa <code>self.concluir</code>, um método herdado, como se fosse da própria classe.</li>
+<li>O conjunto evita contar duas vezes o mesmo aluno.</li>
+<li>A frase passa no teste: um vídeo <strong>é um</strong> conteúdo, e um teste também.</li>
+</ul>
+<h2 id="multipla">Herança múltipla</h2>
+<aside class="caixa nota"><p class="caixa-titulo">Opcional na primeira leitura</p>
+<p>Siga para os erros comuns e volte aqui quando encontrar uma classe com duas superclasses em uma biblioteca.</p>
+</aside>
+<p>Uma classe pode herdar de várias: <code>class A(B, C)</code>. A busca segue a ordem de <code>__mro__</code>, da esquerda para a direita, visitando cada classe uma vez. O uso mais comum são os <em>mixins</em>, classes pequenas que acrescentam uma capacidade:</p>
+<pre data-lang="python">class Exportavel:
+    """Acrescenta a exportação dos atributos como texto."""
+
+    def exportar(self) -&gt; str:
+        return ";".join(f"{nome}={valor}" for nome, valor in vars(self).items())
+
+
+class Produto:
+    def __init__(self, nome: str, preco: float) -&gt; None:
+        self.nome = nome
+        self.preco = preco
+
+
+class ProdutoExportavel(Exportavel, Produto):
+    pass
+
+
+print(ProdutoExportavel("Café", 12.5).exportar())
+</pre>
+<pre data-lang="saida">nome=Café;preco=12.5
+</pre>
+<p>Você a encontrará em bibliotecas como o Django. No próprio código, use-a raramente: com duas superclasses que têm estado, o comportamento fica difícil de prever.</p>
+<h2 id="embutidos">Herdar de tipos embutidos</h2>
+<p><code>class MinhaLista(list)</code> é permitido, mas traz surpresas: a subclasse ganha dezenas de métodos (<code>insert</code>, <code>extend</code>, <code>+=</code>), e todos precisariam respeitar as regras dela. Uma classe que <strong>contém</strong> uma lista e expõe só o necessário é quase sempre melhor.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer <code>super().__init__()</code>.</strong> O sintoma é <code>AttributeError</code> em um atributo que "deveria existir".</p>
+<p><strong>Escrever <code>super().__init__(self, nome)</code>.</strong> <code>self</code> já é enviado. O erro é de argumentos em excesso.</p>
+<p><strong>Herdar para aproveitar código.</strong> <code>class Pilha(list)</code> ou <code>class Carro(Motor)</code>. Um carro não é um motor. Ele <strong>tem</strong> um motor.</p>
+<p><strong>Hierarquias profundas.</strong> Com quatro ou cinco níveis, entender um método exige abrir quatro ou cinco classes. Dois níveis bastam para a maioria dos casos.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Faça o teste do "é um", e um segundo: a subclasse funciona em <strong>todo</strong> lugar em que a superclasse é usada?</li>
+<li>Coloque na superclasse só o que vale para todas as subclasses.</li>
+<li>Entre herança e composição, comece pela composição.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="primeira-subclasse">Primeira subclasse <span class="nivel">Básico</span></h3>
+<p>Crie <code>Instrumento(nome)</code>, com o método <code>apresentar()</code>, que devolve <code>Este é um violino.</code> Depois, crie a subclasse <code>InstrumentoDeCorda</code>, que recebe também o número de cordas e tem o método <code>afinar()</code>, que devolve <code>Afinando 4 cordas.</code></p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Instrumento:
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+
+    def apresentar(self) -&gt; str:
+        return f"Este é um {self.nome}."
+
+
+class InstrumentoDeCorda(Instrumento):
+    def __init__(self, nome: str, cordas: int) -&gt; None:
+        super().__init__(nome)
+        self.cordas = cordas
+
+    def afinar(self) -&gt; str:
+        return f"Afinando {self.cordas} cordas."
+
+
+violino = InstrumentoDeCorda("violino", 4)
+print(violino.apresentar())
+print(violino.afinar())
+</pre>
+<pre data-lang="saida">Este é um violino.
+Afinando 4 cordas.
+</pre>
+<p><code>apresentar</code> não foi escrito na subclasse: veio da superclasse. Sem <code>super().__init__(nome)</code>, ele falharia com <code>AttributeError</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="livro-digital">Livro digital <span class="nivel">Básico</span></h3>
+<p>Crie <code>Livro(titulo, paginas)</code> e a subclasse <code>LivroDigital</code>, que recebe também o tamanho em megabytes. Mostre com <code>isinstance</code> que um livro digital também é um livro, e que o contrário não vale.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Livro:
+    def __init__(self, titulo: str, paginas: int) -&gt; None:
+        self.titulo = titulo
+        self.paginas = paginas
+
+
+class LivroDigital(Livro):
+    def __init__(self, titulo: str, paginas: int, megabytes: float) -&gt; None:
+        super().__init__(titulo, paginas)
+        self.megabytes = megabytes
+
+
+impresso = Livro("Vidas Secas", 176)
+digital = LivroDigital("Vidas Secas", 176, 2.4)
+print(isinstance(digital, Livro), isinstance(impresso, LivroDigital))
+</pre>
+<pre data-lang="saida">True False
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="e-um-ou-tem-um">É um ou tem um? <span class="nivel">Básico</span></h3>
+<p>Classifique: (1) carro e roda; (2) gato e animal; (3) pedido e cliente; (4) quadrado e forma geométrica; (5) turma e aluno; (6) conta poupança e conta.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>"É um" (herança possível): 2, 4 e 6. "Tem um" (composição): 1, 3 e 5.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="veiculos">Veículos <span class="nivel">Intermediário</span></h3>
+<p>Crie <code>Veiculo(placa, diaria)</code>, com <code>custo(dias)</code>. <code>Caminhao</code> tem também a carga em toneladas e um método <code>custo_por_tonelada(dias)</code>. Não repita código.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Veiculo:
+    def __init__(self, placa: str, diaria: float) -&gt; None:
+        self.placa = placa
+        self.diaria = diaria
+
+    def custo(self, dias: int) -&gt; float:
+        return self.diaria * dias
+
+
+class Caminhao(Veiculo):
+    def __init__(self, placa: str, diaria: float, toneladas: float) -&gt; None:
+        super().__init__(placa, diaria)
+        self.toneladas = toneladas
+
+    def custo_por_tonelada(self, dias: int) -&gt; float:
+        return self.custo(dias) / self.toneladas
+
+
+frota = [Veiculo("ABC1D23", 150), Caminhao("XYZ9K87", 800, 10)]
+print([veiculo.custo(3) for veiculo in frota])
+print(frota[1].custo_por_tonelada(3))
+</pre>
+<pre data-lang="saida">[450, 2400]
+240.0
+</pre>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="11-sobrescrita.html">Sobrescrita de métodos</a></li>
+<li><a href="15-composicao.html">Associação, agregação e composição</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/classes.html#inheritance">herança</a> e <a href="https://docs.python.org/pt-br/3/library/functions.html#super"><code>super</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

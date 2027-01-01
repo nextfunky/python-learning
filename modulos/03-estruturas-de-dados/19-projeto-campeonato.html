@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/19-projeto-campeonato.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projeto de prática: Campeonato | Python Learning</title>
+<meta name="description" content="Ler resultados de jogos, recusar os inválidos e montar a classificação. Um programa inteiro com as quatro estruturas, antes de conhecer funções.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Projeto de prática: Campeonato</h1>
+<p class="resumo">Ler resultados de jogos, recusar os inválidos e montar a classificação. Um programa inteiro com as quatro estruturas, antes de conhecer funções.</p>
+<h2 id="objetivo">Objetivo</h2>
+<p>Construir um programa que recebe os resultados de um campeonato e mostra a tabela de classificação. É um degrau entre a <a href="../../modulos/02-fundamentos/26-projeto-calculadora.html">Calculadora</a> e o <a href="../../modulos/04-funcoes/15-projeto-cadastro.html">Cadastro de usuários</a>: tem cerca de 80 linhas e não exige nada além dos módulos 2 e 3.</p>
+<p><strong>Você vai praticar:</strong> <a href="07-dicionarios.html">dicionários</a> dentro de <a href="12-estruturas-aninhadas.html">dicionários</a>, <a href="06-conjuntos.html">conjuntos</a> para detectar repetição, <a href="05-tuplas.html">tuplas</a> para ordenar por vários critérios e <a href="../../modulos/02-fundamentos/23-validacao.html">validação</a>.</p>
+<h2 id="requisitos">Requisitos</h2>
+<ol>
+<li>Os times são quatro, definidos no início do programa: Tigres, Leões, Raposas e Corujas. Cada par de times joga uma única vez.</li>
+<li>Cada resultado é digitado em uma linha, no formato <code>Tigres 2 x 1 Leões</code>. Uma linha vazia encerra.</li>
+<li>Uma linha inválida é recusada com uma mensagem que diz o motivo, e o programa continua. Os motivos são: formato errado, gols que não são números, time desconhecido, time contra si mesmo e jogo repetido.</li>
+<li>Vitória vale 3 pontos, e empate, 1.</li>
+<li>A classificação segue, nesta ordem: mais pontos, maior saldo de gols, mais gols marcados e ordem alfabética.</li>
+<li>No final, o programa lista os jogos que faltam.</li>
+</ol>
+<h3 id="exemplo-de-uso">Exemplo de uso</h3>
+<pre data-lang="texto">&gt; Tigres 2 x 1 Leões
+&gt; Leões 1 x 1 Tigres
+Esse jogo já foi registrado.
+&gt; Raposas 0 x 0 Corujas
+&gt;
+
+   Time        P  J  Saldo
+1. Tigres      3  1      1
+2. Corujas     1  1      0
+3. Raposas     1  1      0
+4. Leões       0  1     -1
+
+Faltam: Tigres x Raposas, Tigres x Corujas, Leões x Raposas, Leões x Corujas
+</pre>
+<h2 id="planejamento">Planejamento</h2>
+<p>Antes de programar, responda: quais <strong>perguntas</strong> o programa fará aos dados? Cada uma aponta para uma estrutura.</p>
+<div class="tabela"><table><thead><tr><th>Pergunta</th><th>Estrutura</th></tr></thead>
+<tbody>
+<tr><td>Quais são os times, em que ordem?</td><td>Lista</td></tr>
+<tr><td>Quantos pontos tem o time X?</td><td>Dicionário, com o time como chave</td></tr>
+<tr><td>Quais são os números de cada time?</td><td>Um dicionário para cada time, dentro do primeiro</td></tr>
+<tr><td>Este jogo já aconteceu?</td><td>Conjunto</td></tr>
+<tr><td>Quem vem antes na classificação?</td><td>Lista de tuplas, que o Python compara item a item</td></tr>
+</tbody></table></div>
+<p>Falta uma decisão. <code>Tigres x Leões</code> e <code>Leões x Tigres</code> são o mesmo jogo. Para que o conjunto perceba, guarde o par sempre em ordem alfabética: <code>tuple(sorted([casa, fora]))</code>.</p>
+<h2 id="etapas">Construção em etapas</h2>
+<p>Faça uma etapa por vez e execute. Se travar, abra primeiro a dica, e só depois a solução.</p>
+<h3 id="etapa-1">Etapa 1: a tabela vazia</h3>
+<p>Crie a lista de times e, a partir dela, um dicionário em que cada time leva a outro dicionário, com <code>pontos</code>, <code>jogos</code>, <code>marcados</code> e <code>sofridos</code> em zero. Mostre o dicionário.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p>Uma <a href="11-dict-e-set-comprehension.html">dict comprehension</a> resolve: <code>{time: {...} for time in TIMES}</code>. Com um laço também funciona: comece com <code>tabela = {}</code> e acrescente uma chave por volta.</p>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 1</summary>
+<pre data-lang="python">TIMES = ["Tigres", "Leões", "Raposas", "Corujas"]
+
+tabela = {time: {"pontos": 0, "jogos": 0, "marcados": 0, "sofridos": 0} for time in TIMES}
+
+print(tabela["Leões"])
+print(len(tabela))
+</pre>
+<pre data-lang="saida">{'pontos': 0, 'jogos': 0, 'marcados': 0, 'sofridos': 0}
+4
+</pre>
+<p>O dicionário interno é escrito dentro da comprehension, e por isso cada time recebe o seu. Com <code>dict.fromkeys(TIMES, {...})</code>, os quatro dividiriam o mesmo.</p>
+</details>
+<h3 id="etapa-2">Etapa 2: registrar um jogo</h3>
+<p>Com um resultado fixo no código, <code>Tigres 2 x 1 Leões</code>, atualize os números dos <strong>dois</strong> times. O que é gol marcado para um é gol sofrido para o outro.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p>As contas são as mesmas para os dois times, só trocam os valores. Percorra uma lista com duas tuplas, <code>(time, feitos, levados)</code>, uma para cada time, e escreva as contas uma vez só.</p>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 2</summary>
+<pre data-lang="python">tabela = {time: {"pontos": 0, "jogos": 0, "marcados": 0, "sofridos": 0} for time in ["Tigres", "Leões"]}
+casa, gols_casa, gols_fora, fora = "Tigres", 2, 1, "Leões"
+
+for time, feitos, levados in [(casa, gols_casa, gols_fora), (fora, gols_fora, gols_casa)]:
+    dados = tabela[time]
+    dados["jogos"] += 1
+    dados["marcados"] += feitos
+    dados["sofridos"] += levados
+    if feitos &gt; levados:
+        dados["pontos"] += 3
+    elif feitos == levados:
+        dados["pontos"] += 1
+
+print(tabela["Tigres"])
+print(tabela["Leões"])
+</pre>
+<pre data-lang="saida">{'pontos': 3, 'jogos': 1, 'marcados': 2, 'sofridos': 1}
+{'pontos': 0, 'jogos': 1, 'marcados': 1, 'sofridos': 2}
+</pre>
+<p><code>dados</code> não é uma cópia. É outro nome para o dicionário que está dentro da tabela, e por isso as alterações aparecem nela, como você viu em <a href="15-referencias.html">referências</a>.</p>
+</details>
+<h3 id="etapa-3">Etapa 3: ler e conferir o formato</h3>
+<p>Leia linhas até receber uma vazia. Separe as partes, recuse o que não tiver o formato certo e converta os gols.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p><code>linha.split()</code> deve devolver cinco partes, e a do meio deve ser <code>x</code>. Confira isso antes de desempacotar. Para os gols, <code>isdecimal</code> recusa sinal, vírgula e letras.</p>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 3</summary>
+<pre data-lang="python" data-entrada="Tigres 2 x 1 Leões|Tigres 2 Leões|Tigres dois x 1 Leões|">while True:
+    linha = input("&gt; ").strip()
+    if not linha:
+        break
+
+    partes = linha.split()
+    if len(partes) != 5 or partes[2] != "x":
+        print("Use o formato: Tigres 2 x 1 Leões")
+        continue
+    casa, texto_casa, _, texto_fora, fora = partes
+    if not (texto_casa.isdecimal() and texto_fora.isdecimal()):
+        print("Os gols devem ser números inteiros.")
+        continue
+
+    print("Lido:", casa, int(texto_casa), int(texto_fora), fora)
+</pre>
+<pre data-lang="saida">&gt; Tigres 2 x 1 Leões
+Lido: Tigres 2 1 Leões
+&gt; Tigres 2 Leões
+Use o formato: Tigres 2 x 1 Leões
+&gt; Tigres dois x 1 Leões
+Os gols devem ser números inteiros.
+&gt;
+</pre>
+<p>O <code>or</code> da primeira condição protege a segunda: se não houver cinco partes, <code>partes[2]</code> nem é consultado.</p>
+</details>
+<h3 id="etapa-4">Etapa 4: conferir as regras</h3>
+<p>Dentro do mesmo laço, depois do formato, recuse times desconhecidos, um time contra si mesmo e jogos repetidos. Só então registre, com o código da etapa 2.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p>Crie <code>disputados = set()</code> antes do laço. A cada jogo, monte o par em ordem alfabética, pergunte se ele está <code>in disputados</code> e, se não estiver, use <code>add</code>.</p>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 4</summary>
+<pre data-lang="python">TIMES = ["Tigres", "Leões", "Raposas", "Corujas"]
+disputados = set()
+
+for casa, fora in [("Tigres", "Leões"), ("Leões", "Tigres"), ("Tigres", "Panteras"), ("Corujas", "Corujas")]:
+    desconhecidos = [time for time in (casa, fora) if time not in TIMES]
+    if desconhecidos:
+        print("Time desconhecido:", ", ".join(desconhecidos))
+        continue
+    if casa == fora:
+        print("Um time não joga contra si mesmo.")
+        continue
+    jogo = tuple(sorted([casa, fora]))
+    if jogo in disputados:
+        print("Esse jogo já foi registrado.")
+        continue
+    disputados.add(jogo)
+    print("Aceito:", jogo)
+</pre>
+<pre data-lang="saida">Aceito: ('Leões', 'Tigres')
+Esse jogo já foi registrado.
+Time desconhecido: Panteras
+Um time não joga contra si mesmo.
+</pre>
+<p>Aqui os jogos vêm de uma lista, para testar as regras sem digitar. No programa, <code>casa</code> e <code>fora</code> vêm da etapa 3.</p>
+</details>
+<h3 id="etapa-5">Etapa 5: a classificação</h3>
+<p>Ordene os times pelos quatro critérios e mostre a tabela em colunas.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p>Tuplas são comparadas item a item, e o segundo só importa quando o primeiro empata. Monte uma tupla por time com os critérios na ordem certa. Para que o <strong>maior</strong> venha primeiro, use o número negativo, como no capítulo de <a href="05-tuplas.html">tuplas</a>.</p>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 5</summary>
+<pre data-lang="python">tabela = {
+    "Tigres": {"pontos": 3, "marcados": 2, "sofridos": 1},
+    "Raposas": {"pontos": 1, "marcados": 0, "sofridos": 0},
+    "Corujas": {"pontos": 1, "marcados": 0, "sofridos": 0},
+}
+
+ordem = []
+for time, dados in tabela.items():
+    saldo = dados["marcados"] - dados["sofridos"]
+    ordem.append((-dados["pontos"], -saldo, -dados["marcados"], time))
+ordem.sort()
+
+for posicao, (_, _, _, time) in enumerate(ordem, start=1):
+    print(f"{posicao}. {time:&lt;10}{tabela[time]['pontos']:&gt;3}")
+</pre>
+<pre data-lang="saida">1. Tigres      3
+2. Corujas     1
+3. Raposas     1
+</pre>
+<p>Corujas e Raposas empatam em tudo, e a ordem alfabética decide. O nome não leva sinal negativo, porque ali queremos do menor para o maior.</p>
+</details>
+<h3 id="etapa-6">Etapa 6: os jogos que faltam</h3>
+<p>Percorra todos os pares possíveis, sem repetir, e mostre os que não estão em <code>disputados</code>.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p>Para o primeiro time, os adversários são todos os seguintes. Para o segundo, também. Isso é uma fatia: <code>TIMES[i + 1:]</code>, com <code>i</code> vindo de <code>enumerate</code>.</p>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 6</summary>
+<pre data-lang="python">TIMES = ["Tigres", "Leões", "Raposas", "Corujas"]
+disputados = {("Leões", "Tigres"), ("Corujas", "Raposas")}
+
+faltam = []
+for i, casa in enumerate(TIMES):
+    for fora in TIMES[i + 1:]:
+        if tuple(sorted([casa, fora])) not in disputados:
+            faltam.append(f"{casa} x {fora}")
+print("Faltam:", ", ".join(faltam) if faltam else "nenhum jogo")
+</pre>
+<pre data-lang="saida">Faltam: Tigres x Raposas, Tigres x Corujas, Leões x Raposas, Leões x Corujas
+</pre>
+<p>São 6 pares para 4 times: 3 + 2 + 1. Sem a fatia, cada par apareceria duas vezes, e cada time jogaria contra si mesmo.</p>
+</details>
+<h2 id="solucao">Solução completa</h2>
+<p>Junte as etapas e confira com a tabela de testes <strong>antes</strong> de abrir.</p>
+<details class="solucao"><summary>Ver o programa completo</summary>
+<pre data-lang="python" data-arquivo="campeonato.py" data-entrada="Tigres 2 x 1 Leões|Leões 1 x 1 Tigres|Raposas 0 x 0 Corujas|">"""Classificação de um campeonato a partir dos resultados digitados."""
+
+TIMES = ["Tigres", "Leões", "Raposas", "Corujas"]
+PONTOS_VITORIA = 3
+PONTOS_EMPATE = 1
+
+tabela = {time: {"pontos": 0, "jogos": 0, "marcados": 0, "sofridos": 0} for time in TIMES}
+disputados = set()
+
+print("=== CAMPEONATO ===")
+print("Times:", ", ".join(TIMES))
+print("Digite cada resultado como: Tigres 2 x 1 Leões")
+print("Enter, sem nada, encerra e mostra a classificação.")
+
+while True:
+    linha = input("&gt; ").strip()
+    if not linha:
+        break
+
+    # Formato
+    partes = linha.split()
+    if len(partes) != 5 or partes[2] != "x":
+        print("Use o formato: Tigres 2 x 1 Leões")
+        continue
+    casa, texto_casa, _, texto_fora, fora = partes
+    if not (texto_casa.isdecimal() and texto_fora.isdecimal()):
+        print("Os gols devem ser números inteiros.")
+        continue
+
+    # Regras
+    desconhecidos = [time for time in (casa, fora) if time not in tabela]
+    if desconhecidos:
+        print("Time desconhecido:", ", ".join(desconhecidos))
+        continue
+    if casa == fora:
+        print("Um time não joga contra si mesmo.")
+        continue
+    jogo = tuple(sorted([casa, fora]))
+    if jogo in disputados:
+        print("Esse jogo já foi registrado.")
+        continue
+
+    # Registro
+    disputados.add(jogo)
+    gols_casa = int(texto_casa)
+    gols_fora = int(texto_fora)
+    for time, feitos, levados in [(casa, gols_casa, gols_fora), (fora, gols_fora, gols_casa)]:
+        dados = tabela[time]
+        dados["jogos"] += 1
+        dados["marcados"] += feitos
+        dados["sofridos"] += levados
+        if feitos &gt; levados:
+            dados["pontos"] += PONTOS_VITORIA
+        elif feitos == levados:
+            dados["pontos"] += PONTOS_EMPATE
+
+# Classificação: mais pontos, maior saldo, mais gols e, por fim, ordem alfabética
+ordem = []
+for time, dados in tabela.items():
+    saldo = dados["marcados"] - dados["sofridos"]
+    ordem.append((-dados["pontos"], -saldo, -dados["marcados"], time))
+ordem.sort()
+
+print(f"\n   {'Time':&lt;10}{'P':&gt;3}{'J':&gt;3}{'Saldo':&gt;7}")
+for posicao, (_, saldo_negativo, _, time) in enumerate(ordem, start=1):
+    dados = tabela[time]
+    print(f"{posicao}. {time:&lt;10}{dados['pontos']:&gt;3}{dados['jogos']:&gt;3}{-saldo_negativo:&gt;7}")
+
+faltam = []
+for i, casa in enumerate(TIMES):
+    for fora in TIMES[i + 1:]:
+        if tuple(sorted([casa, fora])) not in disputados:
+            faltam.append(f"{casa} x {fora}")
+print("\nFaltam:", ", ".join(faltam) if faltam else "nenhum jogo")
+</pre>
+<pre data-lang="saida">=== CAMPEONATO ===
+Times: Tigres, Leões, Raposas, Corujas
+Digite cada resultado como: Tigres 2 x 1 Leões
+Enter, sem nada, encerra e mostra a classificação.
+&gt; Tigres 2 x 1 Leões
+&gt; Leões 1 x 1 Tigres
+Esse jogo já foi registrado.
+&gt; Raposas 0 x 0 Corujas
+&gt; 
+
+   Time        P  J  Saldo
+1. Tigres      3  1      1
+2. Corujas     1  1      0
+3. Raposas     1  1      0
+4. Leões       0  1     -1
+
+Faltam: Tigres x Raposas, Tigres x Corujas, Leões x Raposas, Leões x Corujas
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>As recusas vêm primeiro, cada uma com <code>continue</code>. Quem chega ao registro é um jogo válido.</li>
+<li>Nada é alterado antes da última verificação. Um jogo recusado não deixa pontos pela metade.</li>
+<li>Os pontos são somados a cada jogo, e o saldo é calculado no final. Guardar também o saldo criaria dois números que precisam concordar.</li>
+<li>O laço principal passa de trinta linhas. Separar a leitura, as regras e o registro em partes com nome é o assunto do <a href="../../modulos/04-funcoes/01-o-que-sao-funcoes.html">módulo 4</a>.</li>
+</ul>
+</details>
+<h2 id="testes">Testes</h2>
+<div class="tabela"><table><thead><tr><th>Entrada</th><th>Resultado esperado</th><th>O que verifica</th></tr></thead>
+<tbody>
+<tr><td>(vazio)</td><td>Todos com zero, em ordem alfabética, e seis jogos faltando</td><td>nenhum jogo</td></tr>
+<tr><td><code>Tigres 2 x 1 Leões</code></td><td>Tigres com 3 pontos, Leões com 0</td><td>vitória do primeiro</td></tr>
+<tr><td><code>Tigres 0 x 1 Leões</code></td><td>Leões com 3 pontos</td><td>vitória do segundo</td></tr>
+<tr><td><code>Tigres 1 x 1 Leões</code></td><td>1 ponto para cada</td><td>empate</td></tr>
+<tr><td><code>Leões 1 x 0 Tigres</code> depois de <code>Tigres 1 x 1 Leões</code></td><td>recusa, e a tabela não muda</td><td>jogo repetido ao contrário</td></tr>
+<tr><td><code>Tigres 2 Leões</code></td><td>recusa por formato</td><td>partes faltando</td></tr>
+<tr><td><code>Tigres -1 x 0 Leões</code></td><td>recusa por número</td><td>sinal</td></tr>
+<tr><td><code>Tigres 1 x 0 Panteras</code></td><td>recusa por time</td><td>time desconhecido</td></tr>
+<tr><td><code>Tigres 1 x 0 Tigres</code></td><td>recusa</td><td>mesmo time</td></tr>
+</tbody></table></div>
+<p>Acrescente uma conferência geral: com todos os jogos registrados, a soma dos saldos de todos os times precisa ser zero. Por quê?</p>
+<details class="solucao"><summary>Resposta</summary>
+<p>Cada gol soma 1 no saldo de um time e tira 1 do saldo de outro. Se a soma não for zero, algum gol foi contado de um lado só.</p>
+</details>
+<h2 id="desafios">Desafios extras</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="aproveitamento">Aproveitamento <span class="nivel">Básico</span></h3>
+<p>Acrescente uma coluna com o aproveitamento: os pontos conquistados divididos pelos pontos possíveis (3 por jogo), em porcentagem. Cuidado com quem ainda não jogou.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">for pontos, jogos in [(3, 1), (4, 2), (0, 0)]:
+    aproveitamento = pontos / (jogos * 3) if jogos &gt; 0 else 0
+    print(f"{aproveitamento:.0%}")
+</pre>
+<pre data-lang="saida">100%
+67%
+0%
+</pre>
+<p>Sem o teste, um time sem jogos causaria <code>ZeroDivisionError</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="aceitar-maiusculas-e-minusculas">Aceitar maiúsculas e minúsculas <span class="nivel">Intermediário</span></h3>
+<p>Aceite <code>tigres 2 X 1 LEÕES</code>, mas mostre sempre o nome oficial do time.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">TIMES = ["Tigres", "Leões", "Raposas", "Corujas"]
+oficiais = {time.lower(): time for time in TIMES}
+
+for digitado in ["tigres", "LEÕES", "panteras"]:
+    print(digitado, "-&gt;", oficiais.get(digitado.lower()))
+</pre>
+<pre data-lang="saida">tigres -&gt; Tigres
+LEÕES -&gt; Leões
+panteras -&gt; None
+</pre>
+<p>O dicionário liga a forma simplificada à oficial. Compare pela primeira e mostre a segunda. Para o <code>x</code>, use <code>partes[2].lower() != "x"</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="desfazer-o-ultimo-jogo">Desfazer o último jogo <span class="nivel">Desafiador</span></h3>
+<p>Acrescente o comando <code>desfazer</code>, que retira o último resultado registrado. O que é preciso guardar para isso ser possível?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Guarde os <strong>jogos</strong> em uma lista e calcule a tabela a partir deles, só no final. Desfazer vira um <code>pop</code>:</p>
+<pre data-lang="python">jogos = [("Tigres", 2, 1, "Leões"), ("Raposas", 0, 0, "Corujas")]
+
+jogos.pop()
+
+pontos = {}
+for casa, gols_casa, gols_fora, fora in jogos:
+    for time, feitos, levados in [(casa, gols_casa, gols_fora), (fora, gols_fora, gols_casa)]:
+        ganhos = 3 if feitos &gt; levados else 1 if feitos == levados else 0
+        pontos[time] = pontos.get(time, 0) + ganhos
+print(pontos)
+</pre>
+<pre data-lang="saida">{'Tigres': 3, 'Leões': 0}
+</pre>
+<p>O conjunto <code>disputados</code> também pode ser derivado de <code>jogos</code>. A outra saída seria subtrair pontos e gols com cuidado, e qualquer esquecimento deixaria a tabela errada. Guardar os fatos e calcular o resto é uma ideia que voltará no <a href="../../modulos/05-poo/23-projeto-estoque.html">projeto de estoque</a>.</p>
+</details>
+</section>
+<h2 id="conclusao">Lista de conclusão</h2>
+<ul>
+<li>Todos os testes da tabela passam, e nenhuma entrada encerra o programa com um traceback.</li>
+<li>Uma linha recusada nunca altera a tabela.</li>
+<li>Você consegue dizer por que <code>tabela</code> é um dicionário e <code>disputados</code>, um conjunto.</li>
+</ul>
+<p>Guarde o arquivo. Depois do capítulo de <a href="../../modulos/04-funcoes/13-organizacao.html">organização de funções</a>, reescreva o programa com uma função para ler a linha, uma para registrar o jogo e uma para montar a classificação.</p>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="18-exercicios.html">Exercícios do módulo 3</a></li>
+<li><a href="12-estruturas-aninhadas.html">Estruturas aninhadas</a></li>
+<li><a href="../../projetos.html">Todos os projetos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/datastructures.html">estruturas de dados</a>, no tutorial</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

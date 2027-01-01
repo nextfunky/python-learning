@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/07-excecoes/06-excecoes-personalizadas.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exceções personalizadas | Python Learning</title>
+<meta name="description" content="Dar nome às regras do seu programa, para que ninguém confunda uma recusa prevista com um defeito.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Exceções personalizadas</h1>
+<p class="resumo">Dar nome às regras do seu programa, para que ninguém confunda uma recusa prevista com um defeito.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma exceção personalizada é uma classe sua que herda de <code>Exception</code>. Na forma mais simples, tem duas linhas:</p>
+<pre data-lang="python">class LugarOcupado(Exception):
+    """O lugar pedido já foi reservado."""
+
+
+try:
+    raise LugarOcupado("o lugar A3 já foi reservado")
+except LugarOcupado as erro:
+    print(type(erro).__name__, "|", erro)
+</pre>
+<pre data-lang="saida">LugarOcupado | o lugar A3 já foi reservado
+</pre>
+<p>Nenhum método é necessário: a mensagem, o traceback e o <code>except</code> funcionam por herança. A docstring ocupa o corpo da classe e dispensa o <code>pass</code>.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p><code>ValueError</code> é genérico demais para carregar uma regra do seu programa. Veja uma bilheteria que o usa para dizer que o lugar está ocupado:</p>
+<pre data-lang="python">PRECOS = {"inteira": "40", "meia": "2O"}
+
+
+def comprar(lugar, tipo, ocupados):
+    if lugar in ocupados:
+        raise ValueError("lugar ocupado")
+    return int(PRECOS[tipo])
+
+
+for tipo in ("inteira", "meia"):
+    try:
+        print("Total:", comprar("A3", tipo, {"A1"}))
+    except ValueError:
+        print("Esse lugar está ocupado. Escolha outro.")
+</pre>
+<pre data-lang="saida">Total: 40
+Esse lugar está ocupado. Escolha outro.
+</pre>
+<p>O lugar A3 está <strong>livre</strong>. A segunda mensagem é falsa. O preço da meia foi digitado com a letra O no lugar do zero, <code>int</code> gerou <code>ValueError</code>, e o <code>except</code> o confundiu com a regra. A pessoa tentará todos os lugares da sala, e o defeito pode ficar meses escondido.</p>
+<p>Com um tipo próprio, a confusão é impossível:</p>
+<pre data-lang="python" data-erro="ValueError">PRECOS = {"inteira": "40", "meia": "2O"}
+
+
+class LugarOcupado(Exception):
+    """O lugar pedido já foi reservado."""
+
+
+def comprar(lugar, tipo, ocupados):
+    if lugar in ocupados:
+        raise LugarOcupado(lugar)
+    return int(PRECOS[tipo])
+
+
+try:
+    print("Total:", comprar("A3", "meia", {"A1"}))
+except LugarOcupado:
+    print("Esse lugar está ocupado. Escolha outro.")
+</pre>
+<pre data-lang="saida">Traceback (most recent call last):
+  File "C:\estudos\programa.py", line 15, in &lt;module&gt;
+    print("Total:", comprar("A3", "meia", {"A1"}))
+                    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\estudos\programa.py", line 11, in comprar
+    return int(PRECOS[tipo])
+ValueError: invalid literal for int() with base 10: '2O'
+</pre>
+<p>Agora o programa para, e a última linha mostra o valor defeituoso. <strong>Parar com a verdade é melhor do que continuar com uma explicação falsa.</strong></p>
+<h2 id="familia">Uma família para o programa</h2>
+<p>Com mais de uma regra, crie uma classe base e faça as outras herdarem dela:</p>
+<pre data-lang="python">class ErroDeReserva(Exception):
+    """Base dos problemas que a bilheteria sabe explicar."""
+
+
+class LugarInexistente(ErroDeReserva):
+    """O lugar pedido não existe na sala."""
+
+
+class LugarOcupado(ErroDeReserva):
+    """O lugar pedido já foi reservado."""
+</pre>
+<figure class="diagrama"><svg viewBox="0 0 700 250" role="img" aria-label="ErroDeReserva herda de Exception e tem duas subclasses, LugarInexistente e LugarOcupado. ValueError também herda de Exception, mas está em outro ramo">
+<rect class="d-caixa" x="270" y="10" width="160" height="38" rx="6"/><text class="meio mono" x="350" y="34">Exception</text>
+<path class="d-traco" d="M350 48V70M210 92V70H560V92"/>
+<rect class="d-aqui" x="125" y="92" width="170" height="38" rx="6"/><text class="meio mono forte" x="210" y="116">ErroDeReserva</text>
+<rect class="d-caixa" x="480" y="92" width="160" height="38" rx="6"/><text class="meio mono" x="560" y="116">ValueError</text>
+<path class="d-traco" d="M210 130V152M110 174V152H310V174"/>
+<rect class="d-azul" x="20" y="174" width="180" height="38" rx="6"/><text class="meio mono" x="110" y="198">LugarInexistente</text>
+<rect class="d-azul" x="220" y="174" width="180" height="38" rx="6"/><text class="meio mono" x="310" y="198">LugarOcupado</text>
+<text class="meio peq" x="210" y="238">o que o programa previu</text><text class="meio peq" x="560" y="154">conversões, bibliotecas</text><text class="meio peq" x="560" y="170">e defeitos</text>
+</svg><figcaption>A base separa em dois ramos o que é regra sua e todo o resto.</figcaption></figure>
+<p>Quem usa o seu código escolhe a precisão: <code>except LugarOcupado</code> para oferecer outro lugar, ou <code>except ErroDeReserva</code> para qualquer recusa. Se amanhã surgir uma terceira regra, o segundo <code>except</code> já a cobre.</p>
+<p><strong>Nomes.</strong> A <a href="https://peps.python.org/pep-0008/#exception-names">PEP 8</a> recomenda terminar o nome em <code>Error</code> quando a exceção representa um erro, como <code>SeatTakenError</code>. Em português, este curso usa <code>ErroDe...</code> para a classe base e o nome da situação para as demais.</p>
+<h2 id="dados">Levar dados, e não só texto</h2>
+<p>Uma mensagem serve para ser lida. Se quem captura precisar <strong>agir</strong>, entregue os dados em atributos:</p>
+<pre data-lang="python">class BagagemPesada(Exception):
+    """A mala passa do limite da companhia."""
+
+    def __init__(self, peso: float, limite: float) -&gt; None:
+        super().__init__(f"a mala tem {peso} kg, e o limite é {limite} kg")
+        self.peso = peso
+        self.limite = limite
+
+    @property
+    def excesso(self) -&gt; float:
+        return self.peso - self.limite
+
+
+def despachar(peso: float) -&gt; None:
+    if peso &gt; 23:
+        raise BagagemPesada(peso, 23)
+
+
+try:
+    despachar(26.5)
+except BagagemPesada as erro:
+    print(erro)
+    print(f"Retire {erro.excesso} kg ou pague R$ {erro.excesso * 50:.2f}.")
+</pre>
+<pre data-lang="saida">a mala tem 26.5 kg, e o limite é 23 kg
+Retire 3.5 kg ou pague R$ 175.00.
+</pre>
+<ul>
+<li><code>super().__init__(mensagem)</code> entrega a mensagem a <code>Exception</code>, e é ela que <code>print(erro)</code> mostra.</li>
+<li>A mensagem é montada em <strong>um</strong> lugar. Quem lança só informa os números.</li>
+<li>Quem captura calcula a multa a partir de <code>erro.excesso</code>, sem decifrar um texto.</li>
+</ul>
+<h2 id="quando">Quando criar uma classe</h2>
+<p>O critério é a <strong>reação</strong>. Crie um tipo quando alguém for reagir a ele de um modo diferente:</p>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Decisão</th></tr></thead>
+<tbody>
+<tr><td>Lugar ocupado oferece outro, e sessão lotada oferece outro horário</td><td>Duas classes</td></tr>
+<tr><td>Nome curto demais e nome longo demais mostram a mensagem e pedem de novo</td><td>Uma classe, com mensagens diferentes</td></tr>
+<tr><td>Uma função auxiliar recebe um número negativo por engano de quem programa</td><td><code>ValueError</code> é suficiente</td></tr>
+<tr><td>Um script de vinte linhas</td><td>Nenhuma. As embutidas bastam</td></tr>
+</tbody></table></div>
+<p>Vinte classes que recebem sempre o mesmo tratamento são só vinte nomes para decorar.</p>
+<aside class="caixa nota"><p class="caixa-titulo">Opcional na primeira leitura</p>
+<p>Uma exceção própria pode herdar também de uma embutida: <code>class CupomInvalido(ErroDaLoja, ValueError)</code>. Assim, um código antigo que já captura <code>ValueError</code> continua funcionando. O preço é trazer de volta a confusão do início do capítulo. Use para manter compatibilidade, e não por hábito.</p>
+</aside>
+<h2 id="exemplo-pratico">Exemplo prático: a bilheteria</h2>
+<pre data-lang="python" data-arquivo="cinema.py">class ErroDeReserva(Exception):
+    """Base dos problemas que a bilheteria sabe explicar."""
+
+
+class PedidoGrande(ErroDeReserva):
+    """O pedido passa do limite por pessoa."""
+
+
+class LugarInexistente(ErroDeReserva):
+    """O lugar pedido não existe na sala."""
+
+
+class LugarOcupado(ErroDeReserva):
+    """O lugar pedido já foi reservado. Informa os que restam na mesma fila."""
+
+    def __init__(self, lugar: str, livres_na_fila: list[str]) -&gt; None:
+        super().__init__(f"o lugar {lugar} está ocupado")
+        self.lugar = lugar
+        self.livres_na_fila = livres_na_fila
+
+
+class Sessao:
+    """Uma sala de cinema em um horário."""
+
+    LIMITE = 4
+
+    def __init__(self, filas: str, por_fila: int) -&gt; None:
+        self._lugares: dict[str, str | None] = {
+            f"{fila}{numero}": None for fila in filas for numero in range(1, por_fila + 1)
+        }
+
+    def livres(self, fila: str) -&gt; list[str]:
+        return [lugar for lugar, pessoa in self._lugares.items() if pessoa is None and lugar[0] == fila]
+
+    def reservar(self, pessoa: str, lugares: list[str]) -&gt; None:
+        """Reserva todos os lugares pedidos ou nenhum.
+
+        Gera PedidoGrande, LugarInexistente ou LugarOcupado.
+        """
+        if len(lugares) &gt; self.LIMITE:
+            raise PedidoGrande(f"o limite é de {self.LIMITE} lugares, e foram pedidos {len(lugares)}")
+        for lugar in lugares:
+            if lugar not in self._lugares:
+                raise LugarInexistente(f"não existe o lugar {lugar}")
+            if self._lugares[lugar] is not None:
+                raise LugarOcupado(lugar, self.livres(lugar[0]))
+        for lugar in lugares:
+            self._lugares[lugar] = pessoa
+
+
+def atender(sessao: Sessao, pessoa: str, pedido: str) -&gt; str:
+    """Interpreta um pedido como 'A1 A2' e devolve a resposta da bilheteria."""
+    lugares = pedido.upper().split()
+    try:
+        sessao.reservar(pessoa, lugares)
+    except LugarOcupado as erro:
+        opcoes = ", ".join(erro.livres_na_fila) or "nenhum"
+        return f"O lugar {erro.lugar} está ocupado. Livres na mesma fila: {opcoes}."
+    except ErroDeReserva as erro:
+        return f"Reserva não realizada: {erro}."
+    return f"Reservado para {pessoa}: {', '.join(lugares)}."
+
+
+sessao = Sessao("ABC", 5)
+for pessoa, pedido in (
+    ("Lia", "a1 a2"), ("Rui", "a3 a2"), ("Rui", "a3 a4"), ("Ana", "z9"), ("Ivo", "b1 b2 b3 b4 b5"),
+):
+    print(atender(sessao, pessoa, pedido))
+print("Fila A:", sessao.livres("A"))
+</pre>
+<pre data-lang="saida">Reservado para Lia: A1, A2.
+O lugar A2 está ocupado. Livres na mesma fila: A3, A4, A5.
+Reservado para Rui: A3, A4.
+Reserva não realizada: não existe o lugar Z9.
+Reserva não realizada: o limite é de 4 lugares, e foram pedidos 5.
+Fila A: ['A5']
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Só <code>LugarOcupado</code> tem <code>__init__</code> próprio, porque só ela provoca uma reação que precisa de dados. As outras duas usam a mensagem.</li>
+<li>O <code>except</code> específico vem antes do geral, como manda a <a href="03-try-e-except.html#ordem">regra da ordem</a>.</li>
+<li><code>reservar</code> verifica <strong>todos</strong> os lugares antes de alterar o primeiro. No segundo pedido, A3 estava livre, mas não foi ocupado, porque A2 falhou. Uma exceção no meio de uma alteração deixaria o objeto pela metade.</li>
+<li>As classes ficam no começo do arquivo, antes de quem as usa. Em projetos com vários arquivos, costumam ter um só para elas, como você verá no <a href="../../modulos/08-modulos-pacotes/15-projeto-biblioteca.html#etapa-1">projeto do módulo 8</a>.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Herdar de <code>BaseException</code>.</strong> A exceção escaparia de <code>except Exception</code>, como se fosse um pedido de encerramento. Herde de <code>Exception</code>.</p>
+<p><strong>Esquecer <code>super().__init__(mensagem)</code>.</strong> A exceção guarda os argumentos recebidos, e <code>print(erro)</code> mostra algo como <code>('A3', ['A4'])</code> no lugar da frase.</p>
+<p><strong>Repetir a mensagem em cada <code>raise</code>.</strong> Se o mesmo texto aparece em três lugares, monte-o no <code>__init__</code>.</p>
+<p><strong>Criar a base e nunca usá-la.</strong> Se ninguém escreve <code>except ErroDeReserva</code>, talvez uma classe bastasse.</p>
+<p><strong>Uma classe por campo do formulário.</strong> <code>NomeInvalido</code>, <code>IdadeInvalida</code> e <code>EmailInvalido</code> recebem a mesma reação. Uma <code>DadoInvalido</code> com o atributo <code>campo</code> resolve.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Uma classe base por programa ou biblioteca.</li>
+<li>Docstring em cada classe, com a situação em que ela ocorre.</li>
+<li>Atributos para os dados, e a mensagem para pessoas.</li>
+<li>Cite as exceções na docstring de quem as lança. Elas fazem parte do contrato, como os parâmetros.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="senha-fraca">Senha fraca <span class="nivel">Básico</span></h3>
+<p>Crie a exceção <code>SenhaFraca</code> e a função <code>conferir(senha)</code>, que a lança quando a senha tem menos de 8 caracteres ou nenhum número, com mensagens diferentes. Teste com <code>"sol"</code>, <code>"girassol"</code> e <code>"girassol7"</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class SenhaFraca(Exception):
+    """A senha não atende aos requisitos mínimos."""
+
+
+def conferir(senha: str) -&gt; None:
+    if len(senha) &lt; 8:
+        raise SenhaFraca("use ao menos 8 caracteres")
+    if not any(caractere.isdecimal() for caractere in senha):
+        raise SenhaFraca("inclua ao menos um número")
+
+
+for senha in ("sol", "girassol", "girassol7"):
+    try:
+        conferir(senha)
+        print("aceita")
+    except SenhaFraca as erro:
+        print("recusada:", erro)
+</pre>
+<pre data-lang="saida">recusada: use ao menos 8 caracteres
+recusada: inclua ao menos um número
+aceita
+</pre>
+<p>Uma classe basta, porque a reação é a mesma. Note que a mensagem não repete a senha: ela poderia acabar gravada em um registro.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="livro-emprestado">Livro emprestado <span class="nivel">Básico</span></h3>
+<p>Crie <code>LivroEmprestado(titulo, volta)</code>, em que <code>volta</code> é um <code>date</code>. A mensagem deve ser <code>"Dom Casmurro" volta em 15/03/2026</code>. Lance-a e, ao capturar, mostre a mensagem e quantos dias faltam, considerando que hoje é 10 de março de 2026.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from datetime import date
+
+
+class LivroEmprestado(Exception):
+    """O livro está com outra pessoa."""
+
+    def __init__(self, titulo: str, volta: date) -&gt; None:
+        super().__init__(f'"{titulo}" volta em {volta:%d/%m/%Y}')
+        self.titulo = titulo
+        self.volta = volta
+
+
+try:
+    raise LivroEmprestado("Dom Casmurro", date(2026, 3, 15))
+except LivroEmprestado as erro:
+    print(erro)
+    print("Faltam", (erro.volta - date(2026, 3, 10)).days, "dias")
+</pre>
+<pre data-lang="saida">"Dom Casmurro" volta em 15/03/2026
+Faltam 5 dias
+</pre>
+<p>O atributo guarda um <code>date</code>, e não um texto. Por isso, a conta é possível.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="drone">Drone <span class="nivel">Básico</span></h3>
+<p>Crie <code>ErroDeVoo</code> e duas subclasses, <code>BateriaBaixa</code> e <code>VentoForte</code>. A função <code>decolar(bateria, vento)</code> lança a primeira abaixo de 20% e a segunda acima de 40 km/h. Teste três situações com <strong>um só</strong> <code>except</code>, que mostre o tipo e a mensagem.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class ErroDeVoo(Exception):
+    """Base dos motivos para não decolar."""
+
+
+class BateriaBaixa(ErroDeVoo):
+    """Não há carga para ir e voltar."""
+
+
+class VentoForte(ErroDeVoo):
+    """O vento passa do limite seguro."""
+
+
+def decolar(bateria: int, vento: int) -&gt; str:
+    if bateria &lt; 20:
+        raise BateriaBaixa(f"carga de {bateria}%")
+    if vento &gt; 40:
+        raise VentoForte(f"{vento} km/h")
+    return "No ar."
+
+
+for bateria, vento in ((80, 10), (12, 10), (90, 55)):
+    try:
+        print(decolar(bateria, vento))
+    except ErroDeVoo as erro:
+        print(f"{type(erro).__name__}: {erro}")
+</pre>
+<pre data-lang="saida">No ar.
+BateriaBaixa: carga de 12%
+VentoForte: 55 km/h
+</pre>
+<p>Para reagir de outro modo só à bateria, como voltar à base, bastaria acrescentar um <code>except BateriaBaixa</code> <strong>antes</strong> do geral.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="propria-ou-embutida">Própria ou embutida? <span class="nivel">Básico</span></h3>
+<p>Decida e justifique: (1) uma função <code>area(raio)</code> recebe um raio negativo; (2) um aplicativo de transporte não encontra motoristas, e a tela deve oferecer agendamento; (3) a leitura de um arquivo que o usuário apagou; (4) uma biblioteca sua de mapas pode falhar por cinco motivos, e outros programas a usarão.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><strong>Embutida</strong>, <code>ValueError</code>. É um engano de quem programou, e ninguém terá uma reação especial.</li>
+<li><strong>Própria</strong>, como <code>SemMotoristas</code>. Há uma reação específica.</li>
+<li><strong>Embutida</strong>. <code>FileNotFoundError</code> já existe e já diz tudo. Traduza só se quem chama não souber que há um arquivo.</li>
+<li><strong>Própria</strong>, com uma base como <code>ErroDeMapa</code>. Quem usa a biblioteca poderá capturar tudo que vem dela sem capturar o resto.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="elevador">Elevador <span class="nivel">Intermediário</span></h3>
+<p>Crie a classe <code>Elevador(andares, limite)</code>, que começa no térreo, 0, e a família <code>ErroDeElevador</code>, com <code>AndarInexistente</code> e <code>PesoExcedido</code>, esta com o atributo <code>excesso</code>. O método <code>ir(andar, peso)</code> move o elevador. Uma recusa não muda o andar. Escreva <code>chamar(elevador, andar, peso)</code>, que devolve uma frase para cada caso.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class ErroDeElevador(Exception):
+    """Base dos motivos para o elevador não sair."""
+
+
+class AndarInexistente(ErroDeElevador):
+    """O prédio não tem o andar pedido."""
+
+
+class PesoExcedido(ErroDeElevador):
+    """As pessoas somam mais que o limite."""
+
+    def __init__(self, peso: int, limite: int) -&gt; None:
+        super().__init__(f"{peso} kg, para um limite de {limite} kg")
+        self.excesso = peso - limite
+
+
+class Elevador:
+    def __init__(self, andares: int, limite: int) -&gt; None:
+        self._andares = andares
+        self._limite = limite
+        self.atual = 0
+
+    def ir(self, andar: int, peso: int) -&gt; None:
+        """Gera AndarInexistente ou PesoExcedido, sem sair do lugar."""
+        if not 0 &lt;= andar &lt;= self._andares:
+            raise AndarInexistente(f"o prédio vai do 0 ao {self._andares}")
+        if peso &gt; self._limite:
+            raise PesoExcedido(peso, self._limite)
+        self.atual = andar
+
+
+def chamar(elevador: Elevador, andar: int, peso: int) -&gt; str:
+    try:
+        elevador.ir(andar, peso)
+    except PesoExcedido as erro:
+        return f"É preciso descer {erro.excesso} kg."
+    except ErroDeElevador as erro:
+        return f"Não foi possível: {erro}."
+    return f"Andar {elevador.atual}."
+
+
+elevador = Elevador(andares=8, limite=450)
+print(chamar(elevador, 5, 300))
+print(chamar(elevador, 2, 520))
+print(chamar(elevador, 12, 80))
+print("Parado no", elevador.atual)
+</pre>
+<pre data-lang="saida">Andar 5.
+É preciso descer 70 kg.
+Não foi possível: o prédio vai do 0 ao 8.
+Parado no 5
+</pre>
+<p><code>ir</code> verifica tudo antes da única linha que altera o objeto.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="jogo-da-velha-com-regras">Jogo da velha com regras <span class="nivel">Desafiador</span></h3>
+<p>Crie a classe <code>Partida</code>, com o método <code>jogar(posicao)</code>, em que as posições vão de 1 a 9. O primeiro a jogar é o X, e a vez alterna. Crie a família <code>JogadaInvalida</code>, com <code>ForaDoTabuleiro</code>, <code>CasaOcupada</code> e <code>PartidaEncerrada</code>. Uma jogada recusada não passa a vez. <code>vencedor</code> devolve <code>"X"</code>, <code>"O"</code> ou <code>None</code>. Simule a sequência 5, 1, 1, 12, 3, 7, 4, 6, 2, 8, 9 e mostre o que houve em cada jogada recusada.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<ul>
+<li>Guarde o tabuleiro em uma lista de nove textos, com <code>" "</code> nas casas vazias.</li>
+<li>As oito linhas vencedoras cabem em uma constante, com tuplas de posições de 0 a 8.</li>
+<li>A vez pode ser calculada pela quantidade de casas ocupadas: par é X, ímpar é O. Assim, uma jogada recusada não tem como passar a vez.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class JogadaInvalida(Exception):
+    """Base das jogadas que as regras recusam."""
+
+
+class ForaDoTabuleiro(JogadaInvalida):
+    """A posição não está entre 1 e 9."""
+
+
+class CasaOcupada(JogadaInvalida):
+    """Já existe uma marca na posição."""
+
+
+class PartidaEncerrada(JogadaInvalida):
+    """Alguém venceu ou não há casas livres."""
+
+
+class Partida:
+    """Um jogo da velha. As posições vão de 1 a 9."""
+
+    LINHAS = ((0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6))
+
+    def __init__(self) -&gt; None:
+        self._casas = [" "] * 9
+
+    @property
+    def vez(self) -&gt; str:
+        ocupadas = 9 - self._casas.count(" ")
+        return "X" if ocupadas % 2 == 0 else "O"
+
+    @property
+    def vencedor(self) -&gt; str | None:
+        for a, b, c in self.LINHAS:
+            if self._casas[a] == self._casas[b] == self._casas[c] != " ":
+                return self._casas[a]
+        return None
+
+    def jogar(self, posicao: int) -&gt; None:
+        """Marca a casa para quem está na vez, ou gera JogadaInvalida."""
+        if self.vencedor or " " not in self._casas:
+            raise PartidaEncerrada("a partida já terminou")
+        if not 1 &lt;= posicao &lt;= 9:
+            raise ForaDoTabuleiro(f"não existe a casa {posicao}")
+        if self._casas[posicao - 1] != " ":
+            raise CasaOcupada(f"a casa {posicao} já tem {self._casas[posicao - 1]}")
+        self._casas[posicao - 1] = self.vez
+
+    def __str__(self) -&gt; str:
+        return "\n".join("|".join(self._casas[i : i + 3]) for i in (0, 3, 6))
+
+
+partida = Partida()
+for posicao in (5, 1, 1, 12, 3, 7, 4, 6, 2, 8, 9):
+    vez = partida.vez
+    try:
+        partida.jogar(posicao)
+    except JogadaInvalida as erro:
+        print(f"{vez} na casa {posicao}: {type(erro).__name__}, {erro}")
+print(partida)
+print("Vencedor:", partida.vencedor)
+</pre>
+<pre data-lang="saida">X na casa 1: CasaOcupada, a casa 1 já tem O
+X na casa 12: ForaDoTabuleiro, não existe a casa 12
+O|X|X
+X|X|O
+O|O|X
+Vencedor: None
+</pre>
+<p>A partida empatou. A vez é <strong>calculada</strong>, e não guardada, e por isso não existe o defeito de alterná-la em uma jogada recusada. Para testar <code>PartidaEncerrada</code>, acrescente mais uma posição à sequência.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/05-poo/10-heranca.html">Herança</a></li>
+<li>Próximo passo: <a href="07-capturar-ou-propagar.html">quando capturar e quando propagar</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/errors.html#user-defined-exceptions">exceções definidas pelo usuário</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

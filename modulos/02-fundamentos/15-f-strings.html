@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/15-f-strings.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formatação de strings e f-strings | Python Learning</title>
+<meta name="description" content="Inserir valores em textos e controlar casas decimais, alinhamento, milhares e porcentagens.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Formatação de strings e f-strings</h1>
+<p class="resumo">Inserir valores em textos e controlar casas decimais, alinhamento, milhares e porcentagens.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>f-string</strong> é uma string com a letra <code>f</code> antes das aspas. Tudo o que estiver entre chaves é avaliado como código Python, e o resultado é inserido no texto.</p>
+<pre data-lang="python">produto = "Teclado"
+preco = 129.9
+print(f"{produto} custa R$ {preco}")
+print(f"Com 10% de desconto: R$ {preco * 0.9:.2f}")
+</pre>
+<pre data-lang="saida">Teclado custa R$ 129.9
+Com 10% de desconto: R$ 116.91
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>A concatenação obriga a converter cada número e a abrir e fechar aspas várias vezes. Compare:</p>
+<pre data-lang="python">nome = "Ana"
+pontos = 87
+posicao = 3
+
+print("Jogador " + nome + " fez " + str(pontos) + " pontos e ficou em " + str(posicao) + "º")
+print(f"Jogador {nome} fez {pontos} pontos e ficou em {posicao}º")
+</pre>
+<pre data-lang="saida">Jogador Ana fez 87 pontos e ficou em 3º
+Jogador Ana fez 87 pontos e ficou em 3º
+</pre>
+<p>Na segunda linha o texto pode ser lido de uma vez, com os valores em seus lugares.</p>
+<h2 id="sintaxe">Sintaxe</h2>
+<pre data-lang="texto">f"texto {expressão:formato} texto"
+</pre>
+<p>A expressão pode ser uma variável, um cálculo ou uma chamada. O <strong>formato</strong>, depois dos dois-pontos, é opcional e descreve a aparência.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 175" role="img" aria-label="Partes do formato: maior que alinha à direita, 10 é a largura, vírgula separa milhares, ponto 2 define casas e f indica decimal">
+<text class="meio mono" style="font-size:24px" x="350" y="78">{total:&gt;12,.2f}</text>
+<path class="d-linha" d="M289 86V108H140V120"/><text class="meio" x="140" y="138">expressão</text>
+<path class="d-linha" d="M344 86V96H265V120"/><text class="meio" x="265" y="138">alinhamento</text><text class="meio peq" x="265" y="157">à direita</text>
+<path class="d-linha" d="M365 86V120"/><text class="meio" x="365" y="138">largura</text><text class="meio peq" x="365" y="157">12 caracteres</text>
+<path class="d-linha" d="M387 50V34"/><text class="meio" x="387" y="24">milhares</text>
+<path class="d-linha" d="M409 86V96H470V120"/><text class="meio" x="470" y="138">casas</text><text class="meio peq" x="470" y="157">duas</text>
+<path class="d-linha" d="M430 86V90H580V120"/><text class="meio" x="580" y="138">tipo</text><text class="meio peq" x="580" y="157">decimal fixo</text>
+</svg><figcaption>O formato é lido da esquerda para a direita. Você usa só as partes de que precisa.</figcaption></figure>
+<h2 id="formatos">Formatos mais usados</h2>
+<div class="tabela"><table><thead><tr><th>Objetivo</th><th>Formato</th><th>Exemplo</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>Duas casas decimais</td><td><code>.2f</code></td><td><code>f"{3.14159:.2f}"</code></td><td><code>3.14</code></td></tr>
+<tr><td>Sem casas decimais</td><td><code>.0f</code></td><td><code>f"{7.8:.0f}"</code></td><td><code>8</code></td></tr>
+<tr><td>Separador de milhares</td><td><code>,</code></td><td><code>f"{1234567:,}"</code></td><td><code>1,234,567</code></td></tr>
+<tr><td>Milhares e casas</td><td><code>,.2f</code></td><td><code>f"{1234.5:,.2f}"</code></td><td><code>1,234.50</code></td></tr>
+<tr><td>Porcentagem</td><td><code>.1%</code></td><td><code>f"{0.256:.1%}"</code></td><td><code>25.6%</code></td></tr>
+<tr><td>Zeros à esquerda</td><td><code>03d</code></td><td><code>f"{7:03d}"</code></td><td><code>007</code></td></tr>
+<tr><td>Alinhar à direita</td><td><code>&gt;10</code></td><td><code>f"{'oi':&gt;10}"</code></td><td><code>        oi</code></td></tr>
+<tr><td>Alinhar à esquerda</td><td><code>&lt;10</code></td><td><code>f"{'oi':&lt;10}"</code></td><td><code>oi        </code></td></tr>
+<tr><td>Centralizar</td><td><code>^10</code></td><td><code>f"{'oi':^10}"</code></td><td><code>    oi    </code></td></tr>
+<tr><td>Preencher</td><td><code>*^10</code></td><td><code>f"{'oi':*^10}"</code></td><td><code>****oi****</code></td></tr>
+<tr><td>Sinal sempre visível</td><td><code>+</code></td><td><code>f"{5:+}"</code></td><td><code>+5</code></td></tr>
+</tbody></table></div>
+<p>Detalhes que valem nota:</p>
+<ul>
+<li><code>.1%</code> multiplica por 100 e acrescenta o símbolo. Use com frações (<code>0.256</code>), e não com <code>25.6</code>.</li>
+<li>O formato muda só a <strong>aparência</strong>. A variável mantém todas as casas.</li>
+<li><code>f</code> arredonda o valor guardado na memória. Com a imprecisão do <code>float</code>, um <code>2.675</code> aparece como <code>2.67</code>.</li>
+</ul>
+<h2 id="formato-brasileiro">Formato brasileiro</h2>
+<p>O formato <code>,</code> usa o padrão dos Estados Unidos. Para trocar os separadores, use um caractere temporário:</p>
+<pre data-lang="python">valor = 1234567.891
+
+americano = f"{valor:,.2f}"
+brasileiro = americano.replace(",", "_").replace(".", ",").replace("_", ".")
+
+print(americano)
+print("R$", brasileiro)
+</pre>
+<pre data-lang="saida">1,234,567.89
+R$ 1.234.567,89
+</pre>
+<p>Sem o passo intermediário, a segunda troca desfaria a primeira. No módulo 4 você colocará esse trecho em uma <a href="../../modulos/04-funcoes/03-return.html#exercicios">função</a> e o escreverá uma única vez.</p>
+<h2 id="detalhes">Aspas, chaves e várias linhas</h2>
+<pre data-lang="python">aluno = "Bia"
+print(f"Aluna: {aluno.upper()}")
+print(f"Chaves literais: {{exemplo}}")
+print(
+    f"Texto longo dividido em partes "
+    f"para {aluno} ler melhor."
+)
+</pre>
+<pre data-lang="saida">Aluna: BIA
+Chaves literais: {exemplo}
+Texto longo dividido em partes para Bia ler melhor.
+</pre>
+<p>Chaves dobradas mostram uma chave. A partir do Python 3.12, as aspas internas podem ser iguais às externas, como em <code>f"{"oi":&gt;5}"</code>. Em versões anteriores, alterne entre simples e duplas.</p>
+<h2 id="exemplo-pratico">Exemplo prático: nota de venda</h2>
+<pre data-lang="python" data-arquivo="nota.py">cliente = "Padaria Sol Nascente"
+numero = 42
+itens = [
+    ("Farinha 25 kg", 4, 98.5),
+    ("Fermento 500 g", 12, 14.9),
+    ("Açúcar 10 kg", 3, 39.0),
+]
+TAXA = 0.06
+
+print(f"Pedido nº {numero:05d} | {cliente}")
+print(f"{'Item':&lt;18}{'Qtd':&gt;5}{'Unit.':&gt;10}{'Total':&gt;12}")
+print("-" * 45)
+
+subtotal = 0
+for descricao, quantidade, unitario in itens:
+    total_item = quantidade * unitario
+    subtotal += total_item
+    print(f"{descricao:&lt;18}{quantidade:&gt;5}{unitario:&gt;10.2f}{total_item:&gt;12.2f}")
+
+imposto = subtotal * TAXA
+print("-" * 45)
+print(f"{'Subtotal':&lt;33}{subtotal:&gt;12.2f}")
+print(f"{f'Imposto ({TAXA:.0%})':&lt;33}{imposto:&gt;12.2f}")
+print(f"{'TOTAL':&lt;33}{subtotal + imposto:&gt;12.2f}")
+</pre>
+<pre data-lang="saida">Pedido nº 00042 | Padaria Sol Nascente
+Item                Qtd     Unit.       Total
+---------------------------------------------
+Farinha 25 kg         4     98.50      394.00
+Fermento 500 g       12     14.90      178.80
+Açúcar 10 kg          3     39.00      117.00
+---------------------------------------------
+Subtotal                               689.80
+Imposto (6%)                            41.39
+TOTAL                                  731.19
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>O cabeçalho e as linhas usam as mesmas larguras (18, 5, 10 e 12). É isso que forma as colunas.</li>
+<li><code>{unitario:&gt;10.2f}</code> combina alinhamento, largura e casas decimais.</li>
+<li>Na linha do imposto há uma f-string dentro de outra: a interna monta o rótulo, e a externa o alinha. Se ficar difícil de ler, crie uma variável antes.</li>
+<li>A estrutura <code>for descricao, quantidade, unitario in itens</code> percorre a lista e será explicada <a href="../../modulos/03-estruturas-de-dados/05-tuplas.html#desempacotamento">no módulo 3</a>.</li>
+</ul>
+<h2 id="formas-antigas">Formas antigas</h2>
+<p>Você encontrará em código existente:</p>
+<pre data-lang="python">nome, nota = "Leo", 8.456
+print("%s tirou %.1f" % (nome, nota))
+print("{} tirou {:.1f}".format(nome, nota))
+print(f"{nome} tirou {nota:.1f}")
+</pre>
+<pre data-lang="saida">Leo tirou 8.5
+Leo tirou 8.5
+Leo tirou 8.5
+</pre>
+<p>Saiba reconhecê-las, mas escreva f-strings, disponíveis desde o Python 3.6. O <code>format</code> ainda é útil quando o modelo do texto vem de fora do código, como de um arquivo.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer o <code>f</code>.</strong> Não há erro, e as chaves aparecem na tela:</p>
+<pre data-lang="python">total = 50
+print("Total: {total}")
+</pre>
+<pre data-lang="saida">Total: {total}
+</pre>
+<p><strong>Formato numérico em texto.</strong></p>
+<pre data-lang="repl">&gt;&gt;&gt; f"{'12.5':.2f}"
+Traceback (most recent call last):
+  ...
+ValueError: Unknown format code 'f' for object of type 'str'
+</pre>
+<p>Converta antes: <code>f"{float('12.5'):.2f}"</code>.</p>
+<p><strong>Usar o texto formatado em contas.</strong> <code>f"{valor:.2f}"</code> é uma string. Calcule com <code>valor</code> e formate só para exibir.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Mantenha as expressões dentro das chaves curtas. Cálculos longos merecem uma variável.</li>
+<li>Guarde larguras em constantes quando a tabela tiver muitas linhas.</li>
+<li>Nunca monte comandos SQL com f-strings. O motivo, a injeção de SQL, está nos módulos 10 e 15.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="formate">Formate <span class="nivel">Básico</span></h3>
+<p>A partir de <code>valor = 9876.543</code>, produza: (1) <code>9876.54</code>; (2) <code>9,876.5</code>; (3) <code>009877</code> (seis dígitos, sem casas).</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">valor = 9876.543
+
+print(f"{valor:.2f}")
+print(f"{valor:,.1f}")
+print(f"{valor:06.0f}")
+</pre>
+<pre data-lang="saida">9876.54
+9,876.5
+009877
+</pre>
+<p>Em <code>06.0f</code>, o <code>0</code> inicial pede preenchimento com zeros, <code>6</code> é a largura total e <code>.0f</code> elimina as casas.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="relatorio-de-metas">Relatório de metas <span class="nivel">Intermediário</span></h3>
+<p>Três vendedores têm vendas e metas: Ana, 45200 de 50000; Bruno, 61800 de 60000; Carla, 38750 de 55000. Mostre uma tabela com nome, vendas com separador de milhar e percentual atingido com uma casa.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">print(f"{'Nome':&lt;8}{'Vendas':&gt;10}{'Meta':&gt;9}")
+print(f"{'Ana':&lt;8}{45200:&gt;10,}{45200 / 50000:&gt;9.1%}")
+print(f"{'Bruno':&lt;8}{61800:&gt;10,}{61800 / 60000:&gt;9.1%}")
+print(f"{'Carla':&lt;8}{38750:&gt;10,}{38750 / 55000:&gt;9.1%}")
+</pre>
+<pre data-lang="saida">Nome        Vendas     Meta
+Ana         45,200    90.4%
+Bruno       61,800   103.0%
+Carla       38,750    70.5%
+</pre>
+<p>A divisão resulta em uma fração, como 0,904, e o formato <code>%</code> cuida da multiplicação por 100. As larguras iguais em todas as linhas é que alinham as colunas. Com o <a href="19-for-e-range.html"><code>for</code></a>, as três linhas repetidas virarão uma.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="14-print.html">Saída de dados com print()</a></li>
+<li><a href="06-decimais.html#arredondar">Números decimais (float)</a>: arredondar e formatar são coisas diferentes</li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/inputoutput.html#formatted-string-literals">f-strings</a> e <a href="https://docs.python.org/pt-br/3/library/string.html#format-specification-mini-language">minilinguagem de formato</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

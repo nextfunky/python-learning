@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/13-listas-de-dicionarios.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listas de dicionários e dicionários com listas | Python Learning</title>
+<meta name="description" content="As duas combinações que mais aparecem em programas reais: a tabela de registros e o agrupamento.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Listas de dicionários e dicionários com listas</h1>
+<p class="resumo">As duas combinações que mais aparecem em programas reais: a tabela de registros e o agrupamento.</p>
+<h2 id="o-que-e">O que é</h2>
+<ul>
+<li><strong>Lista de dicionários:</strong> vários registros do mesmo tipo. Cada dicionário é um registro, e as chaves são os campos.</li>
+<li><strong>Dicionário com listas:</strong> vários itens reunidos sob cada chave.</li>
+</ul>
+<pre data-lang="python">alunos = [
+    {"nome": "Ana", "turma": "A", "nota": 8.5},
+    {"nome": "Rui", "turma": "B", "nota": 6.0},
+    {"nome": "Lia", "turma": "A", "nota": 9.0},
+]
+por_turma = {"A": ["Ana", "Lia"], "B": ["Rui"]}
+
+print(alunos[2]["nota"])
+print(por_turma["A"][0])
+</pre>
+<pre data-lang="saida">9.0
+Ana
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>A lista de dicionários é a representação, em memória, de uma <strong>tabela</strong>. As mesmas informações acima, em uma planilha ou em um banco de dados, seriam:</p>
+<div class="tabela"><table><thead><tr><th>nome</th><th>turma</th><th>nota</th></tr></thead>
+<tbody>
+<tr><td>Ana</td><td>A</td><td>8.5</td></tr>
+<tr><td>Rui</td><td>B</td><td>6.0</td></tr>
+<tr><td>Lia</td><td>A</td><td>9.0</td></tr>
+</tbody></table></div>
+<p>É também o formato em que a maioria dos sites e aplicativos troca informações, o <strong>JSON</strong>. Quem domina esta estrutura já sabe trabalhar com arquivos (<a href="../../modulos/06-strings-datas-arquivos/11-json.html">módulo 6</a>), bancos de dados (módulo 10) e APIs (módulo 14): muda a origem dos dados, e o tratamento é o mesmo.</p>
+<h2 id="operacoes">As operações de um cadastro</h2>
+<p>Quase todo sistema faz quatro coisas com seus registros: criar, consultar, alterar e excluir. Em inglês, a sigla é <strong>CRUD</strong> (<em>create, read, update, delete</em>).</p>
+<h3 id="criar">Criar</h3>
+<pre data-lang="python">tarefas = []
+tarefas.append({"id": 1, "titulo": "Estudar", "feita": False})
+tarefas.append({"id": 2, "titulo": "Treinar", "feita": False})
+
+proximo_id = max((t["id"] for t in tarefas), default=0) + 1
+tarefas.append({"id": proximo_id, "titulo": "Ler", "feita": False})
+print(len(tarefas), tarefas[-1])
+</pre>
+<pre data-lang="saida">3 {'id': 3, 'titulo': 'Ler', 'feita': False}
+</pre>
+<p><code>default=0</code> faz <code>max</code> funcionar também com a lista vazia. Usar <code>len(tarefas) + 1</code> como identificador parece equivalente, mas repete números depois de uma exclusão.</p>
+<h3 id="consultar">Consultar</h3>
+<p>Para encontrar <strong>um</strong> registro, percorra e pare no primeiro:</p>
+<pre data-lang="python">tarefas = [
+    {"id": 1, "titulo": "Estudar", "feita": True},
+    {"id": 2, "titulo": "Treinar", "feita": False},
+    {"id": 3, "titulo": "Ler", "feita": False},
+]
+
+encontrada = None
+for tarefa in tarefas:
+    if tarefa["id"] == 2:
+        encontrada = tarefa
+        break
+print(encontrada)
+
+# Vários registros: um filtro
+pendentes = [t["titulo"] for t in tarefas if not t["feita"]]
+print(pendentes)
+</pre>
+<pre data-lang="saida">{'id': 2, 'titulo': 'Treinar', 'feita': False}
+['Treinar', 'Ler']
+</pre>
+<p>Existe uma forma compacta para o primeiro caso, que você verá em código alheio: <code>next((t for t in tarefas if t["id"] == 2), None)</code>. Ela pega o primeiro item produzido, ou <code>None</code> se não houver nenhum.</p>
+<h3 id="alterar">Alterar e excluir</h3>
+<pre data-lang="python">tarefas = [
+    {"id": 1, "titulo": "Estudar", "feita": False},
+    {"id": 2, "titulo": "Treinar", "feita": False},
+]
+
+for tarefa in tarefas:
+    if tarefa["id"] == 1:
+        tarefa["feita"] = True
+
+tarefas = [t for t in tarefas if t["id"] != 2]
+print(tarefas)
+</pre>
+<pre data-lang="saida">[{'id': 1, 'titulo': 'Estudar', 'feita': True}]
+</pre>
+<p>Aqui alterar dentro do laço <strong>funciona</strong>, ao contrário do que acontece com <a href="09-percorrer-estruturas.html#trocar">números</a>. <code>tarefa</code> se refere ao próprio dicionário que está na lista, e <code>tarefa["feita"] = True</code> modifica esse dicionário. O que não funciona é <code>tarefa = {...}</code>, que só troca o nome de alvo.</p>
+<h2 id="ordenar">Ordenar registros</h2>
+<p>Dicionários não podem ser comparados com <code>&lt;</code>, então é preciso informar o campo. A função <code>itemgetter</code>, do módulo <code>operator</code>, faz isso:</p>
+<pre data-lang="python">from operator import itemgetter
+
+alunos = [
+    {"nome": "Rui", "turma": "B", "nota": 6.0},
+    {"nome": "Lia", "turma": "A", "nota": 9.0},
+    {"nome": "Ana", "turma": "A", "nota": 8.5},
+]
+
+for aluno in sorted(alunos, key=itemgetter("nota"), reverse=True):
+    print(aluno["nome"], aluno["nota"])
+
+print([a["nome"] for a in sorted(alunos, key=itemgetter("turma", "nome"))])
+print("Melhor:", max(alunos, key=itemgetter("nota"))["nome"])
+</pre>
+<pre data-lang="saida">Lia 9.0
+Ana 8.5
+Rui 6.0
+['Ana', 'Lia', 'Rui']
+Melhor: Lia
+</pre>
+<p><code>itemgetter("turma", "nome")</code> ordena por turma e desempata pelo nome. Você também verá <code>key=lambda a: a["nota"]</code>, que ordena só pela nota e é explicado no <a href="../../modulos/04-funcoes/09-lambda.html">módulo 4</a>.</p>
+<h2 id="converter">De uma combinação para a outra</h2>
+<div class="tabela"><table><thead><tr><th>Pergunta que será feita</th><th>Estrutura</th><th>Como montar</th></tr></thead>
+<tbody>
+<tr><td>Quais são todos os registros?</td><td>Lista de dicionários</td><td>A origem</td></tr>
+<tr><td>Qual é o registro de código 102?</td><td>Dicionário por código</td><td><code>{r["id"]: r for r in registros}</code></td></tr>
+<tr><td>Quem está na turma A?</td><td>Dicionário com listas</td><td>Laço com <code>setdefault</code></td></tr>
+</tbody></table></div>
+<pre data-lang="python">alunos = [
+    {"nome": "Ana", "turma": "A", "nota": 8.5},
+    {"nome": "Rui", "turma": "B", "nota": 6.0},
+    {"nome": "Lia", "turma": "A", "nota": 9.0},
+]
+
+por_turma = {}
+for aluno in alunos:
+    por_turma.setdefault(aluno["turma"], []).append(aluno)
+
+for turma, membros in por_turma.items():
+    media = sum(a["nota"] for a in membros) / len(membros)
+    print(f"Turma {turma}: {len(membros)} aluno(s), média {media:.2f}")
+</pre>
+<pre data-lang="saida">Turma A: 2 aluno(s), média 8.75
+Turma B: 1 aluno(s), média 6.00
+</pre>
+<p>Os dicionários agrupados são <strong>os mesmos</strong> da lista original, e não cópias. Alterar uma nota em <code>por_turma</code> altera também em <code>alunos</code>. Em geral é o que se quer, desde que se saiba disso.</p>
+<h2 id="exemplo-pratico">Exemplo prático: pedidos de um restaurante</h2>
+<pre data-lang="python" data-arquivo="restaurante.py">from operator import itemgetter
+
+pedidos = [
+    {"mesa": 4, "itens": ["suco", "massa"], "total": 58.0, "pago": True},
+    {"mesa": 2, "itens": ["água", "salada", "suco"], "total": 41.5, "pago": False},
+    {"mesa": 4, "itens": ["café"], "total": 6.0, "pago": False},
+    {"mesa": 7, "itens": ["massa", "suco"], "total": 58.0, "pago": True},
+]
+
+# 1. Quanto cada mesa ainda deve
+devido = {}
+for pedido in pedidos:
+    if not pedido["pago"]:
+        devido[pedido["mesa"]] = devido.get(pedido["mesa"], 0) + pedido["total"]
+print("Em aberto:", devido)
+
+# 2. Itens mais pedidos
+contagem = {}
+for pedido in pedidos:
+    for item in pedido["itens"]:
+        contagem[item] = contagem.get(item, 0) + 1
+
+ranking = [{"item": i, "vezes": v} for i, v in contagem.items()]
+for linha in sorted(ranking, key=itemgetter("vezes"), reverse=True)[:2]:
+    print(f"{linha['item']}: {linha['vezes']}")
+
+# 3. Fechar a mesa 4
+for pedido in pedidos:
+    if pedido["mesa"] == 4:
+        pedido["pago"] = True
+
+print("Todos pagos?", all(p["pago"] for p in pedidos))
+print("Mesas pendentes:", sorted({p["mesa"] for p in pedidos if not p["pago"]}))
+</pre>
+<pre data-lang="saida">Em aberto: {2: 41.5, 4: 6.0}
+suco: 3
+massa: 2
+Todos pagos? False
+Mesas pendentes: [2]
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Cada pedido contém uma lista. Contar itens exige dois laços, um para os pedidos e outro para os itens de cada um.</li>
+<li>O mesmo conjunto de dados responde a perguntas diferentes, cada uma com um resultado intermediário próprio: um dicionário de somas, um de contagens, uma lista ordenada, um conjunto.</li>
+<li>Todos os registros têm as mesmas chaves, e por isso o código não precisa de <code>get</code> para ler os campos.</li>
+</ul>
+<h2 id="json">Exibir como JSON</h2>
+<p>O módulo <code>json</code> converte essas estruturas para o texto usado na internet:</p>
+<pre data-lang="python">import json
+
+aluno = {"nome": "João", "notas": [8.5, 9.0], "ativo": True, "apelido": None}
+print(json.dumps(aluno, ensure_ascii=False))
+</pre>
+<pre data-lang="saida">{"nome": "João", "notas": [8.5, 9.0], "ativo": true, "apelido": null}
+</pre>
+<p>Quase igual ao Python: <code>True</code> vira <code>true</code>, e <code>None</code> vira <code>null</code>. O <a href="../../modulos/06-strings-datas-arquivos/11-json.html">módulo 6</a> trata do assunto por completo.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Reutilizar o mesmo dicionário em um laço.</strong> Criá-lo fora e alterá-lo dentro faz todos os itens da lista serem o mesmo objeto:</p>
+<pre data-lang="python">registro = {}
+lista = []
+for nome in ["Ana", "Rui"]:
+    registro["nome"] = nome
+    lista.append(registro)
+print(lista)
+</pre>
+<pre data-lang="saida">[{'nome': 'Rui'}, {'nome': 'Rui'}]
+</pre>
+<p>Crie o dicionário <strong>dentro</strong> do laço: <code>lista.append({"nome": nome})</code>.</p>
+<p><strong>Campos com nomes diferentes.</strong> Um registro com <code>"preco"</code> e outro com <code>"valor"</code> causam <code>KeyError</code> no meio do processamento.</p>
+<p><strong>Ordenar sem <code>key</code>.</strong> Gera <code>TypeError: '&lt;' not supported between instances of 'dict' and 'dict'</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Todos os registros devem ter as mesmas chaves. Use <code>None</code> para o que não se aplica.</li>
+<li>Se o programa busca pelo mesmo campo repetidamente, crie um dicionário por esse campo uma vez, em vez de percorrer a lista a cada busca.</li>
+<li>Guarde os dados em uma forma só, a principal, e derive as outras quando precisar. Duas cópias do mesmo dado acabam divergindo.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="filmes">Filmes <span class="nivel">Básico</span></h3>
+<p>Na lista abaixo, mostre os títulos com nota a partir de 8 e a duração média, em minutos, de todos.</p>
+<pre data-lang="python">filmes = [
+    {"titulo": "Horizonte", "minutos": 110, "nota": 8.2},
+    {"titulo": "Maré Baixa", "minutos": 95, "nota": 7.1},
+    {"titulo": "O Farol Azul", "minutos": 125, "nota": 8.9},
+]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">filmes = [
+    {"titulo": "Horizonte", "minutos": 110, "nota": 8.2},
+    {"titulo": "Maré Baixa", "minutos": 95, "nota": 7.1},
+    {"titulo": "O Farol Azul", "minutos": 125, "nota": 8.9},
+]
+
+print([f["titulo"] for f in filmes if f["nota"] &gt;= 8])
+print("Duração média:", sum(f["minutos"] for f in filmes) / len(filmes))
+</pre>
+<pre data-lang="saida">['Horizonte', 'O Farol Azul']
+Duração média: 110.0
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="juntar-duas-tabelas">Juntar duas tabelas <span class="nivel">Intermediário</span></h3>
+<p>Há uma lista de pedidos com o código do cliente e um cadastro de clientes. Mostre cada pedido com o <strong>nome</strong> do cliente. Um dos códigos não existe.</p>
+<pre data-lang="python">clientes = [{"id": 1, "nome": "Ana"}, {"id": 2, "nome": "Rui"}]
+pedidos = [
+    {"numero": 10, "cliente_id": 2, "total": 80.0},
+    {"numero": 11, "cliente_id": 9, "total": 15.0},
+    {"numero": 12, "cliente_id": 1, "total": 42.0},
+]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">clientes = [{"id": 1, "nome": "Ana"}, {"id": 2, "nome": "Rui"}]
+pedidos = [
+    {"numero": 10, "cliente_id": 2, "total": 80.0},
+    {"numero": 11, "cliente_id": 9, "total": 15.0},
+    {"numero": 12, "cliente_id": 1, "total": 42.0},
+]
+
+nomes = {cliente["id"]: cliente["nome"] for cliente in clientes}
+for pedido in pedidos:
+    nome = nomes.get(pedido["cliente_id"], "cliente desconhecido")
+    print(f"Pedido {pedido['numero']}: {nome}, R$ {pedido['total']:.2f}")
+</pre>
+<pre data-lang="saida">Pedido 10: Rui, R$ 80.00
+Pedido 11: cliente desconhecido, R$ 15.00
+Pedido 12: Ana, R$ 42.00
+</pre>
+<p>É o que um banco de dados faz com <code>JOIN</code>. Sem o dicionário <code>nomes</code>, seria preciso percorrer todos os clientes para cada pedido.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="extrato-por-mes">Extrato por mês <span class="nivel">Desafiador</span></h3>
+<p>A partir dos lançamentos, monte um resumo por mês com entradas, saídas e saldo do mês, e mostre também o saldo acumulado, em ordem cronológica.</p>
+<pre data-lang="python">lancamentos = [
+    {"data": "2026-02-03", "valor": -350.0},
+    {"data": "2026-01-05", "valor": 3000.0},
+    {"data": "2026-01-20", "valor": -1200.0},
+    {"data": "2026-02-05", "valor": 3000.0},
+    {"data": "2026-02-18", "valor": -2900.0},
+]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">lancamentos = [
+    {"data": "2026-02-03", "valor": -350.0},
+    {"data": "2026-01-05", "valor": 3000.0},
+    {"data": "2026-01-20", "valor": -1200.0},
+    {"data": "2026-02-05", "valor": 3000.0},
+    {"data": "2026-02-18", "valor": -2900.0},
+]
+
+resumo = {}
+for lancamento in lancamentos:
+    mes = lancamento["data"][:7]
+    dados = resumo.setdefault(mes, {"entradas": 0, "saidas": 0})
+    if lancamento["valor"] &gt;= 0:
+        dados["entradas"] += lancamento["valor"]
+    else:
+        dados["saidas"] -= lancamento["valor"]
+
+acumulado = 0
+for mes in sorted(resumo):
+    dados = resumo[mes]
+    saldo = dados["entradas"] - dados["saidas"]
+    acumulado += saldo
+    print(
+        f"{mes}: +{dados['entradas']:.2f} -{dados['saidas']:.2f} "
+        f"= {saldo:.2f} (acumulado {acumulado:.2f})"
+    )
+</pre>
+<pre data-lang="saida">2026-01: +3000.00 -1200.00 = 1800.00 (acumulado 1800.00)
+2026-02: +3000.00 -3250.00 = -250.00 (acumulado 1550.00)
+</pre>
+<p>Datas no formato <code>ano-mês-dia</code> têm uma vantagem: a ordem alfabética coincide com a cronológica, e os 7 primeiros caracteres identificam o mês. Com <code>dia/mês/ano</code>, nada disso funcionaria. O acumulado precisa ser calculado depois da ordenação, porque depende da sequência.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="08-metodos-de-dicionarios.html#padroes">Métodos de dicionários</a></li>
+<li><a href="12-estruturas-aninhadas.html">Estruturas aninhadas</a></li>
+<li><a href="../../modulos/04-funcoes/15-projeto-cadastro.html">Projeto 2: Cadastro de usuários</a>, no módulo 4</li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/operator.html#operator.itemgetter"><code>operator.itemgetter</code></a> e <a href="https://docs.python.org/pt-br/3/library/json.html"><code>json</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

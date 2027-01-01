@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/04-metodos-de-listas.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métodos de listas: adicionar, remover e modificar | Python Learning</title>
+<meta name="description" content="As operações que mudam uma lista, o que cada uma devolve e quanto cada uma custa.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Métodos de listas: adicionar, remover e modificar</h1>
+<p class="resumo">As operações que mudam uma lista, o que cada uma devolve e quanto cada uma custa.</p>
+<h2 id="visao-geral">Visão geral</h2>
+<p>Um <strong>método</strong> é uma função que pertence a um valor e é chamada com ponto: <code>lista.append(x)</code>. Estes são todos os métodos de <code>list</code>:</p>
+<div class="tabela"><table><thead><tr><th>Método</th><th>O que faz</th><th>Devolve</th></tr></thead>
+<tbody>
+<tr><td><code>append(x)</code></td><td>Acrescenta <code>x</code> no fim</td><td><code>None</code></td></tr>
+<tr><td><code>extend(itens)</code></td><td>Acrescenta <strong>cada um</strong> dos itens no fim</td><td><code>None</code></td></tr>
+<tr><td><code>insert(i, x)</code></td><td>Insere <code>x</code> antes da posição <code>i</code></td><td><code>None</code></td></tr>
+<tr><td><code>remove(x)</code></td><td>Remove a primeira ocorrência de <code>x</code></td><td><code>None</code></td></tr>
+<tr><td><code>pop()</code> ou <code>pop(i)</code></td><td>Remove o último item, ou o da posição <code>i</code></td><td><strong>O item removido</strong></td></tr>
+<tr><td><code>clear()</code></td><td>Remove tudo</td><td><code>None</code></td></tr>
+<tr><td><code>sort()</code></td><td>Coloca em ordem</td><td><code>None</code></td></tr>
+<tr><td><code>reverse()</code></td><td>Inverte a ordem</td><td><code>None</code></td></tr>
+<tr><td><code>index(x)</code></td><td>Procura <code>x</code></td><td>A posição</td></tr>
+<tr><td><code>count(x)</code></td><td>Conta quantas vezes <code>x</code> aparece</td><td>A quantidade</td></tr>
+<tr><td><code>copy()</code></td><td>Faz uma <a href="16-copias.html">cópia rasa</a></td><td>A lista nova</td></tr>
+</tbody></table></div>
+<aside class="caixa importante"><p class="caixa-titulo">Métodos que alteram a lista devolvem None</p>
+<p>A lista é modificada <strong>no lugar</strong>, e não há resultado a guardar. Escrever <code>lista = lista.sort()</code> ordena a lista e, em seguida, a substitui por <code>None</code>. É um dos enganos mais frequentes de quem começa.</p>
+</aside>
+<h2 id="adicionar">Adicionar</h2>
+<pre data-lang="python">tarefas = ["estudar"]
+
+tarefas.append("treinar")
+print(tarefas)
+
+tarefas.extend(["cozinhar", "ler"])
+print(tarefas)
+
+tarefas.insert(0, "acordar")
+print(tarefas)
+</pre>
+<pre data-lang="saida">['estudar', 'treinar']
+['estudar', 'treinar', 'cozinhar', 'ler']
+['acordar', 'estudar', 'treinar', 'cozinhar', 'ler']
+</pre>
+<h3 id="append-ou-extend">append ou extend?</h3>
+<p><code>append</code> acrescenta <strong>um item</strong>, mesmo que ele seja uma lista. <code>extend</code> percorre o que recebeu e acrescenta item por item:</p>
+<pre data-lang="python">a = [1, 2]
+a.append([3, 4])
+print(a, len(a))
+
+b = [1, 2]
+b.extend([3, 4])
+print(b, len(b))
+
+c = ["x"]
+c.extend("yz")
+print(c)
+</pre>
+<pre data-lang="saida">[1, 2, [3, 4]] 3
+[1, 2, 3, 4] 4
+['x', 'y', 'z']
+</pre>
+<p>A última linha surpreende: um texto é uma sequência de caracteres, então <code>extend</code> separou as letras. O operador <code>+=</code> se comporta como <code>extend</code>.</p>
+<h2 id="remover">Remover</h2>
+<div class="tabela"><table><thead><tr><th>Você sabe</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>O <strong>valor</strong> a remover</td><td><code>remove(valor)</code></td></tr>
+<tr><td>A <strong>posição</strong>, e quer usar o item</td><td><code>item = lista.pop(posicao)</code></td></tr>
+<tr><td>A <strong>posição</strong>, e quer descartar o item</td><td><code>del lista[posicao]</code></td></tr>
+<tr><td>Um <strong>trecho</strong></td><td><code>del lista[inicio:fim]</code></td></tr>
+<tr><td>Uma <strong>condição</strong></td><td>Crie uma lista nova com o que fica</td></tr>
+</tbody></table></div>
+<pre data-lang="python">fila = ["Ana", "Bia", "Caio", "Davi", "Bia"]
+
+atendida = fila.pop(0)
+print("Atendida:", atendida)
+
+fila.remove("Bia")
+print(fila)
+
+ultima = fila.pop()
+print("Saiu do fim:", ultima, fila)
+</pre>
+<pre data-lang="saida">Atendida: Ana
+['Caio', 'Davi', 'Bia']
+Saiu do fim: Bia ['Caio', 'Davi']
+</pre>
+<p><code>remove</code> tirou só a <strong>primeira</strong> "Bia". Se o valor não existir, ele gera <code>ValueError: list.remove(x): x not in list</code>. <code>pop</code> em lista vazia gera <code>IndexError: pop from empty list</code>.</p>
+<h3 id="remover-no-laco">Nunca remova itens da lista que está percorrendo</h3>
+<p>A intenção abaixo é eliminar todos os zeros. Acompanhe o que acontece:</p>
+<div class="rastreador">
+<pre data-lang="python">leituras = [5, 0, 0, 8]
+for valor in leituras:
+    if valor == 0:
+        leituras.remove(valor)
+print(leituras)
+</pre>
+<script type="application/json">[{"l": 1, "v": {"leituras": "[5, 0, 0, 8]"}, "s": "", "t": "A lista tem dois zeros seguidos, nas posições 1 e 2."}, {"l": 2, "v": {"leituras": "[5, 0, 0, 8]", "valor": "5"}, "s": "", "t": "O for lê a posição 0: valor é 5."}, {"l": 3, "v": {"leituras": "[5, 0, 0, 8]", "valor": "5"}, "s": "", "t": "5 não é zero. Nada a remover."}, {"l": 2, "v": {"leituras": "[5, 0, 0, 8]", "valor": "0"}, "s": "", "t": "O for lê a posição 1: valor é 0."}, {"l": 3, "v": {"leituras": "[5, 0, 0, 8]", "valor": "0"}, "s": "", "t": "A condição é verdadeira."}, {"l": 4, "v": {"leituras": "[5, 0, 8]", "valor": "0"}, "s": "", "t": "O zero é removido, e os itens seguintes andam uma casa. O segundo zero agora está na posição 1."}, {"l": 2, "v": {"leituras": "[5, 0, 8]", "valor": "8"}, "s": "", "t": "O for avança para a posição 2, que passou a ser o 8. O segundo zero foi pulado."}, {"l": 3, "v": {"leituras": "[5, 0, 8]", "valor": "8"}, "s": "", "t": "8 não é zero."}, {"l": 2, "v": {"leituras": "[5, 0, 8]", "valor": "8"}, "s": "", "t": "A lista ficou menor, e não há mais posições a ler."}, {"l": 5, "v": {"leituras": "[5, 0, 8]", "valor": "8"}, "s": "[5, 0, 8]", "t": "Sobrou um zero, sem nenhuma mensagem de erro."}]</script>
+</div>
+<p>A solução é montar outra lista com o que deve ficar:</p>
+<pre data-lang="python">leituras = [5, 0, 0, 8]
+validas = []
+for valor in leituras:
+    if valor != 0:
+        validas.append(valor)
+print(validas)
+</pre>
+<pre data-lang="saida">[5, 8]
+</pre>
+<p>Uma <a href="10-list-comprehension.html">list comprehension</a> faz isso em uma linha.</p>
+<h2 id="ordenar">Ordenar</h2>
+<p>Há duas formas. A diferença é o que acontece com a original:</p>
+<div class="tabela"><table><thead><tr><th></th><th><code>lista.sort()</code></th><th><code>sorted(colecao)</code></th></tr></thead>
+<tbody>
+<tr><td>Altera a original</td><td>Sim</td><td>Não</td></tr>
+<tr><td>Devolve</td><td><code>None</code></td><td>Uma lista nova</td></tr>
+<tr><td>Funciona com</td><td>Só listas</td><td>Qualquer coleção</td></tr>
+<tr><td>Use quando</td><td>A ordem antiga não interessa mais</td><td>Precisa manter os dados como estão</td></tr>
+</tbody></table></div>
+<pre data-lang="python">precos = [18.9, 5.5, 32.0, 12.0]
+
+print(sorted(precos))
+print(precos)
+
+precos.sort(reverse=True)
+print(precos)
+</pre>
+<pre data-lang="saida">[5.5, 12.0, 18.9, 32.0]
+[18.9, 5.5, 32.0, 12.0]
+[32.0, 18.9, 12.0, 5.5]
+</pre>
+<h3 id="key">Definir o critério com key</h3>
+<p><code>key</code> recebe uma função, aplicada a cada item para obter o valor de comparação. Os itens em si não são alterados:</p>
+<pre data-lang="python">nomes = ["bruno", "Ana", "carla", "Zeca", "Édson"]
+
+print(sorted(nomes))
+print(sorted(nomes, key=str.lower))
+print(sorted(nomes, key=len))
+</pre>
+<pre data-lang="saida">['Ana', 'Zeca', 'bruno', 'carla', 'Édson']
+['Ana', 'bruno', 'carla', 'Zeca', 'Édson']
+['Ana', 'Zeca', 'bruno', 'carla', 'Édson']
+</pre>
+<ul>
+<li>Sem <code>key</code>, as maiúsculas vêm antes das minúsculas, porque a comparação usa o <a href="../../modulos/02-fundamentos/11-operadores-relacionais-e-logicos.html">código de cada caractere</a>.</li>
+<li><code>str.lower</code> resolve isso, mas <code>Édson</code> continua no fim: letras acentuadas têm códigos maiores que todas as sem acento. O tratamento completo de textos fica para o <a href="../../modulos/06-strings-datas-arquivos/01-strings-avancadas.html">módulo 6</a>.</li>
+<li><code>key=len</code> ordena pelo tamanho. Entre itens empatados, a ordem original é preservada. Essa garantia se chama <strong>ordenação estável</strong>.</li>
+</ul>
+<p>Repare que a função é passada <strong>sem parênteses</strong>: <code>key=len</code>, e não <code>key=len()</code>. Você está entregando a função para que <code>sorted</code> a chame. O <a href="../../modulos/04-funcoes/08-primeira-classe.html">módulo 4</a> explica essa ideia.</p>
+<p>Itens de tipos que não se comparam geram erro: <code>sorted([3, "a"])</code> resulta em <code>TypeError: '&lt;' not supported between instances of 'str' and 'int'</code>.</p>
+<h2 id="custo">Quanto custa cada operação</h2>
+<p>Uma lista guarda os itens em posições vizinhas. Mexer no fim é barato. Mexer no começo obriga todos os outros a mudar de lugar:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 190" role="img" aria-label="insert na posição 0 desloca todos os itens uma casa para a direita">
+<text class="peq" x="10" y="46">antes</text><rect class="d-caixa" x="180" y="20" width="90" height="42"/><rect class="d-caixa" x="270" y="20" width="90" height="42"/><rect class="d-caixa" x="360" y="20" width="90" height="42"/><rect class="d-caixa" x="450" y="20" width="90" height="42"/><text class="meio mono" x="225" y="46">"A"</text><text class="meio mono" x="315" y="46">"B"</text><text class="meio mono" x="405" y="46">"C"</text><text class="meio mono" x="495" y="46">"D"</text>
+<path class="d-seta" d="M225 62L310 125"/><path class="d-seta" d="M315 62L400 125"/><path class="d-seta" d="M405 62L490 125"/><path class="d-seta" d="M495 62L580 125"/>
+<text class="peq" x="10" y="154">insert(0, "X")</text><rect class="d-aqui" x="180" y="128" width="90" height="42"/><rect class="d-caixa" x="270" y="128" width="90" height="42"/><rect class="d-caixa" x="360" y="128" width="90" height="42"/><rect class="d-caixa" x="450" y="128" width="90" height="42"/><rect class="d-caixa" x="540" y="128" width="90" height="42"/><text class="meio mono" x="225" y="154">"X"</text><text class="meio mono" x="315" y="154">"A"</text><text class="meio mono" x="405" y="154">"B"</text><text class="meio mono" x="495" y="154">"C"</text><text class="meio mono" x="585" y="154">"D"</text>
+</svg><figcaption>Quatro itens, quatro deslocamentos. Com um milhão de itens, um milhão de deslocamentos para cada inserção no começo.</figcaption></figure>
+<div class="tabela"><table><thead><tr><th>Operação</th><th>Custo</th><th>Motivo</th></tr></thead>
+<tbody>
+<tr><td><code>lista[i]</code>, <code>len(lista)</code></td><td>Constante</td><td>O endereço é calculado diretamente</td></tr>
+<tr><td><code>append</code>, <code>pop()</code></td><td>Constante, em média</td><td>Só o fim é afetado</td></tr>
+<tr><td><code>insert(0, x)</code>, <code>pop(0)</code></td><td>Cresce com o tamanho</td><td>Todos os itens são deslocados</td></tr>
+<tr><td><code>x in lista</code>, <code>index</code>, <code>remove</code></td><td>Cresce com o tamanho</td><td>É preciso procurar item por item</td></tr>
+<tr><td><code>sort</code></td><td>Um pouco mais que proporcional ao tamanho</td><td>Muitas comparações</td></tr>
+</tbody></table></div>
+<p>Com dezenas de itens, nada disso se percebe. Com centenas de milhares, a escolha errada transforma segundos em minutos. Para filas grandes, em que se tira sempre do começo, existe <a href="../../modulos/08-modulos-pacotes/06-collections-heapq.html#deque"><code>collections.deque</code></a>, vista no módulo 8.</p>
+<h2 id="exemplo-pratico">Exemplo prático: histórico com desfazer</h2>
+<p>Editores de texto guardam as ações em uma <strong>pilha</strong>: a última a entrar é a primeira a sair. Uma lista com <code>append</code> e <code>pop</code> é uma pilha pronta:</p>
+<pre data-lang="python" data-arquivo="editor.py" data-entrada="escrever título|escrever introdução|desfazer|refazer|desfazer|apagar imagem|refazer|fim">feitas = []
+desfeitas = []
+
+while True:
+    comando = input("&gt; ").strip()
+    if comando == "fim":
+        break
+    if comando == "desfazer":
+        if feitas:
+            acao = feitas.pop()
+            desfeitas.append(acao)
+            print("Desfeito:", acao)
+        else:
+            print("Nada a desfazer")
+    elif comando == "refazer":
+        if desfeitas:
+            acao = desfeitas.pop()
+            feitas.append(acao)
+            print("Refeito:", acao)
+        else:
+            print("Nada a refazer")
+    elif comando:
+        feitas.append(comando)
+        desfeitas.clear()
+
+print("Resultado:", feitas)
+</pre>
+<pre data-lang="saida">&gt; escrever título
+&gt; escrever introdução
+&gt; desfazer
+Desfeito: escrever introdução
+&gt; refazer
+Refeito: escrever introdução
+&gt; desfazer
+Desfeito: escrever introdução
+&gt; apagar imagem
+&gt; refazer
+Nada a refazer
+&gt; fim
+Resultado: ['escrever título', 'apagar imagem']
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Duas pilhas bastam. Desfazer tira de uma e coloca na outra. Refazer faz o contrário.</li>
+<li><code>if feitas:</code> protege o <code>pop</code>, que falharia com a lista vazia.</li>
+<li>Uma ação nova esvazia a lista de desfeitas. É a regra que os editores reais seguem: depois de mudar de rumo, o caminho abandonado não pode ser refeito.</li>
+<li>Como <code>append</code> e <code>pop</code> trabalham no fim, o programa é igualmente rápido com dez ou com cem mil ações.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Guardar o resultado de um método que altera:</strong></p>
+<pre data-lang="python">notas = [7, 9, 5]
+notas = notas.sort()
+print(notas)
+</pre>
+<pre data-lang="saida">None
+</pre>
+<p><strong>Encadear chamadas.</strong> <code>notas.append(3).append(4)</code> falha com <code>AttributeError</code>, pois o primeiro <code>append</code> devolve <code>None</code>.</p>
+<p><strong>Confundir <code>remove</code> com <code>del</code>.</strong> <code>lista.remove(2)</code> procura o <strong>valor</strong> 2. <code>del lista[2]</code> apaga o item da <strong>posição</strong> 2. Com listas de números, o engano passa sem erro.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Use <code>sorted</code> por padrão e <code>sort</code> quando tiver certeza de que a ordem original pode ser perdida.</li>
+<li>Para filtrar, construa uma lista nova.</li>
+<li>Prefira <code>append</code> a <code>lista = lista + [x]</code>, que copia a lista inteira a cada acréscimo.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="acompanhe-as-mudancas">Acompanhe as mudanças <span class="nivel">Básico</span></h3>
+<p>Sem executar, diga o conteúdo final de <code>v</code>:</p>
+<pre data-lang="python">v = [3, 1, 2]
+v.append(5)
+v.insert(1, 9)
+v.remove(1)
+x = v.pop()
+v.sort()
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p><code>[2, 3, 9]</code>, e <code>x</code> vale 5. Os passos: <code>[3, 1, 2, 5]</code>, <code>[3, 9, 1, 2, 5]</code>, <code>[3, 9, 2, 5]</code>, <code>[3, 9, 2]</code> e, em ordem, <code>[2, 3, 9]</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="podio">Pódio <span class="nivel">Intermediário</span></h3>
+<p>Dados os tempos de uma corrida, em segundos, <code>[62.1, 58.7, 60.3, 59.9, 65.0]</code>, mostre os três melhores e a diferença de cada um para o primeiro, sem alterar a lista.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">tempos = [62.1, 58.7, 60.3, 59.9, 65.0]
+
+podio = sorted(tempos)[:3]
+for lugar, tempo in enumerate(podio, start=1):
+    print(f"{lugar}º lugar: {tempo:.1f} s (+{tempo - podio[0]:.1f})")
+print(tempos)
+</pre>
+<pre data-lang="saida">1º lugar: 58.7 s (+0.0)
+2º lugar: 59.9 s (+1.2)
+3º lugar: 60.3 s (+1.6)
+[62.1, 58.7, 60.3, 59.9, 65.0]
+</pre>
+<p>Ordenar e fatiar é a combinação clássica para "os n melhores". Em uma corrida, o melhor é o menor tempo. Para pontos, acrescente <code>reverse=True</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="remover-repetidos-mantendo-a-ordem">Remover repetidos mantendo a ordem <span class="nivel">Intermediário</span></h3>
+<p>De <code>["sp", "rj", "sp", "ba", "rj", "ce"]</code>, produza <code>["sp", "rj", "ba", "ce"]</code>. Por que <code>list(set(...))</code> não resolve?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">siglas = ["sp", "rj", "sp", "ba", "rj", "ce"]
+
+unicas = []
+for sigla in siglas:
+    if sigla not in unicas:
+        unicas.append(sigla)
+print(unicas)
+</pre>
+<pre data-lang="saida">['sp', 'rj', 'ba', 'ce']
+</pre>
+<p><code>set</code> eliminaria as repetições, mas não garante a ordem. Para listas grandes, <code>not in unicas</code> fica lento, e o capítulo de <a href="06-conjuntos.html#exemplo-pratico">conjuntos</a> mostra a versão rápida.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="ordenar-sem-sort">Ordenar sem sort <span class="nivel">Desafiador</span></h3>
+<p>Implemente a <strong>ordenação por seleção</strong>: procure o menor item do trecho ainda não ordenado, troque-o de lugar com o primeiro desse trecho e avance. Mostre a lista a cada troca, para <code>[29, 10, 14, 37, 13]</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">v = [29, 10, 14, 37, 13]
+
+for inicio in range(len(v) - 1):
+    menor = inicio
+    for i in range(inicio + 1, len(v)):
+        if v[i] &lt; v[menor]:
+            menor = i
+    v[inicio], v[menor] = v[menor], v[inicio]
+    print(v)
+</pre>
+<pre data-lang="saida">[10, 29, 14, 37, 13]
+[10, 13, 14, 37, 29]
+[10, 13, 14, 37, 29]
+[10, 13, 14, 29, 37]
+</pre>
+<p>A variável guarda a <strong>posição</strong> do menor, e não o valor, porque é preciso saber de onde trocar. O exercício serve para treinar índices. Em programas reais use <code>sort</code>, muito mais rápido: com 10.000 itens, a seleção faz cerca de 50 milhões de comparações, e o <code>sort</code>, pouco mais de 100 mil.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="02-listas.html">Listas</a></li>
+<li><a href="10-list-comprehension.html">List comprehension</a></li>
+<li><a href="14-mutabilidade.html">Mutabilidade e imutabilidade</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/datastructures.html#more-on-lists">mais sobre listas</a> e <a href="https://docs.python.org/pt-br/3/howto/sorting.html">técnicas de ordenação</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

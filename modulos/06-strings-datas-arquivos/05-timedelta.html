@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/05-timedelta.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>timedelta e cálculos com datas | Python Learning</title>
+<meta name="description" content="Somar dias, medir intervalos, calcular idades e vencimentos, sem cair nas armadilhas dos meses.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>timedelta e cálculos com datas</h1>
+<p class="resumo">Somar dias, medir intervalos, calcular idades e vencimentos, sem cair nas armadilhas dos meses.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Um <code>timedelta</code> é uma <strong>duração</strong>: 3 dias, 2 horas e meia, 45 segundos. Ele surge ao subtrair duas datas e pode ser somado a uma data.</p>
+<pre data-lang="python">from datetime import date, timedelta
+
+inicio = date(2026, 3, 5)
+entrega = inicio + timedelta(days=10)
+print(entrega)
+print(date(2026, 12, 25) - inicio)
+print((date(2026, 12, 25) - inicio).days)
+</pre>
+<pre data-lang="saida">2026-03-15
+295 days, 0:00:00
+295
+</pre>
+<figure class="diagrama"><svg viewBox="0 0 700 165" role="img" aria-label="Linha do tempo: a data de início somada a um timedelta de 10 dias resulta na data de entrega; entrega menos início resulta no timedelta">
+<path class="d-linha" d="M40 90H660"/><path class="d-linha" d="M150 82V98M550 82V98"/>
+<rect class="d-azul" x="80" y="105" width="140" height="44" rx="6"/><text class="meio mono" x="150" y="124">05/03/2026</text><text class="meio peq" x="150" y="141">date</text>
+<rect class="d-azul" x="480" y="105" width="140" height="44" rx="6"/><text class="meio mono" x="550" y="124">15/03/2026</text><text class="meio peq" x="550" y="141">date</text>
+<path class="d-seta" d="M150 78V58H550V75"/><rect class="d-aqui" x="260" y="20" width="180" height="44" rx="6"/><text class="meio mono" x="350" y="39">10 dias</text><text class="meio peq" x="350" y="56">timedelta</text>
+<text class="meio peq" x="350" y="82">data + duração = data</text><text class="meio peq" x="350" y="112">data - data = duração</text>
+</svg><figcaption>Duas datas não podem ser somadas: "5 de março mais 15 de março" não tem significado.</figcaption></figure>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Somar 10 dias a 25 de fevereiro exige saber se o ano é bissexto. Medir o tempo entre 23h40 e 0h15 exige perceber a mudança de dia. O Python já conhece essas regras, e escrevê-las à mão é uma fonte clássica de defeitos.</p>
+<h2 id="como-funciona">Como funciona</h2>
+<p>Você informa a duração em qualquer combinação de semanas, dias, horas, minutos, segundos e milissegundos. Internamente, só três valores são guardados: <strong>dias</strong>, <strong>segundos</strong> e microssegundos.</p>
+<pre data-lang="python">from datetime import datetime, timedelta
+
+duracao = timedelta(hours=27, minutes=30)
+print(duracao, "|", duracao.days, duracao.seconds)
+print(duracao.total_seconds(), duracao.total_seconds() / 3600)
+print(duracao * 2, duracao &gt; timedelta(days=1))
+print(timedelta(days=10) / timedelta(hours=6))
+
+chegada = datetime(2026, 3, 1, 0, 15)
+saida = datetime(2026, 2, 28, 23, 40)
+print(chegada - saida)
+</pre>
+<pre data-lang="saida">1 day, 3:30:00 | 1 12600
+99000.0 27.5
+2 days, 7:00:00 True
+40.0
+0:35:00
+</pre>
+<aside class="caixa atencao"><p class="caixa-titulo">seconds não é o total</p>
+<p><code>duracao.seconds</code> é só o que <strong>sobra</strong> depois de separar os dias: 12.600, e não 99.000. Para o total, use <code>total_seconds()</code>. Esse engano passa nos testes com durações curtas e falha quando a primeira delas ultrapassa um dia.</p>
+</aside>
+<p>Não existe <code>duracao.hours</code>. Calcule com <code>divmod</code>:</p>
+<pre data-lang="python">from datetime import timedelta
+
+
+def mostrar(duracao: timedelta) -&gt; str:
+    """Mostra uma duração positiva como '27h30min'."""
+    minutos = int(duracao.total_seconds()) // 60
+    horas, minutos = divmod(minutos, 60)
+    return f"{horas}h{minutos:02d}min"
+
+
+print(mostrar(timedelta(hours=27, minutes=30)), mostrar(timedelta(seconds=59)))
+</pre>
+<pre data-lang="saida">27h30min 0h00min
+</pre>
+<h2 id="percorrer">Percorrer um período</h2>
+<p><code>range</code> só aceita inteiros, mas eles podem contar os dias:</p>
+<pre data-lang="python">from datetime import date, timedelta
+
+inicio, fim = date(2026, 2, 27), date(2026, 3, 2)
+dias = [inicio + timedelta(days=n) for n in range((fim - inicio).days + 1)]
+print([f"{dia:%d/%m}" for dia in dias])
+</pre>
+<pre data-lang="saida">['27/02', '28/02', '01/03', '02/03']
+</pre>
+<p>O <code>+ 1</code> inclui o último dia. Decida sempre se o fim faz parte do período, e escreva isso na docstring.</p>
+<h2 id="meses">Não existe timedelta de meses</h2>
+<p>Um mês pode ter de 28 a 31 dias. Somar 30 dias <strong>não</strong> é somar um mês. Além disso, a própria pergunta é ambígua: que dia é um mês depois de 31 de janeiro? A solução usual é ficar no último dia do mês de destino:</p>
+<div class="rastreador">
+<pre data-lang="python">from calendar import monthrange
+from datetime import date
+
+def somar_meses(data, meses):
+    total = data.year * 12 + data.month - 1 + meses
+    ano, resto = divmod(total, 12)
+    mes = resto + 1
+    ultimo = monthrange(ano, mes)[1]
+    return date(ano, mes, min(data.day, ultimo))
+
+vencimento = somar_meses(date(2026, 12, 31), 2)
+print(vencimento)
+</pre>
+<script type="application/json">[{"l": 1, "v": {}, "s": "", "t": "monthrange informa o dia da semana em que o mês começa e quantos dias ele tem."}, {"l": 2, "v": {}, "s": "", "t": "Importa o tipo date."}, {"l": 4, "v": {}, "s": "", "t": "Define a função."}, {"l": 11, "v": {"somar_meses: data": "datetime.date(2026, 12, 31)", "somar_meses: meses": "2"}, "s": "", "t": "Chama a função com 31 de dezembro de 2026 e 2 meses."}, {"l": 5, "v": {"somar_meses: data": "datetime.date(2026, 12, 31)", "somar_meses: meses": "2", "somar_meses: total": "24325"}, "s": "", "t": "Converte ano e mês em uma contagem única de meses e soma 2. O - 1 faz janeiro valer 0."}, {"l": 6, "v": {"somar_meses: data": "datetime.date(2026, 12, 31)", "somar_meses: meses": "2", "somar_meses: total": "24325", "somar_meses: ano": "2027", "somar_meses: resto": "1"}, "s": "", "t": "A divisão por 12 recupera o ano, e o resto é o mês, de 0 a 11."}, {"l": 7, "v": {"somar_meses: data": "datetime.date(2026, 12, 31)", "somar_meses: meses": "2", "somar_meses: total": "24325", "somar_meses: ano": "2027", "somar_meses: resto": "1", "somar_meses: mes": "2"}, "s": "", "t": "Volta à contagem de 1 a 12: é fevereiro."}, {"l": 8, "v": {"somar_meses: data": "datetime.date(2026, 12, 31)", "somar_meses: meses": "2", "somar_meses: total": "24325", "somar_meses: ano": "2027", "somar_meses: resto": "1", "somar_meses: mes": "2", "somar_meses: ultimo": "28"}, "s": "", "t": "Fevereiro de 2027 tem 28 dias."}, {"l": 9, "v": {"vencimento": "datetime.date(2027, 2, 28)"}, "s": "", "t": "O menor entre 31 e 28 é 28. A função devolve 28 de fevereiro."}, {"l": 12, "v": {"vencimento": "datetime.date(2027, 2, 28)"}, "s": "2027-02-28", "t": "O vencimento caiu no último dia do mês."}]</script>
+</div>
+<h2 id="idade">Idade e tempo de contrato</h2>
+<p>Dividir os dias por 365 erra perto do aniversário, por causa dos anos bissextos. O correto é comparar mês e dia:</p>
+<pre data-lang="python">from datetime import date
+
+
+def idade(nascimento: date, hoje: date) -&gt; int:
+    """Anos completos entre as duas datas."""
+    ainda_nao_fez = (hoje.month, hoje.day) &lt; (nascimento.month, nascimento.day)
+    return hoje.year - nascimento.year - ainda_nao_fez
+
+
+nascimento = date(2000, 3, 10)
+for hoje in (date(2026, 3, 9), date(2026, 3, 10), date(2026, 12, 31)):
+    print(hoje, idade(nascimento, hoje), (hoje - nascimento).days // 365)
+</pre>
+<pre data-lang="saida">2026-03-09 25 26
+2026-03-10 26 26
+2026-12-31 26 26
+</pre>
+<p>A última coluna mostra o método errado: no primeiro caso, ele já conta o aniversário que ainda não chegou. A comparação de tuplas resolve mês e dia de uma vez, e <code>True</code> vale 1 na subtração.</p>
+<h2 id="exemplo-pratico">Exemplo prático: parcelas com vencimento em dia útil</h2>
+<p>Uma compra é dividida em parcelas mensais. Se o vencimento cair em um fim de semana ou feriado, passa para o próximo dia útil:</p>
+<pre data-lang="python" data-arquivo="parcelas.py">from calendar import monthrange
+from datetime import date, timedelta
+
+FERIADOS = {date(2026, 5, 1), date(2026, 4, 21)}
+
+
+def somar_meses(data: date, meses: int) -&gt; date:
+    """Soma meses e limita ao último dia do mês de destino."""
+    ano, resto = divmod(data.year * 12 + data.month - 1 + meses, 12)
+    return date(ano, resto + 1, min(data.day, monthrange(ano, resto + 1)[1]))
+
+
+def proximo_dia_util(data: date, feriados: set[date]) -&gt; date:
+    """Devolve a própria data ou o primeiro dia útil depois dela."""
+    while data.weekday() &gt;= 5 or data in feriados:
+        data += timedelta(days=1)
+    return data
+
+
+def parcelar(centavos: int, quantidade: int, compra: date) -&gt; list[tuple[date, int]]:
+    """Divide o valor em parcelas mensais. A primeira absorve os centavos que sobram."""
+    valor, sobra = divmod(centavos, quantidade)
+    return [
+        (proximo_dia_util(somar_meses(compra, n), FERIADOS), valor + (sobra if n == 1 else 0))
+        for n in range(1, quantidade + 1)
+    ]
+
+
+for vencimento, valor in parcelar(100_000, 3, compra=date(2026, 1, 31)):
+    print(f"{vencimento:%d/%m/%Y}  R$ {valor / 100:.2f}")
+print(f"{proximo_dia_util(date(2026, 5, 1), FERIADOS):%d/%m/%Y}")
+</pre>
+<pre data-lang="saida">02/03/2026  R$ 333.34
+31/03/2026  R$ 333.33
+30/04/2026  R$ 333.33
+04/05/2026
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Cada vencimento é calculado a partir da data da <strong>compra</strong>, e não do vencimento anterior. Do contrário, depois de fevereiro, todas as parcelas cairiam no dia 28.</li>
+<li>28 de fevereiro de 2026 é sábado, e a primeira parcela passa para segunda, 2 de março.</li>
+<li>1º de maio é feriado e cai em uma sexta. O laço avança por sábado e domingo e para na segunda.</li>
+<li><code>divmod</code> distribui os centavos sem perder nenhum: a soma das parcelas é exatamente o total.</li>
+<li>Feriados mudam conforme o ano e a cidade. Por isso são dados recebidos, e não uma regra fixa no código.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Somar um número a uma data.</strong> <code>hoje + 7</code> gera <code>TypeError</code>. Use <code>timedelta(days=7)</code>.</p>
+<p><strong>Somar 30 dias para avançar um mês.</strong> Depois de alguns meses, a diferença se acumula.</p>
+<p><strong>Esquecer que a duração pode ser negativa.</strong> <code>date(2026, 1, 1) - date(2026, 1, 5)</code> resulta em <code>-4 days</code>. Com horas, o texto confunde: menos um minuto aparece como <code>-1 day, 23:59:00</code>. Use <code>abs(duracao)</code> se só importar o tamanho.</p>
+<p><strong>Somar <code>timedelta</code> a um <code>time</code>.</strong> Não é permitido, porque o resultado poderia mudar de dia. Combine com uma data antes.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Teste com 29 de fevereiro, 31 de qualquer mês, virada de ano e datas iguais.</li>
+<li>Escreva se o último dia do período está incluído.</li>
+<li>Para regras de calendário mais complexas, existe a biblioteca externa <code>dateutil</code>. Veja primeiro se a padrão não resolve.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="prazo-de-devolucao">Prazo de devolução <span class="nivel">Básico</span></h3>
+<p>Um livro foi emprestado em 20 de fevereiro de 2026, por 14 dias. Em que data deve ser devolvido?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from datetime import date, timedelta
+
+emprestimo = date(2026, 2, 20)
+devolucao = emprestimo + timedelta(days=14)
+print(f"{devolucao:%d/%m/%Y}")
+</pre>
+<pre data-lang="saida">06/03/2026
+</pre>
+<p>O cálculo atravessa o fim de fevereiro sem que você precise saber quantos dias ele tem.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="contagem-regressiva">Contagem regressiva <span class="nivel">Básico</span></h3>
+<p>Escreva <code>faltam(evento, hoje)</code>, que devolve <code>"Faltam 10 dias"</code>, <code>"É amanhã"</code>, <code>"É hoje"</code> ou <code>"Já passou"</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from datetime import date
+
+
+def faltam(evento: date, hoje: date) -&gt; str:
+    dias = (evento - hoje).days
+    if dias &lt; 0:
+        return "Já passou"
+    if dias &lt;= 1:
+        return ("É hoje", "É amanhã")[dias]
+    return f"Faltam {dias} dias"
+
+
+hoje = date(2026, 12, 24)
+for evento in (date(2027, 1, 3), date(2026, 12, 25), hoje, date(2026, 12, 1)):
+    print(faltam(evento, hoje))
+</pre>
+<pre data-lang="saida">Faltam 10 dias
+É amanhã
+É hoje
+Já passou
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="folha-de-ponto">Folha de ponto <span class="nivel">Intermediário</span></h3>
+<p>Cada registro tem entrada e saída como texto, <code>("22:00", "06:30")</code>. Calcule o total de horas trabalhadas. Se a saída for menor que a entrada, o turno terminou no dia seguinte.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from datetime import datetime, timedelta
+
+
+def turno(entrada: str, saida: str) -&gt; timedelta:
+    """Duração do turno, que pode atravessar a meia-noite."""
+    inicio = datetime.strptime(entrada, "%H:%M")
+    fim = datetime.strptime(saida, "%H:%M")
+    if fim &lt; inicio:
+        fim += timedelta(days=1)
+    return fim - inicio
+
+
+registros = [("08:00", "12:15"), ("22:00", "06:30"), ("13:00", "13:00")]
+total = sum((turno(*registro) for registro in registros), start=timedelta())
+horas, minutos = divmod(int(total.total_seconds()) // 60, 60)
+print([str(turno(*registro)) for registro in registros])
+print(f"{horas}h{minutos:02d}")
+</pre>
+<pre data-lang="saida">['4:15:00', '8:30:00', '0:00:00']
+12h45
+</pre>
+<p>Sem a data, <code>strptime</code> usa 1º de janeiro de 1900, o que não atrapalha, porque só interessa a diferença. <code>sum</code> começa em 0 por padrão, e <code>0 + timedelta</code> não é permitido. Por isso, informa-se <code>start=timedelta()</code>, uma duração nula.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="periodos-sobrepostos">Períodos sobrepostos <span class="nivel">Desafiador</span></h3>
+<p>Uma casa de praia recebe reservas com data de entrada e de saída. O dia da saída pode ser o da entrada do próximo. Dada uma lista de reservas, devolva os <strong>períodos livres</strong> entre duas datas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from datetime import date
+
+Periodo = tuple[date, date]
+
+
+def periodos_livres(reservas: list[Periodo], inicio: date, fim: date) -&gt; list[Periodo]:
+    """Devolve os intervalos sem reserva entre início e fim."""
+    livres = []
+    livre_desde = inicio
+    for entrada, saida in sorted(reservas):
+        if entrada &gt;= fim:
+            break
+        if entrada &gt; livre_desde:
+            livres.append((livre_desde, entrada))
+        livre_desde = max(livre_desde, saida)
+    if livre_desde &lt; fim:
+        livres.append((livre_desde, fim))
+    return livres
+
+
+reservas = [
+    (date(2026, 1, 10), date(2026, 1, 15)),
+    (date(2026, 1, 3), date(2026, 1, 6)),
+    (date(2026, 1, 15), date(2026, 1, 18)),
+]
+for de, ate in periodos_livres(reservas, date(2026, 1, 1), date(2026, 1, 31)):
+    print(f"{de:%d/%m} a {ate:%d/%m}: {(ate - de).days} noites")
+</pre>
+<pre data-lang="saida">01/01 a 03/01: 2 noites
+06/01 a 10/01: 4 noites
+18/01 a 31/01: 13 noites
+</pre>
+<p>Ordenar primeiro torna o problema simples: basta lembrar até quando a casa está ocupada. O <code>max</code> cuida de reservas contidas em outras. Nenhum intervalo vazio aparece entre 15/01 e 15/01, porque a comparação é <code>&gt;</code>, e não <code>&gt;=</code>.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="04-date-time-datetime.html">date, time e datetime</a></li>
+<li><a href="../../modulos/02-fundamentos/05-inteiros.html">Inteiros: divisão e resto</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/datetime.html#timedelta-objects">objetos <code>timedelta</code></a> e <a href="https://docs.python.org/pt-br/3/library/calendar.html">módulo <code>calendar</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

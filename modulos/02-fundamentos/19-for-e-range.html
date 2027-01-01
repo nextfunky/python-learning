@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/19-for-e-range.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repetição com for e range() | Python Learning</title>
+<meta name="description" content="Percorrer uma sequência, item por item, ou repetir um número conhecido de vezes.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Repetição com for e range()</h1>
+<p class="resumo">Percorrer uma sequência, item por item, ou repetir um número conhecido de vezes.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><code>for</code> percorre uma sequência e executa o bloco uma vez para cada item. A cada volta, uma variável recebe o próximo item.</p>
+<pre data-lang="python">for estado in ["Acre", "Bahia", "Ceará"]:
+    print("Processando", estado)
+</pre>
+<pre data-lang="saida">Processando Acre
+Processando Bahia
+Processando Ceará
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>O <code>while</code> exige início, condição e atualização, e cada um pode ser esquecido. No <code>for</code>, o Python cuida dos três: começa no primeiro item, avança sozinho e para no último. Não há como criar um laço infinito por esquecimento.</p>
+<h2 id="minimo-listas">O mínimo sobre listas</h2>
+<p>Os exemplos de repetição precisam de vários valores para percorrer. Por isso, usam <strong>listas</strong>: valores entre colchetes, separados por vírgula, em uma ordem que se mantém.</p>
+<pre data-lang="python">temperaturas = [21, 18, 25]
+
+print(len(temperaturas))
+print(temperaturas[0])
+print(temperaturas[2])
+
+for temperatura in temperaturas:
+    print(temperatura, "graus")
+</pre>
+<pre data-lang="saida">3
+21
+25
+21 graus
+18 graus
+25 graus
+</pre>
+<div class="tabela"><table><thead><tr><th>Código</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td><code>[21, 18, 25]</code></td><td>Uma lista com três itens</td></tr>
+<tr><td><code>[]</code></td><td>Uma lista vazia</td></tr>
+<tr><td><code>len(temperaturas)</code></td><td>Quantos itens existem</td></tr>
+<tr><td><code>temperaturas[0]</code></td><td>O <strong>primeiro</strong> item. A contagem começa em 0, como nos <a href="07-strings.html">textos</a></td></tr>
+</tbody></table></div>
+<p>Os itens também podem ser grupos de valores, entre parênteses. Nesse caso, o <code>for</code> dá um nome a cada parte:</p>
+<pre data-lang="python">for cidade, graus in [("Manaus", 33), ("Curitiba", 14)]:
+    print(cidade, graus)
+</pre>
+<pre data-lang="saida">Manaus 33
+Curitiba 14
+</pre>
+<p>Isso basta para este módulo. Acrescentar, remover e ordenar itens são assuntos do <a href="../../modulos/03-estruturas-de-dados/02-listas.html">módulo 3</a>.</p>
+<h2 id="sintaxe">Sintaxe</h2>
+<pre data-lang="texto">for variável in sequência:
+    bloco executado para cada item
+</pre>
+<p>Pode-se percorrer textos, listas, tuplas, dicionários, arquivos e muitos outros. São os chamados <strong>iteráveis</strong>, estudados a fundo no módulo 9.</p>
+<pre data-lang="python">vogais = 0
+for letra in "programação":
+    if letra in "aeiouáéíóúâêôãõ":
+        vogais += 1
+print("Vogais:", vogais)
+</pre>
+<pre data-lang="saida">Vogais: 5
+</pre>
+<h2 id="range">range(): sequências de números</h2>
+<p><code>range</code> gera números inteiros. Tem três formas:</p>
+<div class="tabela"><table><thead><tr><th>Forma</th><th>Gera</th><th>Exemplo</th><th>Números</th></tr></thead>
+<tbody>
+<tr><td><code>range(fim)</code></td><td>De 0 até antes de <code>fim</code></td><td><code>range(5)</code></td><td>0, 1, 2, 3, 4</td></tr>
+<tr><td><code>range(inicio, fim)</code></td><td>De <code>inicio</code> até antes de <code>fim</code></td><td><code>range(2, 6)</code></td><td>2, 3, 4, 5</td></tr>
+<tr><td><code>range(inicio, fim, passo)</code></td><td>Pulando de <code>passo</code> em <code>passo</code></td><td><code>range(0, 20, 5)</code></td><td>0, 5, 10, 15</td></tr>
+</tbody></table></div>
+<figure class="diagrama"><svg viewBox="0 0 700 140" role="img" aria-label="range de 2 a 6 inclui 2, 3, 4 e 5, e exclui o 6">
+<path class="d-linha" d="M40 60H660"/>
+<circle class="d-caixa" cx="80" cy="60" r="20"/><text class="meio mono" x="80" y="65">0</text><circle class="d-caixa" cx="170" cy="60" r="20"/><text class="meio mono" x="170" y="65">1</text><circle class="d-azul" cx="260" cy="60" r="20"/><text class="meio mono" x="260" y="65">2</text><circle class="d-azul" cx="350" cy="60" r="20"/><text class="meio mono" x="350" y="65">3</text><circle class="d-azul" cx="440" cy="60" r="20"/><text class="meio mono" x="440" y="65">4</text><circle class="d-azul" cx="530" cy="60" r="20"/><text class="meio mono" x="530" y="65">5</text><circle class="d-verm" cx="620" cy="60" r="20"/><text class="meio mono" x="620" y="65">6</text>
+<text class="meio peq" x="260" y="105">início: incluído</text><text class="meio peq" x="620" y="105">fim: excluído</text><text class="meio mono" x="395" y="24">range(2, 6)</text>
+</svg><figcaption>O fim nunca entra. A quantidade de números é fim menos início: 6 - 2 = 4.</figcaption></figure>
+<p>O fim excluído parece estranho no começo, mas tem vantagens: <code>range(n)</code> produz exatamente <code>n</code> números, e <code>range(0, 5)</code> seguido de <code>range(5, 10)</code> não repete nem pula nenhum.</p>
+<p>Contagem regressiva usa passo negativo:</p>
+<pre data-lang="python">for segundo in range(3, 0, -1):
+    print(segundo, end=" ")
+print("Já!")
+</pre>
+<pre data-lang="saida">3 2 1 Já!
+</pre>
+<p><code>range</code> não guarda todos os números na memória: calcula cada um quando é pedido. <code>range(1_000_000_000)</code> ocupa o mesmo espaço que <code>range(10)</code>. Para vê-los, converta em lista: <code>list(range(5))</code>.</p>
+<h2 id="passo-a-passo">Passo a passo</h2>
+<div class="rastreador">
+<pre data-lang="python">soma = 0
+for n in range(1, 4):
+    soma += n
+print("Soma:", soma)
+</pre>
+<script type="application/json">[{"l": 1, "v": {"soma": "0"}, "s": "", "t": "O acumulador começa em zero, antes do laço."}, {"l": 2, "v": {"soma": "0", "n": "1"}, "s": "", "t": "Primeira volta: n recebe 1."}, {"l": 3, "v": {"soma": "1", "n": "1"}, "s": "", "t": "soma passa a valer 0 + 1 = 1."}, {"l": 2, "v": {"soma": "1", "n": "2"}, "s": "", "t": "Segunda volta: n recebe 2."}, {"l": 3, "v": {"soma": "3", "n": "2"}, "s": "", "t": "soma passa a valer 1 + 2 = 3."}, {"l": 2, "v": {"soma": "3", "n": "3"}, "s": "", "t": "Terceira volta: n recebe 3. O 4 não fará parte."}, {"l": 3, "v": {"soma": "6", "n": "3"}, "s": "", "t": "soma passa a valer 3 + 3 = 6."}, {"l": 2, "v": {"soma": "6", "n": "3"}, "s": "", "t": "Não há mais números. O laço termina."}, {"l": 4, "v": {"soma": "6", "n": "3"}, "s": "Soma: 6", "t": "O resultado é exibido uma única vez."}]</script>
+</div>
+<h2 id="for-ou-while">for ou while?</h2>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>Fazer algo para cada item de uma coleção</td><td><code>for</code></td></tr>
+<tr><td>Repetir um número conhecido de vezes</td><td><code>for</code> com <code>range</code></td></tr>
+<tr><td>Repetir até que algo aconteça</td><td><code>while</code></td></tr>
+<tr><td>Pedir um dado até que seja válido</td><td><code>while</code></td></tr>
+</tbody></table></div>
+<p>O mesmo laço nas duas formas:</p>
+<pre data-lang="python">for i in range(3):
+    print(i, end=" ")
+print()
+
+i = 0
+while i &lt; 3:
+    print(i, end=" ")
+    i += 1
+print()
+</pre>
+<pre data-lang="saida">0 1 2 
+0 1 2 
+</pre>
+<h2 id="enumerate">Posição e item ao mesmo tempo: enumerate</h2>
+<p>Para numerar os itens, use <code>enumerate</code>. O <code>start</code> define o primeiro número:</p>
+<pre data-lang="python">tarefas = ["Ler o capítulo", "Refazer os exemplos", "Resolver exercícios"]
+
+for numero, tarefa in enumerate(tarefas, start=1):
+    print(f"{numero}. {tarefa}")
+</pre>
+<pre data-lang="saida">1. Ler o capítulo
+2. Refazer os exemplos
+3. Resolver exercícios
+</pre>
+<p>Quem vem de outras linguagens costuma escrever <code>for i in range(len(tarefas))</code> e acessar <code>tarefas[i]</code>. Funciona, mas em Python só se usa quando a posição é realmente necessária para outra coisa.</p>
+<h2 id="exemplo-pratico">Exemplo prático: tabela de financiamento</h2>
+<p>No sistema de amortização constante (SAC), a parte da dívida paga por mês é fixa, e os juros incidem sobre o que falta. As parcelas diminuem com o tempo.</p>
+<pre data-lang="python" data-arquivo="financiamento.py">valor = 12000.00
+parcelas = 6
+JUROS = 0.015
+
+amortizacao = valor / parcelas
+saldo = valor
+total_juros = 0
+
+print(f"{'Mês':&gt;3}{'Juros':&gt;10}{'Parcela':&gt;11}{'Saldo':&gt;12}")
+for mes in range(1, parcelas + 1):
+    juros = saldo * JUROS
+    parcela = amortizacao + juros
+    saldo -= amortizacao
+    total_juros += juros
+    print(f"{mes:&gt;3}{juros:&gt;10.2f}{parcela:&gt;11.2f}{saldo:&gt;12.2f}")
+
+print(f"Total de juros: R$ {total_juros:.2f}")
+</pre>
+<pre data-lang="saida">Mês     Juros    Parcela       Saldo
+  1    180.00    2180.00    10000.00
+  2    150.00    2150.00     8000.00
+  3    120.00    2120.00     6000.00
+  4     90.00    2090.00     4000.00
+  5     60.00    2060.00     2000.00
+  6     30.00    2030.00        0.00
+Total de juros: R$ 630.00
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>range(1, parcelas + 1)</code> numera os meses de 1 a 6. O <code>+ 1</code> compensa o fim excluído.</li>
+<li>Os juros são calculados <strong>antes</strong> de reduzir o saldo. Inverter essas linhas daria um resultado menor e errado.</li>
+<li>O saldo final zero é a verificação natural: se não zerar, há um erro.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer que o fim é excluído.</strong> Para ir de 1 a 10, escreva <code>range(1, 11)</code>.</p>
+<p><strong>Passar um <code>float</code>.</strong> <code>range(10 / 2)</code> gera <code>TypeError: 'float' object cannot be interpreted as an integer</code>. Use <code>//</code>.</p>
+<p><strong>Percorrer um número.</strong> <code>for i in 5</code> gera <code>TypeError: 'int' object is not iterable</code>. O correto é <code>range(5)</code>.</p>
+<p><strong>Passo na direção errada.</strong> <code>range(10, 0)</code> não gera nada e não dá erro. Falta o passo <code>-1</code>.</p>
+<p><strong>Alterar a variável do laço.</strong> Não tem o efeito esperado:</p>
+<pre data-lang="python">for i in range(3):
+    print(i, end=" ")
+    i = 10
+print()
+</pre>
+<pre data-lang="saida">0 1 2 
+</pre>
+<p>Na volta seguinte, <code>for</code> atribui o próximo item, e a sua alteração se perde.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Dê à variável o nome do item, no singular: <code>for aluno in alunos</code>.</li>
+<li>Se a variável não for usada, chame-a de <code>_</code>: <code>for _ in range(3)</code>.</li>
+<li>Percorra os itens diretamente. Use índices só quando precisar da posição.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="lista-de-presenca">Lista de presença <span class="nivel">Básico</span></h3>
+<p>Dada a lista <code>["Ana", "Davi", "Lia"]</code>, mostre <code>Presente: </code> seguido de cada nome, um por linha. Depois acrescente um nome à lista, no próprio código, e execute de novo sem mudar mais nada.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">alunos = ["Ana", "Davi", "Lia"]
+
+for aluno in alunos:
+    print("Presente:", aluno)
+</pre>
+<pre data-lang="saida">Presente: Ana
+Presente: Davi
+Presente: Lia
+</pre>
+<p>O laço se adapta ao tamanho da lista. Essa é a diferença em relação a escrever três vezes <code>print</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="horarios-do-onibus">Horários do ônibus <span class="nivel">Básico</span></h3>
+<p>Um ônibus passa a cada 15 minutos. Com <code>range</code> e um passo, mostre os minutos de uma hora em que ele passa: 0, 15, 30 e 45.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">for minuto in range(0, 60, 15):
+    print(minuto)
+</pre>
+<pre data-lang="saida">0
+15
+30
+45
+</pre>
+<p>O 60 não aparece, porque o fim é excluído. E está certo: o minuto 60 já é o minuto 0 da hora seguinte.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="escada">Escada <span class="nivel">Básico</span></h3>
+<p>Mostre uma escada de quatro degraus, em que a linha 1 tem um <code>#</code>, a linha 2 tem dois, e assim por diante.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">for degrau in range(1, 5):
+    print("#" * degrau)
+</pre>
+<pre data-lang="saida">#
+##
+###
+####
+</pre>
+<p>A variável do laço participa do cálculo. Para inverter a escada, troque o <code>range</code> por <code>range(4, 0, -1)</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="dobro-e-quadrado">Dobro e quadrado <span class="nivel">Básico</span></h3>
+<p>Para os números de 1 a 5, mostre o número, o dobro e o quadrado, separados por espaço.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">for n in range(1, 6):
+    print(n, n * 2, n ** 2)
+</pre>
+<pre data-lang="saida">1 2 1
+2 4 4
+3 6 9
+4 8 16
+5 10 25
+</pre>
+<p>Se a última linha foi a do 4, faltou somar 1 ao fim do <code>range</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="tabuada">Tabuada <span class="nivel">Básico</span></h3>
+<p>Leia um número e mostre a tabuada de 1 a 10, com os resultados alinhados.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="7">numero = int(input("Tabuada de: "))
+
+for i in range(1, 11):
+    print(f"{numero} x {i:&gt;2} = {numero * i:&gt;3}")
+</pre>
+<pre data-lang="saida">Tabuada de: 7
+7 x  1 =   7
+7 x  2 =  14
+7 x  3 =  21
+7 x  4 =  28
+7 x  5 =  35
+7 x  6 =  42
+7 x  7 =  49
+7 x  8 =  56
+7 x  9 =  63
+7 x 10 =  70
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="multiplos-com-range">Múltiplos com range <span class="nivel">Intermediário</span></h3>
+<p>Some todos os números de 1 a 100 que são múltiplos de 3 ou de 5. Depois descubra quantos são.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">soma = 0
+quantidade = 0
+for n in range(1, 101):
+    if n % 3 == 0 or n % 5 == 0:
+        soma += n
+        quantidade += 1
+
+print(soma, quantidade)
+</pre>
+<pre data-lang="saida">2418 47
+</pre>
+<p>Somar <code>range(3, 101, 3)</code> com <code>range(5, 101, 5)</code> daria um resultado maior, porque 15, 30, 45 e outros seriam contados duas vezes. O <code>or</code> testa cada número uma vez só.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="numero-primo">Número primo <span class="nivel">Desafiador</span></h3>
+<p>Um número primo é maior que 1 e divisível apenas por 1 e por ele mesmo. Verifique se um número é primo. Depois reduza a quantidade de testes: por que basta procurar divisores até a raiz quadrada?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import math
+
+for numero in [1, 2, 29, 91]:
+    primo = numero &gt; 1
+    for divisor in range(2, math.isqrt(numero) + 1):
+        if numero % divisor == 0:
+            primo = False
+    print(numero, "é primo" if primo else "não é primo")
+</pre>
+<pre data-lang="saida">1 não é primo
+2 é primo
+29 é primo
+91 não é primo
+</pre>
+<p>Divisores vêm em pares: em 91, são 7 × 13. Se um deles fosse maior que a raiz, o outro seria menor e já teria sido encontrado. Para um número perto de um milhão, a quantidade de testes cai de um milhão para mil.</p>
+<p>O laço ainda continua testando depois de achar um divisor. Parar na hora é o papel do <a href="20-break-continue-pass.html"><code>break</code></a>.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="18-while.html">Repetição com while</a></li>
+<li><a href="22-contadores-e-acumuladores.html">Contadores e acumuladores</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#for-statements">comando <code>for</code></a>, <a href="https://docs.python.org/pt-br/3/library/stdtypes.html#range"><code>range</code></a> e <a href="https://docs.python.org/pt-br/3/library/functions.html#enumerate"><code>enumerate</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

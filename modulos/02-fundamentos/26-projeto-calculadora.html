@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/26-projeto-calculadora.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projeto 1: Calculadora | Python Learning</title>
+<meta name="description" content="Seu primeiro programa completo: menu, validação, cálculo e repetição, construído em seis etapas testáveis.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Projeto 1: Calculadora</h1>
+<p class="resumo">Seu primeiro programa completo: menu, validação, cálculo e repetição, construído em seis etapas testáveis.</p>
+<h2 id="objetivo">Objetivo</h2>
+<p>Construir uma calculadora de terminal que funcione com <strong>qualquer</strong> coisa que a pessoa digite. O cálculo em si ocupa quatro linhas. O trabalho está em tudo que existe em volta dele, como acontece em programas reais.</p>
+<p><strong>Você vai praticar:</strong> <a href="13-input.html">entrada</a>, <a href="09-conversao-de-tipos.html">conversão</a>, <a href="16-condicionais.html">condicionais</a>, <a href="18-while.html">while</a>, <a href="23-validacao.html">validação</a> e <a href="15-f-strings.html">f-strings</a>.</p>
+<h2 id="requisitos">Requisitos</h2>
+<ol>
+<li>Mostrar um menu com as quatro operações e a opção de sair.</li>
+<li>Ler dois números, aceitando vírgula ou ponto como separador decimal.</li>
+<li>Mostrar a conta completa e o resultado, sem casas decimais desnecessárias: <code>8</code>, e não <code>8.0</code>.</li>
+<li>Recusar opção inexistente, explicando o problema.</li>
+<li>Recusar texto onde se espera número e pedir <strong>só aquele</strong> número outra vez.</li>
+<li>Não permitir divisão por zero.</li>
+<li>Encerrar somente quando a pessoa pedir, informando quantos cálculos foram feitos.</li>
+</ol>
+<h3 id="exemplo-de-uso">Exemplo de uso</h3>
+<pre data-lang="texto">=== CALCULADORA ===
+1 Somar   2 Subtrair   3 Multiplicar   4 Dividir   0 Sair
+Operação: 4
+Primeiro número: 7,5
+Segundo número: zero
+Digite apenas o número, como 12 ou 3,5.
+Segundo número: 0
+Não é possível dividir por zero.
+Segundo número: 2
+7,5 ÷ 2 = 3,75
+
+1 Somar   2 Subtrair   3 Multiplicar   4 Dividir   0 Sair
+Operação: 0
+Cálculos realizados: 1. Até logo!
+</pre>
+<h2 id="planejamento">Planejamento</h2>
+<p>Antes de abrir o editor, responda no papel: o que entra, o que sai e quais regras existem. Compare com o fluxo:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 430" role="img" aria-label="Fluxo da calculadora: menu, verificação da opção, leitura dos números, cálculo, exibição e retorno ao menu">
+<rect class="d-caixa" x="230" y="10" width="240" height="42" rx="6"/><text class="meio" x="350" y="36">mostrar o menu e ler a opção</text><path class="d-seta" d="M350 52V75"/>
+<path class="d-azul" d="M350 78L450 112L350 146L250 112Z"/><text class="meio" x="350" y="117">é zero?</text><path class="d-seta" d="M450 112H527"/><text class="peq" x="470" y="104">sim</text><rect class="d-verde" x="530" y="91" width="160" height="42" rx="21"/><text class="meio" x="610" y="117">despedida e fim</text>
+<path class="d-seta" d="M350 146V169"/><text class="peq" x="358" y="162">não</text>
+<path class="d-azul" d="M350 172L450 206L350 240L250 206Z"/><text class="meio" x="350" y="211">opção existe?</text><path class="d-seta" d="M450 206H527"/><text class="peq" x="470" y="198">não</text><rect class="d-verm" x="530" y="185" width="160" height="42" rx="6"/><text class="meio" x="610" y="211">avisar</text>
+<path class="d-seta" d="M350 240V263"/><text class="peq" x="358" y="256">sim</text>
+<rect class="d-caixa" x="230" y="266" width="240" height="56" rx="6"/><text class="meio" x="350" y="290">ler e validar os dois números</text><text class="meio peq" x="350" y="310">repete até que sejam válidos</text><path class="d-seta" d="M350 322V345"/>
+<rect class="d-caixa" x="230" y="348" width="240" height="56" rx="6"/><text class="meio" x="350" y="372">calcular, mostrar e contar</text><text class="meio peq" x="350" y="392">mais um cálculo realizado</text>
+<path class="d-seta" d="M230 376H90V31H227"/><text class="peq" x="100" y="200">volta ao menu</text><path class="d-linha" d="M610 227V420H90V376"/>
+</svg><figcaption>Há um laço principal, o menu, e laços menores dentro dele, um para cada número.</figcaption></figure>
+<p>Uma decisão a tomar: quando a divisão por zero é percebida? Verificar <strong>ao ler</strong> o segundo número, e não na hora de calcular, permite pedir só aquele dado de novo. A ordem das leituras ajuda: como a operação é escolhida primeiro, o programa já sabe se o zero é aceitável.</p>
+<h2 id="etapas">Construção em etapas</h2>
+<p>Faça uma etapa por vez, execute e só avance quando ela funcionar. Tente antes de abrir cada solução parcial.</p>
+<h3 id="etapa-1">Etapa 1: uma conta fixa</h3>
+<p>Some dois números definidos no próprio código e mostre a conta completa. Parece trivial, mas confirma que o ambiente funciona e define o formato da saída.</p>
+<details class="solucao"><summary>Ver uma solução para a etapa 1</summary>
+<pre data-lang="python">a = 7.5
+b = 2
+resultado = a + b
+print(f"{a} + {b} = {resultado}")
+</pre>
+<pre data-lang="saida">7.5 + 2 = 9.5
+</pre>
+</details>
+<h3 id="etapa-2">Etapa 2: escolher a operação</h3>
+<p>Acrescente uma variável <code>opcao</code> com o texto <code>"1"</code>, <code>"2"</code>, <code>"3"</code> ou <code>"4"</code> e use <code>if</code>/<code>elif</code> para calcular. Além do resultado, guarde o símbolo da operação. Teste as quatro opções, mudando o valor no código.</p>
+<details class="solucao"><summary>Ver uma solução para a etapa 2</summary>
+<pre data-lang="python">opcao = "4"
+a = 7.5
+b = 2
+
+if opcao == "1":
+    simbolo = "+"
+    resultado = a + b
+elif opcao == "2":
+    simbolo = "-"
+    resultado = a - b
+elif opcao == "3":
+    simbolo = "×"
+    resultado = a * b
+else:
+    simbolo = "÷"
+    resultado = a / b
+
+print(f"{a} {simbolo} {b} = {resultado}")
+</pre>
+<pre data-lang="saida">7.5 ÷ 2 = 3.75
+</pre>
+<p>Guardar o símbolo evita repetir o <code>print</code> em cada caminho.</p>
+</details>
+<h3 id="etapa-3">Etapa 3: ler os dados</h3>
+<p>Troque os valores fixos por <code>input</code>. Aceite vírgula decimal. Ainda não se preocupe com entradas inválidas.</p>
+<details class="solucao"><summary>Ver uma solução para a etapa 3</summary>
+<p>Só as três primeiras linhas mudam:</p>
+<pre data-lang="python" data-entrada="3|2,5|4">opcao = input("Operação: ").strip()
+a = float(input("Primeiro número: ").replace(",", "."))
+b = float(input("Segundo número: ").replace(",", "."))
+print(opcao, a, b)
+</pre>
+<pre data-lang="saida">Operação: 3
+Primeiro número: 2,5
+Segundo número: 4
+3 2.5 4.0
+</pre>
+<p>A opção continua sendo texto. Ela é um código a comparar, e não um número com que se calcula.</p>
+</details>
+<h3 id="etapa-4">Etapa 4: repetir até sair</h3>
+<p>Coloque tudo dentro de um <code>while True</code>. Mostre o menu, encerre com <code>break</code> quando a opção for <code>"0"</code> e avise quando ela não existir. Acrescente um contador de cálculos.</p>
+<p><strong>Dica:</strong> trate a saída e a opção inválida logo no início do bloco, com <code>break</code> e <code>continue</code>.</p>
+<details class="solucao"><summary>Ver uma solução para a etapa 4</summary>
+<p>O esqueleto do laço, com o cálculo resumido em um comentário:</p>
+<pre data-lang="python" data-entrada="8|1|0">calculos = 0
+
+while True:
+    opcao = input("Operação (1 a 4, 0 sai): ").strip()
+    if opcao == "0":
+        break
+    if opcao not in ("1", "2", "3", "4"):
+        print("Opção inexistente. Escolha de 0 a 4.")
+        continue
+
+    # aqui entram a leitura dos números e o cálculo
+    calculos += 1
+
+print(f"Cálculos realizados: {calculos}. Até logo!")
+</pre>
+<pre data-lang="saida">Operação (1 a 4, 0 sai): 8
+Opção inexistente. Escolha de 0 a 4.
+Operação (1 a 4, 0 sai): 1
+Operação (1 a 4, 0 sai): 0
+Cálculos realizados: 1. Até logo!
+</pre>
+</details>
+<h3 id="etapa-5">Etapa 5: validar os números</h3>
+<p>Cada número precisa de um laço próprio, que só termina com um valor válido. No segundo, acrescente a regra da divisão. Use o <a href="23-validacao.html#padrao-completo">padrão completo de validação</a>.</p>
+<p><strong>Um caso que passa despercebido:</strong> <code>float</code> aceita os textos <code>nan</code> e <code>inf</code>. Use <code>math.isfinite(numero)</code>, que é falso para os dois.</p>
+<details class="solucao"><summary>Ver uma solução para a etapa 5</summary>
+<p>O laço do segundo número, com a opção fixa em divisão para testar:</p>
+<pre data-lang="python" data-entrada="zero|inf|0|2">import math
+
+opcao = "4"
+
+while True:
+    texto = input("Segundo número: ").strip().replace(",", ".")
+    try:
+        b = float(texto)
+    except ValueError:
+        print("Digite apenas o número, como 12 ou 3,5.")
+        continue
+    if not math.isfinite(b):
+        print("Digite apenas o número, como 12 ou 3,5.")
+        continue
+    if opcao == "4" and b == 0:
+        print("Não é possível dividir por zero.")
+        continue
+    break
+
+print("Aceito:", b)
+</pre>
+<pre data-lang="saida">Segundo número: zero
+Digite apenas o número, como 12 ou 3,5.
+Segundo número: inf
+Digite apenas o número, como 12 ou 3,5.
+Segundo número: 0
+Não é possível dividir por zero.
+Segundo número: 2
+Aceito: 2.0
+</pre>
+</details>
+<h3 id="etapa-6">Etapa 6: acabamento</h3>
+<p>Falta exibir <code>8</code> no lugar de <code>8.0</code> e usar vírgula decimal. O formato <code>.12g</code> resolve a primeira parte: mostra até 12 algarismos significativos e elimina zeros inúteis. De quebra, esconde a imprecisão do <code>float</code>.</p>
+<pre data-lang="python">for valor in [8.0, 3.75, 0.1 + 0.2, 1234567.5, 10 / 3]:
+    print(f"{valor:.12g}".replace(".", ","))
+</pre>
+<pre data-lang="saida">8
+3,75
+0,3
+1234567,5
+3,33333333333
+</pre>
+<p>Números com mais de 12 algarismos na parte inteira aparecem em notação científica, como <code>1e+15</code>. É uma limitação aceitável para este projeto, e agora você sabe que ela existe.</p>
+<h2 id="solucao">Solução completa</h2>
+<p>Junte as etapas e teste com a tabela da próxima seção <strong>antes</strong> de abrir a resolução.</p>
+<details class="solucao"><summary>Ver o programa completo comentado</summary>
+<pre data-lang="python" data-arquivo="calculadora.py" data-entrada="4|7,5|zero|0|2|9|1|0,1|0.2|0">"""Calculadora de terminal com as quatro operações."""
+
+import math
+
+MENU = "1 Somar   2 Subtrair   3 Multiplicar   4 Dividir   0 Sair"
+AVISO_NUMERO = "Digite apenas o número, como 12 ou 3,5."
+
+calculos = 0
+print("=== CALCULADORA ===")
+
+while True:
+    # 1. Menu: a saída e a opção inválida são resolvidas primeiro
+    print(MENU)
+    opcao = input("Operação: ").strip()
+    if opcao == "0":
+        break
+    if opcao not in ("1", "2", "3", "4"):
+        print("Opção inexistente. Escolha de 0 a 4.\n")
+        continue
+
+    # 2. Primeiro número: qualquer valor finito
+    while True:
+        texto = input("Primeiro número: ").strip().replace(",", ".")
+        try:
+            a = float(texto)
+        except ValueError:
+            print(AVISO_NUMERO)
+            continue
+        if math.isfinite(a):
+            break
+        print(AVISO_NUMERO)
+
+    # 3. Segundo número: além disso, não pode ser zero na divisão
+    while True:
+        texto = input("Segundo número: ").strip().replace(",", ".")
+        try:
+            b = float(texto)
+        except ValueError:
+            print(AVISO_NUMERO)
+            continue
+        if not math.isfinite(b):
+            print(AVISO_NUMERO)
+            continue
+        if opcao == "4" and b == 0:
+            print("Não é possível dividir por zero.")
+            continue
+        break
+
+    # 4. Cálculo: aqui os dados já são confiáveis
+    if opcao == "1":
+        simbolo = "+"
+        resultado = a + b
+    elif opcao == "2":
+        simbolo = "-"
+        resultado = a - b
+    elif opcao == "3":
+        simbolo = "×"
+        resultado = a * b
+    else:
+        simbolo = "÷"
+        resultado = a / b
+    calculos += 1
+
+    # 5. Saída no formato brasileiro
+    conta = f"{a:.12g} {simbolo} {b:.12g} = {resultado:.12g}"
+    print(conta.replace(".", ",") + "\n")
+
+print(f"Cálculos realizados: {calculos}. Até logo!")
+</pre>
+<pre data-lang="saida">=== CALCULADORA ===
+1 Somar   2 Subtrair   3 Multiplicar   4 Dividir   0 Sair
+Operação: 4
+Primeiro número: 7,5
+Segundo número: zero
+Digite apenas o número, como 12 ou 3,5.
+Segundo número: 0
+Não é possível dividir por zero.
+Segundo número: 2
+7,5 ÷ 2 = 3,75
+
+1 Somar   2 Subtrair   3 Multiplicar   4 Dividir   0 Sair
+Operação: 9
+Opção inexistente. Escolha de 0 a 4.
+
+1 Somar   2 Subtrair   3 Multiplicar   4 Dividir   0 Sair
+Operação: 1
+Primeiro número: 0,1
+Segundo número: 0.2
+0,1 + 0,2 = 0,3
+
+1 Somar   2 Subtrair   3 Multiplicar   4 Dividir   0 Sair
+Operação: 0
+Cálculos realizados: 2. Até logo!
+</pre>
+<p><strong>Análise das decisões</strong></p>
+<ul>
+<li><strong>As partes estão na ordem entrada, processamento e saída.</strong> O bloco 4 não verifica nada, porque os blocos 2 e 3 garantem os dados. Essa confiança é o que torna o cálculo simples.</li>
+<li><strong>O <code>else</code> da divisão é seguro</strong> só porque o menu já recusou qualquer opção fora de 1 a 4. Se alguém remover aquela verificação, uma opção desconhecida viraria divisão.</li>
+<li><strong><code>break</code> e <code>continue</code> atuam no laço em que estão.</strong> O <code>continue</code> do menu volta ao menu. O <code>continue</code> da leitura volta à leitura. É a parte que mais confunde: acompanhe com o dedo, se preciso.</li>
+<li><strong>O contador aumenta depois do cálculo</strong>, e por isso opções inválidas não contam.</li>
+<li><strong>Constantes para os textos repetidos.</strong> <code>AVISO_NUMERO</code> é usado quatro vezes, e mudar a mensagem exige alterar uma linha.</li>
+</ul>
+<p><strong>O que incomoda nesta solução:</strong> os blocos 2 e 3 são quase iguais. Com o que foi estudado até aqui, a repetição é difícil de evitar. No módulo 4, os dois virarão <a href="../../modulos/04-funcoes/13-organizacao.html#exemplo-pratico">uma função <code>ler_numero()</code></a>, escrita uma única vez. Perceber a repetição já é metade do caminho.</p>
+</details>
+<h2 id="testes">Testes</h2>
+<p>Execute cada linha e marque as que passaram. Um projeto só está pronto quando todas passam.</p>
+<div class="tabela"><table><thead><tr><th>Operação</th><th>Primeiro</th><th>Segundo</th><th>Esperado</th><th>O que verifica</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>2</code></td><td><code>3</code></td><td><code>5</code></td><td>caso simples, sem <code>.0</code></td></tr>
+<tr><td>2</td><td><code>3</code></td><td><code>10</code></td><td><code>-7</code></td><td>resultado negativo</td></tr>
+<tr><td>3</td><td><code>2,5</code></td><td><code>4</code></td><td><code>10</code></td><td>vírgula decimal</td></tr>
+<tr><td>4</td><td><code>1</code></td><td><code>3</code></td><td><code>0,333333333333</code></td><td>dízima</td></tr>
+<tr><td>4</td><td><code>0</code></td><td><code>5</code></td><td><code>0</code></td><td>zero é aceito no dividendo</td></tr>
+<tr><td>4</td><td><code>5</code></td><td><code>0</code></td><td>aviso e nova pergunta</td><td>divisão por zero</td></tr>
+<tr><td>1</td><td><code>5</code></td><td><code>0</code></td><td><code>5</code></td><td>zero é aceito em outras operações</td></tr>
+<tr><td>1</td><td><code>abc</code></td><td></td><td>aviso e nova pergunta</td><td>texto</td></tr>
+<tr><td>1</td><td>(vazio)</td><td></td><td>aviso e nova pergunta</td><td>entrada vazia</td></tr>
+<tr><td>1</td><td><code>nan</code></td><td></td><td>aviso e nova pergunta</td><td>valor especial</td></tr>
+<tr><td><code>5</code></td><td></td><td></td><td>aviso e volta ao menu</td><td>opção inexistente</td></tr>
+<tr><td><code> 1 </code></td><td><code>2</code></td><td><code>2</code></td><td><code>4</code></td><td>espaços acidentais</td></tr>
+</tbody></table></div>
+<h2 id="erros-comuns">Erros comuns neste projeto</h2>
+<ul>
+<li><strong>O programa volta ao menu depois de um número inválido.</strong> Falta o laço interno: o <code>continue</code> está agindo no laço do menu.</li>
+<li><strong>O programa pede o número para sempre.</strong> Falta o <code>break</code> depois da validação.</li>
+<li><strong>A soma de 2 e 3 dá 23.</strong> Falta converter para <code>float</code>.</li>
+<li><strong>Dividir por zero só é recusado uma vez.</strong> Foi usado <code>if</code> em vez de laço.</li>
+</ul>
+<h2 id="desafios">Desafios extras</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="mais-operacoes">Mais operações <span class="nivel">Básico</span></h3>
+<p>Acrescente potência (<code>5</code>) e porcentagem (<code>6</code>, "quanto é a% de b"). Quais partes do programa precisam mudar?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>São quatro pontos: o texto do menu, a tupla de opções válidas, a mensagem "de 0 a 4" e o bloco de cálculo.</p>
+<pre data-lang="python">opcao, a, b = "6", 15.0, 80.0
+
+if opcao == "5":
+    simbolo = "^"
+    resultado = a ** b
+elif opcao == "6":
+    simbolo = "% de"
+    resultado = a / 100 * b
+print(f"{a:.12g} {simbolo} {b:.12g} = {resultado:.12g}")
+</pre>
+<pre data-lang="saida">15 % de 80 = 12
+</pre>
+<p>A potência traz casos novos: <code>0 ** -1</code> gera <code>ZeroDivisionError</code>, <code>9999 ** 9999</code> com <code>float</code> gera <code>OverflowError</code>, e <code>(-4) ** 0.5</code> resulta em um número complexo. Cada operação nova precisa das próprias regras de validação.</p>
+<p>Mudar quatro lugares para acrescentar uma opção é um sinal de que o projeto pode melhorar. Com dicionários e funções, será um lugar só.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="continuar-a-partir-do-resultado">Continuar a partir do resultado <span class="nivel">Intermediário</span></h3>
+<p>Permita que, no primeiro número, a pessoa pressione <kbd>Enter</kbd> para usar o último resultado. Se ainda não houver nenhum, avise.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Guarde o resultado em uma variável criada antes do laço principal, com <code>None</code>:</p>
+<pre data-lang="python" data-entrada="||12">ultimo = None      # antes do laço; depois de cada cálculo: ultimo = resultado
+
+while True:
+    texto = input("Primeiro número (Enter usa o anterior): ").strip()
+    if texto == "":
+        if ultimo is None:
+            print("Ainda não há resultado anterior.")
+            continue
+        a = ultimo
+        break
+    a = float(texto.replace(",", "."))
+    break
+print("Valor:", a)
+</pre>
+<pre data-lang="saida">Primeiro número (Enter usa o anterior): 
+Ainda não há resultado anterior.
+Primeiro número (Enter usa o anterior): 
+Ainda não há resultado anterior.
+Primeiro número (Enter usa o anterior): 12
+Valor: 12.0
+</pre>
+<p>Use <code>None</code>, e não <code>0</code>, para "não há resultado": zero é um resultado legítimo. No programa completo, mantenha também o <code>try</code> da conversão.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="conta-em-uma-linha">Conta em uma linha <span class="nivel">Desafiador</span></h3>
+<p>Faça uma versão em que a pessoa digita a conta inteira, como <code>12,5 * 4</code>, com espaços entre as partes, e <code>sair</code> para encerrar. Trate conta incompleta, operador desconhecido, número inválido e divisão por zero.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="calculadora_linha.py" data-entrada="12,5 * 4|10 / 0|7 +|2 x 3|a + 1|9 - 12|sair">while True:
+    linha = input("&gt; ").strip().lower().replace(",", ".")
+    if linha == "sair":
+        break
+
+    partes = linha.split()
+    if len(partes) != 3:
+        print("Use o formato: número operador número")
+        continue
+
+    texto_a, operador, texto_b = partes
+    try:
+        a = float(texto_a)
+        b = float(texto_b)
+    except ValueError:
+        print("Número inválido")
+        continue
+
+    if operador == "+":
+        resultado = a + b
+    elif operador == "-":
+        resultado = a - b
+    elif operador == "*":
+        resultado = a * b
+    elif operador == "/" and b != 0:
+        resultado = a / b
+    elif operador == "/":
+        print("Não é possível dividir por zero")
+        continue
+    else:
+        print("Operador desconhecido. Use + - * /")
+        continue
+
+    print(f"{resultado:.12g}".replace(".", ","))
+</pre>
+<pre data-lang="saida">&gt; 12,5 * 4
+50
+&gt; 10 / 0
+Não é possível dividir por zero
+&gt; 7 +
+Use o formato: número operador número
+&gt; 2 x 3
+Operador desconhecido. Use + - * /
+&gt; a + 1
+Número inválido
+&gt; 9 - 12
+-3
+&gt; sair
+</pre>
+<p>Você encontrará na internet uma versão de uma linha, com <code>eval(input())</code>. <strong>Não use.</strong> <code>eval</code> executa qualquer código Python que for digitado, inclusive comandos que apagam arquivos. Separar e validar as partes dá mais trabalho e é a forma correta.</p>
+</details>
+</section>
+<h2 id="conclusao">Lista de conclusão</h2>
+<ul>
+<li>Todos os testes da tabela passam.</li>
+<li>Nenhuma entrada consegue encerrar o programa com um traceback.</li>
+<li>Os nomes das variáveis dizem o que elas guardam.</li>
+<li>Você consegue explicar para outra pessoa por que existem três laços.</li>
+</ul>
+<p>Guarde o arquivo. Ele será <a href="../../modulos/04-funcoes/13-organizacao.html#exemplo-pratico">reescrito com funções</a> no módulo 4 e ganhará testes automatizados no módulo 12. Comparar as versões mostrará o quanto você avançou.</p>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="24-desenvolvimento-de-algoritmos.html">Desenvolvimento de algoritmos em Python</a></li>
+<li><a href="../../projetos.html">Todos os projetos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/math.html#math.isfinite"><code>math.isfinite</code></a> e <a href="https://docs.python.org/pt-br/3/library/functions.html#eval"><code>eval</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

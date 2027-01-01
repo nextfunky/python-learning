@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/01-introducao/02-instalar-python.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar o Python | Python Learning</title>
+<meta name="description" content="Instalação no Windows, no macOS e no Linux, com a verificação de que tudo funciona e a solução dos problemas mais comuns.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Instalar o Python</h1>
+<p class="resumo">Instalação no Windows, no macOS e no Linux, com a verificação de que tudo funciona e a solução dos problemas mais comuns.</p>
+<h2 id="o-que">O que será instalado</h2>
+<p><strong>Python</strong> é o nome de duas coisas: a linguagem em que os programas deste curso são escritos e o programa que os executa. Instalar o Python coloca no computador:</p>
+<ul>
+<li>o <strong>interpretador</strong>, que executa os programas;</li>
+<li>a <strong>biblioteca padrão</strong>;</li>
+<li>o <strong>pip</strong>, que instala pacotes de terceiros;</li>
+<li>a <strong>IDLE</strong>, um editor simples (opcional em alguns sistemas).</li>
+</ul>
+<p>A origem e os usos da linguagem são o assunto de <a href="09-o-que-e-python.html">O que é Python</a>.</p>
+<h2 id="antes">Antes de instalar</h2>
+<p>Verifique se já existe uma versão. Abra o terminal (no Windows, tecla <kbd>Windows</kbd>, digite "Terminal" e pressione <kbd>Enter</kbd>) e execute:</p>
+<pre data-lang="terminal">python --version
+</pre>
+<p>Se aparecer <code>Python 3.13</code> ou superior, você pode continuar com ela. No macOS e no Linux, teste também <code>python3 --version</code>.</p>
+<h2 id="windows">Windows</h2>
+<p>A forma recomendada é o <strong>gerenciador de instalação do Python</strong> (<em>Python install manager</em>). Ele instala, atualiza e mantém várias versões lado a lado. O instalador <code>.exe</code> tradicional, em que se marca "Add Python to PATH", ainda existe, mas está obsoleto e deixará de ser produzido a partir do Python 3.16. Se você já instalou por ele, não precisa refazer nada.</p>
+<ol>
+<li>Acesse <a href="https://www.python.org/downloads/">python.org/downloads</a> e baixe o Python install manager, ou instale-o pela Microsoft Store. As duas opções são idênticas.</li>
+<li>Abra o arquivo baixado e clique em <strong>Install</strong> (Instalar).</li>
+<li>Feche os terminais abertos e abra um novo.</li>
+<li>Instale a versão mais recente do Python:</li>
+</ol>
+<pre data-lang="terminal">py install default
+</pre>
+<p>Na primeira instalação, o gerenciador pode oferecer a inclusão de uma pasta no <code>PATH</code>. Aceitar é opcional, e só é necessário se você quiser comandos com número de versão, como <code>python3.15</code>.</p>
+<p>Comandos úteis do gerenciador:</p>
+<div class="tabela"><table><thead><tr><th>Comando</th><th>Efeito</th></tr></thead>
+<tbody>
+<tr><td><code>py list</code></td><td>Mostra as versões instaladas</td></tr>
+<tr><td><code>py list --online</code></td><td>Mostra as versões disponíveis para instalar</td></tr>
+<tr><td><code>py install 3.14</code></td><td>Instala uma versão específica</td></tr>
+<tr><td><code>py install --update</code></td><td>Atualiza as versões instaladas por ele</td></tr>
+<tr><td><code>py -V:3.14 programa.py</code></td><td>Executa com uma versão específica</td></tr>
+</tbody></table></div>
+<h2 id="macos">macOS</h2>
+<ol>
+<li>Em <a href="https://www.python.org/downloads/">python.org/downloads</a>, baixe o instalador <code>.pkg</code> da versão estável.</li>
+<li>Abra o arquivo e siga as etapas.</li>
+<li>Ao final, abra a pasta <strong>Aplicativos</strong>, entre na pasta do Python e execute <strong>Install Certificates.command</strong>. Isso permite que programas Python acessem sites seguros.</li>
+<li>No terminal, use sempre <code>python3</code>.</li>
+</ol>
+<h2 id="linux">Linux</h2>
+<p>A maioria das distribuições já inclui o Python, porque partes do sistema dependem dele. Em Debian e Ubuntu, complete com o pip e o suporte a ambientes virtuais:</p>
+<pre data-lang="terminal">sudo apt update
+sudo apt install python3 python3-pip python3-venv
+</pre>
+<aside class="caixa atencao"><p class="caixa-titulo">Não remova nem substitua o Python do sistema</p>
+<p>No Linux, ferramentas do próprio sistema usam o Python instalado. Se precisar de uma versão mais nova, instale-a ao lado da existente.</p>
+</aside>
+<h2 id="verificar">Verificar a instalação</h2>
+<p>Em um terminal novo:</p>
+<pre data-lang="terminal">python --version
+python -m pip --version
+python -c "print('Funcionou!')"
+</pre>
+<p>O primeiro comando mostra a versão do Python; o segundo, a do pip; o terceiro executa um programa de uma linha. Se os três responderem sem erro, está pronto. No macOS e no Linux, troque <code>python</code> por <code>python3</code>.</p>
+<aside class="caixa nota"><p class="caixa-titulo"><code>python</code>, <code>python3</code> ou <code>py</code>?</p>
+<p>Esta documentação escreve <code>python</code>. Use o comando que funciona no seu sistema: em geral <code>python</code> ou <code>py</code> no Windows e <code>python3</code> no macOS e no Linux. Dentro de um <a href="../../modulos/08-modulos-pacotes/10-ambientes-virtuais.html">ambiente virtual</a>, do módulo 8, <code>python</code> funciona em todos.</p>
+</aside>
+<h2 id="path">Como funciona: o que é o PATH</h2>
+<p>Quando você digita <code>python</code>, o terminal não procura no computador inteiro. Ele consulta o <strong>PATH</strong>, uma lista de pastas, e executa o primeiro programa com aquele nome que encontrar.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 215" role="img" aria-label="O terminal procura o comando python em cada pasta do PATH, na ordem">
+<rect class="d-azul" x="10" y="75" width="150" height="60" rx="6"/><text class="meio peq" x="85" y="98">você digita</text><text class="meio mono" x="85" y="120">python</text>
+<path class="d-seta" d="M160 105H217"/>
+<rect class="d-caixa" x="220" y="15" width="300" height="50" rx="6"/><text x="236" y="45">1ª pasta do PATH</text><text class="peq" x="400" y="45">não encontrado</text>
+<path class="d-seta" d="M370 65V82"/>
+<rect class="d-aqui" x="220" y="85" width="300" height="50" rx="6"/><text x="236" y="115">2ª pasta do PATH</text><text class="peq" x="400" y="115">encontrado</text>
+<rect class="d-caixa" x="220" y="155" width="300" height="50" rx="6"/><text x="236" y="185">3ª pasta do PATH</text><text class="peq" x="400" y="185">nem é consultada</text>
+<path class="d-seta" d="M520 110H567"/><rect class="d-verde" x="570" y="80" width="120" height="60" rx="6"/><text class="meio" x="630" y="106">programa</text><text class="meio" x="630" y="124">iniciado</text>
+</svg><figcaption>A ordem importa: com dois Pythons instalados, vale o da pasta que aparece primeiro.</figcaption></figure>
+<p>Para descobrir qual Python está sendo usado, pergunte a ele:</p>
+<pre data-lang="python" data-pular="1">import sys
+
+print(sys.version)
+print(sys.executable)
+</pre>
+<p><code>sys.version</code> traz a versão completa e <code>sys.executable</code> o caminho do interpretador em execução. Guarde essa dica: quando um pacote "está instalado, mas não é encontrado", quase sempre há dois Pythons envolvidos, e <code>sys.executable</code> revela qual está ativo.</p>
+<h2 id="problemas">Problemas comuns</h2>
+<div class="tabela"><table><thead><tr><th>Sintoma</th><th>Causa provável</th><th>Solução</th></tr></thead>
+<tbody>
+<tr><td><code>python</code> não é reconhecido como comando</td><td>O Python não está instalado ou o terminal foi aberto antes da instalação</td><td>Abra um terminal novo. Se persistir, refaça a instalação</td></tr>
+<tr><td>Digitar <code>python</code> abre a Microsoft Store</td><td>O Windows tem um atalho para a loja quando não há Python instalado</td><td>Instale o gerenciador. Se já instalou, confira os atalhos em Configurações, "Aliases de execução do aplicativo"</td></tr>
+<tr><td>Aparece uma versão antiga</td><td>Há mais de uma instalação, e a antiga vem antes no <code>PATH</code></td><td>Execute <code>py list</code> e desinstale a que não usa</td></tr>
+<tr><td><code>pip</code> não é reconhecido</td><td>A pasta de scripts não está no <code>PATH</code></td><td>Use <code>python -m pip</code>, que sempre funciona</td></tr>
+<tr><td><code>command not found: python</code> no macOS</td><td>O comando se chama <code>python3</code></td><td>Use <code>python3</code></td></tr>
+</tbody></table></div>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Baixe o Python somente de python.org, da Microsoft Store ou do gerenciador de pacotes do sistema.</li>
+<li>Prefira <code>python -m pip</code> a <code>pip</code>: assim você tem certeza de que o pacote vai para aquele Python.</li>
+<li>Não instale versões alfa, beta ou <em>release candidate</em> para estudar. Elas servem para testes.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="confirme-o-ambiente">Confirme o ambiente <span class="nivel">Básico</span></h3>
+<p>Descubra e anote: a versão do seu Python, a versão do pip e o caminho do interpretador.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="terminal">python --version
+python -m pip --version
+python -c "import sys; print(sys.executable)"
+</pre>
+<p>Se o último caminho não for o que você esperava, há outra instalação no computador. Não é necessariamente um problema, mas é bom saber.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="diagnostico">Diagnóstico <span class="nivel">Intermediário</span></h3>
+<p>Uma pessoa instalou o Python e, na mesma janela de terminal que já estava aberta, digitou <code>python --version</code>. O comando não foi reconhecido. Ela concluiu que a instalação falhou. O que você sugeriria primeiro, e por quê?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Fechar o terminal e abrir outro. Cada terminal recebe uma cópia do <code>PATH</code> no momento em que é aberto, e mudanças posteriores não chegam às janelas antigas. Só depois disso faz sentido suspeitar da instalação. No Windows, <code>py list</code> ajuda a confirmar o que foi instalado.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="03-vscode.html">Instalar e configurar o VS Code</a></li>
+<li><a href="05-interpretador-e-terminal.html">Interpretador, terminal e execução de arquivos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/using/windows.html">Python no Windows</a>, <a href="https://docs.python.org/pt-br/3/using/mac.html">no macOS</a> e <a href="https://docs.python.org/pt-br/3/using/unix.html">em Unix</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

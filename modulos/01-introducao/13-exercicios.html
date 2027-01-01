@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/01-introducao/13-exercicios.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercícios do módulo 1 | Python Learning</title>
+<meta name="description" content="Prática que combina os assuntos do módulo. Tente resolver antes de abrir cada resolução.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Exercícios do módulo 1</h1>
+<p class="resumo">Prática que combina os assuntos do módulo. Tente resolver antes de abrir cada resolução.</p>
+<h2 id="como-aproveitar">Como aproveitar</h2>
+<p>Crie uma pasta <code>modulo01</code> e um arquivo por exercício. Trabalhe em cada um por pelo menos quinze minutos antes de abrir a resolução. Se a sua solução for diferente e funcionar, compare as duas: entender por que ambas funcionam vale mais do que ter a mesma resposta.</p>
+<p>Todos os problemas usam só o que este módulo ensinou: <code>print</code>, nomes que guardam valores, contas e leitura de erros. Decisões e repetições vêm no módulo 2.</p>
+<h2 id="basico">Básico</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="1-ficha-tecnica">1. Ficha técnica <span class="nivel">Básico</span></h3>
+<p>Crie variáveis com o título, o autor e o número de páginas de um livro e mostre os dados neste formato:</p>
+<pre data-lang="texto">Livro: Dom Casmurro
+Autor: Machado de Assis
+Páginas: 256
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">titulo = "Dom Casmurro"
+autor = "Machado de Assis"
+paginas = 256
+
+print("Livro:", titulo)
+print("Autor:", autor)
+print("Páginas:", paginas)
+</pre>
+<pre data-lang="saida">Livro: Dom Casmurro
+Autor: Machado de Assis
+Páginas: 256
+</pre>
+<p><code>paginas</code> está sem aspas porque é um número com o qual se pode calcular.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="2-conversor-de-tempo">2. Conversor de tempo <span class="nivel">Básico</span></h3>
+<p>Guarde em uma variável a quantidade de horas de estudo da semana e mostre o equivalente em minutos e em segundos.</p>
+<p><strong>Exemplo:</strong> para 6 horas, <code>360 minutos</code> e <code>21600 segundos</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">horas = 6
+minutos = horas * 60
+segundos = minutos * 60
+
+print(minutos, "minutos")
+print(segundos, "segundos")
+</pre>
+<pre data-lang="saida">360 minutos
+21600 segundos
+</pre>
+<p><code>segundos</code> aproveita o resultado anterior. Também seria correto escrever <code>horas * 3600</code>, mas a versão em etapas deixa a conta mais fácil de conferir.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="3-verdadeiro-ou-falso">3. Verdadeiro ou falso <span class="nivel">Básico</span></h3>
+<p>Julgue e justifique cada afirmação:</p>
+<ol>
+<li>Um erro de sintaxe na última linha impede a execução da primeira.</li>
+<li>O conteúdo das variáveis fica salvo quando o programa termina.</li>
+<li>Comentários deixam o programa mais lento.</li>
+<li><code>Print</code> e <code>print</code> são equivalentes.</li>
+<li>Um programa que termina sem mensagens de erro está correto.</li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><strong>Verdadeiro.</strong> O arquivo inteiro é compilado antes de executar.</li>
+<li><strong>Falso.</strong> As variáveis ficam na memória do processo, liberada no final. Para guardar, é preciso gravar em disco.</li>
+<li><strong>Falso.</strong> Eles são descartados na compilação e não fazem parte do bytecode.</li>
+<li><strong>Falso.</strong> Python diferencia maiúsculas de minúsculas.</li>
+<li><strong>Falso.</strong> Pode haver um erro de lógica.</li>
+</ol>
+</details>
+</section>
+<h2 id="intermediario">Intermediário</h2>
+<section class="exercicio" data-nivel="intermediario"><h3 id="4-divisao-da-conta">4. Divisão da conta <span class="nivel">Intermediário</span></h3>
+<p>Um grupo quer dividir a conta de um restaurante com 10% de serviço. A partir do valor e do número de pessoas, mostre o serviço, o total e a parte de cada um. Antes de programar, escreva o algoritmo em português e calcule à mão o resultado para R$ 180 e 4 pessoas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>À mão: serviço 18, total 198, por pessoa 49,50.</p>
+<ol>
+<li>Receber o valor da conta e o número de pessoas.</li>
+<li>Calcular 10% do valor.</li>
+<li>Somar ao valor da conta.</li>
+<li>Dividir pelo número de pessoas.</li>
+<li>Mostrar os três resultados.</li>
+</ol>
+<pre data-lang="python">conta = 180.0
+pessoas = 4
+
+servico = conta * 0.10
+total = conta + servico
+por_pessoa = total / pessoas
+
+print("Serviço: R$", servico)
+print("Total: R$", total)
+print("Por pessoa: R$", por_pessoa)
+</pre>
+<pre data-lang="saida">Serviço: R$ 18.0
+Total: R$ 198.0
+Por pessoa: R$ 49.5
+</pre>
+<p>Caso especial a considerar: com <code>pessoas = 0</code>, ocorre <code>ZeroDivisionError</code>. No módulo 2 você aprenderá a <a href="../../modulos/02-fundamentos/23-validacao.html">validar o valor</a> antes de usá-lo.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="5-teste-de-mesa">5. Teste de mesa <span class="nivel">Intermediário</span></h3>
+<p>Preencha em uma tabela os valores de <code>a</code>, <code>b</code> e <code>c</code> depois de cada linha. Só então execute.</p>
+<pre data-lang="python">a = 5
+b = a + 3
+a = 10
+c = a + b
+b = c - a
+print(a, b, c)
+</pre>
+<pre data-lang="saida">10 8 18
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<div class="tabela"><table><thead><tr><th>Linha</th><th>a</th><th>b</th><th>c</th></tr></thead>
+<tbody>
+<tr><td><code>a = 5</code></td><td>5</td><td></td><td></td></tr>
+<tr><td><code>b = a + 3</code></td><td>5</td><td>8</td><td></td></tr>
+<tr><td><code>a = 10</code></td><td>10</td><td>8</td><td></td></tr>
+<tr><td><code>c = a + b</code></td><td>10</td><td>8</td><td>18</td></tr>
+<tr><td><code>b = c - a</code></td><td>10</td><td>8</td><td>18</td></tr>
+</tbody></table></div>
+<p>O ponto importante está na terceira linha. Mudar <code>a</code> para 10 <strong>não</strong> altera <code>b</code>. A linha <code>b = a + 3</code> calculou um valor naquele momento e guardou o resultado, 8. Ela não criou uma ligação permanente, como acontece em uma fórmula de planilha.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="6-detetive-de-erros">6. Detetive de erros <span class="nivel">Intermediário</span></h3>
+<p>Cada trecho gera um erro diferente. Preveja o tipo de cada um, execute para conferir e corrija.</p>
+<pre data-lang="python" data-erro="NameError">mensagem = "Bem-vindo"
+print(mensagen)
+</pre>
+<pre data-lang="python" data-erro="TypeError">idade = 30
+print("Idade: " + idade)
+</pre>
+<pre data-lang="python" data-erro="IndentationError">for n in [1, 2]:
+    print(n)
+      print(n * 2)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>NameError</code>: o nome foi digitado como <code>mensagen</code>. Corrija para <code>mensagem</code>.</li>
+<li><code>TypeError</code>: <code>+</code> não une texto e número. Use <code>print("Idade:", idade)</code> ou <code>print("Idade: " + str(idade))</code>.</li>
+<li><code>IndentationError: unexpected indent</code>: a terceira linha tem recuo maior sem que a anterior abra um bloco. Alinhe os dois <code>print</code>.</li>
+</ol>
+</details>
+</section>
+<h2 id="desafiador">Desafiador</h2>
+<section class="exercicio" data-nivel="desafiador"><h3 id="7-estacionamento">7. Estacionamento <span class="nivel">Desafiador</span></h3>
+<p>Um estacionamento cobra R$ 8 pela primeira hora e R$ 3 por hora adicional, com valor máximo de R$ 25 por dia. Considere horas inteiras, de 1 a 24. Sem programar, escreva o algoritmo em português e monte uma tabela com pelo menos cinco testes, escolhidos para revelar erros.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p><strong>Algoritmo.</strong> Calcule 8 mais 3 para cada hora além da primeira. Se o resultado passar de 25, cobre 25.</p>
+<p><strong>Observação.</strong> A fórmula <code>8 + (horas - 1) * 3</code> já funciona para 1 hora, pois o segundo termo vira zero. Não é preciso tratar esse caso à parte.</p>
+<div class="tabela"><table><thead><tr><th>Horas</th><th>Cálculo</th><th>Esperado</th><th>O que verifica</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>8</td><td>8</td><td>mínimo</td></tr>
+<tr><td>2</td><td>8 + 3</td><td>11</td><td>primeira hora adicional</td></tr>
+<tr><td>6</td><td>8 + 15</td><td>23</td><td>último valor abaixo do teto</td></tr>
+<tr><td>7</td><td>8 + 18 = 26</td><td>25</td><td>primeiro valor acima do teto</td></tr>
+<tr><td>24</td><td>8 + 69 = 77</td><td>25</td><td>extremo</td></tr>
+</tbody></table></div>
+<p>Os testes 6 e 7 são os mais úteis, porque ficam dos dois lados da regra do teto. Guarde a tabela: no capítulo de <a href="../../modulos/02-fundamentos/16-condicionais.html#exercicios">condicionais</a>, você transforma o algoritmo em programa e a usa para conferir.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="8-grafico-de-estudos">8. Gráfico de estudos <span class="nivel">Desafiador</span></h3>
+<p>Três variáveis guardam as horas estudadas: segunda, 3; terça, 5; quarta, 2. Mostre um gráfico em que cada hora vale <code>##</code>, e depois o total. O gráfico deve mudar sozinho quando os valores mudarem. Dica: <code>*</code> também repete textos.</p>
+<p><strong>Saída esperada:</strong></p>
+<pre data-lang="texto">seg ###### 3
+ter ########## 5
+qua #### 2
+Total: 10 horas
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">segunda = 3
+terca = 5
+quarta = 2
+
+print("seg", "##" * segunda, segunda)
+print("ter", "##" * terca, terca)
+print("qua", "##" * quarta, quarta)
+print("Total:", segunda + terca + quarta, "horas")
+</pre>
+<pre data-lang="saida">seg ###### 3
+ter ########## 5
+qua #### 2
+Total: 10 horas
+</pre>
+<p>Quem escreveu <code>print("seg ###### 3")</code> obteve a mesma tela, mas precisaria contar os símbolos de novo a cada mudança. Aqui, basta trocar os valores do início. As três linhas quase iguais incomodam, e com trinta dias seriam trinta. Eliminar essa repetição é o papel do <code>for</code>, no módulo 2.</p>
+</details>
+</section>
+<h2 id="autoavaliacao">O que você já deve saber</h2>
+<p>Antes de seguir, confira se consegue fazer estas ações sem consultar os capítulos:</p>
+<ul>
+<li>explicar a diferença entre memória e disco;</li>
+<li>escrever um algoritmo em português e testar casos limite;</li>
+<li>criar, salvar e executar um arquivo pelo terminal;</li>
+<li>dizer quais linhas pertencem a um bloco;</li>
+<li>ler um traceback de baixo para cima e apontar a causa.</li>
+</ul>
+<p>Se algum item gerou dúvida, volte ao capítulo correspondente. O <a href="../../modulos/02-fundamentos/01-entrada-processamento-saida.html">módulo 2</a> aprofunda variáveis, tipos, operadores, decisões e repetições, e parte do princípio de que essa base está firme.</p>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../trilha.html#etapa-1">Trilha de estudos</a>: o que se espera ao final da etapa 1</li>
+<li><a href="../../glossario.html">Glossário</a>: termos usados no módulo</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/08-modulos-pacotes/08-linha-de-comando.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argumentos de linha de comando | Python Learning</title>
+<meta name="description" content="Programas que recebem as informações junto com o comando, com ajuda e validação automáticas.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Argumentos de linha de comando</h1>
+<p class="resumo">Programas que recebem as informações junto com o comando, com ajuda e validação automáticas.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Até aqui, seus programas perguntaram o que precisavam com <code>input</code>. As ferramentas de trabalho funcionam de outro modo. Elas recebem tudo <strong>no próprio comando</strong>:</p>
+<pre data-lang="texto">python -m pip install emoji
+git commit -m "Corrige o total"
+</pre>
+<p>O que vem depois do nome do programa são os <strong>argumentos</strong>.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Um programa que pergunta exige uma pessoa na frente dele. Um programa que recebe argumentos pode:</p>
+<ul>
+<li>ser repetido com a seta para cima do teclado;</li>
+<li>ser chamado por outro programa ou por um agendador, de madrugada;</li>
+<li>processar cem arquivos em um comando só;</li>
+<li>ser documentado em uma linha, que qualquer um copia e executa.</li>
+</ul>
+<p>Menus continuam bons para quem usa o programa de vez em quando e não quer decorar comandos.</p>
+<h2 id="argv">O básico: sys.argv</h2>
+<p><code>sys.argv</code> é a lista do que foi digitado, a começar pelo nome do programa:</p>
+<pre data-lang="python" data-arquivo="eco.py" data-modulo="1">import sys
+
+print(sys.argv)
+</pre>
+<pre data-lang="sessao">&gt; python eco.py bolo 3 "pão de queijo"
+['eco.py', 'bolo', '3', 'pão de queijo']
+</pre>
+<p>Duas observações: <strong>tudo é texto</strong>, inclusive o 3, e as aspas servem para manter juntas as palavras de um mesmo argumento.</p>
+<p>Para um programa de uso próprio, com um argumento só, <code>sys.argv[1]</code> basta. Logo surgem outras necessidades: valores opcionais, conversões, mensagens de erro, uma tela de ajuda. Tudo isso já está pronto em <code>argparse</code>.</p>
+<h2 id="argparse">argparse</h2>
+<pre data-lang="python" data-arquivo="distancia.py" data-modulo="1">"""Converte distâncias entre quilômetros e milhas."""
+import argparse
+
+KM_POR_MILHA = 1.609344
+
+
+def main() -&gt; None:
+    leitor = argparse.ArgumentParser(description="Converte distâncias.")
+    leitor.add_argument("valor", type=float, help="número a converter")
+    leitor.add_argument("--para", choices=["km", "mi"], default="km", help="unidade de destino (padrão: %(default)s)")
+    leitor.add_argument("-d", "--detalhes", action="store_true", help="mostra também o valor original")
+    argumentos = leitor.parse_args()
+
+    if argumentos.para == "km":
+        origem, resultado = "mi", argumentos.valor * KM_POR_MILHA
+    else:
+        origem, resultado = "km", argumentos.valor / KM_POR_MILHA
+    inicio = f"{argumentos.valor:g} {origem} = " if argumentos.detalhes else ""
+    print(f"{inicio}{resultado:.2f} {argumentos.para}")
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="sessao">&gt; python distancia.py 26.2
+42.16 km
+
+&gt; python distancia.py 10 --para mi --detalhes
+10 km = 6.21 mi
+
+&gt; python distancia.py -d 5
+5 mi = 8.05 km
+</pre>
+<p>Há três tipos de argumento no exemplo:</p>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Exemplo</th><th>Como se reconhece</th></tr></thead>
+<tbody>
+<tr><td><strong>Posicional</strong></td><td><code>valor</code></td><td>Sem traços. Obrigatório, e a posição importa</td></tr>
+<tr><td><strong>Opção</strong> com valor</td><td><code>--para mi</code></td><td>Dois traços, e um valor em seguida</td></tr>
+<tr><td><strong>Sinalizador</strong></td><td><code>--detalhes</code> ou <code>-d</code></td><td>Presente ou ausente, sem valor. Resulta em <code>True</code> ou <code>False</code></td></tr>
+</tbody></table></div>
+<p><code>parse_args</code> devolve um objeto com um atributo para cada argumento. Em nomes com hífen, ele vira sublinhado: <code>--sem-cor</code> fica em <code>argumentos.sem_cor</code>.</p>
+<h3 id="ajuda">A ajuda vem de graça</h3>
+<pre data-lang="sessao">&gt; python distancia.py --help
+usage: distancia.py [-h] [--para {km,mi}] [-d] valor
+
+Converte distâncias.
+
+positional arguments:
+  valor           número a converter
+
+options:
+  -h, --help      show this help message and exit
+  --para {km,mi}  unidade de destino (padrão: km)
+  -d, --detalhes  mostra também o valor original
+</pre>
+<p>Na linha <code>usage</code>, os colchetes indicam o que é opcional, e as chaves, as escolhas possíveis. Os títulos fixos aparecem em inglês.</p>
+<h3 id="erros">Os erros também</h3>
+<pre data-lang="sessao">&gt; python distancia.py dez
+usage: distancia.py [-h] [--para {km,mi}] [-d] valor
+distancia.py: error: argument valor: invalid float value: 'dez'
+
+&gt; echo $LASTEXITCODE
+2
+
+&gt; python distancia.py
+usage: distancia.py [-h] [--para {km,mi}] [-d] valor
+distancia.py: error: the following arguments are required: valor
+</pre>
+<p>O programa nem começou. A mensagem foi para a <a href="../../modulos/07-excecoes/07-capturar-ou-propagar.html#codigo-de-saida">saída de erros</a>, com o código 2, que por convenção significa "comando mal escrito". (No macOS e no Linux, use <code>echo $?</code>.)</p>
+<h2 id="opcoes">Opções de add_argument</h2>
+<div class="tabela"><table><thead><tr><th>Parâmetro</th><th>Efeito</th><th>Exemplo</th></tr></thead>
+<tbody>
+<tr><td><code>type</code></td><td>Função que converte o texto</td><td><code>type=int</code>, <code>type=Path</code></td></tr>
+<tr><td><code>default</code></td><td>Valor quando a opção não é usada</td><td><code>default=10</code></td></tr>
+<tr><td><code>choices</code></td><td>Lista do que é aceito</td><td><code>choices=["p", "m", "g"]</code></td></tr>
+<tr><td><code>action="store_true"</code></td><td>Transforma em sinalizador</td><td><code>--simular</code></td></tr>
+<tr><td><code>nargs="+"</code></td><td>Um ou mais valores, em uma lista</td><td><code>arquivos</code></td></tr>
+<tr><td><code>nargs="*"</code></td><td>Zero ou mais</td><td><code>etiquetas</code></td></tr>
+<tr><td><code>nargs="?"</code></td><td>Zero ou um. Torna um posicional opcional</td><td><code>pasta</code>, com <code>default="."</code></td></tr>
+<tr><td><code>required=True</code></td><td>Obriga a usar uma opção</td><td>Evite: se é obrigatório, prefira um posicional</td></tr>
+<tr><td><code>metavar</code></td><td>Nome mostrado na ajuda</td><td><code>metavar="ARQUIVO"</code></td></tr>
+</tbody></table></div>
+<h3 id="type">Conversões próprias</h3>
+<p><code>type</code> aceita qualquer função que receba um texto. Se ela lançar <code>ValueError</code>, o <code>argparse</code> mostra uma mensagem genérica. Com <code>ArgumentTypeError</code>, mostra a <strong>sua</strong>:</p>
+<pre data-lang="python" data-arquivo="lembrete.py" data-modulo="1">import argparse
+from datetime import date
+
+
+def data_br(texto: str) -&gt; date:
+    """Converte '5/3/2026' em date."""
+    try:
+        dia, mes, ano = map(int, texto.split("/"))
+        return date(ano, mes, dia)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{texto!r} não é uma data como 5/3/2026") from None
+
+
+leitor = argparse.ArgumentParser()
+leitor.add_argument("quando", type=data_br)
+leitor.add_argument("texto", nargs="+")
+argumentos = leitor.parse_args()
+print(f"{argumentos.quando:%d/%m/%Y}: {' '.join(argumentos.texto)}")
+</pre>
+<pre data-lang="sessao">&gt; python lembrete.py 5/3/2026 regar as plantas
+05/03/2026: regar as plantas
+
+&gt; python lembrete.py 31/2/2026 descansar
+usage: lembrete.py [-h] quando texto [texto ...]
+lembrete.py: error: argument quando: '31/2/2026' não é uma data como 5/3/2026
+</pre>
+<p>Assim, <code>main</code> recebe um <code>date</code> pronto, e a validação fica na fronteira, como o módulo 7 recomenda.</p>
+<h2 id="subcomandos">Um programa, vários comandos</h2>
+<p><code>git</code> tem <code>commit</code>, <code>push</code> e <code>log</code>. Cada <strong>subcomando</strong> tem os próprios argumentos:</p>
+<pre data-lang="python" data-arquivo="cofrinho.py" data-modulo="1">"""Cofrinho no terminal."""
+import argparse
+import json
+from pathlib import Path
+
+ARQUIVO = Path("cofrinho.json")
+
+
+def guardar(argumentos: argparse.Namespace, movimentos: list[int]) -&gt; None:
+    movimentos.append(argumentos.valor)
+    print("Guardado.")
+
+
+def saldo(argumentos: argparse.Namespace, movimentos: list[int]) -&gt; None:
+    print("Saldo:", sum(movimentos))
+    if argumentos.historico:
+        print("Movimentos:", *movimentos)
+
+
+def criar_leitor() -&gt; argparse.ArgumentParser:
+    leitor = argparse.ArgumentParser(prog="cofrinho", description=__doc__)
+    comandos = leitor.add_subparsers(title="comandos", metavar="comando", required=True)
+
+    comando = comandos.add_parser("guardar", help="coloca um valor no cofrinho")
+    comando.add_argument("valor", type=int)
+    comando.set_defaults(acao=guardar)
+
+    comando = comandos.add_parser("saldo", help="mostra quanto há")
+    comando.add_argument("--historico", action="store_true", help="mostra cada movimento")
+    comando.set_defaults(acao=saldo)
+    return leitor
+
+
+def main() -&gt; None:
+    argumentos = criar_leitor().parse_args()
+    movimentos = json.loads(ARQUIVO.read_text(encoding="utf-8")) if ARQUIVO.exists() else []
+    argumentos.acao(argumentos, movimentos)
+    ARQUIVO.write_text(json.dumps(movimentos), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="sessao">&gt; python cofrinho.py guardar 20
+Guardado.
+
+&gt; python cofrinho.py guardar 15
+Guardado.
+
+&gt; python cofrinho.py saldo --historico
+Saldo: 35
+Movimentos: 20 15
+
+&gt; python cofrinho.py --help
+usage: cofrinho [-h] comando ...
+
+Cofrinho no terminal.
+
+options:
+  -h, --help  show this help message and exit
+
+comandos:
+  comando
+    guardar   coloca um valor no cofrinho
+    saldo     mostra quanto há
+</pre>
+<p><code>set_defaults(acao=guardar)</code> prende a função ao subcomando. Depois, <code>argumentos.acao(...)</code> chama a certa, sem nenhum <code>if</code>. É o dicionário de funções do <a href="../../modulos/04-funcoes/08-primeira-classe.html">módulo 4</a>, montado pelo <code>argparse</code>.</p>
+<p>Cada execução é um programa novo. Entre uma e outra, só sobra o que foi gravado em arquivo.</p>
+<h2 id="testar">Testar sem terminal</h2>
+<p><code>parse_args</code> aceita uma lista no lugar do que foi digitado. Repasse essa possibilidade em <code>main</code>, e o programa inteiro poderá ser testado:</p>
+<pre data-lang="python" data-arquivo="soma.py" data-modulo="1">import argparse
+
+
+def main(argumentos: list[str] | None = None) -&gt; int:
+    leitor = argparse.ArgumentParser()
+    leitor.add_argument("numeros", type=int, nargs="+")
+    opcoes = leitor.parse_args(argumentos)
+    print(sum(opcoes.numeros))
+    return 0
+
+
+assert main(["2", "3"]) == 0
+try:
+    main(["dois"])
+except SystemExit as saida:
+    print("código:", saida.code)
+</pre>
+<pre data-lang="sessao">&gt; python soma.py
+5
+usage: soma.py [-h] numeros [numeros ...]
+soma.py: error: argument numeros: invalid int value: 'dois'
+código: 2
+</pre>
+<p>Com <code>None</code>, <code>parse_args</code> lê <code>sys.argv</code>. Repare que o erro encerra com <code>SystemExit</code>, que só um teste tem motivo para capturar.</p>
+<h2 id="exemplo-pratico">Exemplo prático: contador de palavras</h2>
+<p>Um programa que recebe um ou mais textos e mostra as palavras mais frequentes. Ele reúne este capítulo, as <a href="06-collections-heapq.html#counter">coleções</a> e o tratamento de erros do módulo 7:</p>
+<pre data-lang="texto" data-arquivo="poema.txt">O rio passa, a ponte fica.
+Passa o barco, passa a gente,
+e a ponte fica.
+</pre>
+<pre data-lang="texto" data-arquivo="bilhete.txt">A chave fica na ponte.
+</pre>
+<pre data-lang="python" data-arquivo="contar.py" data-modulo="1">"""Mostra as palavras mais frequentes de um ou mais textos."""
+import argparse
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+
+def positivo(texto: str) -&gt; int:
+    """Converte um inteiro maior que zero, para o argparse."""
+    if not texto.isdecimal() or int(texto) == 0:
+        raise argparse.ArgumentTypeError(f"{texto!r} não é um inteiro maior que zero")
+    return int(texto)
+
+
+def contar(texto: str, menor: int) -&gt; Counter[str]:
+    """Conta as palavras com ao menos 'menor' letras, sem diferenciar maiúsculas."""
+    return Counter(palavra for palavra in re.findall(r"[^\W\d_]+", texto.casefold()) if len(palavra) &gt;= menor)
+
+
+def criar_leitor() -&gt; argparse.ArgumentParser:
+    leitor = argparse.ArgumentParser(description=__doc__)
+    leitor.add_argument("arquivos", nargs="+", type=Path, metavar="ARQUIVO")
+    leitor.add_argument("-n", "--quantas", type=positivo, default=3, help="quantas mostrar (padrão: %(default)s)")
+    leitor.add_argument("--menor", type=positivo, default=1, metavar="LETRAS", help="ignora palavras mais curtas")
+    return leitor
+
+
+def main(argumentos: list[str] | None = None) -&gt; int:
+    opcoes = criar_leitor().parse_args(argumentos)
+    total, falhas = Counter(), 0
+    for caminho in opcoes.arquivos:
+        try:
+            total += contar(caminho.read_text(encoding="utf-8"), opcoes.menor)
+        except (OSError, UnicodeDecodeError) as erro:
+            falhas += 1
+            print(f"{caminho}: não foi possível ler ({type(erro).__name__})", file=sys.stderr)
+    for palavra, vezes in total.most_common(opcoes.quantas):
+        print(f"{vezes:&gt;4}  {palavra}")
+    return 1 if falhas else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+</pre>
+<pre data-lang="sessao">&gt; python contar.py poema.txt bilhete.txt
+   4  a
+   3  passa
+   3  ponte
+
+&gt; python contar.py poema.txt bilhete.txt --menor 4 -n 2
+   3  passa
+   3  ponte
+
+&gt; python contar.py poema.txt ausente.txt -n 1
+ausente.txt: não foi possível ler (FileNotFoundError)
+   3  passa
+
+&gt; echo $LASTEXITCODE
+1
+
+&gt; python contar.py poema.txt -n 0
+usage: contar.py [-h] [-n QUANTAS] [--menor LETRAS] ARQUIVO [ARQUIVO ...]
+contar.py: error: argument -n/--quantas: '0' não é um inteiro maior que zero
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>contar</code> recebe texto e devolve um <code>Counter</code>. Ela não sabe o que é um arquivo nem um argumento.</li>
+<li>Um arquivo ausente não impede os outros, e o código de saída informa que houve um problema.</li>
+<li><code>total += ...</code> funciona porque <code>Counter</code> <a href="06-collections-heapq.html#counter">soma</a>.</li>
+<li><code>description=__doc__</code> aproveita a docstring do módulo como descrição.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer o <code>type</code>.</strong> Sem ele, <code>argumentos.quantidade</code> é um texto, e <code>"10" * 2</code> resulta em <code>"1010"</code>.</p>
+<p><strong>Usar <code>type=bool</code>.</strong> <code>bool("False")</code> é <code>True</code>, porque o texto não está vazio. Para sim ou não, use <code>action="store_true"</code>.</p>
+<p><strong>Chamar o arquivo de <code>argparse.py</code>.</strong> Ele <a href="02-import-from-alias.html#sombra">esconderia</a> o módulo.</p>
+<p><strong>Receber senhas por argumento.</strong> O comando fica no histórico do terminal. Use <code>getpass</code> ou uma <a href="13-variaveis-de-ambiente.html">variável de ambiente</a>.</p>
+<p><strong>Misturar <code>input</code> com argumentos.</strong> O programa pararia à espera de alguém, no meio da noite, dentro de um agendador.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>O essencial é posicional. O resto é opção, com um padrão sensato.</li>
+<li>Opções com nomes completos, e a forma de uma letra só para as mais usadas.</li>
+<li>Um <code>--simular</code> em qualquer programa que apague ou renomeie.</li>
+<li><code>main(argumentos=None) -&gt; int</code>, com <code>sys.exit(main())</code> no final.</li>
+<li>Resultados na saída normal, avisos em <code>sys.stderr</code>.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="saudacao">Saudação <span class="nivel">Básico</span></h3>
+<p>Escreva <code>ola.py</code>, que recebe um nome e a opção <code>--vezes</code>, com padrão 1, e mostra a saudação essa quantidade de vezes.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="ola.py" data-modulo="1">import argparse
+
+leitor = argparse.ArgumentParser(description="Cumprimenta alguém.")
+leitor.add_argument("nome")
+leitor.add_argument("--vezes", type=int, default=1, help="quantas repetições (padrão: %(default)s)")
+argumentos = leitor.parse_args()
+
+for _ in range(argumentos.vezes):
+    print(f"Olá, {argumentos.nome}!")
+</pre>
+<pre data-lang="sessao">&gt; python ola.py Lia
+Olá, Lia!
+
+&gt; python ola.py "Ana Lima" --vezes 2
+Olá, Ana Lima!
+Olá, Ana Lima!
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="leia-a-ajuda">Leia a ajuda <span class="nivel">Básico</span></h3>
+<p>A partir desta linha, responda: (1) o que é obrigatório? (2) escreva o menor comando válido; (3) escreva um comando que use tudo.</p>
+<pre data-lang="texto">usage: fotos.py [-h] [--largura PIXELS] [--formato {jpg,png}] [-q] pasta [destino]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Só <code>pasta</code>. <code>destino</code> está entre colchetes, e as opções também.</li>
+<li><code>python fotos.py viagem</code></li>
+<li><code>python fotos.py viagem reduzidas --largura 800 --formato png -q</code></li>
+</ol>
+<p>As opções podem vir antes ou depois dos posicionais. A ordem só importa entre <code>pasta</code> e <code>destino</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="dados-no-terminal">Dados no terminal <span class="nivel">Básico</span></h3>
+<p>Escreva <code>rolar.py</code>, que recebe a quantidade de dados, <code>--faces</code> (padrão 6) e <code>--semente</code>, um inteiro opcional para repetir o sorteio. Mostre os valores e a soma.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="rolar.py" data-modulo="1">"""Rola dados."""
+import argparse
+import random
+
+leitor = argparse.ArgumentParser(description=__doc__)
+leitor.add_argument("quantidade", type=int)
+leitor.add_argument("--faces", type=int, default=6)
+leitor.add_argument("--semente", type=int, help="repete sempre o mesmo sorteio")
+argumentos = leitor.parse_args()
+
+sorteio = random.Random(argumentos.semente)
+valores = [sorteio.randint(1, argumentos.faces) for _ in range(argumentos.quantidade)]
+print(*valores, "soma", sum(valores))
+</pre>
+<pre data-lang="sessao">&gt; python rolar.py 3 --semente 7
+3 2 4 soma 9
+
+&gt; python rolar.py 3 --semente 7
+3 2 4 soma 9
+</pre>
+<p>Sem <code>--semente</code>, o valor é <code>None</code>, e <code>Random(None)</code> usa uma semente imprevisível. O padrão resolveu o caso sem um <code>if</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="conserte-o-leitor">Conserte o leitor <span class="nivel">Básico</span></h3>
+<p>O programa deveria aceitar <code>python conta.py 3 4 --dobrar</code>. Há três defeitos. Encontre-os.</p>
+<pre data-lang="texto">leitor = argparse.ArgumentParser()
+leitor.add_argument("numeros")
+leitor.add_argument("--dobrar", type=bool)
+argumentos = leitor.parse_args()
+total = sum(argumentos.numeros)
+print(total * 2 if argumentos.dobrar else total)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>numeros</code> aceita um valor só. Falta <code>nargs="+"</code>.</li>
+<li>Falta <code>type=int</code>. Os valores chegariam como textos, e <code>sum</code> falharia.</li>
+<li><code>type=bool</code> exige um valor depois de <code>--dobrar</code> e trata <code>False</code> como verdadeiro. O certo é <code>action="store_true"</code>.</li>
+</ol>
+<pre data-lang="python" data-arquivo="conta.py" data-modulo="1">import argparse
+
+leitor = argparse.ArgumentParser()
+leitor.add_argument("numeros", nargs="+", type=int)
+leitor.add_argument("--dobrar", action="store_true")
+argumentos = leitor.parse_args()
+total = sum(argumentos.numeros)
+print(total * 2 if argumentos.dobrar else total)
+</pre>
+<pre data-lang="sessao">&gt; python conta.py 3 4 --dobrar
+14
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="renomear-com-seguranca">Renomear com segurança <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>numerar.py</code>, que recebe uma pasta e um prefixo e renomeia os arquivos <code>.jpg</code>, em ordem alfabética, para <code>praia-001.jpg</code>, <code>praia-002.jpg</code> e assim por diante. Com <code>--simular</code>, só mostra o que faria. Se algum destino já existir, nada é renomeado, e o programa termina com código 1.</p>
+<pre data-lang="texto" data-arquivo="fotos/b.jpg">b
+</pre>
+<pre data-lang="texto" data-arquivo="fotos/a.jpg">a
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="numerar.py" data-modulo="1">"""Renomeia as fotos de uma pasta em sequência."""
+import argparse
+import sys
+from pathlib import Path
+
+
+def planejar(pasta: Path, prefixo: str) -&gt; list[tuple[Path, Path]]:
+    """Calcula os nomes novos, sem alterar nada. Gera FileExistsError."""
+    fotos = sorted(pasta.glob("*.jpg"))
+    trocas = [(foto, pasta / f"{prefixo}-{n:03}.jpg") for n, foto in enumerate(fotos, start=1)]
+    for _, destino in trocas:
+        if destino.exists():
+            raise FileExistsError(f"{destino.name} já existe")
+    return trocas
+
+
+def main(argumentos: list[str] | None = None) -&gt; int:
+    leitor = argparse.ArgumentParser(description=__doc__)
+    leitor.add_argument("pasta", type=Path)
+    leitor.add_argument("prefixo")
+    leitor.add_argument("--simular", action="store_true", help="mostra as trocas, sem renomear")
+    opcoes = leitor.parse_args(argumentos)
+
+    try:
+        for origem, destino in planejar(opcoes.pasta, opcoes.prefixo):
+            if not opcoes.simular:
+                origem.rename(destino)
+            print(f"{origem.name} -&gt; {destino.name}")
+    except OSError as erro:
+        print(f"Não foi possível renomear: {erro}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+</pre>
+<pre data-lang="sessao">&gt; python numerar.py fotos praia --simular
+a.jpg -&gt; praia-001.jpg
+b.jpg -&gt; praia-002.jpg
+
+&gt; python numerar.py fotos praia
+a.jpg -&gt; praia-001.jpg
+b.jpg -&gt; praia-002.jpg
+
+&gt; python numerar.py fotos praia
+Não foi possível renomear: praia-001.jpg já existe
+
+&gt; echo $LASTEXITCODE
+1
+</pre>
+<p>Separar <strong>planejar</strong> de <strong>executar</strong> é o que torna o <code>--simular</code> confiável: ele mostra exatamente o plano que seria seguido. Uma falha no meio das trocas ainda deixaria a pasta pela metade. A função <code>renomear_todos</code>, do <a href="../../modulos/07-excecoes/07-capturar-ou-propagar.html#exercicios">módulo 7</a>, resolve isso.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="notas-no-terminal">Notas no terminal <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>notas.py</code>, com três subcomandos: <code>nova TEXTO... [--marca MARCA]</code>, que pode receber várias marcas repetindo a opção; <code>listar [--marca MARCA]</code>; e <code>apagar NUMERO</code>. As notas ficam em <code>notas.json</code>, e o número de uma nota nunca é reaproveitado. Apagar uma nota inexistente mostra uma mensagem na saída de erros e termina com código 1.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p><code>action="append"</code> reúne em uma lista os valores de uma opção repetida. Se ela não for usada, o resultado é <code>None</code>, a menos que você informe <code>default=[]</code>. Para o número não se repetir, grave também o próximo número, e não só as notas.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="notas.py" data-modulo="1">"""Guarda notas curtas em um arquivo."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ARQUIVO = Path("notas.json")
+
+
+class NotaInexistente(Exception):
+    """Não há nota com o número pedido."""
+
+
+def nova(dados: dict, opcoes: argparse.Namespace) -&gt; None:
+    numero = dados["proximo"]
+    dados["notas"][str(numero)] = {"texto": " ".join(opcoes.texto), "marcas": opcoes.marca}
+    dados["proximo"] += 1
+    print(f"Nota {numero} criada.")
+
+
+def listar(dados: dict, opcoes: argparse.Namespace) -&gt; None:
+    for numero, nota in dados["notas"].items():
+        if opcoes.marca is None or opcoes.marca in nota["marcas"]:
+            print(f"{numero}. {nota['texto']}", *(f"#{marca}" for marca in nota["marcas"]))
+
+
+def apagar(dados: dict, opcoes: argparse.Namespace) -&gt; None:
+    if dados["notas"].pop(str(opcoes.numero), None) is None:
+        raise NotaInexistente(f"não há nota com o número {opcoes.numero}")
+    print(f"Nota {opcoes.numero} apagada.")
+
+
+def criar_leitor() -&gt; argparse.ArgumentParser:
+    leitor = argparse.ArgumentParser(prog="notas", description=__doc__)
+    comandos = leitor.add_subparsers(title="comandos", metavar="comando", required=True)
+
+    comando = comandos.add_parser("nova", help="cria uma nota")
+    comando.add_argument("texto", nargs="+")
+    comando.add_argument("--marca", action="append", default=[], help="pode ser repetida")
+    comando.set_defaults(acao=nova)
+
+    comando = comandos.add_parser("listar", help="mostra as notas")
+    comando.add_argument("--marca", help="só as notas com esta marca")
+    comando.set_defaults(acao=listar)
+
+    comando = comandos.add_parser("apagar", help="apaga uma nota")
+    comando.add_argument("numero", type=int)
+    comando.set_defaults(acao=apagar)
+    return leitor
+
+
+def main(argumentos: list[str] | None = None) -&gt; int:
+    opcoes = criar_leitor().parse_args(argumentos)
+    try:
+        dados = json.loads(ARQUIVO.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        dados = {"proximo": 1, "notas": {}}
+    try:
+        opcoes.acao(dados, opcoes)
+    except NotaInexistente as erro:
+        print(f"Erro: {erro}.", file=sys.stderr)
+        return 1
+    ARQUIVO.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+</pre>
+<pre data-lang="sessao">&gt; python notas.py nova Ligar para a oficina --marca carro --marca urgente
+Nota 1 criada.
+
+&gt; python notas.py nova Comprar sementes
+Nota 2 criada.
+
+&gt; python notas.py listar --marca carro
+1. Ligar para a oficina #carro #urgente
+
+&gt; python notas.py apagar 2
+Nota 2 apagada.
+
+&gt; python notas.py nova Podar a roseira
+Nota 3 criada.
+
+&gt; python notas.py apagar 2
+Erro: não há nota com o número 2.
+</pre>
+<ul>
+<li>O número 2 não voltou a ser usado. Se alguém anotou "ver a nota 2", nunca encontrará outra no lugar dela.</li>
+<li>As chaves de um objeto JSON são sempre textos, e por isso o <code>str(numero)</code>.</li>
+<li>O projeto deste módulo usa a mesma organização, em um pacote.</li>
+</ul>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/07-excecoes/07-capturar-ou-propagar.html#codigo-de-saida">Códigos de saída</a></li>
+<li>Próximo passo: <a href="09-pip-pypi.html">pip e PyPI</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/argparse.html"><code>argparse</code></a> e o <a href="https://docs.python.org/pt-br/3/howto/argparse.html">tutorial de argparse</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

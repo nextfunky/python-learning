@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/17-projeto-financeiro.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projeto 4: Gerenciamento financeiro | Python Learning</title>
+<meta name="description" content="Receitas e despesas que continuam lá depois que o programa fecha, com extrato, resumo por mês e exportação para planilha.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Projeto 4: Gerenciamento financeiro</h1>
+<p class="resumo">Receitas e despesas que continuam lá depois que o programa fecha, com extrato, resumo por mês e exportação para planilha.</p>
+<h2 id="objetivo">Objetivo</h2>
+<p>Construir um controle de finanças pessoais que <strong>não perde dados</strong>. Ele guarda tudo em um arquivo, sobrevive a interrupções no meio da gravação e, se o arquivo for danificado, avisa e preserva o original em vez de apagá-lo.</p>
+<p>Os projetos anteriores esqueciam tudo ao fechar. Guardar os dados parece um detalhe, mas muda o programa: agora existe um estado que dura meses, que outras pessoas e programas podem alterar e que não pode ser perdido.</p>
+<p><strong>Você vai praticar:</strong> <a href="01-strings-avancadas.html">strings</a>, <a href="03-expressoes-regulares.html">expressões regulares</a>, <a href="04-date-time-datetime.html">datas</a>, <a href="11-json.html">JSON</a>, <a href="12-serializacao.html">serialização</a>, <a href="10-csv.html">CSV</a>, <a href="13-pathlib.html">pathlib</a>, <a href="15-erros-com-arquivos.html">tratamento de erros com arquivos</a> e as <a href="../../modulos/05-poo/18-dataclasses.html">dataclasses</a> do módulo 5.</p>
+<h2 id="requisitos">Requisitos</h2>
+<ol>
+<li>Cada lançamento tem data, descrição, categoria e valor, e é uma <strong>receita</strong> ou uma <strong>despesa</strong>.</li>
+<li>Datas podem ser digitadas como <code>25/12/2026</code>, <code>25/12/26</code> ou <code>25/12</code>. Valores, no formato brasileiro: <code>1.234,56</code>.</li>
+<li><code>Saúde</code>, <code>saude</code> e <code>SAÚDE</code> são a mesma categoria.</li>
+<li>O extrato de um mês mostra o saldo anterior e o saldo depois de cada lançamento.</li>
+<li>O resumo de um mês mostra receitas, despesas, saldo e o percentual gasto em cada categoria.</li>
+<li>Os dados são gravados em JSON <strong>a cada alteração</strong>, e carregados ao abrir.</li>
+<li>Se o programa for interrompido durante a gravação, os dados já salvos continuam intactos.</li>
+<li>Um arquivo ilegível nunca é sobrescrito.</li>
+<li>Um mês pode ser exportado para CSV, pronto para o Excel em português.</li>
+</ol>
+<h3 id="exemplo-de-uso">Exemplo de uso</h3>
+<pre data-lang="texto">=== GERENCIAMENTO FINANCEIRO ===
+0 lançamento(s) carregado(s).
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 1
+Data (vazio = hoje): 5/3/26
+Descrição: Salário
+Categoria: trabalho
+Valor: 3.500,00
+Lançamento 1 registrado em 05/03/2026: R$ 3.500,00.
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 2
+Data (vazio = hoje): 31/02/2026
+  Data inválida. Digite como 25/12/2026.
+Data (vazio = hoje): 06/03/2026
+Descrição: Aluguel
+Categoria (Trabalho): moradia
+Valor: 1.200,50
+Lançamento 2 registrado em 06/03/2026: -R$ 1.200,50.
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 3
+Mês (vazio = atual): 03/2026
+Extrato de 01/03/2026 a 31/03/2026
+  Saldo anterior                                                    R$ 0,00
+  05/03    1  Salário            Trabalho        R$ 3.500,00    R$ 3.500,00
+  06/03    2  Aluguel            Moradia        -R$ 1.200,50    R$ 2.299,50
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 0
+Até logo!
+</pre>
+<h2 id="planejamento">Planejamento</h2>
+<h3 id="partes">As partes e o que cada uma sabe</h3>
+<div class="tabela"><table><thead><tr><th>Parte</th><th>Responsabilidade</th><th>O que ela <strong>não</strong> sabe</th></tr></thead>
+<tbody>
+<tr><td>Funções de texto, dinheiro e data</td><td>Converter entre o que se digita e o que se calcula</td><td>O que é um lançamento</td></tr>
+<tr><td><code>Lancamento</code></td><td>Um fato: data, descrição, categoria e valor com sinal</td><td>Onde será guardado</td></tr>
+<tr><td><code>Periodo</code></td><td>Dizer se uma data está dentro de um intervalo</td><td>O que será filtrado</td></tr>
+<tr><td><code>Carteira</code></td><td>Reunir os lançamentos, com códigos únicos, e responder perguntas</td><td>Que existe um arquivo</td></tr>
+<tr><td><code>Resumo</code></td><td>Calcular os totais</td><td>De que mês eles são</td></tr>
+<tr><td><code>ArquivoJson</code></td><td>Ler, gravar e isolar o arquivo</td><td>O que os valores significam</td></tr>
+<tr><td><code>exportar_csv</code></td><td>Gravar uma planilha</td><td>De onde vieram os lançamentos</td></tr>
+<tr><td><code>Terminal</code></td><td>Conversar com a pessoa</td><td>Como se grava e como se calcula</td></tr>
+</tbody></table></div>
+<h3 id="caminho">O caminho dos dados</h3>
+<figure class="diagrama"><svg viewBox="0 0 700 300" role="img" aria-label="O Terminal converte o que é digitado em objetos e os entrega à Carteira. ArquivoJson converte a Carteira em JSON e de volta. exportar_csv gera uma planilha, só de ida">
+<rect class="d-caixa" x="10" y="105" width="130" height="64" rx="6"/><text class="meio forte" x="75" y="132">Terminal</text><text class="meio peq" x="75" y="152">textos digitados</text>
+<rect class="d-aqui" x="250" y="85" width="180" height="104" rx="6"/><text class="meio forte" x="340" y="110">Carteira</text><text class="meio mono peq" x="340" y="134">Lancamento</text><text class="meio mono peq" x="340" y="152">Lancamento</text><text class="meio peq" x="340" y="174">objetos, na memória</text>
+<path class="d-seta" d="M140 126H247"/><path class="d-seta" d="M250 150H143"/><text class="meio mono peq" x="195" y="96">ler_data</text><text class="meio mono peq" x="195" y="113">para_centavos</text><text class="meio mono peq" x="195" y="170">em_reais</text>
+<rect class="d-azul" x="540" y="30" width="150" height="64" rx="6"/><text class="meio mono" x="615" y="57">financas.json</text><text class="meio peq" x="615" y="77">ISO e centavos</text>
+<path class="d-seta" d="M430 104L537 54"/><path class="d-seta" d="M540 80L433 130"/><text class="peq" x="472" y="62" style="text-anchor:end">salvar</text><text class="peq" x="500" y="122">carregar</text>
+<rect class="d-azul" x="540" y="190" width="150" height="64" rx="6"/><text class="meio mono" x="615" y="217">.csv</text><text class="meio peq" x="615" y="237">formato do Excel</text>
+<path class="d-seta" d="M430 170L537 214"/><text class="peq" x="472" y="214" style="text-anchor:end">exportar_csv</text>
+<text class="meio peq" x="340" y="250">As conversões ficam nas bordas.</text><text class="meio peq" x="340" y="268">No centro, só objetos válidos.</text><text class="meio peq" x="615" y="276">só de ida</text>
+</svg><figcaption>O JSON é a fonte dos dados e precisa voltar idêntico. O CSV é uma cópia para pessoas e pode ser refeito.</figcaption></figure>
+<h3 id="decisoes">Decisões</h3>
+<p><strong>O valor tem sinal.</strong> Uma despesa de R$ 50,00 é guardada como <code>-5000</code>. O saldo é uma soma simples, sem <code>if</code>, e não há como um campo "tipo" contradizer o valor. Uma hierarquia com <code>Receita</code> e <code>Despesa</code>, como a do <a href="../../modulos/05-poo/23-projeto-estoque.html">projeto 3</a>, também funcionaria, mas aqui as duas não têm nenhum comportamento diferente além do sinal.</p>
+<p><strong>Gravar a cada alteração.</strong> A alternativa, gravar só ao sair, perde tudo se a janela for fechada. Com alguns milhares de lançamentos, regravar o arquivo inteiro leva milésimos de segundo. Com milhões, seria o caso de um banco de dados, assunto do módulo 10.</p>
+<p><strong>A data de hoje é recebida.</strong> <code>Terminal</code> recebe uma função <code>hoje</code>, e um teste pode fingir que é 10 de março de qualquer ano.</p>
+<h3 id="formato">O formato do arquivo</h3>
+<p>Decida o formato antes de programar. Ele viverá mais que o código:</p>
+<pre data-lang="texto">{
+  "versao": 1,
+  "lancamentos": [
+    {
+      "codigo": 1,
+      "data": "2026-03-05",
+      "descricao": "Salário",
+      "categoria": "Trabalho",
+      "centavos": 350000
+    }
+  ]
+}
+</pre>
+<p>O nome <code>centavos</code> declara a unidade, as datas estão em ISO 8601, e a versão permitirá mudar o formato no futuro.</p>
+<h2 id="etapas">Construção em etapas</h2>
+<p>Cada etapa acrescenta código ao fim do mesmo arquivo, <code>financas.py</code>. As conferências ficam em <code>conferencia.py</code>, na mesma pasta, como nos projetos anteriores. Ele começa assim, com a função já usada no projeto 3:</p>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">from financas import *
+
+
+def recusa(acao) -&gt; bool:
+    """Executa a ação e informa se ela foi recusada com ValueError."""
+    try:
+        acao()
+    except ValueError:
+        return True
+    return False
+</pre>
+<p>O <code>*</code> traz também o que <code>financas.py</code> importou. Por isso, as conferências usam <code>date</code>, <code>json</code> e <code>Path</code> sem outro <code>import</code>.</p>
+<p>Ao terminar uma etapa, acrescente a conferência dela ao final do arquivo e execute <code>python conferencia.py</code>. Se nada aparecer, tudo passou: <a href="../../modulos/04-funcoes/15-projeto-cadastro.html#git">grave a versão com Git</a> e siga. Tente cada etapa antes de abrir qualquer bloco. Se travar, abra primeiro a dica.</p>
+<p>Este é o maior projeto até aqui. Conte com várias sessões. Cada etapa é uma boa parada.</p>
+<h3 id="etapa-1">Etapa 1: textos, dinheiro e datas</h3>
+<p>Escreva <code>limpar</code> e <code>simplificar</code>, para textos. <code>para_centavos</code> converte <code>1.234,56</code> e recusa zero, e <code>em_reais</code> faz o caminho inverso, com sinal e separador de milhares. <code>ler_data</code> aceita os três formatos e usa a data atual quando a resposta for vazia.</p>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li><code>limpar</code> é a mesma do projeto 3. <code>simplificar</code> é a do projeto 2, com uma diferença: junte também os espaços repetidos.</li>
+<li><code>para_centavos</code>: escreva primeiro o padrão só para <code>1234,56</code>, com um grupo para os reais e outro, opcional, para os centavos. Faça funcionar. Depois, acrescente a alternativa com pontos de milhar. Os centavos ausentes viram <code>"00"</code> com <code>ljust</code>.</li>
+<li><code>em_reais</code>: trabalhe com <code>abs(centavos)</code> e <code>divmod</code> por 100. Coloque o sinal no fim. <code>f"{reais:,}"</code> separa os milhares com vírgula, e basta trocá-la por ponto.</li>
+<li><code>ler_data</code>: trate os casos na ordem. Vazio devolve <code>hoje</code>. Com uma só barra, falta o ano. Depois, tente <code>"%d/%m/%Y"</code> e, se falhar, <code>"%d/%m/%y"</code>. Uma função auxiliar que devolve <code>None</code> evita um <code>try</code> dentro do outro.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 1</summary>
+<pre data-lang="python" data-arquivo="financas.py" data-pular="1">"""Controle de receitas e despesas pessoais, guardado em JSON. Os valores são em centavos."""
+
+import csv
+import json
+import re
+import unicodedata
+from calendar import monthrange
+from collections.abc import Callable, Iterable, Iterator
+from dataclasses import dataclass
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any, Self
+
+VALOR = re.compile(r"(\d{1,3}(?:\.\d{3}){1,2}|\d{1,9})(?:,(\d{1,2}))?", re.ASCII)
+
+
+# ---------- Textos, dinheiro e datas ----------
+
+def limpar(texto: str) -&gt; str:
+    """Remove espaços extras e recusa um texto vazio."""
+    limpo = " ".join(texto.split())
+    if not limpo:
+        raise ValueError("Este campo não pode ficar em branco.")
+    return limpo
+
+
+def simplificar(texto: str) -&gt; str:
+    """Devolve o texto sem acentos e sem diferença de maiúsculas, para comparar."""
+    separado = unicodedata.normalize("NFD", " ".join(texto.casefold().split()))
+    return "".join(c for c in separado if not unicodedata.combining(c))
+
+
+def para_centavos(texto: str) -&gt; int:
+    """Converte '1.234,56', '1234,5' ou '12' em centavos. O valor deve ser positivo."""
+    achado = VALOR.fullmatch(texto.strip())
+    if not achado:
+        raise ValueError("Digite um valor como 1.234,56.")
+    reais, centavos = achado[1].replace(".", ""), (achado[2] or "").ljust(2, "0")
+    total = int(reais) * 100 + int(centavos)
+    if total == 0:
+        raise ValueError("O valor deve ser maior que zero.")
+    return total
+
+
+def em_reais(centavos: int) -&gt; str:
+    """Converte -123456 em '-R$ 1.234,56'."""
+    reais, resto = divmod(abs(centavos), 100)
+    milhares = f"{reais:,}".replace(",", ".")
+    return f"{'-' if centavos &lt; 0 else ''}R$ {milhares},{resto:02d}"
+
+
+def converter_data(texto: str, *formatos: str) -&gt; date | None:
+    """Tenta cada formato, na ordem. Devolve None se nenhum servir."""
+    for formato in formatos:
+        try:
+            return datetime.strptime(texto, formato).date()
+        except ValueError:
+            continue
+    return None
+
+
+def ler_data(texto: str, hoje: date) -&gt; date:
+    """Aceita 25/12/2026, 25/12/26, 25/12 (do ano atual) e vazio (hoje)."""
+    texto = texto.strip()
+    if not texto:
+        return hoje
+    if texto.count("/") == 1:
+        texto += f"/{hoje.year}"
+    data = converter_data(texto, "%d/%m/%Y", "%d/%m/%y")
+    if data is None:
+        raise ValueError("Data inválida. Digite como 25/12/2026.")
+    return data
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">assert limpar("  conta   de luz ") == "conta de luz" and recusa(lambda: limpar("   "))
+assert simplificar(" SAÚDE ") == simplificar("saude") == "saude"
+assert para_centavos("1.234,56") == para_centavos("1234,56") == 123456
+assert para_centavos("12") == 1200 and para_centavos("0,5") == 50
+for texto in ("", "abc", "-1", "0,00", "12.50", "1,234"):
+    assert recusa(lambda: para_centavos(texto)), texto
+assert em_reais(-123456) == "-R$ 1.234,56" and em_reais(5) == "R$ 0,05"
+hoje = date(2026, 3, 10)
+assert ler_data("5/3", hoje) == ler_data("05/03/26", hoje) == date(2026, 3, 5)
+assert ler_data("", hoje) == hoje and recusa(lambda: ler_data("31/02/2026", hoje))
+</pre>
+<ul>
+<li>A expressão regular aceita <strong>ou</strong> números com todos os pontos de milhar no lugar, <strong>ou</strong> números sem nenhum. <code>12.50</code> é recusado: em português, poderia ser 12 reais e 50 centavos ou um erro de digitação de 1.250. Na dúvida sobre dinheiro, pergunte de novo.</li>
+<li><code>re.ASCII</code> restringe <code>\d</code> aos dígitos de 0 a 9. Sem essa opção, algarismos de outras escritas também seriam aceitos.</li>
+<li><code>converter_data</code> devolve <code>None</code> em vez de gerar um erro. Assim, quem a chama escolhe a mensagem adequada, para uma data ou para um mês.</li>
+</ul>
+<h3 id="etapa-2">Etapa 2: lançamentos e períodos</h3>
+<p>Crie a dataclass imutável <code>Lancamento</code>, que recusa valor zero e textos vazios, com <code>para_dict</code> e <code>de_dict</code>. Crie também <code>Periodo</code>, com o primeiro e o último dia, os construtores <code>do_mes</code> e <code>de_texto</code>, e <code>__contains__</code>, para permitir <code>data in periodo</code>.</p>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li><code>Lancamento</code>: uma dataclass com <code>frozen=True</code> e cinco campos. As recusas vão em <code>__post_init__</code>.</li>
+<li><code>para_dict</code> só precisa converter a data, com <code>isoformat()</code>. Os outros campos o JSON já aceita.</li>
+<li><code>de_dict</code>: antes de criar o objeto, confira cada campo. Um dicionário que leva o nome do campo ao tipo esperado evita cinco <code>if</code> iguais.</li>
+<li><code>Periodo.do_mes</code>: o último dia do mês vem de <code>calendar.monthrange(ano, mes)[1]</code>.</li>
+<li><code>de_texto</code>: complete o texto com <code>1/</code> e reaproveite a conversão de datas.</li>
+<li><code>__contains__</code> é uma comparação encadeada.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 2</summary>
+<pre data-lang="python" data-arquivo="financas.py" data-pular="1"># ---------- Lançamentos e períodos ----------
+
+@dataclass(frozen=True)
+class Lancamento:
+    """Uma receita, com valor positivo, ou uma despesa, com valor negativo."""
+
+    codigo: int
+    data: date
+    descricao: str
+    categoria: str
+    centavos: int
+
+    def __post_init__(self) -&gt; None:
+        if self.centavos == 0:
+            raise ValueError("O valor não pode ser zero.")
+        if not self.descricao.strip() or not self.categoria.strip():
+            raise ValueError("Informe a descrição e a categoria.")
+
+    def para_dict(self) -&gt; dict[str, Any]:
+        """Converte em dados que o JSON aceita."""
+        return {
+            "codigo": self.codigo,
+            "data": self.data.isoformat(),
+            "descricao": self.descricao,
+            "categoria": self.categoria,
+            "centavos": self.centavos,
+        }
+
+    @classmethod
+    def de_dict(cls, dados: Any) -&gt; Self:
+        """É o inverso de para_dict. Gera ValueError se faltar um campo ou o tipo estiver errado."""
+        tipos = {"codigo": int, "data": str, "descricao": str, "categoria": str, "centavos": int}
+        if not isinstance(dados, dict):
+            raise ValueError(f"lançamento inválido: {dados!r}")
+        for campo, tipo in tipos.items():
+            if type(dados.get(campo)) is not tipo:
+                raise ValueError(f"campo {campo!r} ausente ou inválido em {dados!r}")
+        return cls(
+            codigo=dados["codigo"],
+            data=date.fromisoformat(dados["data"]),
+            descricao=dados["descricao"],
+            categoria=dados["categoria"],
+            centavos=dados["centavos"],
+        )
+
+
+@dataclass(frozen=True)
+class Periodo:
+    """Intervalo de datas. O primeiro e o último dia fazem parte."""
+
+    inicio: date
+    fim: date
+
+    def __post_init__(self) -&gt; None:
+        if self.fim &lt; self.inicio:
+            raise ValueError("O fim do período não pode ser antes do início.")
+
+    @classmethod
+    def do_mes(cls, ano: int, mes: int) -&gt; Self:
+        return cls(date(ano, mes, 1), date(ano, mes, monthrange(ano, mes)[1]))
+
+    @classmethod
+    def de_texto(cls, texto: str, hoje: date) -&gt; Self:
+        """Aceita um mês como 03/2026. Vazio significa o mês atual."""
+        texto = texto.strip()
+        dia = converter_data(f"1/{texto}", "%d/%m/%Y") if texto else hoje
+        if dia is None:
+            raise ValueError("Mês inválido. Digite como 03/2026.")
+        return cls.do_mes(dia.year, dia.month)
+
+    def __contains__(self, data: date) -&gt; bool:
+        return self.inicio &lt;= data &lt;= self.fim
+
+    def __str__(self) -&gt; str:
+        return f"{self.inicio:%d/%m/%Y} a {self.fim:%d/%m/%Y}"
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">luz = Lancamento(1, date(2026, 3, 5), "Conta de luz", "Moradia", -18050)
+assert Lancamento.de_dict(json.loads(json.dumps(luz.para_dict()))) == luz
+assert recusa(lambda: Lancamento(1, hoje, "Nada", "Outros", 0))
+for campo, valor in (("centavos", "500"), ("centavos", True), ("data", "05/03/2026"), ("descricao", None)):
+    assert recusa(lambda: Lancamento.de_dict({**luz.para_dict(), campo: valor})), campo
+
+fevereiro = Periodo.de_texto("2/2024", hoje)
+assert str(fevereiro) == "01/02/2024 a 29/02/2024"
+assert date(2024, 2, 29) in fevereiro and date(2024, 3, 1) not in fevereiro
+assert Periodo.de_texto("", hoje) == Periodo.do_mes(2026, 3)
+assert recusa(lambda: Periodo.de_texto("13/2026", hoje))
+</pre>
+<p><code>de_dict</code> confere o <strong>tipo</strong> de cada campo, e não só a presença. Sem isso, um arquivo com <code>"centavos": "500"</code> seria carregado sem erro, e a falha apareceria muito depois, ao somar um texto com um número. <code>type(...) is not int</code> recusa também <code>true</code>, que <code>isinstance</code> aceitaria.</p>
+<h3 id="etapa-3">Etapa 3: a carteira e o resumo</h3>
+<p><code>Carteira</code> guarda os lançamentos, cria códigos e responde às perguntas do terminal: quais são do período, qual era o saldo antes dele, que categorias existem. <code>Resumo</code> calcula os totais de qualquer conjunto de lançamentos.</p>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li>Guarde os lançamentos em um dicionário, com o código como chave, e escreva <code>__iter__</code> logo no início. Quase todos os outros métodos ficam com uma linha: <code>for lancamento in self</code>.</li>
+<li>O próximo código é o maior mais 1. <code>max(..., default=0)</code> resolve a carteira vazia.</li>
+<li><code>saldo_antes_de</code> é uma soma com filtro pela data.</li>
+<li><code>nome_da_categoria</code>: procure uma categoria já usada com o mesmo texto simplificado. Se não houver, devolva o texto limpo, com a primeira letra maiúscula.</li>
+<li><code>Resumo.de</code>: percorra uma vez, somando receitas e despesas separadamente. Os gastos por categoria são o acumulador com <code>get</code>.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 3</summary>
+<pre data-lang="python" data-arquivo="financas.py" data-pular="1"># ---------- Carteira e resumo ----------
+
+class Carteira:
+    """Reúne os lançamentos. Cada um tem um código único."""
+
+    def __init__(self, lancamentos: Iterable[Lancamento] = ()) -&gt; None:
+        self._lancamentos: dict[int, Lancamento] = {}
+        for lancamento in lancamentos:
+            self._guardar(lancamento)
+
+    def _guardar(self, lancamento: Lancamento) -&gt; None:
+        if lancamento.codigo in self._lancamentos:
+            raise ValueError(f"código {lancamento.codigo} repetido")
+        self._lancamentos[lancamento.codigo] = lancamento
+
+    def lancar(self, data: date, descricao: str, categoria: str, centavos: int) -&gt; Lancamento:
+        """Cria um lançamento com o próximo código livre."""
+        codigo = max(self._lancamentos, default=0) + 1
+        lancamento = Lancamento(codigo, data, descricao, categoria, centavos)
+        self._guardar(lancamento)
+        return lancamento
+
+    def buscar(self, texto: str) -&gt; Lancamento:
+        """Encontra pelo código digitado."""
+        texto = texto.strip()
+        for lancamento in self:
+            if str(lancamento.codigo) == texto:
+                return lancamento
+        raise ValueError(f"Não há lançamento com o código {texto or 'vazio'}.")
+
+    def excluir(self, lancamento: Lancamento) -&gt; None:
+        del self._lancamentos[lancamento.codigo]
+
+    def __iter__(self) -&gt; Iterator[Lancamento]:
+        """Percorre em ordem de data e, no mesmo dia, de código."""
+        return iter(sorted(self._lancamentos.values(), key=lambda item: (item.data, item.codigo)))
+
+    def __len__(self) -&gt; int:
+        return len(self._lancamentos)
+
+    def do_periodo(self, periodo: Periodo) -&gt; list[Lancamento]:
+        return [lancamento for lancamento in self if lancamento.data in periodo]
+
+    def saldo_antes_de(self, data: date) -&gt; int:
+        """Soma tudo que foi lançado antes da data."""
+        return sum(lancamento.centavos for lancamento in self if lancamento.data &lt; data)
+
+    @property
+    def categorias(self) -&gt; list[str]:
+        return sorted({lancamento.categoria for lancamento in self}, key=simplificar)
+
+    def nome_da_categoria(self, texto: str) -&gt; str:
+        """Devolve a categoria já usada que corresponde ao texto, ou uma nova, padronizada."""
+        for categoria in self.categorias:
+            if simplificar(categoria) == simplificar(texto):
+                return categoria
+        return limpar(texto).capitalize()
+
+
+@dataclass(frozen=True)
+class Resumo:
+    """Totais de um conjunto de lançamentos."""
+
+    receitas: int
+    despesas: int
+    gastos: dict[str, int]
+
+    @classmethod
+    def de(cls, lancamentos: Iterable[Lancamento]) -&gt; Self:
+        receitas = despesas = 0
+        gastos: dict[str, int] = {}
+        for item in lancamentos:
+            if item.centavos &gt; 0:
+                receitas += item.centavos
+            else:
+                despesas += item.centavos
+                gastos[item.categoria] = gastos.get(item.categoria, 0) + item.centavos
+        return cls(receitas, despesas, dict(sorted(gastos.items(), key=lambda par: par[1])))
+
+    @property
+    def saldo(self) -&gt; int:
+        return self.receitas + self.despesas
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">carteira = Carteira()
+carteira.lancar(date(2026, 3, 6), "Aluguel", "Moradia", -120_050)
+carteira.lancar(date(2026, 3, 5), "Salário", "Trabalho", 350_000)
+carteira.lancar(date(2026, 2, 28), "Feira", carteira.nome_da_categoria(" saúde"), -10_000)
+assert [item.descricao for item in carteira] == ["Feira", "Salário", "Aluguel"]
+assert carteira.nome_da_categoria("SAUDE") == "Saúde" and len(carteira.categorias) == 3
+assert carteira.saldo_antes_de(date(2026, 3, 1)) == -10_000
+
+marco = Resumo.de(carteira.do_periodo(Periodo.do_mes(2026, 3)))
+assert (marco.receitas, marco.despesas, marco.saldo) == (350_000, -120_050, 229_950)
+assert marco.gastos == {"Moradia": -120_050}
+assert recusa(lambda: Carteira([luz, luz])) and recusa(lambda: carteira.buscar("99"))
+</pre>
+<ul>
+<li><code>__iter__</code> define a ordem em um só lugar. Extrato, exportação e gravação a usam sem ordenar de novo.</li>
+<li><code>nome_da_categoria</code> compara os textos simplificados, mas guarda o nome como foi escrito da primeira vez, com os acentos.</li>
+<li>O construtor passa por <code>_guardar</code>, e um arquivo com códigos repetidos é recusado pela mesma regra.</li>
+</ul>
+<h3 id="etapa-4">Etapa 4: gravar e recuperar</h3>
+<p>É a etapa mais importante. <code>ArquivoJson</code> tem três métodos: <code>carregar</code>, que distingue um arquivo ausente de um ilegível. <code>salvar</code>, que nunca deixa um arquivo pela metade. E <code>isolar</code>, que renomeia um arquivo ilegível.</p>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li><code>carregar</code>: trate <strong>só</strong> <code>FileNotFoundError</code>, devolvendo uma carteira vazia. <code>json.loads</code> já gera um tipo de <code>ValueError</code> para um texto inválido. Depois, confira se o conteúdo é um dicionário, a versão e a lista.</li>
+<li><code>salvar</code>: é <code>gravar_com_seguranca</code>, do capítulo sobre <a href="07-escrita-e-modos.html#gravacao-segura">escrita</a>, com o texto produzido por <code>json.dumps</code>.</li>
+<li><code>isolar</code>: tente os nomes com 1, 2, 3, até encontrar um que não exista. <code>with_stem</code> troca o nome e mantém a extensão.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 4</summary>
+<pre data-lang="python" data-arquivo="financas.py" data-pular="1"># ---------- Arquivos ----------
+
+class ArquivoJson:
+    """Guarda e recupera uma carteira em um arquivo JSON."""
+
+    VERSAO = 1
+
+    def __init__(self, caminho: Path) -&gt; None:
+        self.caminho = caminho
+
+    def carregar(self) -&gt; Carteira:
+        """Lê a carteira. Se o arquivo não existir, devolve uma vazia.
+
+        Gera ValueError se o conteúdo não puder ser interpretado por inteiro.
+        """
+        try:
+            dados = json.loads(self.caminho.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return Carteira()
+        if not isinstance(dados, dict):
+            raise ValueError("o conteúdo não é o de uma carteira")
+        if dados.get("versao") != self.VERSAO:
+            raise ValueError(f"o arquivo é da versão {dados.get('versao')}, e este programa só lê a {self.VERSAO}")
+        if not isinstance(dados.get("lancamentos"), list):
+            raise ValueError("a lista de lançamentos não foi encontrada")
+        return Carteira(Lancamento.de_dict(item) for item in dados["lancamentos"])
+
+    def salvar(self, carteira: Carteira) -&gt; None:
+        """Substitui o arquivo de uma vez: ou o antigo permanece, ou o novo está completo."""
+        dados = {"versao": self.VERSAO, "lancamentos": [item.para_dict() for item in carteira]}
+        texto = json.dumps(dados, ensure_ascii=False, indent=2)
+        temporario = self.caminho.with_name(self.caminho.name + ".tmp")
+        temporario.write_text(texto + "\n", encoding="utf-8")
+        temporario.replace(self.caminho)
+
+    def isolar(self) -&gt; Path:
+        """Renomeia um arquivo ilegível, para que nunca seja sobrescrito."""
+        numero = 1
+        while True:
+            copia = self.caminho.with_stem(f"{self.caminho.stem}-ilegivel-{numero}")
+            if not copia.exists():
+                return self.caminho.rename(copia)
+            numero += 1
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as pasta:
+    arquivo = ArquivoJson(Path(pasta) / "teste.json")
+    assert len(arquivo.carregar()) == 0
+    arquivo.salvar(carteira)
+    assert list(arquivo.carregar()) == list(carteira)
+    completo = arquivo.caminho.read_bytes()
+
+    arquivo.caminho.write_bytes(completo[:100])
+    assert recusa(arquivo.carregar)
+    copia = arquivo.isolar()
+    assert copia.read_bytes() == completo[:100] and not arquivo.caminho.exists()
+
+    arquivo.caminho.write_bytes(completo)
+    Path(pasta, "teste.json.tmp").mkdir()
+    try:
+        arquivo.salvar(Carteira())
+    except OSError:
+        pass
+    assert arquivo.caminho.read_bytes() == completo
+</pre>
+<ul>
+<li>A última conferência simula uma falha: no lugar do arquivo temporário, há uma pasta com o mesmo nome, e a gravação não é possível. O arquivo original continua intacto.</li>
+<li>Um arquivo de outra versão não está danificado, e a mensagem diz isso. Ele também é isolado, para que nada seja gravado por cima. Em um programa distribuído a outras pessoas, seria melhor parar e pedir que atualizassem o programa.</li>
+</ul>
+<h3 id="etapa-5">Etapa 5: exportar</h3>
+<p>Escreva <code>exportar_csv</code>, com os <a href="10-csv.html#brasil">três cuidados</a> para o Excel em português.</p>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li>Os três cuidados são <code>delimiter=";"</code>, <code>encoding="utf-8-sig"</code> e números com vírgula.</li>
+<li>Para o valor, aproveite <code>em_reais</code> e retire o símbolo e os pontos.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 5</summary>
+<pre data-lang="python" data-arquivo="financas.py" data-pular="1">def exportar_csv(lancamentos: Iterable[Lancamento], caminho: Path) -&gt; None:
+    """Grava uma planilha que o Excel em português abre com dois cliques."""
+    with open(caminho, "w", encoding="utf-8-sig", newline="") as arquivo:
+        escritor = csv.writer(arquivo, delimiter=";")
+        escritor.writerow(["Código", "Data", "Descrição", "Categoria", "Valor"])
+        for item in lancamentos:
+            valor = em_reais(item.centavos).replace("R$ ", "").replace(".", "")
+            escritor.writerow([item.codigo, f"{item.data:%d/%m/%Y}", item.descricao, item.categoria, valor])
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">with TemporaryDirectory() as pasta:
+    planilha = Path(pasta) / "teste.csv"
+    exportar_csv(carteira, planilha)
+    linhas = planilha.read_text(encoding="utf-8-sig").splitlines()
+    assert linhas[0] == "Código;Data;Descrição;Categoria;Valor"
+    assert linhas[3] == "1;06/03/2026;Aluguel;Moradia;-1200,50"
+</pre>
+<p>O valor é obtido a partir de <code>em_reais</code>, sem o símbolo e sem os pontos de milhar. Nenhum <code>float</code> participa.</p>
+<h3 id="etapa-6">Etapa 6: as ações do terminal</h3>
+<p><code>Terminal</code> recebe a carteira, o arquivo e a função que informa a data de hoje. Escreva um método para cada opção do menu. Depois de cada alteração, grave. Se a gravação falhar, avise e lembre que há algo pendente.</p>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li><code>_perguntar</code> é igual ao do projeto 3. Comece por ele e por <code>_lancar</code>. Teste com uma carteira vazia antes de escrever o resto.</li>
+<li><code>_lancar</code> recebe o sinal, 1 ou -1, e serve para receita e despesa.</li>
+<li><code>_salvar</code>: o <code>try</code> cuida só de <code>OSError</code>. Guarde em <code>self._pendente</code> se ficou algo por gravar.</li>
+<li><code>_mostrar_extrato</code>: comece com o saldo anterior ao período e some cada lançamento ao percorrer.</li>
+<li><code>_exportar</code>: o nome do arquivo usa o mês do período, <code>f"{periodo.inicio:%Y-%m}"</code>.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 6</summary>
+<pre data-lang="python" data-arquivo="financas.py" data-pular="1"># ---------- Terminal ----------
+
+class Terminal:
+    """Opera a carteira pelo teclado. É a única classe que usa input e print."""
+
+    def __init__(self, carteira: Carteira, arquivo: ArquivoJson, hoje: Callable[[], date] = date.today) -&gt; None:
+        self._carteira = carteira
+        self._arquivo = arquivo
+        self._hoje = hoje
+        self._pendente = False
+
+    @staticmethod
+    def _perguntar(rotulo: str, converter: Callable[[str], Any]) -&gt; Any:
+        """Repete a pergunta até a conversão aceitar a resposta."""
+        while True:
+            try:
+                return converter(input(rotulo))
+            except ValueError as erro:
+                print(f"  {erro}")
+
+    @staticmethod
+    def _confirmar(pergunta: str) -&gt; bool:
+        return input(f"{pergunta} (s/n) ").strip().lower() in ("s", "sim")
+
+    def _perguntar_mes(self) -&gt; Periodo:
+        return self._perguntar("Mês (vazio = atual): ", lambda texto: Periodo.de_texto(texto, self._hoje()))
+
+    def _salvar(self) -&gt; None:
+        """Grava a carteira. Se falhar, avisa e deixa a gravação pendente."""
+        try:
+            self._arquivo.salvar(self._carteira)
+            self._pendente = False
+        except OSError as erro:
+            self._pendente = True
+            print(f"ATENÇÃO: não foi possível salvar ({type(erro).__name__}). Os dados estão só na memória.")
+
+    def _lancar(self, sinal: int) -&gt; None:
+        data = self._perguntar("Data (vazio = hoje): ", lambda texto: ler_data(texto, self._hoje()))
+        descricao = self._perguntar("Descrição: ", limpar)
+        usadas = ", ".join(self._carteira.categorias)
+        rotulo = f"Categoria ({usadas}): " if usadas else "Categoria: "
+        categoria = self._perguntar(rotulo, self._carteira.nome_da_categoria)
+        centavos = self._perguntar("Valor: ", para_centavos)
+        novo = self._carteira.lancar(data, descricao, categoria, sinal * centavos)
+        print(f"Lançamento {novo.codigo} registrado em {data:%d/%m/%Y}: {em_reais(novo.centavos)}.")
+        self._salvar()
+
+    def _mostrar_extrato(self) -&gt; None:
+        periodo = self._perguntar_mes()
+        saldo = self._carteira.saldo_antes_de(periodo.inicio)
+        print(f"Extrato de {periodo}")
+        print(f"  {'Saldo anterior':&lt;58}{em_reais(saldo):&gt;15}")
+        for item in self._carteira.do_periodo(periodo):
+            saldo += item.centavos
+            print(
+                f"  {item.data:%d/%m} {item.codigo:&gt;4}  {item.descricao[:18]:&lt;18} {item.categoria[:12]:&lt;12}"
+                f"{em_reais(item.centavos):&gt;15}{em_reais(saldo):&gt;15}"
+            )
+
+    def _resumir(self) -&gt; None:
+        periodo = self._perguntar_mes()
+        resumo = Resumo.de(self._carteira.do_periodo(periodo))
+        print(f"Resumo de {periodo}")
+        for titulo, valor in (("Receitas", resumo.receitas), ("Despesas", resumo.despesas), ("Saldo", resumo.saldo)):
+            print(f"  {titulo:&lt;16}{em_reais(valor):&gt;15}")
+        for categoria, valor in resumo.gastos.items():
+            print(f"    {categoria[:14]:&lt;14}{em_reais(valor):&gt;15} {valor / resumo.despesas:&gt;5.0%}")
+
+    def _excluir(self) -&gt; None:
+        item = self._carteira.buscar(input("Código do lançamento: "))
+        if self._confirmar(f"Excluir {item.descricao}, de {item.data:%d/%m/%Y}, {em_reais(item.centavos)}?"):
+            self._carteira.excluir(item)
+            print("Excluído.")
+            self._salvar()
+
+    def _exportar(self) -&gt; None:
+        periodo = self._perguntar_mes()
+        lancamentos = self._carteira.do_periodo(periodo)
+        if not lancamentos:
+            raise ValueError("Não há lançamentos nesse mês.")
+        caminho = self._arquivo.caminho.with_name(f"financas-{periodo.inicio:%Y-%m}.csv")
+        exportar_csv(lancamentos, caminho)
+        print(f"{len(lancamentos)} lançamento(s) em {caminho.name}.")
+</pre>
+</details>
+<ul>
+<li><code>_salvar</code> trata <code>OSError</code>, porque sabe o que dizer: os dados ainda estão na memória. <code>ArquivoJson.salvar</code> não trata nada.</li>
+<li>A largura de cada coluna é fixa, e as descrições longas são cortadas só na <strong>exibição</strong>. O arquivo guarda o texto inteiro.</li>
+<li>O saldo do extrato começa pelo saldo anterior ao período. Sem isso, março pareceria começar do zero.</li>
+</ul>
+<h3 id="etapa-7">Etapa 7: menu e abertura</h3>
+<p>Acrescente a <code>Terminal</code> os métodos <code>_pode_sair</code> e <code>executar</code>. Por fim, escreva <code>abrir</code>, que decide o que fazer com um arquivo ilegível, e <code>main</code>.</p>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li><code>executar</code> é o do projeto 3, com um segundo <code>except</code>, para <code>OSError</code>.</li>
+<li><code>_pode_sair</code> tenta gravar o que estiver pendente. Só pergunta à pessoa se isso falhar.</li>
+<li><code>abrir</code> trata só <code>ValueError</code>: isola o arquivo, avisa e devolve uma carteira vazia. Qualquer outro erro deve aparecer.</li>
+<li>Em <code>main</code>, monte o caminho a partir de <code>__file__</code>, para que o arquivo não dependa da pasta de trabalho.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 7</summary>
+<pre data-lang="python" data-arquivo="financas.py" data-pular="1">    def _pode_sair(self) -&gt; bool:
+        """Tenta gravar o que estiver pendente antes de sair."""
+        if self._pendente:
+            self._salvar()
+        return not self._pendente or self._confirmar("Sair e perder o que não foi salvo?")
+
+    def executar(self) -&gt; None:
+        opcoes: dict[str, tuple[str, Callable[[], None]]] = {
+            "1": ("Receita", lambda: self._lancar(1)),
+            "2": ("Despesa", lambda: self._lancar(-1)),
+            "3": ("Extrato", self._mostrar_extrato),
+            "4": ("Resumo", self._resumir),
+            "5": ("Excluir", self._excluir),
+            "6": ("Exportar", self._exportar),
+        }
+        menu = "  ".join(f"{tecla} {titulo}" for tecla, (titulo, _) in opcoes.items())
+        print("=== GERENCIAMENTO FINANCEIRO ===")
+        print(f"{len(self._carteira)} lançamento(s) carregado(s).")
+        while True:
+            print(f"\n{menu}  0 Sair")
+            opcao = input("Opção: ").strip()
+            if opcao == "0":
+                if self._pode_sair():
+                    break
+                continue
+            if opcao not in opcoes:
+                print("Opção inexistente.")
+                continue
+            _, acao = opcoes[opcao]
+            try:
+                acao()
+            except ValueError as erro:
+                print(erro)
+            except OSError as erro:
+                print(f"Não foi possível gravar ({type(erro).__name__}). O arquivo está aberto em outro programa?")
+        print("Até logo!")
+
+
+# ---------- Programa principal ----------
+
+def abrir(arquivo: ArquivoJson) -&gt; Carteira:
+    """Carrega os dados. Se estiverem ilegíveis, preserva o original e começa do zero."""
+    try:
+        return arquivo.carregar()
+    except ValueError as erro:
+        copia = arquivo.isolar()
+        print(f"Não foi possível ler {arquivo.caminho.name}: {erro}.")
+        print(f"O original foi guardado como {copia.name}.")
+        return Carteira()
+
+
+def main() -&gt; None:
+    arquivo = ArquivoJson(Path(__file__).resolve().parent / "financas.json")
+    Terminal(abrir(arquivo), arquivo).executar()
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+</details>
+<p><code>abrir</code> só trata <code>ValueError</code>, isto é, conteúdo inválido. Se o arquivo existir, mas o sistema negar a leitura, o programa para com a mensagem do sistema. Continuar com uma carteira vazia seria o primeiro passo para gravar por cima dos dados.</p>
+<h2 id="solucao">Solução completa</h2>
+<details class="solucao"><summary>Ver o programa completo</summary>
+<pre data-lang="python" data-arquivo="financas.py" data-entrada="1|5/3/26|Salário|trabalho|3.500,00|2|31/02/2026|06/03/2026|Aluguel|moradia|1200.50|1.200,50|2|28/02/2026|Farmácia|saúde|99,90|2|07/03/2026|Consulta|SAUDE|180|2|07/03/2026|Consulta|saude|180|5|5|s|3|03/2026|4|03/2026|5|9|6|03/2026|7|0">"""Controle de receitas e despesas pessoais, guardado em JSON. Os valores são em centavos."""
+
+import csv
+import json
+import re
+import unicodedata
+from calendar import monthrange
+from collections.abc import Callable, Iterable, Iterator
+from dataclasses import dataclass
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any, Self
+
+VALOR = re.compile(r"(\d{1,3}(?:\.\d{3}){1,2}|\d{1,9})(?:,(\d{1,2}))?", re.ASCII)
+
+
+# ---------- Textos, dinheiro e datas ----------
+
+def limpar(texto: str) -&gt; str:
+    """Remove espaços extras e recusa um texto vazio."""
+    limpo = " ".join(texto.split())
+    if not limpo:
+        raise ValueError("Este campo não pode ficar em branco.")
+    return limpo
+
+
+def simplificar(texto: str) -&gt; str:
+    """Devolve o texto sem acentos e sem diferença de maiúsculas, para comparar."""
+    separado = unicodedata.normalize("NFD", " ".join(texto.casefold().split()))
+    return "".join(c for c in separado if not unicodedata.combining(c))
+
+
+def para_centavos(texto: str) -&gt; int:
+    """Converte '1.234,56', '1234,5' ou '12' em centavos. O valor deve ser positivo."""
+    achado = VALOR.fullmatch(texto.strip())
+    if not achado:
+        raise ValueError("Digite um valor como 1.234,56.")
+    reais, centavos = achado[1].replace(".", ""), (achado[2] or "").ljust(2, "0")
+    total = int(reais) * 100 + int(centavos)
+    if total == 0:
+        raise ValueError("O valor deve ser maior que zero.")
+    return total
+
+
+def em_reais(centavos: int) -&gt; str:
+    """Converte -123456 em '-R$ 1.234,56'."""
+    reais, resto = divmod(abs(centavos), 100)
+    milhares = f"{reais:,}".replace(",", ".")
+    return f"{'-' if centavos &lt; 0 else ''}R$ {milhares},{resto:02d}"
+
+
+def converter_data(texto: str, *formatos: str) -&gt; date | None:
+    """Tenta cada formato, na ordem. Devolve None se nenhum servir."""
+    for formato in formatos:
+        try:
+            return datetime.strptime(texto, formato).date()
+        except ValueError:
+            continue
+    return None
+
+
+def ler_data(texto: str, hoje: date) -&gt; date:
+    """Aceita 25/12/2026, 25/12/26, 25/12 (do ano atual) e vazio (hoje)."""
+    texto = texto.strip()
+    if not texto:
+        return hoje
+    if texto.count("/") == 1:
+        texto += f"/{hoje.year}"
+    data = converter_data(texto, "%d/%m/%Y", "%d/%m/%y")
+    if data is None:
+        raise ValueError("Data inválida. Digite como 25/12/2026.")
+    return data
+
+
+# ---------- Lançamentos e períodos ----------
+
+@dataclass(frozen=True)
+class Lancamento:
+    """Uma receita, com valor positivo, ou uma despesa, com valor negativo."""
+
+    codigo: int
+    data: date
+    descricao: str
+    categoria: str
+    centavos: int
+
+    def __post_init__(self) -&gt; None:
+        if self.centavos == 0:
+            raise ValueError("O valor não pode ser zero.")
+        if not self.descricao.strip() or not self.categoria.strip():
+            raise ValueError("Informe a descrição e a categoria.")
+
+    def para_dict(self) -&gt; dict[str, Any]:
+        """Converte em dados que o JSON aceita."""
+        return {
+            "codigo": self.codigo,
+            "data": self.data.isoformat(),
+            "descricao": self.descricao,
+            "categoria": self.categoria,
+            "centavos": self.centavos,
+        }
+
+    @classmethod
+    def de_dict(cls, dados: Any) -&gt; Self:
+        """É o inverso de para_dict. Gera ValueError se faltar um campo ou o tipo estiver errado."""
+        tipos = {"codigo": int, "data": str, "descricao": str, "categoria": str, "centavos": int}
+        if not isinstance(dados, dict):
+            raise ValueError(f"lançamento inválido: {dados!r}")
+        for campo, tipo in tipos.items():
+            if type(dados.get(campo)) is not tipo:
+                raise ValueError(f"campo {campo!r} ausente ou inválido em {dados!r}")
+        return cls(
+            codigo=dados["codigo"],
+            data=date.fromisoformat(dados["data"]),
+            descricao=dados["descricao"],
+            categoria=dados["categoria"],
+            centavos=dados["centavos"],
+        )
+
+
+@dataclass(frozen=True)
+class Periodo:
+    """Intervalo de datas. O primeiro e o último dia fazem parte."""
+
+    inicio: date
+    fim: date
+
+    def __post_init__(self) -&gt; None:
+        if self.fim &lt; self.inicio:
+            raise ValueError("O fim do período não pode ser antes do início.")
+
+    @classmethod
+    def do_mes(cls, ano: int, mes: int) -&gt; Self:
+        return cls(date(ano, mes, 1), date(ano, mes, monthrange(ano, mes)[1]))
+
+    @classmethod
+    def de_texto(cls, texto: str, hoje: date) -&gt; Self:
+        """Aceita um mês como 03/2026. Vazio significa o mês atual."""
+        texto = texto.strip()
+        dia = converter_data(f"1/{texto}", "%d/%m/%Y") if texto else hoje
+        if dia is None:
+            raise ValueError("Mês inválido. Digite como 03/2026.")
+        return cls.do_mes(dia.year, dia.month)
+
+    def __contains__(self, data: date) -&gt; bool:
+        return self.inicio &lt;= data &lt;= self.fim
+
+    def __str__(self) -&gt; str:
+        return f"{self.inicio:%d/%m/%Y} a {self.fim:%d/%m/%Y}"
+
+
+# ---------- Carteira e resumo ----------
+
+class Carteira:
+    """Reúne os lançamentos. Cada um tem um código único."""
+
+    def __init__(self, lancamentos: Iterable[Lancamento] = ()) -&gt; None:
+        self._lancamentos: dict[int, Lancamento] = {}
+        for lancamento in lancamentos:
+            self._guardar(lancamento)
+
+    def _guardar(self, lancamento: Lancamento) -&gt; None:
+        if lancamento.codigo in self._lancamentos:
+            raise ValueError(f"código {lancamento.codigo} repetido")
+        self._lancamentos[lancamento.codigo] = lancamento
+
+    def lancar(self, data: date, descricao: str, categoria: str, centavos: int) -&gt; Lancamento:
+        """Cria um lançamento com o próximo código livre."""
+        codigo = max(self._lancamentos, default=0) + 1
+        lancamento = Lancamento(codigo, data, descricao, categoria, centavos)
+        self._guardar(lancamento)
+        return lancamento
+
+    def buscar(self, texto: str) -&gt; Lancamento:
+        """Encontra pelo código digitado."""
+        texto = texto.strip()
+        for lancamento in self:
+            if str(lancamento.codigo) == texto:
+                return lancamento
+        raise ValueError(f"Não há lançamento com o código {texto or 'vazio'}.")
+
+    def excluir(self, lancamento: Lancamento) -&gt; None:
+        del self._lancamentos[lancamento.codigo]
+
+    def __iter__(self) -&gt; Iterator[Lancamento]:
+        """Percorre em ordem de data e, no mesmo dia, de código."""
+        return iter(sorted(self._lancamentos.values(), key=lambda item: (item.data, item.codigo)))
+
+    def __len__(self) -&gt; int:
+        return len(self._lancamentos)
+
+    def do_periodo(self, periodo: Periodo) -&gt; list[Lancamento]:
+        return [lancamento for lancamento in self if lancamento.data in periodo]
+
+    def saldo_antes_de(self, data: date) -&gt; int:
+        """Soma tudo que foi lançado antes da data."""
+        return sum(lancamento.centavos for lancamento in self if lancamento.data &lt; data)
+
+    @property
+    def categorias(self) -&gt; list[str]:
+        return sorted({lancamento.categoria for lancamento in self}, key=simplificar)
+
+    def nome_da_categoria(self, texto: str) -&gt; str:
+        """Devolve a categoria já usada que corresponde ao texto, ou uma nova, padronizada."""
+        for categoria in self.categorias:
+            if simplificar(categoria) == simplificar(texto):
+                return categoria
+        return limpar(texto).capitalize()
+
+
+@dataclass(frozen=True)
+class Resumo:
+    """Totais de um conjunto de lançamentos."""
+
+    receitas: int
+    despesas: int
+    gastos: dict[str, int]
+
+    @classmethod
+    def de(cls, lancamentos: Iterable[Lancamento]) -&gt; Self:
+        receitas = despesas = 0
+        gastos: dict[str, int] = {}
+        for item in lancamentos:
+            if item.centavos &gt; 0:
+                receitas += item.centavos
+            else:
+                despesas += item.centavos
+                gastos[item.categoria] = gastos.get(item.categoria, 0) + item.centavos
+        return cls(receitas, despesas, dict(sorted(gastos.items(), key=lambda par: par[1])))
+
+    @property
+    def saldo(self) -&gt; int:
+        return self.receitas + self.despesas
+
+
+# ---------- Arquivos ----------
+
+class ArquivoJson:
+    """Guarda e recupera uma carteira em um arquivo JSON."""
+
+    VERSAO = 1
+
+    def __init__(self, caminho: Path) -&gt; None:
+        self.caminho = caminho
+
+    def carregar(self) -&gt; Carteira:
+        """Lê a carteira. Se o arquivo não existir, devolve uma vazia.
+
+        Gera ValueError se o conteúdo não puder ser interpretado por inteiro.
+        """
+        try:
+            dados = json.loads(self.caminho.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return Carteira()
+        if not isinstance(dados, dict):
+            raise ValueError("o conteúdo não é o de uma carteira")
+        if dados.get("versao") != self.VERSAO:
+            raise ValueError(f"o arquivo é da versão {dados.get('versao')}, e este programa só lê a {self.VERSAO}")
+        if not isinstance(dados.get("lancamentos"), list):
+            raise ValueError("a lista de lançamentos não foi encontrada")
+        return Carteira(Lancamento.de_dict(item) for item in dados["lancamentos"])
+
+    def salvar(self, carteira: Carteira) -&gt; None:
+        """Substitui o arquivo de uma vez: ou o antigo permanece, ou o novo está completo."""
+        dados = {"versao": self.VERSAO, "lancamentos": [item.para_dict() for item in carteira]}
+        texto = json.dumps(dados, ensure_ascii=False, indent=2)
+        temporario = self.caminho.with_name(self.caminho.name + ".tmp")
+        temporario.write_text(texto + "\n", encoding="utf-8")
+        temporario.replace(self.caminho)
+
+    def isolar(self) -&gt; Path:
+        """Renomeia um arquivo ilegível, para que nunca seja sobrescrito."""
+        numero = 1
+        while True:
+            copia = self.caminho.with_stem(f"{self.caminho.stem}-ilegivel-{numero}")
+            if not copia.exists():
+                return self.caminho.rename(copia)
+            numero += 1
+
+
+def exportar_csv(lancamentos: Iterable[Lancamento], caminho: Path) -&gt; None:
+    """Grava uma planilha que o Excel em português abre com dois cliques."""
+    with open(caminho, "w", encoding="utf-8-sig", newline="") as arquivo:
+        escritor = csv.writer(arquivo, delimiter=";")
+        escritor.writerow(["Código", "Data", "Descrição", "Categoria", "Valor"])
+        for item in lancamentos:
+            valor = em_reais(item.centavos).replace("R$ ", "").replace(".", "")
+            escritor.writerow([item.codigo, f"{item.data:%d/%m/%Y}", item.descricao, item.categoria, valor])
+
+
+# ---------- Terminal ----------
+
+class Terminal:
+    """Opera a carteira pelo teclado. É a única classe que usa input e print."""
+
+    def __init__(self, carteira: Carteira, arquivo: ArquivoJson, hoje: Callable[[], date] = date.today) -&gt; None:
+        self._carteira = carteira
+        self._arquivo = arquivo
+        self._hoje = hoje
+        self._pendente = False
+
+    @staticmethod
+    def _perguntar(rotulo: str, converter: Callable[[str], Any]) -&gt; Any:
+        """Repete a pergunta até a conversão aceitar a resposta."""
+        while True:
+            try:
+                return converter(input(rotulo))
+            except ValueError as erro:
+                print(f"  {erro}")
+
+    @staticmethod
+    def _confirmar(pergunta: str) -&gt; bool:
+        return input(f"{pergunta} (s/n) ").strip().lower() in ("s", "sim")
+
+    def _perguntar_mes(self) -&gt; Periodo:
+        return self._perguntar("Mês (vazio = atual): ", lambda texto: Periodo.de_texto(texto, self._hoje()))
+
+    def _salvar(self) -&gt; None:
+        """Grava a carteira. Se falhar, avisa e deixa a gravação pendente."""
+        try:
+            self._arquivo.salvar(self._carteira)
+            self._pendente = False
+        except OSError as erro:
+            self._pendente = True
+            print(f"ATENÇÃO: não foi possível salvar ({type(erro).__name__}). Os dados estão só na memória.")
+
+    def _lancar(self, sinal: int) -&gt; None:
+        data = self._perguntar("Data (vazio = hoje): ", lambda texto: ler_data(texto, self._hoje()))
+        descricao = self._perguntar("Descrição: ", limpar)
+        usadas = ", ".join(self._carteira.categorias)
+        rotulo = f"Categoria ({usadas}): " if usadas else "Categoria: "
+        categoria = self._perguntar(rotulo, self._carteira.nome_da_categoria)
+        centavos = self._perguntar("Valor: ", para_centavos)
+        novo = self._carteira.lancar(data, descricao, categoria, sinal * centavos)
+        print(f"Lançamento {novo.codigo} registrado em {data:%d/%m/%Y}: {em_reais(novo.centavos)}.")
+        self._salvar()
+
+    def _mostrar_extrato(self) -&gt; None:
+        periodo = self._perguntar_mes()
+        saldo = self._carteira.saldo_antes_de(periodo.inicio)
+        print(f"Extrato de {periodo}")
+        print(f"  {'Saldo anterior':&lt;58}{em_reais(saldo):&gt;15}")
+        for item in self._carteira.do_periodo(periodo):
+            saldo += item.centavos
+            print(
+                f"  {item.data:%d/%m} {item.codigo:&gt;4}  {item.descricao[:18]:&lt;18} {item.categoria[:12]:&lt;12}"
+                f"{em_reais(item.centavos):&gt;15}{em_reais(saldo):&gt;15}"
+            )
+
+    def _resumir(self) -&gt; None:
+        periodo = self._perguntar_mes()
+        resumo = Resumo.de(self._carteira.do_periodo(periodo))
+        print(f"Resumo de {periodo}")
+        for titulo, valor in (("Receitas", resumo.receitas), ("Despesas", resumo.despesas), ("Saldo", resumo.saldo)):
+            print(f"  {titulo:&lt;16}{em_reais(valor):&gt;15}")
+        for categoria, valor in resumo.gastos.items():
+            print(f"    {categoria[:14]:&lt;14}{em_reais(valor):&gt;15} {valor / resumo.despesas:&gt;5.0%}")
+
+    def _excluir(self) -&gt; None:
+        item = self._carteira.buscar(input("Código do lançamento: "))
+        if self._confirmar(f"Excluir {item.descricao}, de {item.data:%d/%m/%Y}, {em_reais(item.centavos)}?"):
+            self._carteira.excluir(item)
+            print("Excluído.")
+            self._salvar()
+
+    def _exportar(self) -&gt; None:
+        periodo = self._perguntar_mes()
+        lancamentos = self._carteira.do_periodo(periodo)
+        if not lancamentos:
+            raise ValueError("Não há lançamentos nesse mês.")
+        caminho = self._arquivo.caminho.with_name(f"financas-{periodo.inicio:%Y-%m}.csv")
+        exportar_csv(lancamentos, caminho)
+        print(f"{len(lancamentos)} lançamento(s) em {caminho.name}.")
+
+    def _pode_sair(self) -&gt; bool:
+        """Tenta gravar o que estiver pendente antes de sair."""
+        if self._pendente:
+            self._salvar()
+        return not self._pendente or self._confirmar("Sair e perder o que não foi salvo?")
+
+    def executar(self) -&gt; None:
+        opcoes: dict[str, tuple[str, Callable[[], None]]] = {
+            "1": ("Receita", lambda: self._lancar(1)),
+            "2": ("Despesa", lambda: self._lancar(-1)),
+            "3": ("Extrato", self._mostrar_extrato),
+            "4": ("Resumo", self._resumir),
+            "5": ("Excluir", self._excluir),
+            "6": ("Exportar", self._exportar),
+        }
+        menu = "  ".join(f"{tecla} {titulo}" for tecla, (titulo, _) in opcoes.items())
+        print("=== GERENCIAMENTO FINANCEIRO ===")
+        print(f"{len(self._carteira)} lançamento(s) carregado(s).")
+        while True:
+            print(f"\n{menu}  0 Sair")
+            opcao = input("Opção: ").strip()
+            if opcao == "0":
+                if self._pode_sair():
+                    break
+                continue
+            if opcao not in opcoes:
+                print("Opção inexistente.")
+                continue
+            _, acao = opcoes[opcao]
+            try:
+                acao()
+            except ValueError as erro:
+                print(erro)
+            except OSError as erro:
+                print(f"Não foi possível gravar ({type(erro).__name__}). O arquivo está aberto em outro programa?")
+        print("Até logo!")
+
+
+# ---------- Programa principal ----------
+
+def abrir(arquivo: ArquivoJson) -&gt; Carteira:
+    """Carrega os dados. Se estiverem ilegíveis, preserva o original e começa do zero."""
+    try:
+        return arquivo.carregar()
+    except ValueError as erro:
+        copia = arquivo.isolar()
+        print(f"Não foi possível ler {arquivo.caminho.name}: {erro}.")
+        print(f"O original foi guardado como {copia.name}.")
+        return Carteira()
+
+
+def main() -&gt; None:
+    arquivo = ArquivoJson(Path(__file__).resolve().parent / "financas.json")
+    Terminal(abrir(arquivo), arquivo).executar()
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="saida">=== GERENCIAMENTO FINANCEIRO ===
+0 lançamento(s) carregado(s).
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 1
+Data (vazio = hoje): 5/3/26
+Descrição: Salário
+Categoria: trabalho
+Valor: 3.500,00
+Lançamento 1 registrado em 05/03/2026: R$ 3.500,00.
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 2
+Data (vazio = hoje): 31/02/2026
+  Data inválida. Digite como 25/12/2026.
+Data (vazio = hoje): 06/03/2026
+Descrição: Aluguel
+Categoria (Trabalho): moradia
+Valor: 1200.50
+  Digite um valor como 1.234,56.
+Valor: 1.200,50
+Lançamento 2 registrado em 06/03/2026: -R$ 1.200,50.
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 2
+Data (vazio = hoje): 28/02/2026
+Descrição: Farmácia
+Categoria (Moradia, Trabalho): saúde
+Valor: 99,90
+Lançamento 3 registrado em 28/02/2026: -R$ 99,90.
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 2
+Data (vazio = hoje): 07/03/2026
+Descrição: Consulta
+Categoria (Moradia, Saúde, Trabalho): SAUDE
+Valor: 180
+Lançamento 4 registrado em 07/03/2026: -R$ 180,00.
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 2
+Data (vazio = hoje): 07/03/2026
+Descrição: Consulta
+Categoria (Moradia, Saúde, Trabalho): saude
+Valor: 180
+Lançamento 5 registrado em 07/03/2026: -R$ 180,00.
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 5
+Código do lançamento: 5
+Excluir Consulta, de 07/03/2026, -R$ 180,00? (s/n) s
+Excluído.
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 3
+Mês (vazio = atual): 03/2026
+Extrato de 01/03/2026 a 31/03/2026
+  Saldo anterior                                                  -R$ 99,90
+  05/03    1  Salário            Trabalho        R$ 3.500,00    R$ 3.400,10
+  06/03    2  Aluguel            Moradia        -R$ 1.200,50    R$ 2.199,60
+  07/03    4  Consulta           Saúde            -R$ 180,00    R$ 2.019,60
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 4
+Mês (vazio = atual): 03/2026
+Resumo de 01/03/2026 a 31/03/2026
+  Receitas            R$ 3.500,00
+  Despesas           -R$ 1.380,50
+  Saldo               R$ 2.119,50
+    Moradia          -R$ 1.200,50   87%
+    Saúde              -R$ 180,00   13%
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 5
+Código do lançamento: 9
+Não há lançamento com o código 9.
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 6
+Mês (vazio = atual): 03/2026
+3 lançamento(s) em financas-2026-03.csv.
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 7
+Opção inexistente.
+
+1 Receita  2 Despesa  3 Extrato  4 Resumo  5 Excluir  6 Exportar  0 Sair
+Opção: 0
+Até logo!
+</pre>
+<p>Ao final dessa sessão, a pasta contém os dois arquivos:</p>
+<pre data-lang="json" data-gerado="financas.json">{
+  "versao": 1,
+  "lancamentos": [
+    {
+      "codigo": 3,
+      "data": "2026-02-28",
+      "descricao": "Farmácia",
+      "categoria": "Saúde",
+      "centavos": -9990
+    },
+    {
+      "codigo": 1,
+      "data": "2026-03-05",
+      "descricao": "Salário",
+      "categoria": "Trabalho",
+      "centavos": 350000
+    },
+    {
+      "codigo": 2,
+      "data": "2026-03-06",
+      "descricao": "Aluguel",
+      "categoria": "Moradia",
+      "centavos": -120050
+    },
+    {
+      "codigo": 4,
+      "data": "2026-03-07",
+      "descricao": "Consulta",
+      "categoria": "Saúde",
+      "centavos": -18000
+    }
+  ]
+}
+</pre>
+<pre data-lang="texto" data-gerado="financas-2026-03.csv">Código;Data;Descrição;Categoria;Valor
+1;05/03/2026;Salário;Trabalho;3500,00
+2;06/03/2026;Aluguel;Moradia;-1200,50
+4;07/03/2026;Consulta;Saúde;-180,00
+</pre>
+</details>
+<h2 id="analise">Análise da solução</h2>
+<ul>
+<li><strong>As conversões ficam nas bordas.</strong> Textos viram objetos ao entrar e voltam a ser textos ao sair. No centro, <code>Carteira</code> e <code>Resumo</code> nunca encontram uma data em formato de texto.</li>
+<li><strong>Há três formatos para a mesma data</strong>, cada um com seu público: <code>05/03/2026</code> para a pessoa, <code>2026-03-05</code> para o arquivo e o objeto <code>date</code> para o programa.</li>
+<li><strong>A carteira não sabe que existe um arquivo.</strong> Para trocar o JSON por um banco de dados, basta escrever outra classe com <code>carregar</code> e <code>salvar</code>. O módulo 10 fará isso.</li>
+<li><strong>O arquivo passa pelas mesmas regras.</strong> <code>carregar</code> cria cada <code>Lancamento</code> pelo construtor. Uma alteração manual que viole uma regra é percebida ao abrir, e não meses depois.</li>
+<li><strong>Os erros são tratados onde há o que dizer.</strong> <code>ValueError</code> é algo que a pessoa pode corrigir digitando de novo. <code>OSError</code> é um problema do computador, e a mensagem é outra.</li>
+<li><strong>Um código pode ser reaproveitado</strong> se o último lançamento for excluído. Aqui isso não causa problema, porque nada mais se refere a ele. Se houvesse, por exemplo, anexos ligados pelo código, seria preciso guardar também o próximo número.</li>
+</ul>
+<h2 id="testes">Testes</h2>
+<p>Salve na mesma pasta e execute <code>python testes.py</code>. Os testes usam uma pasta temporária e não tocam nos seus dados:</p>
+<pre data-lang="python" data-arquivo="testes.py" data-pular="1">import json
+from contextlib import redirect_stdout
+from datetime import date
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from financas import (
+    ArquivoJson, Carteira, Lancamento, Periodo, Resumo, abrir, em_reais, exportar_csv, ler_data, para_centavos,
+)
+
+
+def recusa(acao) -&gt; bool:
+    """Executa a ação e informa se ela foi recusada com ValueError."""
+    try:
+        acao()
+    except ValueError:
+        return True
+    return False
+
+
+hoje = date(2026, 3, 10)
+
+# Dinheiro: ida e volta
+for centavos in (1, 99, 100, 123_456, 100_000_000, 99_999_999_999):
+    assert para_centavos(em_reais(centavos).removeprefix("R$ ")) == centavos, centavos
+for texto in ("", "0", "0,00", ",50", "1e3", "12.50", "1.23,4", "1,999", "-5", "٣", "9" * 10):
+    assert recusa(lambda: para_centavos(texto)), texto
+
+# Datas
+assert ler_data(" 29/2/2024 ", hoje) == date(2024, 2, 29)
+for texto in ("29/2", "31/04/2026", "5-3-2026", "ontem", "1/2/3/4"):
+    assert recusa(lambda: ler_data(texto, hoje)), texto
+assert Periodo.de_texto("12/2026", hoje).fim == date(2026, 12, 31)
+assert recusa(lambda: Periodo(date(2026, 3, 2), date(2026, 3, 1)))
+
+# Carteira: ordem, códigos e totais
+carteira = Carteira()
+salario = carteira.lancar(date(2026, 3, 5), "Salário", "Trabalho", 350_000)
+feira = carteira.lancar(date(2026, 2, 28), 'Feira "do bairro"; sábado', "Alimentação", -9_990)
+assert list(carteira) == [feira, salario]
+assert carteira.buscar(" 1 ") is salario
+resumo = Resumo.de(carteira)
+assert resumo.saldo == 340_010 and resumo.gastos == {"Alimentação": -9_990}
+assert Resumo.de([]).saldo == 0
+
+with TemporaryDirectory() as pasta:
+    arquivo = ArquivoJson(Path(pasta) / "financas.json")
+
+    # Ida e volta, inclusive com aspas, acentos e ponto e vírgula
+    arquivo.salvar(carteira)
+    assert list(arquivo.carregar()) == list(carteira)
+    exportar_csv(carteira, Path(pasta) / "saida.csv")
+    texto = (Path(pasta) / "saida.csv").read_text(encoding="utf-8-sig")
+    assert '"Feira ""do bairro""; sábado"' in texto and "-99,90" in texto
+
+    # Conteúdo inválido: nunca é usado nem sobrescrito
+    certo = json.loads(arquivo.caminho.read_text(encoding="utf-8"))
+    item = certo["lancamentos"][0]
+    ruins = [
+        "", "[]", "{", '{"versao": 2, "lancamentos": []}', '{"versao": 1}',
+        json.dumps({**certo, "lancamentos": [item, item]}),
+        json.dumps({**certo, "lancamentos": [{**item, "centavos": 1.5}]}),
+        json.dumps({**certo, "lancamentos": [{**item, "data": "2026-02-30"}]}),
+    ]
+    for numero, conteudo in enumerate(ruins, start=1):
+        arquivo.caminho.write_text(conteudo, encoding="utf-8")
+        assert recusa(arquivo.carregar), conteudo
+        with redirect_stdout(StringIO()):  # oculta os avisos esperados
+            assert len(abrir(arquivo)) == 0
+        copia = Path(pasta) / f"financas-ilegivel-{numero}.json"
+        assert copia.read_text(encoding="utf-8") == conteudo
+
+print("Todos os testes passaram.")
+</pre>
+<p>Confira à mão o que depende do terminal:</p>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Como testar</th><th>Resultado esperado</th></tr></thead>
+<tbody>
+<tr><td>Os dados permanecem</td><td>Lançar, sair e abrir de novo</td><td>A quantidade carregada é a mesma</td></tr>
+<tr><td>Janela fechada</td><td>Lançar e fechar a janela, sem usar a opção 0</td><td>O lançamento está lá ao reabrir</td></tr>
+<tr><td>Arquivo danificado</td><td>Apagar o final de <code>financas.json</code> no editor</td><td>Aviso, e o original em <code>financas-ilegivel-1.json</code></td></tr>
+<tr><td>Outra pasta de trabalho</td><td>Executar a partir de outra pasta</td><td>Os mesmos dados aparecem</td></tr>
+<tr><td>Planilha aberta</td><td>Exportar, abrir no Excel e exportar de novo</td><td>Mensagem, e o programa continua</td></tr>
+<tr><td>Categoria com e sem acento</td><td>Lançar em <code>Saúde</code> e em <code>saude</code></td><td>Uma só categoria no resumo</td></tr>
+<tr><td>Mês sem lançamentos</td><td>Extrato de um mês futuro</td><td>Só o saldo anterior</td></tr>
+</tbody></table></div>
+<h2 id="erros-comuns">Erros comuns neste projeto</h2>
+<ul>
+<li><strong>Tratar qualquer falha de leitura como carteira vazia.</strong> É o defeito mais grave possível aqui: o próximo lançamento apaga todos os outros.</li>
+<li><strong>Gravar direto no arquivo definitivo.</strong> Uma interrupção no momento errado deixa um JSON pela metade.</li>
+<li><strong>Usar <code>open("financas.json")</code>.</strong> O arquivo muda conforme a pasta de trabalho, e os dados parecem ter sumido.</li>
+<li><strong>Guardar <code>"R$ 1.234,56"</code> no arquivo.</strong> A formatação pertence à tela. No arquivo, guarde o número.</li>
+<li><strong>Comparar datas como texto no formato brasileiro.</strong> O extrato sai na ordem errada.</li>
+<li><strong>Deixar a data de hoje fixa dentro das funções.</strong> Os testes passam em março e falham em abril.</li>
+</ul>
+<h2 id="desafios">Desafios extras</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="busca">Busca <span class="nivel">Básico</span></h3>
+<p>Escreva <code>procurar(carteira, texto)</code>, que devolve os lançamentos cuja descrição ou categoria contém o texto, sem diferenciar acentos nem maiúsculas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="busca.py" data-pular="1">from datetime import date
+
+from financas import Carteira, Lancamento, em_reais, simplificar
+
+
+def procurar(carteira: Carteira, texto: str) -&gt; list[Lancamento]:
+    """Procura na descrição e na categoria, sem diferenciar acentos."""
+    procurado = simplificar(texto)
+    return [
+        item for item in carteira
+        if procurado in simplificar(item.descricao) or procurado in simplificar(item.categoria)
+    ]
+
+
+carteira = Carteira()
+carteira.lancar(date(2026, 3, 5), "Farmácia", "Saúde", -4_590)
+carteira.lancar(date(2026, 3, 6), "Mercado", "Alimentação", -25_000)
+carteira.lancar(date(2026, 3, 8), "Plano de saúde", "Contas", -31_000)
+for item in procurar(carteira, "SAUDE"):
+    print(f"{item.data:%d/%m} {item.descricao}: {em_reais(item.centavos)}")
+print(procurar(carteira, "cinema"))
+</pre>
+<pre data-lang="saida">05/03 Farmácia: -R$ 45,90
+08/03 Plano de saúde: -R$ 310,00
+[]
+</pre>
+<p>A função <code>simplificar</code>, escrita para comparar categorias, resolve também a busca. Ela é aplicada aos dois lados da comparação.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="compra-parcelada">Compra parcelada <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>parcelar(carteira, compra, descricao, categoria, centavos, parcelas)</code>, que cria uma despesa por mês, a partir do mês seguinte ao da compra. A soma das parcelas deve ser exata, e uma compra no dia 31 vence no último dia dos meses mais curtos.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="parcelas.py" data-pular="1">from calendar import monthrange
+from datetime import date
+
+from financas import Carteira, Lancamento, em_reais
+
+
+def somar_meses(data: date, meses: int) -&gt; date:
+    """Soma meses e limita ao último dia do mês de destino."""
+    ano, resto = divmod(data.year * 12 + data.month - 1 + meses, 12)
+    return date(ano, resto + 1, min(data.day, monthrange(ano, resto + 1)[1]))
+
+
+def parcelar(
+    carteira: Carteira, compra: date, descricao: str, categoria: str, centavos: int, parcelas: int
+) -&gt; list[Lancamento]:
+    """Cria uma despesa por mês. A primeira parcela absorve os centavos que sobram."""
+    if not 1 &lt;= parcelas &lt;= centavos:
+        raise ValueError("Quantidade de parcelas inválida.")
+    valor, sobra = divmod(centavos, parcelas)
+    return [
+        carteira.lancar(
+            somar_meses(compra, numero),
+            f"{descricao} ({numero}/{parcelas})",
+            categoria,
+            -(valor + sobra if numero == 1 else valor),
+        )
+        for numero in range(1, parcelas + 1)
+    ]
+
+
+carteira = Carteira()
+for item in parcelar(carteira, date(2026, 12, 31), "Geladeira", "Casa", 250_000, 3):
+    print(f"{item.data:%d/%m/%Y} {item.descricao}: {em_reais(item.centavos)}")
+print(sum(item.centavos for item in carteira))
+</pre>
+<pre data-lang="saida">31/01/2027 Geladeira (1/3): -R$ 833,34
+28/02/2027 Geladeira (2/3): -R$ 833,33
+31/03/2027 Geladeira (3/3): -R$ 833,33
+-250000
+</pre>
+<p>Cada data é calculada a partir da compra, e não da parcela anterior, como explica o <a href="05-timedelta.html#exemplo-pratico">capítulo 5</a>. O centavo que sobra da divisão fica na primeira parcela.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="importar-uma-planilha">Importar uma planilha <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>importar_csv(carteira, caminho)</code>, que lê um arquivo no mesmo formato da exportação, com ou sem a coluna <code>Código</code>, e acrescenta os lançamentos à carteira. Linhas inválidas são relatadas com o número, e as válidas entram. Importar o mesmo arquivo duas vezes não pode duplicar nada, mas duas compras iguais no mesmo dia são legítimas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="importar.py" data-pular="1">import csv
+from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from financas import Carteira, exportar_csv, ler_data, limpar, para_centavos
+
+
+def importar_csv(carteira: Carteira, caminho: Path) -&gt; tuple[int, list[str]]:
+    """Acrescenta os lançamentos que ainda não existem. Devolve quantos e os problemas."""
+    existentes: dict[tuple, int] = {}
+    for item in carteira:
+        chave = (item.data, item.descricao, item.centavos)
+        existentes[chave] = existentes.get(chave, 0) + 1
+
+    incluidos, problemas = 0, []
+    with open(caminho, encoding="utf-8-sig", newline="") as arquivo:
+        leitor = csv.DictReader(arquivo, delimiter=";")
+        if not {"Data", "Descrição", "Categoria", "Valor"} &lt;= set(leitor.fieldnames or []):
+            raise ValueError("O arquivo não tem as colunas esperadas.")
+        for linha in leitor:
+            try:
+                if None in linha.values():
+                    raise ValueError("faltam campos")
+                if not linha["Data"].strip():
+                    raise ValueError("data vazia")
+                data = ler_data(linha["Data"], date.today())
+                descricao = limpar(linha["Descrição"])
+                categoria = carteira.nome_da_categoria(linha["Categoria"])
+                valor = linha["Valor"].strip()
+                centavos = para_centavos(valor.removeprefix("-"))
+            except ValueError as erro:
+                problemas.append(f"linha {leitor.line_num}: {erro}")
+                continue
+            centavos = -centavos if valor.startswith("-") else centavos
+            chave = (data, descricao, centavos)
+            if existentes.get(chave, 0) &gt; 0:
+                existentes[chave] -= 1
+                continue
+            carteira.lancar(data, descricao, categoria, centavos)
+            incluidos += 1
+    return incluidos, problemas
+
+
+EXTRATO = """\
+Data;Descrição;Categoria;Valor
+05/03/2026;Ônibus;Transporte;-5,00
+05/03/2026;Ônibus;transporte;-5,00
+06/03/2026;Salário;Trabalho;3.500,00
+31/02/2026;Erro;Outros;-1,00
+07/03/2026;Lanche;Alimentação;doze
+"""
+
+carteira = Carteira()
+with TemporaryDirectory() as pasta:
+    caminho = Path(pasta) / "extrato.csv"
+    caminho.write_text(EXTRATO, encoding="utf-8")
+    incluidos, problemas = importar_csv(carteira, caminho)
+    print(incluidos, carteira.categorias)
+    print("\n".join(problemas))
+    print(importar_csv(carteira, caminho)[0])
+
+    exportar_csv(carteira, caminho)
+    print(importar_csv(carteira, caminho), importar_csv(Carteira(), caminho))
+</pre>
+<pre data-lang="saida">3 ['Trabalho', 'Transporte']
+linha 5: Data inválida. Digite como 25/12/2026.
+linha 6: Digite um valor como 1.234,56.
+0
+(0, []) (3, [])
+</pre>
+<ul>
+<li>A contagem de <code>existentes</code> é feita antes do laço e diminui a cada coincidência, como no <a href="16-exercicios.html#desafiador">exercício 17</a>. Assim, a segunda passagem de ônibus é importada.</li>
+<li>As conversões da etapa 1 foram reaproveitadas. <code>para_centavos</code> não aceita sinal, e por isso ele é separado antes.</li>
+<li>A função devolve os problemas em vez de exibi-los. O terminal decide como mostrar.</li>
+<li>Quem chama deve salvar a carteira depois. Importar e gravar são decisões diferentes.</li>
+</ul>
+</details>
+</section>
+<h2 id="conclusao">Lista de conclusão</h2>
+<ul>
+<li>Todos os requisitos foram atendidos, e os testes passam.</li>
+<li>Você estragou o arquivo de propósito, e nenhum dado foi perdido.</li>
+<li><code>input</code> e <code>print</code> aparecem só em <code>Terminal</code> e em <code>abrir</code>.</li>
+<li>Nenhuma classe além de <code>ArquivoJson</code> sabe que os dados ficam em JSON.</li>
+<li>Você sabe explicar por que a gravação usa um arquivo temporário.</li>
+<li>O programa funciona quando executado a partir de outra pasta.</li>
+</ul>
+<p>Concluído o projeto, avance na <a href="../../trilha.html#etapa-5">trilha de estudos</a>. O módulo 7 trata das exceções por completo e volta a este programa, em uma <a href="../../modulos/07-excecoes/09-refatoracao-financeiro.html">refatoração guiada</a>.</p>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="12-serializacao.html">Serialização e desserialização</a></li>
+<li><a href="../../projetos.html">Todos os projetos</a></li>
+<li><a href="../../modulos/05-poo/23-projeto-estoque.html">Projeto 3: Controle de estoque</a>, que agora você sabe como guardar em arquivo</li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/json.html"><code>json</code></a>, <a href="https://docs.python.org/pt-br/3/library/datetime.html"><code>datetime</code></a> e <a href="https://docs.python.org/pt-br/3/library/pathlib.html"><code>pathlib</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/02-listas.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listas | Python Learning</title>
+<meta name="description" content="A coleção mais usada em Python: uma sequência em ordem, de qualquer tamanho, que pode ser alterada a qualquer momento.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Listas</h1>
+<p class="resumo">A coleção mais usada em Python: uma sequência em ordem, de qualquer tamanho, que pode ser alterada a qualquer momento.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>lista</strong> é uma sequência ordenada e alterável de valores. É escrita entre colchetes, com os itens separados por vírgula.</p>
+<pre data-lang="python">compras = ["arroz", "café", "leite"]
+print(compras)
+print(len(compras))
+</pre>
+<pre data-lang="saida">['arroz', 'café', 'leite']
+3
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Boa parte dos dados reais é uma sequência cujo tamanho não se conhece ao escrever o programa: as mensagens de uma conversa, os itens de um carrinho, as linhas de um arquivo. A lista cresce e diminui conforme a necessidade, e guarda os itens na ordem em que foram colocados.</p>
+<h2 id="criar">Criar listas</h2>
+<pre data-lang="python">vazia = []
+notas = [8.5, 7.0, 9.2]
+mista = ["Lia", 31, True]
+dias = list(range(1, 6))
+letras = list("abc")
+palavras = "ana,bia,caio".split(",")
+zeros = [0] * 4
+
+for exemplo in (vazia, notas, mista, dias, letras, palavras, zeros):
+    print(exemplo)
+</pre>
+<pre data-lang="saida">[]
+[8.5, 7.0, 9.2]
+['Lia', 31, True]
+[1, 2, 3, 4, 5]
+['a', 'b', 'c']
+['ana', 'bia', 'caio']
+[0, 0, 0, 0]
+</pre>
+<ul>
+<li><code>list(...)</code> monta uma lista com os itens de qualquer sequência.</li>
+<li><code>split</code> divide um texto e devolve uma lista de textos. É a forma mais comum de obter listas a partir de dados digitados ou lidos de arquivos.</li>
+<li><code>[0] * 4</code> repete o conteúdo. Serve bem para números e textos. Com listas dentro de listas, há uma <a href="12-estruturas-aninhadas.html#armadilha">armadilha importante</a>.</li>
+</ul>
+<p>Listas longas podem ocupar várias linhas. A vírgula depois do último item é permitida e recomendada, porque facilita acrescentar outro:</p>
+<pre data-lang="python">estados = [
+    "Acre",
+    "Bahia",
+    "Ceará",
+]
+print(len(estados))
+</pre>
+<pre data-lang="saida">3
+</pre>
+<h2 id="acessar">Acessar e alterar itens</h2>
+<p>Cada item tem uma posição, o <strong>índice</strong>, que começa em zero. Índices negativos contam a partir do fim. São as mesmas regras das <a href="../../modulos/02-fundamentos/07-strings.html#como-funciona">strings</a>, mas, na lista, é possível <strong>trocar</strong> um item:</p>
+<div class="rastreador">
+<pre data-lang="python">fila = ["Ana", "Bia", "Caio"]
+primeiro = fila[0]
+ultimo = fila[-1]
+fila[1] = "Beatriz"
+fila.append("Davi")
+print(primeiro, ultimo, len(fila))
+</pre>
+<script type="application/json">[{"l": 1, "v": {"fila": "['Ana', 'Bia', 'Caio']"}, "s": "", "t": "A lista é criada com três itens, nas posições 0, 1 e 2."}, {"l": 2, "v": {"fila": "['Ana', 'Bia', 'Caio']", "primeiro": "'Ana'"}, "s": "", "t": "fila[0] é o primeiro item. A lista não muda."}, {"l": 3, "v": {"fila": "['Ana', 'Bia', 'Caio']", "primeiro": "'Ana'", "ultimo": "'Caio'"}, "s": "", "t": "fila[-1] é o último item, seja qual for o tamanho da lista."}, {"l": 4, "v": {"fila": "['Ana', 'Beatriz', 'Caio']", "primeiro": "'Ana'", "ultimo": "'Caio'"}, "s": "", "t": "O item da posição 1 é substituído. Os outros continuam onde estavam."}, {"l": 5, "v": {"fila": "['Ana', 'Beatriz', 'Caio', 'Davi']", "primeiro": "'Ana'", "ultimo": "'Caio'"}, "s": "", "t": "append acrescenta um item no fim. A lista cresce sozinha."}, {"l": 6, "v": {"fila": "['Ana', 'Beatriz', 'Caio', 'Davi']", "primeiro": "'Ana'", "ultimo": "'Caio'"}, "s": "Ana Caio 4", "t": "ultimo ainda é \"Caio\". Ele foi obtido antes do append e não acompanha a lista."}]</script>
+</div>
+<p>O próximo capítulo, <a href="03-indexacao-e-slicing.html">Indexação e slicing</a>, aprofunda o acesso por posição e mostra como obter vários itens de uma vez.</p>
+<h2 id="consultar">Consultar</h2>
+<pre data-lang="repl">&gt;&gt;&gt; temperaturas = [22.5, 31.0, 28.4, 31.0]
+&gt;&gt;&gt; len(temperaturas)
+4
+&gt;&gt;&gt; max(temperaturas), min(temperaturas)
+(31.0, 22.5)
+&gt;&gt;&gt; sum(temperaturas) / len(temperaturas)
+28.225
+&gt;&gt;&gt; 31.0 in temperaturas
+True
+&gt;&gt;&gt; 40 not in temperaturas
+True
+&gt;&gt;&gt; temperaturas.count(31.0)
+2
+&gt;&gt;&gt; temperaturas.index(31.0)
+1
+</pre>
+<p><code>count</code> conta as ocorrências. <code>index</code> devolve a posição da <strong>primeira</strong> ocorrência e gera <code>ValueError</code> se o item não existir. Por isso, verifique com <code>in</code> antes.</p>
+<p>Em uma lista vazia, <code>max</code> e <code>min</code> geram <code>ValueError</code>, e a média gera <code>ZeroDivisionError</code>. Uma lista vazia é <a href="../../modulos/02-fundamentos/08-booleanos.html">falsa em um <code>if</code></a>, o que deixa a proteção curta:</p>
+<pre data-lang="python">vendas = []
+
+if vendas:
+    print("Maior venda:", max(vendas))
+else:
+    print("Nenhuma venda hoje")
+</pre>
+<pre data-lang="saida">Nenhuma venda hoje
+</pre>
+<h2 id="operadores">Juntar, repetir e comparar</h2>
+<pre data-lang="repl">&gt;&gt;&gt; manha = ["Ana", "Bia"]
+&gt;&gt;&gt; tarde = ["Caio"]
+&gt;&gt;&gt; manha + tarde
+['Ana', 'Bia', 'Caio']
+&gt;&gt;&gt; manha
+['Ana', 'Bia']
+&gt;&gt;&gt; [1, 2, 3] == [1, 2, 3]
+True
+&gt;&gt;&gt; [1, 2, 3] == [3, 2, 1]
+False
+&gt;&gt;&gt; [2, 5] &lt; [2, 9]
+True
+</pre>
+<ul>
+<li><code>+</code> cria uma lista <strong>nova</strong>. As originais não mudam.</li>
+<li><code>==</code> compara item por item, na ordem.</li>
+<li><code>&lt;</code> compara os primeiros itens. Se empatarem, compara os segundos, e assim por diante. É a mesma lógica da ordem alfabética.</li>
+</ul>
+<h2 id="exemplo-pratico">Exemplo prático: consumo de energia</h2>
+<p>Um programa que recebe os consumos mensais em uma só linha e aponta os meses acima da média:</p>
+<pre data-lang="python" data-arquivo="energia.py" data-entrada="180 210 165 240 198 207">MESES = ["jan", "fev", "mar", "abr", "mai", "jun"]
+
+texto = input("Consumo de janeiro a junho, em kWh: ")
+consumos = []
+for parte in texto.split():
+    consumos.append(int(parte))
+
+if len(consumos) != len(MESES):
+    print(f"Informe {len(MESES)} valores. Foram recebidos {len(consumos)}.")
+else:
+    media = sum(consumos) / len(consumos)
+    print(f"Média: {media:.1f} kWh")
+
+    acima = []
+    for posicao in range(len(MESES)):
+        if consumos[posicao] &gt; media:
+            acima.append(MESES[posicao])
+    print("Acima da média:", ", ".join(acima))
+
+    pico = consumos.index(max(consumos))
+    print(f"Maior consumo: {MESES[pico]}, com {consumos[pico]} kWh")
+</pre>
+<pre data-lang="saida">Consumo de janeiro a junho, em kWh: 180 210 165 240 198 207
+Média: 200.0 kWh
+Acima da média: fev, abr, jun
+Maior consumo: abr, com 240 kWh
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><strong>O padrão de construção:</strong> cria-se uma lista vazia, percorre-se a origem e acrescenta-se com <code>append</code> o que interessa. Ele aparece duas vezes, em <code>consumos</code> e em <code>acima</code>. No capítulo de <a href="10-list-comprehension.html">list comprehension</a> você verá a forma compacta.</li>
+<li><code>split()</code> sem argumento separa por qualquer quantidade de espaços e devolve textos. A conversão para <code>int</code> é feita item a item.</li>
+<li><code>MESES</code> e <code>consumos</code> são <strong>listas paralelas</strong>: a posição 3 de uma corresponde à posição 3 da outra. Funciona, mas depende de as duas ficarem sempre alinhadas. <a href="09-percorrer-estruturas.html#zip"><code>zip</code></a> e <a href="07-dicionarios.html">dicionários</a> resolvem melhor.</li>
+<li><code>", ".join(lista)</code> faz o caminho inverso do <code>split</code>: une textos com um separador.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Acessar uma posição que não existe:</strong></p>
+<pre data-lang="python" data-erro="IndexError">itens = ["a", "b", "c"]
+print(itens[3])
+</pre>
+<p>Uma lista de três itens tem as posições 0, 1 e 2. A mensagem é <code>list index out of range</code>.</p>
+<p><strong>Tentar criar um item por atribuição.</strong> <code>itens[3] = "d"</code> também gera <code>IndexError</code>. A atribuição só troca o que já existe. Para acrescentar, use <code>append</code>.</p>
+<p><strong>Somar lista com item.</strong> <code>itens + "d"</code> gera <code>TypeError: can only concatenate list (not "str") to list</code>. O correto é <code>itens + ["d"]</code> ou <code>itens.append("d")</code>.</p>
+<p><strong>Usar <code>join</code> com números.</strong> <code>", ".join([1, 2])</code> gera <code>TypeError: sequence item 0: expected str instance, int found</code>. Converta cada item para texto antes.</p>
+<p><strong>Copiar com <code>=</code>.</strong> <code>outra = itens</code> não cria uma segunda lista. As duas variáveis passam a se referir à mesma. O assunto tem um <a href="15-referencias.html">capítulo próprio</a>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Mantenha na lista itens do mesmo tipo de coisa. Isso permite tratar todos com o mesmo laço.</li>
+<li>Verifique a lista vazia antes de calcular média, máximo ou mínimo.</li>
+<li>Evite listas paralelas em programas novos.</li>
+<li>Prefira <code>for item in lista</code> a <code>for i in range(len(lista))</code>, a não ser que precise da posição.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="arrumar-a-mochila">Arrumar a mochila <span class="nivel">Básico</span></h3>
+<p>Crie a lista <code>["caderno", "estojo"]</code>. Acrescente <code>"garrafa"</code>, troque <code>"estojo"</code> por <code>"lápis"</code> usando a posição e mostre a lista e o tamanho.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">mochila = ["caderno", "estojo"]
+mochila.append("garrafa")
+mochila[1] = "lápis"
+
+print(mochila)
+print(len(mochila))
+</pre>
+<pre data-lang="saida">['caderno', 'lápis', 'garrafa']
+3
+</pre>
+<p><code>append</code> aumenta a lista. A atribuição por posição troca um item e não muda o tamanho.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="as-pontas-da-fila">As pontas da fila <span class="nivel">Básico</span></h3>
+<p>Com <code>fila = ["Ana", "Bia", "Caio", "Davi"]</code>, mostre a primeira pessoa, a última e a penúltima, sem escrever os números 2 e 3.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">fila = ["Ana", "Bia", "Caio", "Davi"]
+print(fila[0])
+print(fila[-1])
+print(fila[-2])
+</pre>
+<pre data-lang="saida">Ana
+Davi
+Caio
+</pre>
+<p>Índices negativos contam do fim e continuam corretos se a fila crescer.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="palavras-longas">Palavras longas <span class="nivel">Básico</span></h3>
+<p>Com <code>palavras = ["sol", "montanha", "rio", "floresta"]</code>, monte outra lista só com as que têm mais de 4 letras.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">palavras = ["sol", "montanha", "rio", "floresta"]
+
+longas = []
+for palavra in palavras:
+    if len(palavra) &gt; 4:
+        longas.append(palavra)
+
+print(longas)
+</pre>
+<pre data-lang="saida">['montanha', 'floresta']
+</pre>
+<p>Começar com uma lista vazia e acrescentar dentro do laço é o acumulador das listas. Você o usará o tempo todo.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="primeiro-ultimo-e-tamanho">Primeiro, último e tamanho <span class="nivel">Básico</span></h3>
+<p>Leia uma frase, separe as palavras em uma lista e mostre a primeira, a última e a quantidade.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="a prática leva à fluência">palavras = input("Frase: ").split()
+
+if palavras:
+    print("Primeira:", palavras[0])
+    print("Última:", palavras[-1])
+    print("Quantidade:", len(palavras))
+else:
+    print("Nenhuma palavra digitada")
+</pre>
+<pre data-lang="saida">Frase: a prática leva à fluência
+Primeira: a
+Última: fluência
+Quantidade: 5
+</pre>
+<p>Sem o <code>if</code>, uma frase vazia causaria <code>IndexError</code> em <code>palavras[0]</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="somente-os-validos">Somente os válidos <span class="nivel">Intermediário</span></h3>
+<p>A partir de <code>["12", "abc", "7", "", "-3", "40"]</code>, crie uma lista de inteiros com os textos que podem ser convertidos. Guarde os recusados em outra lista e mostre as duas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">textos = ["12", "abc", "7", "", "-3", "40"]
+
+numeros = []
+recusados = []
+for texto in textos:
+    try:
+        numeros.append(int(texto))
+    except ValueError:
+        recusados.append(texto)
+
+print("Números:", numeros)
+print("Recusados:", recusados)
+</pre>
+<pre data-lang="saida">Números: [12, 7, -3, 40]
+Recusados: ['abc', '']
+</pre>
+<p>Se <code>int</code> falhar, o <code>append</code> da mesma linha não chega a ser executado, e nada inválido entra na lista. Guardar os recusados permite informar o problema a quem enviou os dados.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="intercalar-duas-filas">Intercalar duas filas <span class="nivel">Desafiador</span></h3>
+<p>Duas filas de atendimento serão unidas alternando uma pessoa de cada: <code>["A1", "A2", "A3", "A4"]</code> e <code>["B1", "B2"]</code>. Quando uma acabar, siga com o que restar da outra.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">fila_a = ["A1", "A2", "A3", "A4"]
+fila_b = ["B1", "B2"]
+
+unida = []
+for i in range(max(len(fila_a), len(fila_b))):
+    if i &lt; len(fila_a):
+        unida.append(fila_a[i])
+    if i &lt; len(fila_b):
+        unida.append(fila_b[i])
+
+print(unida)
+</pre>
+<pre data-lang="saida">['A1', 'B1', 'A2', 'B2', 'A3', 'A4']
+</pre>
+<p>O laço vai até o tamanho da <strong>maior</strong> fila, e cada acesso é protegido por um <code>if</code>. São duas verificações independentes, e não <code>elif</code>, porque na mesma volta as duas filas podem contribuir.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="03-indexacao-e-slicing.html">Indexação e slicing</a></li>
+<li><a href="04-metodos-de-listas.html">Métodos de listas</a></li>
+<li><a href="../../modulos/02-fundamentos/22-contadores-e-acumuladores.html">Contadores e acumuladores</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/stdtypes.html#lists">o tipo <code>list</code></a> e <a href="https://docs.python.org/pt-br/3/tutorial/introduction.html#lists">listas no tutorial</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

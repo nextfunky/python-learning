@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/14-classes-abstratas.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classes abstratas e ABC | Python Learning</title>
+<meta name="description" content="Declarar o que toda subclasse precisa ter e deixar o Python cobrar.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Classes abstratas e ABC</h1>
+<p class="resumo">Declarar o que toda subclasse precisa ter e deixar o Python cobrar.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>classe abstrata</strong> descreve um conceito incompleto e não pode gerar objetos. Ela declara <strong>métodos abstratos</strong>, que cada subclasse é obrigada a implementar.</p>
+<pre data-lang="python">import math
+from abc import ABC, abstractmethod
+
+
+class Forma(ABC):
+    """Figura plana com área."""
+
+    @abstractmethod
+    def area(self) -&gt; float:
+        """Devolve a área em unidades quadradas."""
+
+
+class Circulo(Forma):
+    def __init__(self, raio: float) -&gt; None:
+        self.raio = raio
+
+    def area(self) -&gt; float:
+        return math.pi * self.raio ** 2
+
+
+print(f"{Circulo(1).area():.2f}")
+</pre>
+<pre data-lang="saida">3.14
+</pre>
+<p><code>ABC</code> vem de <em>abstract base class</em>. O módulo <code>abc</code> faz parte da biblioteca padrão.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Uma superclasse comum pode ser usada por engano, ou ter subclasses que esquecem um método. O erro só aparece quando o método faltante é chamado, talvez em produção. Com uma classe abstrata, ele aparece <strong>na criação do objeto</strong>:</p>
+<pre data-lang="python" data-erro="TypeError">from abc import ABC, abstractmethod
+
+
+class Forma(ABC):
+    @abstractmethod
+    def area(self) -&gt; float:
+        """Devolve a área."""
+
+    @abstractmethod
+    def perimetro(self) -&gt; float:
+        """Devolve o perímetro."""
+
+
+class Quadrado(Forma):
+    def __init__(self, lado: float) -&gt; None:
+        self.lado = lado
+
+    def area(self) -&gt; float:
+        return self.lado ** 2
+
+
+Quadrado(3)
+</pre>
+<p>A mensagem diz o que falta: <code>Can't instantiate abstract class Quadrado without an implementation for abstract method 'perimetro'</code>. Criar <code>Forma()</code> diretamente também é recusado.</p>
+<h2 id="conteudo">O que pode haver em uma classe abstrata</h2>
+<p>Ela não precisa ser vazia. É comum combinar três tipos de membro:</p>
+<div class="tabela"><table><thead><tr><th>Membro</th><th>Papel</th></tr></thead>
+<tbody>
+<tr><td>Método abstrato</td><td>A lacuna que a subclasse precisa preencher</td></tr>
+<tr><td>Método comum</td><td>Código pronto, que pode usar os abstratos</td></tr>
+<tr><td>Property abstrata</td><td>Um valor que a subclasse precisa fornecer: <code>@property</code> acima de <code>@abstractmethod</code></td></tr>
+</tbody></table></div>
+<p>Um método comum que segue um roteiro e chama os abstratos é conhecido como <strong>método modelo</strong> (<em>template method</em>):</p>
+<pre data-lang="python">from abc import ABC, abstractmethod
+
+
+class Exportador(ABC):
+    """Transforma registros em texto. As subclasses definem o formato."""
+
+    def exportar(self, registros: list[dict]) -&gt; str:
+        if not registros:
+            return ""
+        partes = [self.cabecalho(list(registros[0]))]
+        partes += [self.linha(list(registro.values())) for registro in registros]
+        return "\n".join(parte for parte in partes if parte)
+
+    @abstractmethod
+    def linha(self, valores: list) -&gt; str:
+        """Formata um registro."""
+
+    def cabecalho(self, campos: list[str]) -&gt; str:
+        """Formata os nomes dos campos. Por padrão, não há cabeçalho."""
+        return ""
+
+
+class ExportadorCsv(Exportador):
+    def linha(self, valores: list) -&gt; str:
+        return ";".join(str(valor) for valor in valores)
+
+    def cabecalho(self, campos: list[str]) -&gt; str:
+        return self.linha(campos)
+
+
+class ExportadorLista(Exportador):
+    def linha(self, valores: list) -&gt; str:
+        return "- " + ", ".join(str(valor) for valor in valores)
+
+
+dados = [{"nome": "Ana", "nota": 9}, {"nome": "Rui", "nota": 7}]
+for exportador in (ExportadorCsv(), ExportadorLista()):
+    print(exportador.exportar(dados))
+</pre>
+<pre data-lang="saida">nome;nota
+Ana;9
+Rui;7
+- Ana, 9
+- Rui, 7
+</pre>
+<ul>
+<li><code>linha</code> é obrigatória. <code>cabecalho</code> é <strong>opcional</strong>: tem uma versão padrão que as subclasses podem sobrescrever.</li>
+<li>O tratamento da lista vazia e a ordem das partes estão em um lugar só.</li>
+</ul>
+<h2 id="exemplo-pratico">Exemplo prático: regras de desconto</h2>
+<pre data-lang="python" data-arquivo="descontos.py">from abc import ABC, abstractmethod
+
+
+class Desconto(ABC):
+    """Política de desconto. O total nunca fica negativo."""
+
+    @property
+    @abstractmethod
+    def nome(self) -&gt; str:
+        """Nome mostrado ao cliente."""
+
+    @abstractmethod
+    def valor(self, total: float) -&gt; float:
+        """Calcula quanto descontar, sem se preocupar com limites."""
+
+    def aplicar(self, total: float) -&gt; float:
+        desconto = min(max(self.valor(total), 0), total)
+        return round(total - desconto, 2)
+
+
+class Percentual(Desconto):
+    def __init__(self, percentual: float) -&gt; None:
+        self.percentual = percentual
+
+    @property
+    def nome(self) -&gt; str:
+        return f"{self.percentual}% de desconto"
+
+    def valor(self, total: float) -&gt; float:
+        return total * self.percentual / 100
+
+
+class ValeCompra(Desconto):
+    def __init__(self, credito: float) -&gt; None:
+        self.credito = credito
+
+    @property
+    def nome(self) -&gt; str:
+        return f"vale de R$ {self.credito:.2f}"
+
+    def valor(self, total: float) -&gt; float:
+        return self.credito
+
+
+politicas: list[Desconto] = [Percentual(10), ValeCompra(50)]
+for total in (30, 200):
+    for politica in politicas:
+        print(f"R$ {total} com {politica.nome}: R$ {politica.aplicar(total):.2f}")
+    melhor = min(politicas, key=lambda politica: politica.aplicar(total))
+    print("  melhor:", melhor.nome)
+</pre>
+<pre data-lang="saida">R$ 30 com 10% de desconto: R$ 27.00
+R$ 30 com vale de R$ 50.00: R$ 0.00
+  melhor: vale de R$ 50.00
+R$ 200 com 10% de desconto: R$ 180.00
+R$ 200 com vale de R$ 50.00: R$ 150.00
+  melhor: vale de R$ 50.00
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>A regra "nunca negativo" está em <code>aplicar</code>, na classe abstrata. As subclasses não têm como esquecê-la, porque só calculam o valor.</li>
+<li><code>list[Desconto]</code> documenta que qualquer política serve.</li>
+<li>Uma política nova precisa de um nome e de um cálculo, e o Python cobra os dois.</li>
+</ul>
+<h2 id="qual-usar">Classe abstrata, protocolo ou nada?</h2>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Prefira</th></tr></thead>
+<tbody>
+<tr><td>Há código comum e lacunas bem definidas</td><td>Classe abstrata</td></tr>
+<tr><td>Só importa que o objeto tenha certo método, venha de onde vier</td><td><a href="19-duck-typing.html">Protocolo</a></td></tr>
+<tr><td>Duas classes pequenas, no mesmo arquivo</td><td>Nenhum dos dois</td></tr>
+</tbody></table></div>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer de herdar de <code>ABC</code>.</strong> Sem ela, <code>@abstractmethod</code> não tem efeito, e a classe pode gerar objetos.</p>
+<p><strong>Usar <code>raise NotImplementedError</code> no lugar.</strong> É a forma antiga, ainda comum. O erro só aparece ao chamar o método, e não ao criar o objeto.</p>
+<p><strong>Tornar tudo abstrato.</strong> Se as subclasses precisam implementar dez métodos para existir, a classe exige demais.</p>
+<p><strong>Esperar que a assinatura seja conferida.</strong> O Python só verifica se o nome existe. Os parâmetros e o retorno são responsabilidade dos verificadores de tipo.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Documente cada método abstrato com o que se espera dele. A docstring é o contrato.</li>
+<li>Crie a classe abstrata <strong>depois</strong> de ter duas implementações, extraindo o que há de comum.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="conserte-a-classe">Conserte a classe <span class="nivel">Básico</span></h3>
+<p>Por que <code>Triangulo</code> não pode ser criado?</p>
+<pre data-lang="python">from abc import ABC, abstractmethod
+
+class Forma(ABC):
+    @abstractmethod
+    def area(self): ...
+
+class Triangulo(Forma):
+    def __init__(self, base, altura):
+        self.base, self.altura = base, altura
+
+    def calcular_area(self):
+        return self.base * self.altura / 2
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>O método obrigatório é <code>area</code>, e a subclasse definiu <code>calcular_area</code>. Para o Python, <code>area</code> continua abstrato. Basta renomear. É justamente o tipo de engano que a classe abstrata existe para revelar cedo.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="jogos-por-turnos">Jogos por turnos <span class="nivel">Intermediário</span></h3>
+<p>Crie a classe abstrata <code>Jogo</code>, com o método pronto <code>jogar()</code>, que chama <code>iniciar()</code>, repete <code>turno()</code> enquanto <code>acabou</code> for falso e devolve <code>resultado()</code>. Implemente uma contagem regressiva a partir de 3.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from abc import ABC, abstractmethod
+
+
+class Jogo(ABC):
+    """Roteiro comum a jogos por turnos."""
+
+    def jogar(self) -&gt; str:
+        self.iniciar()
+        while not self.acabou:
+            self.turno()
+        return self.resultado()
+
+    def iniciar(self) -&gt; None:
+        """Prepara o jogo. Por padrão, não faz nada."""
+
+    @property
+    @abstractmethod
+    def acabou(self) -&gt; bool: ...
+
+    @abstractmethod
+    def turno(self) -&gt; None: ...
+
+    @abstractmethod
+    def resultado(self) -&gt; str: ...
+
+
+class Contagem(Jogo):
+    def __init__(self, inicio: int) -&gt; None:
+        self.restante = inicio
+        self.falas: list[str] = []
+
+    @property
+    def acabou(self) -&gt; bool:
+        return self.restante == 0
+
+    def turno(self) -&gt; None:
+        self.falas.append(str(self.restante))
+        self.restante -= 1
+
+    def resultado(self) -&gt; str:
+        return "... ".join([*self.falas, "já!"])
+
+
+print(Contagem(3).jogar())
+</pre>
+<pre data-lang="saida">3... 2... 1... já!
+</pre>
+<p>Os três pontos (<code>...</code>) são um corpo vazio válido, comum em métodos abstratos. <code>iniciar</code> não é abstrato, porque nem todo jogo precisa de preparação.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="12-polimorfismo.html">Polimorfismo</a></li>
+<li><a href="19-duck-typing.html">Duck typing e protocolos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/abc.html">módulo <code>abc</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/12-polimorfismo.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polimorfismo | Python Learning</title>
+<meta name="description" content="O mesmo pedido feito a objetos diferentes, com cada um respondendo a seu modo.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Polimorfismo</h1>
+<p class="resumo">O mesmo pedido feito a objetos diferentes, com cada um respondendo a seu modo.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>Polimorfismo</strong> significa "muitas formas". Em programação, é a capacidade de usar objetos de tipos diferentes <strong>do mesmo modo</strong>, desde que todos ofereçam a operação pedida.</p>
+<p>Você já o utiliza sem perceber:</p>
+<pre data-lang="python">print(len("abc"), len([1, 2]), len({"a": 1}))
+print(2 + 3, "a" + "b", [1] + [2])
+</pre>
+<pre data-lang="saida">3 2 1
+5 ab [1, 2]
+</pre>
+<p><code>len</code> não tem um <code>if</code> para cada tipo. Ele pede o tamanho, e cada objeto sabe o seu.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Sem polimorfismo, cada ponto do programa que lida com variações precisa conhecer todas elas:</p>
+<pre data-lang="python">import math
+
+
+def area(forma: dict) -&gt; float:
+    if forma["tipo"] == "círculo":
+        return math.pi * forma["raio"] ** 2
+    if forma["tipo"] == "retângulo":
+        return forma["base"] * forma["altura"]
+    raise ValueError(f"Forma desconhecida: {forma['tipo']}")
+
+
+print(area({"tipo": "retângulo", "base": 3, "altura": 2}))
+</pre>
+<pre data-lang="saida">6
+</pre>
+<p>O problema não é este <code>if</code>. São os <strong>outros</strong>: haverá um igual em <code>perimetro</code>, em <code>desenhar</code> e em <code>exportar</code>. Acrescentar o triângulo exige encontrar e alterar todos. Com polimorfismo, cada forma responde por si:</p>
+<pre data-lang="python">import math
+
+
+class Circulo:
+    def __init__(self, raio: float) -&gt; None:
+        self.raio = raio
+
+    def area(self) -&gt; float:
+        return math.pi * self.raio ** 2
+
+
+class Retangulo:
+    def __init__(self, base: float, altura: float) -&gt; None:
+        self.base = base
+        self.altura = altura
+
+    def area(self) -&gt; float:
+        return self.base * self.altura
+
+
+formas = [Circulo(1), Retangulo(3, 2), Retangulo(1, 1)]
+print(f"{sum(forma.area() for forma in formas):.2f}")
+</pre>
+<pre data-lang="saida">10.14
+</pre>
+<p>A soma não pergunta o tipo. Um <code>Triangulo</code> com o método <code>area</code> entraria na lista sem que nenhuma linha existente mudasse.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 225" role="img" aria-label="A mesma chamada forma.area() leva a códigos diferentes, conforme a classe do objeto">
+<rect class="d-aqui" x="20" y="85" width="190" height="56" rx="6"/><text class="meio mono" x="115" y="109">forma.area()</text><text class="meio peq" x="115" y="128">uma única chamada</text>
+<path class="d-seta" d="M210 100L387 42"/><path class="d-seta" d="M210 113H387"/><path class="d-seta" d="M210 126L387 184"/>
+<text class="meio peq" x="292" y="52">é Circulo</text><text class="meio peq" x="300" y="105">é Retangulo</text><text class="meio peq" x="292" y="178">é Triangulo</text>
+<rect class="d-azul" x="390" y="15" width="290" height="46" rx="6"/><text class="meio mono" x="535" y="43">math.pi * raio ** 2</text>
+<rect class="d-azul" x="390" y="90" width="290" height="46" rx="6"/><text class="meio mono" x="535" y="118">base * altura</text>
+<rect class="d-caixa" x="390" y="165" width="290" height="46" rx="6"/><text class="meio mono" x="535" y="187">base * altura / 2</text><text class="meio peq" x="535" y="203">acrescentada depois</text>
+</svg><figcaption>Quem escolhe o código é o objeto, no momento da chamada.</figcaption></figure>
+<h2 id="com-e-sem-heranca">Com herança e sem herança</h2>
+<p>O polimorfismo <strong>não exige</strong> uma superclasse em comum: <code>Circulo</code> e <code>Retangulo</code> acima não têm relação entre si. Basta ter o método. É o que se chama de <a href="19-duck-typing.html">duck typing</a>.</p>
+<aside class="caixa nota"><p class="caixa-titulo">Se você vem de outra linguagem</p>
+<p>Em Java e C#, as duas classes precisariam de uma superclasse ou interface em comum.</p>
+</aside>
+<p>A herança continua útil em dois casos: quando há <strong>código comum</strong> a aproveitar e quando se quer <strong>garantir</strong> que todas as variações implementem os métodos, com uma <a href="14-classes-abstratas.html">classe abstrata</a>.</p>
+<pre data-lang="python">class Notificacao:
+    """Base das notificações: cuida do que é comum a todas."""
+
+    LIMITE = 100
+
+    def __init__(self, destino: str) -&gt; None:
+        self.destino = destino
+
+    def enviar(self, mensagem: str) -&gt; str:
+        return f"{self.canal()} para {self.destino}: {mensagem[:self.LIMITE]}"
+
+    def canal(self) -&gt; str:
+        return "Aviso"
+
+
+class Email(Notificacao):
+    def canal(self) -&gt; str:
+        return "E-mail"
+
+
+class Sms(Notificacao):
+    LIMITE = 10
+
+    def canal(self) -&gt; str:
+        return "SMS"
+
+
+for notificacao in (Email("ana@site.com"), Sms("9999-0001")):
+    print(notificacao.enviar("Seu pedido foi enviado."))
+</pre>
+<pre data-lang="saida">E-mail para ana@site.com: Seu pedido foi enviado.
+SMS para 9999-0001: Seu pedido
+</pre>
+<p><code>enviar</code> está só na superclasse e chama <code>self.canal()</code> e <code>self.LIMITE</code>, que são procurados a partir da classe do objeto. A superclasse define o roteiro, e as subclasses preenchem as lacunas.</p>
+<h2 id="exemplo-pratico">Exemplo prático: formas de pagamento</h2>
+<pre data-lang="python" data-arquivo="pagamentos.py">class Pix:
+    def cobrar(self, valor: float) -&gt; str:
+        return f"Pix de R$ {valor * 0.95:.2f}, com 5% de desconto"
+
+
+class Boleto:
+    TARIFA = 3.50
+
+    def cobrar(self, valor: float) -&gt; str:
+        return f"Boleto de R$ {valor + self.TARIFA:.2f}, com a tarifa"
+
+
+class Cartao:
+    def __init__(self, parcelas: int = 1) -&gt; None:
+        self.parcelas = parcelas
+
+    def cobrar(self, valor: float) -&gt; str:
+        return f"Cartão em {self.parcelas}x de R$ {valor / self.parcelas:.2f}"
+
+
+FORMAS = {"1": Pix(), "2": Boleto(), "3": Cartao(parcelas=3)}
+
+
+def finalizar(valor: float, opcao: str) -&gt; str:
+    forma = FORMAS.get(opcao)
+    if forma is None:
+        return "Forma de pagamento inválida."
+    return forma.cobrar(valor)
+
+
+for opcao in ("1", "2", "3", "9"):
+    print(finalizar(300, opcao))
+</pre>
+<pre data-lang="saida">Pix de R$ 285.00, com 5% de desconto
+Boleto de R$ 303.50, com a tarifa
+Cartão em 3x de R$ 100.00
+Forma de pagamento inválida.
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>finalizar</code> tem um <code>if</code> só, para a opção inválida. Não há nenhum por forma de pagamento.</li>
+<li><code>Cartao</code> tem configuração própria, e isso não afeta quem o usa. Cada objeto chega pronto.</li>
+<li>É o <a href="../../modulos/04-funcoes/08-primeira-classe.html#dicionario">dicionário de funções</a> do módulo 4, agora com objetos. Se não houvesse estado nem outros métodos, funções seriam suficientes.</li>
+<li>Onde o <code>if</code> por tipo desaparece do uso, ele reaparece uma única vez na <strong>escolha</strong> do objeto. Isso é esperado.</li>
+</ul>
+<h2 id="quando-if">Quando o if é melhor</h2>
+<p>Polimorfismo compensa quando as variações <strong>se repetem</strong> em várias operações ou <strong>crescem</strong> com o tempo. Uma única decisão entre dois casos estáveis é mais clara com <code>if</code>.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Perguntar o tipo antes de chamar.</strong> <code>if isinstance(f, Circulo): ... elif isinstance(f, Retangulo): ...</code> recria o problema que o polimorfismo resolve. Mova cada ramo para a classe correspondente.</p>
+<p><strong>Métodos com o mesmo nome e significados diferentes.</strong> <code>Porta.abrir()</code> e <code>Arquivo.abrir()</code> não são polimorfismo. Só faz sentido tratar igual o que promete a mesma coisa.</p>
+<p><strong>Retornos incompatíveis.</strong> Se um <code>area</code> devolve número e outro, texto, a soma falha.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Defina primeiro a operação comum, com o mesmo nome, parâmetros e retorno.</li>
+<li>Dependa da operação, e não da classe.</li>
+<li>Ao ver o mesmo <code>if tipo</code> pela segunda vez, considere classes.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="animais-sem-heranca">Animais, sem herança <span class="nivel">Básico</span></h3>
+<p>Crie três classes com o método <code>som()</code> e uma função <code>coro(animais)</code>, que devolve os sons separados por vírgula. Nenhuma classe deve herdar de outra.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Gato:
+    def som(self) -&gt; str:
+        return "miau"
+
+
+class Cachorro:
+    def som(self) -&gt; str:
+        return "au"
+
+
+class Sapo:
+    def som(self) -&gt; str:
+        return "croac"
+
+
+def coro(animais: list) -&gt; str:
+    return ", ".join(animal.som() for animal in animais)
+
+
+print(coro([Gato(), Sapo(), Cachorro(), Gato()]))
+</pre>
+<pre data-lang="saida">miau, croac, au, miau
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="elimine-os-ifs">Elimine os ifs <span class="nivel">Intermediário</span></h3>
+<p>Reescreva com classes, de modo que <code>frete</code> não precise mudar quando surgir outra modalidade:</p>
+<pre data-lang="python">def frete(modalidade, peso):
+    if modalidade == "retirada":
+        return 0
+    elif modalidade == "econômica":
+        return 5 + peso * 1.5
+    elif modalidade == "expressa":
+        return 15 + peso * 3
+
+def prazo(modalidade):
+    if modalidade == "retirada":
+        return 0
+    elif modalidade == "econômica":
+        return 8
+    elif modalidade == "expressa":
+        return 2
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>As três têm a mesma forma e só diferem em <strong>valores</strong>. Não é preciso uma classe para cada: basta uma, com atributos.</p>
+<pre data-lang="python">class Modalidade:
+    def __init__(self, nome: str, fixo: float, por_kg: float, dias: int) -&gt; None:
+        self.nome = nome
+        self.fixo = fixo
+        self.por_kg = por_kg
+        self.dias = dias
+
+    def frete(self, peso: float) -&gt; float:
+        return self.fixo + peso * self.por_kg
+
+
+MODALIDADES = [
+    Modalidade("retirada", 0, 0, 0),
+    Modalidade("econômica", 5, 1.5, 8),
+    Modalidade("expressa", 15, 3, 2),
+]
+for m in MODALIDADES:
+    print(f"{m.nome}: R$ {m.frete(4):.2f} em {m.dias} dia(s)")
+</pre>
+<pre data-lang="saida">retirada: R$ 0.00 em 0 dia(s)
+econômica: R$ 11.00 em 8 dia(s)
+expressa: R$ 27.00 em 2 dia(s)
+</pre>
+<p>Quando a diferença está nos <strong>dados</strong>, use objetos de uma classe. Quando está no <strong>comportamento</strong>, use classes diferentes. Se surgir uma modalidade com cálculo próprio, ela pode ser uma classe com os mesmos métodos, e nada mais precisa mudar.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="filtros-combinaveis">Filtros combináveis <span class="nivel">Desafiador</span></h3>
+<p>Crie objetos de filtro com o método <code>aceita(produto)</code>: <code>PrecoMaximo(valor)</code>, <code>Categoria(nome)</code>, <code>Todos(*filtros)</code>, que exige todos, e <code>Nao(filtro)</code>, que inverte. Uma única função <code>filtrar(produtos, filtro)</code> deve servir para qualquer combinação.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class PrecoMaximo:
+    def __init__(self, valor: float) -&gt; None:
+        self.valor = valor
+
+    def aceita(self, produto: dict) -&gt; bool:
+        return produto["preco"] &lt;= self.valor
+
+
+class Categoria:
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+
+    def aceita(self, produto: dict) -&gt; bool:
+        return produto["categoria"] == self.nome
+
+
+class Todos:
+    def __init__(self, *filtros) -&gt; None:
+        self.filtros = filtros
+
+    def aceita(self, produto: dict) -&gt; bool:
+        return all(filtro.aceita(produto) for filtro in self.filtros)
+
+
+class Nao:
+    def __init__(self, filtro) -&gt; None:
+        self.filtro = filtro
+
+    def aceita(self, produto: dict) -&gt; bool:
+        return not self.filtro.aceita(produto)
+
+
+def filtrar(produtos: list[dict], filtro) -&gt; list[str]:
+    return [p["nome"] for p in produtos if filtro.aceita(p)]
+
+
+produtos = [
+    {"nome": "Caneca", "preco": 30, "categoria": "cozinha"},
+    {"nome": "Panela", "preco": 180, "categoria": "cozinha"},
+    {"nome": "Caderno", "preco": 20, "categoria": "papelaria"},
+]
+barato = PrecoMaximo(50)
+print(filtrar(produtos, barato))
+print(filtrar(produtos, Todos(barato, Nao(Categoria("cozinha")))))
+</pre>
+<pre data-lang="saida">['Caneca', 'Caderno']
+['Caderno']
+</pre>
+<p><code>Todos</code> e <code>Nao</code> contêm filtros e <strong>também são</strong> filtros, e por isso podem ser combinados em qualquer profundidade. Essa estrutura é conhecida como padrão <em>Composite</em>.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="14-classes-abstratas.html">Classes abstratas e ABC</a></li>
+<li><a href="19-duck-typing.html">Duck typing e protocolos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/glossary.html#term-duck-typing">glossário: duck-typing</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

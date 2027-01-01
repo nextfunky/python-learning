@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/02-metodos-de-strings.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métodos de strings | Python Learning</title>
+<meta name="description" content="Os métodos organizados pela tarefa que resolvem, com as armadilhas de cada um.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Métodos de strings</h1>
+<p class="resumo">Os métodos organizados pela tarefa que resolvem, com as armadilhas de cada um.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>O tipo <code>str</code> tem mais de 40 métodos. Não é preciso decorá-los. Este capítulo os agrupa pela <strong>tarefa</strong>, para você saber que existem e consultar quando precisar. Todos devolvem um resultado novo e deixam o texto original intacto.</p>
+<div class="tabela"><table><thead><tr><th>Tarefa</th><th>Métodos</th></tr></thead>
+<tbody>
+<tr><td>Limpar as pontas</td><td><code>strip</code>, <code>lstrip</code>, <code>rstrip</code>, <code>removeprefix</code>, <code>removesuffix</code></td></tr>
+<tr><td>Procurar</td><td><code>in</code>, <code>startswith</code>, <code>endswith</code>, <code>find</code>, <code>rfind</code>, <code>index</code>, <code>count</code></td></tr>
+<tr><td>Dividir</td><td><code>split</code>, <code>rsplit</code>, <code>splitlines</code>, <code>partition</code>, <code>rpartition</code></td></tr>
+<tr><td>Unir</td><td><code>join</code></td></tr>
+<tr><td>Trocar</td><td><code>replace</code>, <code>translate</code></td></tr>
+<tr><td>Verificar</td><td><code>isdecimal</code>, <code>isalpha</code>, <code>isalnum</code>, <code>isspace</code>, <code>isascii</code>, <code>isidentifier</code></td></tr>
+<tr><td>Mudar maiúsculas</td><td><code>lower</code>, <code>upper</code>, <code>capitalize</code>, <code>title</code>, <code>casefold</code></td></tr>
+<tr><td>Alinhar</td><td><code>ljust</code>, <code>rjust</code>, <code>center</code>, <code>zfill</code></td></tr>
+</tbody></table></div>
+<h2 id="limpar">Limpar as pontas</h2>
+<pre data-lang="python">linha = "  preço: 10 \n"
+print(repr(linha.strip()), repr(linha.rstrip()), repr(linha.rstrip("\n")))
+print("relatorio.csv".removesuffix(".csv"), "#1F6FEB".removeprefix("#"))
+print("***aviso***".strip("*"))
+</pre>
+<pre data-lang="saida">'preço: 10' '  preço: 10' '  preço: 10 '
+relatorio 1F6FEB
+aviso
+</pre>
+<p>O argumento de <code>strip</code> é um <strong>conjunto de caracteres</strong>, e não um texto a remover. Esse detalhe causa um defeito difícil de perceber:</p>
+<pre data-lang="python">print("www.winter.com".strip("w."))
+print("www.winter.com".removeprefix("www."))
+print("extrato.txt".rstrip(".txt"))
+</pre>
+<pre data-lang="saida">inter.com
+winter.com
+extrato
+</pre>
+<p>A primeira linha retirou todos os <code>w</code> e pontos da esquerda, inclusive o <code>w</code> de <code>winter</code>. A terceira acertou por coincidência: com <code>"texto.txt"</code>, o resultado seria <code>texto</code>, mas com <code>"cat.txt"</code> seria <code>ca</code>. Para tirar um começo ou um fim exato, use <code>removeprefix</code> e <code>removesuffix</code>.</p>
+<h2 id="procurar">Procurar</h2>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Se encontrar</th><th>Se não encontrar</th></tr></thead>
+<tbody>
+<tr><td><code>texto.find(x)</code></td><td>Posição da primeira ocorrência</td><td><code>-1</code></td></tr>
+<tr><td><code>texto.index(x)</code></td><td>Posição da primeira ocorrência</td><td><code>ValueError</code></td></tr>
+<tr><td><code>texto.rfind(x)</code></td><td>Posição da <strong>última</strong> ocorrência</td><td><code>-1</code></td></tr>
+<tr><td><code>texto.count(x)</code></td><td>Quantidade, sem sobreposição</td><td><code>0</code></td></tr>
+</tbody></table></div>
+<p><code>startswith</code> e <code>endswith</code> aceitam uma <strong>tupla</strong> de opções:</p>
+<pre data-lang="python">arquivos = ["foto.JPG", "nota.txt", "mapa.png", "planilha.xlsx"]
+imagens = [nome for nome in arquivos if nome.lower().endswith((".jpg", ".png"))]
+print(imagens)
+</pre>
+<pre data-lang="saida">['foto.JPG', 'mapa.png']
+</pre>
+<aside class="caixa atencao"><p class="caixa-titulo">O -1 é uma posição válida em fatias</p>
+<p>Se <code>find</code> devolver <code>-1</code>, <code>texto[:-1]</code> corta o último caractere, sem gerar erro. Sempre teste o resultado, ou use <code>partition</code>, que não tem esse problema.</p>
+</aside>
+<h2 id="dividir">Dividir</h2>
+<pre data-lang="python">print("a, b,,c".split(","))
+print("  a   b ".split(), "  a   b ".split(" "))
+print("chave=valor=com=iguais".split("=", 1))
+print("/fotos/2026/praia.jpg".rsplit("/", 1))
+print("linha 1\nlinha 2\n".splitlines(), "linha 1\nlinha 2\n".split("\n"))
+</pre>
+<pre data-lang="saida">['a', ' b', '', 'c']
+['a', 'b'] ['', '', 'a', '', '', 'b', '']
+['chave', 'valor=com=iguais']
+['/fotos/2026', 'praia.jpg']
+['linha 1', 'linha 2'] ['linha 1', 'linha 2', '']
+</pre>
+<ul>
+<li>Com um separador, <code>split</code> preserva os vazios. Sem argumentos, divide por qualquer sequência de espaços e quebras e <strong>descarta</strong> os vazios.</li>
+<li>O segundo argumento limita o número de divisões. <code>rsplit</code> começa pela direita.</li>
+<li><code>splitlines</code> é a forma correta de separar linhas: não cria uma vazia no fim e reconhece <code>\r\n</code>, a quebra usada pelo Windows.</li>
+</ul>
+<h3 id="partition">partition: dividir em três, sempre</h3>
+<p><code>partition</code> divide na primeira ocorrência e devolve <strong>sempre</strong> três partes: antes, o separador e depois.</p>
+<pre data-lang="python">for linha in ("nome: Ana", "sem separador"):
+    chave, separador, valor = linha.partition(":")
+    print([chave, separador, valor.strip()], "ok" if separador else "sem valor")
+</pre>
+<pre data-lang="saida">['nome', ':', 'Ana'] ok
+['sem separador', '', ''] sem valor
+</pre>
+<p>Com <code>split(":")</code>, a segunda linha teria um só item, e desempacotar em duas variáveis geraria erro. Com <code>partition</code>, basta testar se o separador está vazio. <code>rpartition</code> faz o mesmo a partir da direita.</p>
+<h2 id="trocar">Trocar</h2>
+<p><code>replace</code> troca um trecho por outro, em todas as ocorrências ou até um limite. Para trocar <strong>vários caracteres</strong> de uma vez, <code>translate</code> é mais simples e mais rápido:</p>
+<pre data-lang="python">telefone = "(41) 98765-4321"
+tabela = str.maketrans("", "", "()- ")
+print(telefone.translate(tabela))
+
+pontuacao = str.maketrans({",": ".", ".": None})
+print("1.234,56".translate(pontuacao))
+print("um dois um dois".replace("um", "1", 1))
+</pre>
+<pre data-lang="saida">41987654321
+1234.56
+1 dois um dois
+</pre>
+<ul>
+<li><code>str.maketrans(de, para, remover)</code> cria a tabela. Aqui, só há caracteres a remover.</li>
+<li>Com um dicionário, cada caractere é associado ao seu substituto, e <code>None</code> remove. As trocas acontecem <strong>ao mesmo tempo</strong>, e por isso não há o risco de uma desfazer a outra.</li>
+</ul>
+<h2 id="verificar">Verificar</h2>
+<p>Três métodos parecem iguais e não são:</p>
+<div class="tabela"><table><thead><tr><th>Texto</th><th><code>isdecimal()</code></th><th><code>isdigit()</code></th><th><code>isnumeric()</code></th><th><code>int(texto)</code></th></tr></thead>
+<tbody>
+<tr><td><code>"42"</code></td><td>Sim</td><td>Sim</td><td>Sim</td><td>42</td></tr>
+<tr><td><code>"²"</code></td><td>Não</td><td>Sim</td><td>Sim</td><td><code>ValueError</code></td></tr>
+<tr><td><code>"½"</code></td><td>Não</td><td>Não</td><td>Sim</td><td><code>ValueError</code></td></tr>
+<tr><td><code>"-5"</code></td><td>Não</td><td>Não</td><td>Não</td><td>-5</td></tr>
+<tr><td><code>""</code></td><td>Não</td><td>Não</td><td>Não</td><td><code>ValueError</code></td></tr>
+</tbody></table></div>
+<p>Para saber se <code>int</code> aceitará um número sem sinal, o correto é <code>isdecimal</code>. Para números com sinal, tente converter e trate o <code>ValueError</code>.</p>
+<p>Todos devolvem <code>False</code> para o texto vazio. <code>isalpha</code> aceita acentos: <code>"ação".isalpha()</code> é verdadeiro. Para exigir só letras de <code>a</code> a <code>z</code>, combine com <code>isascii</code>.</p>
+<h2 id="alinhar">Alinhar</h2>
+<pre data-lang="python">print("7".zfill(3), "-7".zfill(4), "Total".ljust(10, "."), "|" + "ok".center(6) + "|")
+</pre>
+<pre data-lang="saida">007 -007 Total..... |  ok  |
+</pre>
+<p>Na maioria dos casos, a <a href="../../modulos/02-fundamentos/15-f-strings.html">f-string</a> faz o mesmo: <code>f"{7:03}"</code>, <code>f"{'Total':.&lt;10}"</code>. <code>zfill</code> é prático quando o número já é um texto.</p>
+<h2 id="exemplo-pratico">Exemplo prático: ler uma configuração</h2>
+<p>Um arquivo de configuração comum tem linhas <code>chave = valor</code>, comentários com <code>#</code> e linhas vazias:</p>
+<pre data-lang="python" data-arquivo="configuracao.py">TEXTO = """\
+# Servidor
+endereco = exemplo.com
+porta=8080
+senha = a=b#c
+
+modo   =  teste   # troque em produção
+linha sem sentido
+"""
+
+
+def ler_configuracao(texto: str) -&gt; tuple[dict[str, str], list[str]]:
+    """Devolve as opções encontradas e a lista de problemas."""
+    opcoes: dict[str, str] = {}
+    problemas: list[str] = []
+    for numero, linha in enumerate(texto.splitlines(), start=1):
+        conteudo, _, _ = linha.partition(" #")
+        conteudo = conteudo.strip()
+        if not conteudo or conteudo.startswith("#"):
+            continue
+        chave, igual, valor = conteudo.partition("=")
+        if not igual or not chave.strip():
+            problemas.append(f"linha {numero}: {conteudo!r}")
+            continue
+        opcoes[chave.strip().lower()] = valor.strip()
+    return opcoes, problemas
+
+
+opcoes, problemas = ler_configuracao(TEXTO)
+for chave, valor in opcoes.items():
+    print(f"{chave:&lt;9} {valor!r}")
+print("Ignoradas:", problemas)
+</pre>
+<pre data-lang="saida">endereco  'exemplo.com'
+porta     '8080'
+senha     'a=b#c'
+modo      'teste'
+Ignoradas: ["linha 7: 'linha sem sentido'"]
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>partition("=")</code> divide só no primeiro sinal, e a senha <code>a=b#c</code> chega inteira.</li>
+<li>Um comentário no fim da linha precisa de um <strong>espaço</strong> antes do <code>#</code>. É uma decisão do formato, que permite <code>#</code> dentro de um valor.</li>
+<li>Linhas inválidas não interrompem a leitura nem somem em silêncio: são devolvidas com o número, para que a pessoa possa corrigir.</li>
+<li><code>porta</code> continua sendo texto. Converter é tarefa de quem conhece o significado de cada opção.</li>
+<li>Para configurações reais, prefira formatos prontos, como JSON ou TOML. A biblioteca padrão lê TOML com o módulo <code>tomllib</code>.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Chamar <code>join</code> na lista.</strong> <code>["a", "b"].join(",")</code> gera <code>AttributeError</code>. O método é do <strong>separador</strong>: <code>",".join(["a", "b"])</code>.</p>
+<p><strong>Unir números com <code>join</code>.</strong> <code>",".join([1, 2])</code> gera <code>TypeError</code>. Converta antes: <code>",".join(map(str, numeros))</code>.</p>
+<p><strong>Usar <code>split(" ")</code> em texto digitado.</strong> Dois espaços seguidos criam itens vazios. Use <code>split()</code>.</p>
+<p><strong>Validar com <code>isdigit</code>.</strong> <code>"²".isdigit()</code> é verdadeiro, e a conversão falha em seguida.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Prefira métodos de string a <a href="03-expressoes-regulares.html">expressões regulares</a> quando resolverem. São mais rápidos e mais legíveis.</li>
+<li>Use <code>partition</code> para pares de chave e valor.</li>
+<li>Encadeie no máximo dois ou três métodos por linha.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="qual-metodo">Qual método? <span class="nivel">Básico</span></h3>
+<p>Escolha o método mais adequado: (1) tirar <code>https://</code> do começo; (2) separar a extensão de <code>backup.tar.gz</code>; (3) saber se um nome termina em <code>.csv</code> ou <code>.txt</code>; (4) contar as linhas de um texto; (5) tirar todos os pontos e hifens de um CPF.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>removeprefix("https://")</code></li>
+<li><code>rpartition(".")</code>, que resulta em <code>("backup.tar", ".", "gz")</code></li>
+<li><code>endswith((".csv", ".txt"))</code></li>
+<li><code>len(texto.splitlines())</code></li>
+<li><code>translate(str.maketrans("", "", ".-"))</code>, ou dois <code>replace</code></li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="mascarar-dados">Mascarar dados <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>mascarar_email(email)</code>, que transforma <code>mariana@site.com</code> em <code>m*****a@site.com</code>. A quantidade de asteriscos não deve revelar o tamanho do nome: use sempre cinco. Nomes de até 2 letras ficam <code>*****@site.com</code>. Um texto sem <code>@</code> deve ser recusado.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def mascarar_email(email: str) -&gt; str:
+    usuario, arroba, dominio = email.strip().partition("@")
+    if not (usuario and arroba and dominio):
+        raise ValueError(f"E-mail inválido: {email!r}")
+    if len(usuario) &lt;= 2:
+        return f"*****@{dominio}"
+    return f"{usuario[0]}*****{usuario[-1]}@{dominio}"
+
+
+for email in ("mariana@site.com", "jo@site.com", "sem-arroba"):
+    try:
+        print(mascarar_email(email))
+    except ValueError as erro:
+        print(erro)
+</pre>
+<pre data-lang="saida">m*****a@site.com
+*****@site.com
+E-mail inválido: 'sem-arroba'
+</pre>
+<p>Mascarar dados pessoais em telas e registros é uma exigência comum em sistemas reais.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="consulta-de-endereco-web">Consulta de endereço web <span class="nivel">Desafiador</span></h3>
+<p>Um endereço pode ter parâmetros: <code>https://loja.com/busca?q=caneca+azul&amp;pagina=2</code>. Escreva <code>parametros(endereco)</code>, que devolve <code>{"q": "caneca azul", "pagina": "2"}</code>. Um <code>+</code> representa um espaço. Um parâmetro sem <code>=</code> tem valor vazio. Sem <code>?</code>, o resultado é <code>{}</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def parametros(endereco: str) -&gt; dict[str, str]:
+    """Extrai os parâmetros de um endereço web."""
+    _, _, consulta = endereco.partition("?")
+    consulta, _, _ = consulta.partition("#")
+    resultado = {}
+    for par in consulta.split("&amp;"):
+        chave, _, valor = par.partition("=")
+        if chave:
+            resultado[chave] = valor.replace("+", " ")
+    return resultado
+
+
+print(parametros("https://loja.com/busca?q=caneca+azul&amp;pagina=2#topo"))
+print(parametros("https://loja.com/?novo&amp;ordem=preco"))
+print(parametros("https://loja.com/"))
+</pre>
+<pre data-lang="saida">{'q': 'caneca azul', 'pagina': '2'}
+{'novo': '', 'ordem': 'preco'}
+{}
+</pre>
+<p><code>partition</code> dispensa qualquer <code>if</code> para o caso sem <code>?</code>. Em um programa real, use <code>urllib.parse</code>, da biblioteca padrão, que também trata acentos codificados, como <code>%C3%A7</code>.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="01-strings-avancadas.html">Manipulação avançada de strings</a></li>
+<li><a href="03-expressoes-regulares.html">Expressões regulares</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/stdtypes.html#string-methods">métodos de string</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

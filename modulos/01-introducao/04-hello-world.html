@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/01-introducao/04-hello-world.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primeiro programa: Hello World | Python Learning</title>
+<meta name="description" content="Uma única linha de código, examinada por inteiro: função, argumento, texto e chamada.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Primeiro programa: Hello World</h1>
+<p class="resumo">Uma única linha de código, examinada por inteiro: função, argumento, texto e chamada.</p>
+<h2 id="o-programa">O programa</h2>
+<p>Crie o arquivo <code>ola_mundo.py</code>, escreva a linha abaixo, salve e execute com o botão ▷, como no <a href="03-vscode.html#executar">capítulo anterior</a>:</p>
+<pre data-lang="python" data-arquivo="ola_mundo.py">print("Olá, mundo!")
+</pre>
+<pre data-lang="saida">Olá, mundo!
+</pre>
+<h2 id="por-que">Por que começar por aqui</h2>
+<p>Exibir "Hello, World!" é tradição desde a década de 1970, quando a frase apareceu em materiais sobre a linguagem C. O valor é prático: se essa linha funciona, o Python está instalado, o editor grava no lugar certo e você sabe executar um arquivo. Qualquer erro daqui em diante estará no código, e não no ambiente.</p>
+<h2 id="anatomia">Anatomia da linha</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 190" role="img" aria-label="Partes da instrução print: nome da função, parênteses e argumento de texto entre aspas">
+<rect class="d-azul" x="120" y="60" width="105" height="50" rx="4"/><rect class="d-caixa" x="225" y="60" width="35" height="50" rx="4"/><rect class="d-aqui" x="260" y="60" width="275" height="50" rx="4"/><rect class="d-caixa" x="535" y="60" width="35" height="50" rx="4"/>
+<text class="meio mono" style="font-size:22px" x="172" y="92">print</text><text class="meio mono" style="font-size:22px" x="242" y="92">(</text><text class="meio mono" style="font-size:22px" x="397" y="92">"Olá, mundo!"</text><text class="meio mono" style="font-size:22px" x="552" y="92">)</text>
+<path class="d-linha" d="M172 60V38"/><text class="meio" x="172" y="28">nome da função</text>
+<path class="d-linha" d="M397 60V38"/><text class="meio" x="397" y="28">argumento: um texto (string)</text>
+<path class="d-linha" d="M242 110V138H552V110"/><text class="meio" x="397" y="162">os parênteses fazem a chamada: "execute agora, com isto"</text>
+</svg><figcaption>Toda chamada de função em Python tem esta forma: nome, parênteses e, dentro deles, os argumentos.</figcaption></figure>
+<ul>
+<li><strong><code>print</code></strong> é uma <strong>função</strong>: um trecho de código pronto, com nome, que realiza uma tarefa. Ela já vem disponível no Python.</li>
+<li><strong>Os parênteses</strong> fazem a <strong>chamada</strong> da função. Sem eles, a função não é executada.</li>
+<li><strong><code>"Olá, mundo!"</code></strong> é o <strong>argumento</strong>, o valor entregue à função.</li>
+<li><strong>As aspas</strong> delimitam um texto, chamado de <strong>string</strong>. Elas indicam onde ele começa e termina, e não aparecem na saída.</li>
+</ul>
+<aside class="caixa nota"><p class="caixa-titulo">Print não imprime em papel</p>
+<p>O nome vem da época em que a saída dos computadores era uma impressora. Hoje, <code>print</code> envia o texto para a <strong>saída padrão</strong>, que normalmente é o terminal.</p>
+</aside>
+<h2 id="variacoes">Variações de print</h2>
+<h3 id="varios-argumentos">Vários argumentos</h3>
+<p>Separe por vírgulas. O <code>print</code> coloca um espaço entre eles e aceita tipos diferentes:</p>
+<pre data-lang="python">print("Total:", 3, "itens")
+print("Dobro de 21:", 21 * 2)
+print()
+print("A linha acima ficou em branco.")
+</pre>
+<pre data-lang="saida">Total: 3 itens
+Dobro de 21: 42
+
+A linha acima ficou em branco.
+</pre>
+<p>O cálculo <code>21 * 2</code> é resolvido antes, e o <code>print</code> recebe o resultado, <code>42</code>.</p>
+<h3 id="aspas">Aspas simples ou duplas</h3>
+<p>As duas funcionam da mesma forma, desde que abram e fechem iguais. Ter as duas ajuda quando o texto contém aspas:</p>
+<pre data-lang="python">print("copo d'água")
+print('Ela disse "bom dia"')
+print("Aspas com barra: \"assim\"")
+</pre>
+<pre data-lang="saida">copo d'água
+Ela disse "bom dia"
+Aspas com barra: "assim"
+</pre>
+<p>Na última linha, a barra invertida avisa que a aspa seguinte faz parte do texto.</p>
+<h3 id="quebras">Quebras de linha</h3>
+<p><code>\n</code> representa uma quebra de linha. Três aspas permitem escrever um texto em várias linhas:</p>
+<pre data-lang="python">print("Primeira\nSegunda")
+print("""Menu
+1 - Cadastrar
+2 - Sair""")
+</pre>
+<pre data-lang="saida">Primeira
+Segunda
+Menu
+1 - Cadastrar
+2 - Sair
+</pre>
+<h3 id="sep-end">Separador e final</h3>
+<p>Os parâmetros <code>sep</code> e <code>end</code> mudam o que vai entre os argumentos e o que vai ao final. O padrão é um espaço e uma quebra de linha:</p>
+<pre data-lang="python">print("31", "12", "2026", sep="/")
+print("Carregando", end="...")
+print(" pronto")
+</pre>
+<pre data-lang="saida">31/12/2026
+Carregando... pronto
+</pre>
+<h2 id="exemplo-pratico">Exemplo prático: um recibo</h2>
+<pre data-lang="python" data-arquivo="recibo.py">loja = "Papelaria Central"
+produto = "Caderno"
+quantidade = 3
+preco = 12.5
+total = quantidade * preco
+
+print("=" * 32)
+print(loja)
+print("=" * 32)
+print("Produto:   ", produto)
+print("Quantidade:", quantidade)
+print("Unitário:   R$", preco)
+print("-" * 32)
+print("TOTAL:      R$", total)
+</pre>
+<pre data-lang="saida">================================
+Papelaria Central
+================================
+Produto:    Caderno
+Quantidade: 3
+Unitário:   R$ 12.5
+--------------------------------
+TOTAL:      R$ 37.5
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>"=" * 32</code> repete o texto 32 vezes. O mesmo <code>*</code> que multiplica números repete textos.</li>
+<li>Os dados ficam no início e a apresentação no fim. Para emitir outro recibo, basta mudar os valores.</li>
+<li>Preços costumam aparecer com duas casas decimais (<code>12.50</code>). Isso se resolve com <a href="../../modulos/02-fundamentos/15-f-strings.html">f-strings</a>, no módulo 2.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Letra maiúscula.</strong> Python diferencia maiúsculas de minúsculas:</p>
+<pre data-lang="python" data-erro="NameError">Print("Olá")
+</pre>
+<pre data-lang="saida">Traceback (most recent call last):
+  File "C:\estudos\programa.py", line 1, in &lt;module&gt;
+    Print("Olá")
+    ^^^^^
+NameError: name 'Print' is not defined. Did you mean: 'print'?
+</pre>
+<p>A mensagem sugere a correção. Leia sempre a última linha.</p>
+<p><strong>Esquecer as aspas.</strong> Sem aspas, o Python entende a palavra como nome de variável:</p>
+<pre data-lang="python" data-erro="NameError">print(Brasil)
+</pre>
+<pre data-lang="saida">Traceback (most recent call last):
+  File "C:\estudos\programa.py", line 1, in &lt;module&gt;
+    print(Brasil)
+          ^^^^^^
+NameError: name 'Brasil' is not defined
+</pre>
+<p><strong>Não fechar as aspas.</strong></p>
+<pre data-lang="python" data-erro="SyntaxError">print("Olá)
+</pre>
+<pre data-lang="saida">  File "C:\estudos\programa.py", line 1
+    print("Olá)
+          ^
+SyntaxError: unterminated string literal (detected at line 1)
+</pre>
+<p><strong>Aspas "bonitas".</strong> Ao copiar de um editor de texto ou de um PDF, as aspas podem vir curvas (“ ”). O Python só reconhece as retas (<code>"</code> e <code>'</code>).</p>
+<p><strong>Esquecer os parênteses.</strong> <code>print</code> sozinho não gera erro nem saída, porque apenas menciona a função sem chamá-la.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Escolha um tipo de aspas e mantenha o padrão no arquivo. Esta documentação usa aspas duplas.</li>
+<li>Escreva mensagens que façam sentido para quem lê: <code>Total: R$ 37.5</code> informa, <code>37.5</code> sozinho não.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="cartao-de-visita">Cartão de visita <span class="nivel">Básico</span></h3>
+<p>Exiba seu nome, sua cidade e o que quer construir com Python, um por linha. Depois, faça o mesmo com um único <code>print</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">print("Marina Souza")
+print("Recife")
+print("Um sistema para a biblioteca do bairro")
+
+print("Marina Souza\nRecife\nUm sistema para a biblioteca do bairro")
+</pre>
+<pre data-lang="saida">Marina Souza
+Recife
+Um sistema para a biblioteca do bairro
+Marina Souza
+Recife
+Um sistema para a biblioteca do bairro
+</pre>
+<p>O resultado é o mesmo. Várias chamadas costumam ser mais fáceis de ler e de alterar.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="caca-aos-erros">Caça aos erros <span class="nivel">Intermediário</span></h3>
+<p>Há quatro problemas neste código. Encontre todos sem executar.</p>
+<pre data-lang="python" data-erro="SyntaxError">Print("Bem-vindo")
+print("Idade: 30)
+print('Curso de Python")
+print("Total:" 10)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>Print</code> deve ser <code>print</code>, em minúsculas.</li>
+<li>Falta fechar as aspas depois de <code>30</code>.</li>
+<li>O texto abre com aspa simples e fecha com dupla.</li>
+<li>Falta a vírgula entre os argumentos <code>"Total:"</code> e <code>10</code>.</li>
+</ol>
+<pre data-lang="python">print("Bem-vindo")
+print("Idade: 30")
+print("Curso de Python")
+print("Total:", 10)
+</pre>
+<pre data-lang="saida">Bem-vindo
+Idade: 30
+Curso de Python
+Total: 10
+</pre>
+<p>Ao executar a versão original, o Python informa só o primeiro erro de sintaxe, o da linha 2. O <code>Print</code> da linha 1 só seria acusado depois que os erros de sintaxe fossem corrigidos.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="moldura">Moldura <span class="nivel">Desafiador</span></h3>
+<p>Usando repetição de texto (<code>*</code>) e apenas <code>print</code>, produza esta saída. A largura deve vir de uma variável, de forma que mudar um único número redimensione a moldura inteira.</p>
+<pre data-lang="texto">+------------------+
+|                  |
+|                  |
++------------------+
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">largura = 18
+
+borda = "+" + "-" * largura + "+"
+meio = "|" + " " * largura + "|"
+
+print(borda)
+print(meio)
+print(meio)
+print(borda)
+</pre>
+<pre data-lang="saida">+------------------+
+|                  |
+|                  |
++------------------+
+</pre>
+<p>O <code>+</code> entre textos os une. Guardar <code>borda</code> e <code>meio</code> evita repetir a mesma expressão e reduz a chance de uma linha ficar diferente da outra.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="10-estrutura-e-indentacao.html">Estrutura de um programa e indentação</a></li>
+<li><a href="12-erros.html">Erros de sintaxe e erros de execução</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/functions.html#print"><code>print</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

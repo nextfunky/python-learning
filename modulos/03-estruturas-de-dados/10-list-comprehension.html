@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/10-list-comprehension.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List comprehension | Python Learning</title>
+<meta name="description" content="Construir uma lista descrevendo o que ela contém, em uma única expressão.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>List comprehension</h1>
+<p class="resumo">Construir uma lista descrevendo o que ela contém, em uma única expressão.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>list comprehension</strong>, ou compreensão de lista, é uma expressão que cria uma lista a partir de outra sequência, transformando e filtrando os itens.</p>
+<pre data-lang="python">precos = [50, 120, 300]
+com_desconto = [preco * 0.9 for preco in precos]
+print(com_desconto)
+</pre>
+<pre data-lang="saida">[45.0, 108.0, 270.0]
+</pre>
+<p>Lê-se: "preço vezes 0,9, para cada preço em preços".</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>O padrão "criar lista vazia, percorrer, acrescentar" aparece o tempo todo. As três linhas dizem <strong>como</strong> construir. A comprehension diz <strong>o que</strong> se quer, e o leitor reconhece a intenção de imediato: esta linha produz uma lista, e nada mais.</p>
+<h2 id="sintaxe">Sintaxe</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 270" role="img" aria-label="Correspondência entre as partes de um laço for com append e as partes da list comprehension">
+<text class="peq" x="10" y="24">com laço</text>
+<text class="mono" x="110" y="24">resultado = []</text>
+<rect class="d-azul" x="104" y="36" width="150" height="26" rx="4"/><text class="mono" x="110" y="54">for p in precos:</text>
+<rect class="d-verde" x="142" y="68" width="106" height="26" rx="4"/><text class="mono" x="148" y="86">if p &gt; 100:</text>
+<text class="mono" x="186" y="118">resultado.append(</text><rect class="d-aqui" x="322" y="100" width="76" height="26" rx="4"/><text class="mono" x="329" y="118">p * 0.9</text><text class="mono" x="400" y="118">)</text>
+<path class="d-guia" d="M10 146H690"/>
+<text class="peq" x="10" y="190">compreensão</text>
+<text class="mono" x="110" y="190">resultado = [</text><rect class="d-aqui" x="216" y="172" width="76" height="26" rx="4"/><text class="mono" x="223" y="190">p * 0.9</text><rect class="d-azul" x="300" y="172" width="136" height="26" rx="4"/><text class="mono" x="307" y="190">for p in precos</text><rect class="d-verde" x="444" y="172" width="98" height="26" rx="4"/><text class="mono" x="451" y="190">if p &gt; 100</text><text class="mono" x="546" y="190">]</text>
+<text class="meio peq" x="254" y="222">o que guardar</text><text class="meio peq" x="368" y="222">de onde vem</text><text class="meio peq" x="493" y="222">quais entram</text><text class="meio peq" x="493" y="240">(opcional)</text>
+</svg><figcaption>São as mesmas partes. O que estava dentro do append vem para o começo.</figcaption></figure>
+<pre data-lang="texto">[expressão for item in sequência if condição]
+</pre>
+<p>A execução segue a ordem do laço: pega um item, testa a condição e, se for verdadeira, calcula a expressão.</p>
+<h2 id="transformar">Transformar</h2>
+<pre data-lang="python">nomes = ["  ana ", "RUI", "lia"]
+limpos = [nome.strip().capitalize() for nome in nomes]
+tamanhos = [len(nome) for nome in limpos]
+numeros = [int(texto) for texto in "3 14 15".split()]
+quadrados = [n ** 2 for n in range(6)]
+
+print(limpos)
+print(tamanhos)
+print(numeros)
+print(quadrados)
+</pre>
+<pre data-lang="saida">['Ana', 'Rui', 'Lia']
+[3, 3, 3]
+[3, 14, 15]
+[0, 1, 4, 9, 16, 25]
+</pre>
+<p>A terceira linha é uma das mais úteis do dia a dia: converte uma linha digitada em uma lista de números.</p>
+<h2 id="filtrar">Filtrar</h2>
+<pre data-lang="python">leituras = [21.5, -999, 22.0, -999, 23.1]
+validas = [t for t in leituras if t != -999]
+print(validas)
+
+arquivos = ["foto.png", "notas.txt", "capa.PNG"]
+imagens = [a for a in arquivos if a.lower().endswith(".png")]
+print(imagens)
+</pre>
+<pre data-lang="saida">[21.5, 22.0, 23.1]
+['foto.png', 'capa.PNG']
+</pre>
+<p>É a forma recomendada de "remover" itens por condição, sem o problema de <a href="04-metodos-de-listas.html#remover-no-laco">alterar a lista durante o laço</a>.</p>
+<h2 id="if-else">Filtrar ou escolher?</h2>
+<p>O <code>if</code> pode aparecer em dois lugares, com significados diferentes:</p>
+<div class="tabela"><table><thead><tr><th>Posição</th><th>Efeito</th><th>Quantidade de itens</th></tr></thead>
+<tbody>
+<tr><td><strong>No fim</strong>: <code>[x for x in v if c]</code></td><td>Decide <strong>se</strong> o item entra</td><td>Pode diminuir</td></tr>
+<tr><td><strong>No começo</strong>: <code>[a if c else b for x in v]</code></td><td>Decide <strong>qual valor</strong> entra</td><td>A mesma da origem</td></tr>
+</tbody></table></div>
+<pre data-lang="python">notas = [8, 4, 6, 9]
+print([n for n in notas if n &gt;= 6])
+print(["ok" if n &gt;= 6 else "recuperar" for n in notas])
+</pre>
+<pre data-lang="saida">[8, 6, 9]
+['ok', 'recuperar', 'ok', 'ok']
+</pre>
+<p>A segunda usa o <a href="../../modulos/02-fundamentos/17-operador-ternario.html">operador ternário</a>, que exige o <code>else</code>. Trocar as posições gera <code>SyntaxError</code>.</p>
+<h2 id="mais-de-um-for">Mais de um for</h2>
+<p>Os <code>for</code> são lidos da esquerda para a direita, como se estivessem um dentro do outro:</p>
+<pre data-lang="python">tamanhos = ["P", "M"]
+cores = ["azul", "preto", "branco"]
+combinacoes = [f"{cor} {tamanho}" for tamanho in tamanhos for cor in cores]
+print(combinacoes)
+
+turmas = [["Ana", "Rui"], ["Lia"], []]
+todos = [nome for turma in turmas for nome in turma]
+print(todos)
+</pre>
+<pre data-lang="saida">['azul P', 'preto P', 'branco P', 'azul M', 'preto M', 'branco M']
+['Ana', 'Rui', 'Lia']
+</pre>
+<p>A segunda <strong>achata</strong> uma lista de listas. A partir do Python 3.15, também se pode escrever <code>[*turma for turma in turmas]</code>, com o mesmo resultado. Se tiver dúvida sobre a ordem, escreva os laços por extenso e copie os cabeçalhos na mesma sequência.</p>
+<p>Já uma comprehension <strong>dentro</strong> da expressão cria uma lista de listas: <code>[[0] * 3 for _ in range(2)]</code>. Você a encontrará em <a href="12-estruturas-aninhadas.html">Estruturas aninhadas</a>.</p>
+<h2 id="geradora">Sem colchetes: expressão geradora</h2>
+<p>Quando a lista serve só para alimentar uma função, os colchetes são dispensáveis:</p>
+<pre data-lang="python">notas = [8, 4, 6, 9]
+print(sum(n for n in notas if n &gt;= 6))
+print(any(n &lt; 5 for n in notas))
+print(all(n &gt; 0 for n in notas))
+</pre>
+<pre data-lang="saida">23
+True
+True
+</pre>
+<p><code>any</code> responde "existe algum?", e <code>all</code>, "são todos?". Sem colchetes, os valores são produzidos um a um, sem montar uma lista na memória. O recurso se chama <strong>expressão geradora</strong> e será estudado no módulo 9.</p>
+<h2 id="exemplo-pratico">Exemplo prático: importar dados de uma planilha</h2>
+<pre data-lang="python" data-arquivo="importar.py">linhas = [
+    "produto;preco;quantidade",
+    "Caneta;2,50;100",
+    "",
+    "Caderno;18,90;abc",
+    "Mochila;159,00;8",
+]
+
+dados = [linha.split(";") for linha in linhas[1:] if linha.strip()]
+validos = [campos for campos in dados if campos[2].isdecimal()]
+rejeitados = [campos[0] for campos in dados if not campos[2].isdecimal()]
+
+itens = [
+    (nome, float(preco.replace(",", ".")), int(quantidade))
+    for nome, preco, quantidade in validos
+]
+total = sum(preco * quantidade for _, preco, quantidade in itens)
+
+print(itens)
+print("Rejeitados:", rejeitados)
+print(f"Valor em estoque: R$ {total:.2f}")
+</pre>
+<pre data-lang="saida">[('Caneta', 2.5, 100), ('Mochila', 159.0, 8)]
+Rejeitados: ['Caderno']
+Valor em estoque: R$ 1522.00
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Cada comprehension faz <strong>uma</strong> etapa: separar, filtrar, converter. Uma só com tudo junto seria mais curta e muito pior de entender e de testar.</li>
+<li><code>linhas[1:]</code> pula o cabeçalho, e <code>if linha.strip()</code> descarta linhas em branco.</li>
+<li>Desempacotar no <code>for</code> dá nome aos campos.</li>
+<li>Comprehensions podem ocupar várias linhas. Entre colchetes, a quebra é livre.</li>
+<li>O separador <code>;</code> é simples de tratar aqui. Para arquivos CSV reais, que têm aspas e casos especiais, use o módulo <code>csv</code>, no <a href="../../modulos/06-strings-datas-arquivos/10-csv.html">módulo 6</a>.</li>
+</ul>
+<h2 id="quando-nao-usar">Quando não usar</h2>
+<p>Prefira o <code>for</code> tradicional quando:</p>
+<ul>
+<li>há mais de uma condição ou transformação complicada;</li>
+<li>é preciso tratar exceções com <code>try</code>;</li>
+<li>o objetivo é <strong>executar uma ação</strong>, e não montar uma lista. <code>[print(x) for x in v]</code> funciona, mas cria uma lista inútil de <code>None</code> e confunde quem lê;</li>
+<li>é preciso atualizar contadores ou outras variáveis no caminho.</li>
+</ul>
+<p>Um bom teste: se você não consegue ler a linha em voz alta de uma vez, ela está complexa demais.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Usar a variável fora.</strong> Ela só existe dentro da comprehension. Usá-la depois gera <code>NameError</code>.</p>
+<p><strong>Filtrar com <code>else</code> no fim.</strong> <code>[x for x in v if x &gt; 0 else 0]</code> é inválido. Com <code>else</code>, a condição vai para o começo.</p>
+<p><strong>Usar parênteses esperando uma tupla.</strong> <code>(x for x in v)</code> cria um gerador. Para uma tupla, escreva <code>tuple(x for x in v)</code>.</p>
+<p><strong>Copiar sem necessidade.</strong> <code>[x for x in v]</code> é o mesmo que <code>list(v)</code>, só que menos claro.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Uma transformação e um filtro por comprehension.</li>
+<li>Use nomes com significado, mesmo em linhas curtas: <code>[aluno for aluno in alunos if ...]</code>.</li>
+<li>Se vai percorrer o resultado uma única vez, considere a expressão geradora.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="de-metros-para-centimetros">De metros para centímetros <span class="nivel">Básico</span></h3>
+<p>Com <code>alturas = [1.62, 1.80, 1.75]</code>, crie uma lista com as alturas em centímetros, como inteiros. Use <code>round</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">alturas = [1.62, 1.80, 1.75]
+centimetros = [round(altura * 100) for altura in alturas]
+print(centimetros)
+</pre>
+<pre data-lang="saida">[162, 180, 175]
+</pre>
+<p>A estrutura é: o que fazer com cada item, depois <code>for item in lista</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="so-os-que-passaram">Só os que passaram <span class="nivel">Básico</span></h3>
+<p>Com <code>tempos = [58, 73, 61, 49]</code>, em segundos, crie uma lista com os tempos abaixo de 60.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">tempos = [58, 73, 61, 49]
+classificados = [tempo for tempo in tempos if tempo &lt; 60]
+print(classificados)
+</pre>
+<pre data-lang="saida">[58, 49]
+</pre>
+<p>Para apenas filtrar, a expressão é o próprio item: <code>tempo for tempo in</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="iniciais">Iniciais <span class="nivel">Básico</span></h3>
+<p>Com <code>nomes = ["Ana", "Davi", "Lia"]</code>, crie uma lista com a primeira letra de cada nome.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">nomes = ["Ana", "Davi", "Lia"]
+print([nome[0] for nome in nomes])
+</pre>
+<pre data-lang="saida">['A', 'D', 'L']
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="reescreva">Reescreva <span class="nivel">Básico</span></h3>
+<p>Transforme cada trecho em uma list comprehension:</p>
+<pre data-lang="python">a = []
+for n in range(1, 21):
+    if n % 3 == 0:
+        a.append(n)
+
+b = []
+for palavra in ["sol", "mar", "céu"]:
+    b.append(palavra.upper() + "!")
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">a = [n for n in range(1, 21) if n % 3 == 0]
+b = [palavra.upper() + "!" for palavra in ["sol", "mar", "céu"]]
+print(a)
+print(b)
+</pre>
+<pre data-lang="saida">[3, 6, 9, 12, 15, 18]
+['SOL!', 'MAR!', 'CÉU!']
+</pre>
+<p>Para <code>a</code>, <code>list(range(3, 21, 3))</code> seria ainda mais direto.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="siglas-e-mascaras">Siglas e máscaras <span class="nivel">Intermediário</span></h3>
+<p>(1) A partir de <code>"Agência Nacional de Águas"</code>, forme a sigla com as iniciais maiúsculas. (2) Mascare o cartão <code>"5555444433331111"</code>, mostrando só os 4 últimos dígitos e trocando os outros por <code>*</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">nome = "Agência Nacional de Águas"
+sigla = "".join([palavra[0] for palavra in nome.split() if palavra[0].isupper()])
+print(sigla)
+
+cartao = "5555444433331111"
+mascarado = "".join(["*" if i &lt; len(cartao) - 4 else d for i, d in enumerate(cartao)])
+print(mascarado)
+print("*" * (len(cartao) - 4) + cartao[-4:])
+</pre>
+<pre data-lang="saida">ANÁ
+************1111
+************1111
+</pre>
+<p>A segunda solução do item 2 é melhor: slicing e repetição resolvem sem laço. A comprehension é útil, mas nem sempre é a ferramenta mais simples.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="numeros-primos-em-uma-expressao">Números primos em uma expressão <span class="nivel">Desafiador</span></h3>
+<p>Liste os primos até 50 com uma comprehension que use <code>all</code>: um número é primo se nenhum divisor de 2 até a raiz dele o divide exatamente.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import math
+
+primos = [
+    n
+    for n in range(2, 51)
+    if all(n % d != 0 for d in range(2, math.isqrt(n) + 1))
+]
+print(primos)
+</pre>
+<pre data-lang="saida">[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]
+</pre>
+<p><code>all</code> para no primeiro divisor encontrado, como um <code>break</code>. Para 2 e 3, o <code>range</code> interno é vazio, e <code>all</code> de nada é verdadeiro, o que dá a resposta certa. Compare com a versão em laços do <a href="../../modulos/02-fundamentos/19-for-e-range.html#exercicios">módulo 2</a>.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="09-percorrer-estruturas.html">Percorrer estruturas com loops</a></li>
+<li><a href="11-dict-e-set-comprehension.html">Dictionary e set comprehension</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/datastructures.html#list-comprehensions">compreensões de lista</a>, <a href="https://docs.python.org/pt-br/3/library/functions.html#any"><code>any</code></a> e <a href="https://docs.python.org/pt-br/3/library/functions.html#all"><code>all</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/09-abstracao.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abstração | Python Learning</title>
+<meta name="description" content="Mostrar o que o objeto faz e esconder como faz, para que as partes do programa possam mudar separadamente.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Abstração</h1>
+<p class="resumo">Mostrar o que o objeto faz e esconder como faz, para que as partes do programa possam mudar separadamente.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>Abstrair</strong> é reter o essencial para um propósito e deixar o resto de fora. Em uma classe, o essencial é a <strong>interface</strong>: os métodos e atributos públicos. O resto é a <strong>implementação</strong>.</p>
+<p>Você dirige um carro com volante e pedais, e isso não muda se o motor é elétrico. Em Python, você usa <code>lista.sort()</code> sem saber que algoritmo há por dentro.</p>
+<h2 id="e-encapsulamento">Abstração e encapsulamento</h2>
+<p>As duas ideias andam juntas e costumam ser confundidas:</p>
+<div class="tabela"><table><thead><tr><th></th><th>Abstração</th><th>Encapsulamento</th></tr></thead>
+<tbody>
+<tr><td>Pergunta</td><td><strong>O que</strong> o objeto oferece?</td><td><strong>Como</strong> o estado fica protegido?</td></tr>
+<tr><td>Momento</td><td>Ao projetar a classe</td><td>Ao escrevê-la</td></tr>
+<tr><td>Resultado</td><td>Uma interface simples</td><td>Regras que não podem ser contornadas</td></tr>
+</tbody></table></div>
+<p>A abstração decide que uma <code>Conta</code> tem <code>sacar</code> e <code>saldo</code>. O encapsulamento garante que não haja outro caminho para mudar o saldo.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Uma boa interface permite <strong>trocar a implementação</strong> sem alterar quem a usa. Veja um contador de votos que guarda todos os votos em uma lista:</p>
+<pre data-lang="python">class Urna:
+    def __init__(self) -&gt; None:
+        self._votos: list[str] = []
+
+    def votar(self, candidato: str) -&gt; None:
+        self._votos.append(candidato)
+
+    def total_de(self, candidato: str) -&gt; int:
+        return self._votos.count(candidato)
+
+
+def apurar(urna: Urna, candidatos: list[str]) -&gt; str:
+    return max(candidatos, key=urna.total_de)
+
+
+urna = Urna()
+for voto in ["Ana", "Rui", "Ana"]:
+    urna.votar(voto)
+print(apurar(urna, ["Ana", "Rui"]), urna.total_de("Ana"))
+</pre>
+<pre data-lang="saida">Ana 2
+</pre>
+<p>Com milhões de votos, <code>count</code> percorre a lista inteira a cada consulta. A implementação pode ser trocada por um dicionário, e <code>apurar</code> continua <strong>exatamente igual</strong>:</p>
+<pre data-lang="python">class Urna:
+    def __init__(self) -&gt; None:
+        self._totais: dict[str, int] = {}
+
+    def votar(self, candidato: str) -&gt; None:
+        self._totais[candidato] = self._totais.get(candidato, 0) + 1
+
+    def total_de(self, candidato: str) -&gt; int:
+        return self._totais.get(candidato, 0)
+
+
+def apurar(urna: Urna, candidatos: list[str]) -&gt; str:
+    return max(candidatos, key=urna.total_de)
+
+
+urna = Urna()
+for voto in ["Ana", "Rui", "Ana"]:
+    urna.votar(voto)
+print(apurar(urna, ["Ana", "Rui"]), urna.total_de("Ana"))
+</pre>
+<pre data-lang="saida">Ana 2
+</pre>
+<figure class="diagrama"><svg viewBox="0 0 700 200" role="img" aria-label="A função apurar conhece apenas a interface votar e total_de. Atrás dela, a implementação com lista foi trocada por outra com dicionário">
+<rect class="d-caixa" x="10" y="70" width="140" height="56" rx="6"/><text class="meio mono" x="80" y="94">apurar()</text><text class="meio peq" x="80" y="113">usa a urna</text>
+<path class="d-seta" d="M150 98H237"/>
+<rect class="d-aqui" x="240" y="45" width="170" height="106" rx="6"/><text class="meio forte" x="325" y="70">interface</text><text class="meio mono" x="325" y="100">votar()</text><text class="meio mono" x="325" y="125">total_de()</text>
+<path class="d-seta" d="M410 75L497 48"/><path class="d-seta" d="M410 121L497 148"/>
+<rect class="d-caixa" x="500" y="15" width="190" height="56" rx="6"/><text class="meio" x="595" y="39">implementação 1</text><text class="meio peq" x="595" y="58">lista de votos</text>
+<rect class="d-azul" x="500" y="125" width="190" height="56" rx="6"/><text class="meio" x="595" y="149">implementação 2</text><text class="meio peq" x="595" y="168">dicionário de totais</text>
+</svg><figcaption>Quem depende só da interface não precisa saber que houve uma troca.</figcaption></figure>
+<p>Se <code>apurar</code> tivesse usado <code>urna._votos.count(...)</code>, a mudança a quebraria. É por isso que o sublinhado deve ser respeitado.</p>
+<h2 id="nivel">Escolher o nível certo</h2>
+<p>O que é essencial depende do <strong>propósito</strong>. Uma pessoa, em sistemas diferentes:</p>
+<div class="tabela"><table><thead><tr><th>Sistema</th><th>O que interessa</th></tr></thead>
+<tbody>
+<tr><td>Hospital</td><td>Tipo sanguíneo, alergias, histórico</td></tr>
+<tr><td>Academia</td><td>Plano, frequência, medidas</td></tr>
+<tr><td>Biblioteca</td><td>Empréstimos em aberto, multas</td></tr>
+</tbody></table></div>
+<p>Modelar "a pessoa completa" é impossível e inútil. Inclua só o que o programa usa. Nomes também indicam o nível: <code>enviar_confirmacao(pedido)</code> expressa a intenção, e <code>abrir_conexao_smtp_e_enviar_texto(...)</code> expõe o mecanismo.</p>
+<h2 id="exemplo-pratico">Exemplo prático: um cronômetro testável</h2>
+<pre data-lang="python" data-arquivo="cronometro.py">import time
+from collections.abc import Callable
+
+
+class Cronometro:
+    """Mede tempo decorrido, com pausas."""
+
+    def __init__(self, relogio: Callable[[], float] = time.perf_counter) -&gt; None:
+        self._relogio = relogio
+        self._acumulado = 0.0
+        self._inicio: float | None = None
+
+    @property
+    def decorrido(self) -&gt; float:
+        """Segundos medidos até agora, sem contar as pausas."""
+        if self._inicio is None:
+            return self._acumulado
+        return self._acumulado + self._relogio() - self._inicio
+
+    def iniciar(self) -&gt; None:
+        if self._inicio is None:
+            self._inicio = self._relogio()
+
+    def pausar(self) -&gt; None:
+        self._acumulado = self.decorrido
+        self._inicio = None
+
+
+instantes = [10.0, 13.0, 100.0, 102.5]
+cronometro = Cronometro(relogio=lambda: instantes.pop(0))
+cronometro.iniciar()
+cronometro.pausar()
+print(cronometro.decorrido)
+cronometro.iniciar()
+cronometro.pausar()
+print(cronometro.decorrido)
+</pre>
+<pre data-lang="saida">3.0
+5.5
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>A interface tem três elementos: <code>iniciar</code>, <code>pausar</code> e <code>decorrido</code>. Quem usa não vê instantes, somas nem pausas.</li>
+<li>Iniciar duas vezes ou pausar duas vezes não causa erro nem distorce a medida.</li>
+<li>O relógio é recebido como parâmetro. No uso normal, é o do sistema. No teste, uma lista de instantes fictícios permite conferir o resultado sem esperar.</li>
+<li><code>instantes.pop(0)</code> retira e devolve o primeiro instante da lista. A cada consulta, o relógio falso avança para o próximo.</li>
+</ul>
+<h2 id="excesso">Quando abstrair demais atrapalha</h2>
+<p>Cada camada tem um custo: mais arquivos, mais nomes, mais saltos para entender o que acontece. Sinais de excesso:</p>
+<ul>
+<li>uma classe que só repassa chamadas para outra;</li>
+<li>uma interface com uma única implementação e nenhuma previsão de outra;</li>
+<li>nomes vagos, como <code>GerenciadorDeProcessamento</code>.</li>
+</ul>
+<p>Abstraia quando houver <strong>dois casos concretos</strong>, ou uma razão clara para esperar a mudança.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Vazar a implementação no nome.</strong> <code>obter_lista_de_votos()</code> obriga a sempre haver uma lista.</p>
+<p><strong>Interface enorme.</strong> Vinte métodos públicos são vinte promessas. Pergunte de cada um: alguém de fora precisa disto?</p>
+<p><strong>Abstrair antes de entender.</strong> A primeira ideia de generalização costuma estar errada. Escreva o caso concreto e observe o que se repete.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Escreva primeiro o código que <strong>usará</strong> a classe.</li>
+<li>Documente o que os métodos prometem, e não como trabalham.</li>
+<li>Dependa da interface, nunca de atributos com sublinhado.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="interface-de-uma-cafeteira">Interface de uma cafeteira <span class="nivel">Básico</span></h3>
+<p>Liste os métodos públicos de uma <code>Cafeteira</code> e o que deve ficar escondido.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Público: <code>abastecer_agua(ml)</code>, <code>colocar_po(gramas)</code>, <code>preparar(xicaras)</code> e uma consulta como <code>pronta</code>. Escondido: temperatura da resistência, pressão, tempo de cada fase, sensores. Se <code>preparar</code> exigisse a temperatura como argumento, a pessoa precisaria entender de resistências para tomar um café.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="troque-a-implementacao">Troque a implementação <span class="nivel">Intermediário</span></h3>
+<p>A classe guarda todas as notas. Reescreva-a para guardar só o necessário, sem alterar a interface:</p>
+<pre data-lang="python">class Media:
+    def __init__(self):
+        self._notas = []
+
+    def registrar(self, nota):
+        self._notas.append(nota)
+
+    @property
+    def valor(self):
+        return sum(self._notas) / len(self._notas) if self._notas else None
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Media:
+    """Média de valores registrados um a um."""
+
+    def __init__(self) -&gt; None:
+        self._soma = 0.0
+        self._quantidade = 0
+
+    def registrar(self, nota: float) -&gt; None:
+        self._soma += nota
+        self._quantidade += 1
+
+    @property
+    def valor(self) -&gt; float | None:
+        return self._soma / self._quantidade if self._quantidade else None
+
+
+media = Media()
+print(media.valor)
+for nota in (7, 9, 8):
+    media.registrar(nota)
+print(media.valor)
+</pre>
+<pre data-lang="saida">None
+8.0
+</pre>
+<p>A memória usada deixa de crescer com a quantidade de notas. O preço: não é mais possível, no futuro, remover uma nota ou calcular a mediana. Toda implementação favorece algumas operações.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="14-classes-abstratas.html">Classes abstratas e ABC</a></li>
+<li><a href="../../modulos/04-funcoes/01-o-que-sao-funcoes.html#contrato">Uma função é um contrato</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/time.html#time.perf_counter"><code>time.perf_counter</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

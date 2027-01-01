@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/13-input.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrada de dados com input() | Python Learning</title>
+<meta name="description" content="Pedir informações a quem usa o programa, sabendo exatamente o que a função devolve.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Entrada de dados com input()</h1>
+<p class="resumo">Pedir informações a quem usa o programa, sabendo exatamente o que a função devolve.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><code>input()</code> é a função que pausa o programa, espera uma linha digitada no terminal e devolve o que foi escrito <strong>como texto</strong>.</p>
+<pre data-lang="python" data-entrada="Rafael">nome = input("Qual é o seu nome? ")
+print("Olá,", nome)
+</pre>
+<pre data-lang="saida">Qual é o seu nome? Rafael
+Olá, Rafael
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Com valores fixos no código, cada caso novo exige editar o programa. Com <code>input</code>, a mesma versão atende qualquer pessoa.</p>
+<h2 id="como-funciona">Como funciona</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 150" role="img" aria-label="Sequência do input: mostrar a mensagem, esperar, receber o texto e devolver uma string">
+<rect class="d-caixa" x="10" y="30" width="150" height="60" rx="6"/><text class="meio" x="85" y="56">mostra a</text><text class="meio" x="85" y="74">mensagem</text><path class="d-seta" d="M160 60H187"/>
+<rect class="d-aqui" x="190" y="30" width="150" height="60" rx="6"/><text class="meio" x="265" y="56">pausa e espera</text><text class="meio" x="265" y="74">a tecla Enter</text><path class="d-seta" d="M340 60H367"/>
+<rect class="d-caixa" x="370" y="30" width="150" height="60" rx="6"/><text class="meio" x="445" y="56">remove a quebra</text><text class="meio" x="445" y="74">de linha final</text><path class="d-seta" d="M520 60H547"/>
+<rect class="d-azul" x="550" y="30" width="140" height="60" rx="6"/><text class="meio" x="620" y="56">devolve</text><text class="meio" x="620" y="74">sempre um str</text>
+<text class="meio peq" x="265" y="118">nada mais é executado enquanto isso</text>
+</svg><figcaption>O tipo devolvido não depende do que foi digitado. "25" continua sendo texto.</figcaption></figure>
+<p>O argumento é a mensagem exibida. Termine-a com um espaço, ou o texto digitado ficará colado nela. Se ninguém guardar o resultado, ele se perde: <code>input("Nome: ")</code> sozinho lê e descarta.</p>
+<h2 id="numeros">Receber números</h2>
+<p>Converta o resultado:</p>
+<pre data-lang="python" data-entrada="25|1.72">idade = int(input("Idade: "))
+altura = float(input("Altura (ex.: 1.75): "))
+
+print("Daqui a 10 anos você terá", idade + 10)
+print("Altura em cm:", altura * 100)
+</pre>
+<pre data-lang="saida">Idade: 25
+Altura (ex.: 1.75): 1.72
+Daqui a 10 anos você terá 35
+Altura em cm: 172.0
+</pre>
+<p><code>int(input(...))</code> é lido de dentro para fora: primeiro <code>input</code> devolve <code>"25"</code>, depois <code>int</code> transforma em <code>25</code>.</p>
+<p>Sem a conversão, o defeito pode ser silencioso:</p>
+<pre data-lang="python" data-entrada="4">numero = input("Número: ")
+print("O dobro é", numero * 2)
+</pre>
+<pre data-lang="saida">Número: 4
+O dobro é 44
+</pre>
+<p>Nenhum erro, e o resultado está errado: o texto foi repetido.</p>
+<h2 id="textos">Receber textos</h2>
+<p>Remova espaços acidentais e, se for comparar, padronize as maiúsculas:</p>
+<pre data-lang="python" data-entrada="  S ">resposta = input("Deseja continuar? (s/n) ").strip().lower()
+
+if resposta == "s":
+    print("Continuando")
+else:
+    print("Encerrando")
+</pre>
+<pre data-lang="saida">Deseja continuar? (s/n)   S 
+Continuando
+</pre>
+<h2 id="varios-valores">Vários valores em uma linha</h2>
+<p><code>split()</code> separa o texto nos espaços:</p>
+<pre data-lang="python" data-entrada="15 08 2027">dia, mes, ano = input("Data (dd mm aaaa): ").split()
+print("Dia:", dia)
+print("Mês:", mes)
+print("Ano:", ano)
+</pre>
+<pre data-lang="saida">Data (dd mm aaaa): 15 08 2027
+Dia: 15
+Mês: 08
+Ano: 2027
+</pre>
+<p>Para números, <code>map</code> aplica a conversão a cada pedaço (o recurso é detalhado no módulo 9):</p>
+<pre data-lang="python" data-entrada="7,5 8 6,5">texto = input("Três notas: ").replace(",", ".")
+n1, n2, n3 = map(float, texto.split())
+print("Média:", (n1 + n2 + n3) / 3)
+</pre>
+<pre data-lang="saida">Três notas: 7,5 8 6,5
+Média: 7.333333333333333
+</pre>
+<p>A quantidade precisa coincidir. Com duas notas, ocorre <code>ValueError: not enough values to unpack (expected 3, got 2)</code>.</p>
+<h2 id="exemplo-pratico">Exemplo prático: índice de massa corporal</h2>
+<pre data-lang="python" data-arquivo="imc.py" data-entrada="Lúcia|68,5|1,65">print("Cálculo de IMC")
+print("-" * 30)
+
+nome = input("Nome: ").strip()
+peso = float(input("Peso em kg (ex.: 70,5): ").replace(",", "."))
+altura = float(input("Altura em metros (ex.: 1,75): ").replace(",", "."))
+
+imc = peso / altura ** 2
+
+print("-" * 30)
+print(f"{nome}, seu IMC é {imc:.1f}")
+</pre>
+<pre data-lang="saida">Cálculo de IMC
+------------------------------
+Nome: Lúcia
+Peso em kg (ex.: 70,5): 68,5
+Altura em metros (ex.: 1,75): 1,65
+------------------------------
+Lúcia, seu IMC é 25.2
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Cada mensagem informa a unidade e traz um exemplo. É a forma mais simples de reduzir erros de digitação.</li>
+<li><code>.replace(",", ".")</code> é aplicado ao texto, antes da conversão, e permite digitar no formato brasileiro.</li>
+<li><code>altura ** 2</code> é calculado antes da divisão, pela precedência.</li>
+<li>Se a altura for digitada em centímetros, o resultado será absurdo (0,0), sem erro. Verificar limites plausíveis é assunto de <a href="23-validacao.html">Validação</a>.</li>
+</ul>
+<p>O IMC é um indicador estatístico simples e serve aqui como exemplo de cálculo, não como diagnóstico.</p>
+<h2 id="quando-nao-usar">Quando não usar input</h2>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Alternativa</th></tr></thead>
+<tbody>
+<tr><td>Senhas</td><td><code>getpass.getpass()</code>, que não mostra o que é digitado</td></tr>
+<tr><td>Muitos dados</td><td>Ler de um arquivo (<a href="../../modulos/06-strings-datas-arquivos/06-leitura-de-arquivos.html">módulo 6</a>)</td></tr>
+<tr><td>Programas que rodam sozinhos</td><td>Argumentos de linha de comando ou configuração (módulos 8 e 11)</td></tr>
+<tr><td>Páginas web</td><td>Formulários (módulo 14)</td></tr>
+</tbody></table></div>
+<p><code>input</code> pertence a programas de terminal. Os conceitos de receber, converter e validar valem para todos os outros.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer a conversão</strong>, como visto acima.</p>
+<p><strong>Fechar parênteses de menos.</strong> <code>int(input("Idade: ")</code> tem dois abertos e um fechado. O erro de sintaxe pode ser indicado em outra linha.</p>
+<p><strong>Converter cedo demais.</strong> <code>int(input("CEP: "))</code> elimina o zero à esquerda.</p>
+<p><strong>O programa "travou".</strong> O cursor parado, sem mensagem, costuma ser um <code>input()</code> sem texto esperando por você.</p>
+<p><strong><code>EOFError</code>.</strong> Aparece quando o programa roda em um ambiente sem teclado, como o painel de saída de alguns editores. Execute no terminal.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Diga o que digitar, em que unidade e em que formato.</li>
+<li>Use <code>.strip()</code> em toda entrada de texto.</li>
+<li>Converta na mesma linha da leitura, e valide logo em seguida.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="apresentacao">Apresentação <span class="nivel">Básico</span></h3>
+<p>Pergunte o nome, a cidade e o ano de nascimento. Mostre uma frase com os três dados e a idade que a pessoa completa em 2027.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="Igor|Belém|1999">nome = input("Nome: ").strip()
+cidade = input("Cidade: ").strip()
+ano_nascimento = int(input("Ano de nascimento: "))
+
+idade = 2027 - ano_nascimento
+print(f"{nome}, de {cidade}, completa {idade} anos em 2027.")
+</pre>
+<pre data-lang="saida">Nome: Igor
+Cidade: Belém
+Ano de nascimento: 1999
+Igor, de Belém, completa 28 anos em 2027.
+</pre>
+<p>Escrever 2027 no código faz o programa envelhecer. No <a href="../../modulos/06-strings-datas-arquivos/04-date-time-datetime.html">módulo 6</a> você obterá o ano atual com <code>datetime</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="horas-trabalhadas">Horas trabalhadas <span class="nivel">Intermediário</span></h3>
+<p>Leia o horário de entrada e o de saída no formato <code>08:30</code> e calcule quanto tempo a pessoa trabalhou, em horas e minutos. Suponha que os dois horários são do mesmo dia.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="08:45|17:20">h1, m1 = input("Entrada (hh:mm): ").split(":")
+h2, m2 = input("Saída (hh:mm): ").split(":")
+
+inicio = int(h1) * 60 + int(m1)
+fim = int(h2) * 60 + int(m2)
+duracao = fim - inicio
+
+print("Trabalhou", duracao // 60, "h e", duracao % 60, "min")
+</pre>
+<pre data-lang="saida">Entrada (hh:mm): 08:45
+Saída (hh:mm): 17:20
+Trabalhou 8 h e 35 min
+</pre>
+<p>O segredo é converter tudo para uma única unidade, minutos, fazer a conta e só então separar de novo. Subtrair horas e minutos separadamente daria 9 h e -25 min.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="09-conversao-de-tipos.html">Conversão de tipos</a></li>
+<li><a href="23-validacao.html">Validação de entradas</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/functions.html#input"><code>input</code></a> e <a href="https://docs.python.org/pt-br/3/library/getpass.html">módulo <code>getpass</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

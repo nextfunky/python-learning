@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/23-validacao.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validação de entradas | Python Learning</title>
+<meta name="description" content="Conferir os dados antes de usá-los, para que um erro de digitação não derrube o programa nem produza um resultado absurdo.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Validação de entradas</h1>
+<p class="resumo">Conferir os dados antes de usá-los, para que um erro de digitação não derrube o programa nem produza um resultado absurdo.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>Validar</strong> é verificar se um dado atende às condições necessárias antes de utilizá-lo. Há três níveis de verificação:</p>
+<div class="tabela"><table><thead><tr><th>Nível</th><th>Pergunta</th><th>Exemplo de falha</th></tr></thead>
+<tbody>
+<tr><td><strong>Presença</strong></td><td>Algo foi informado?</td><td>A pessoa pressionou <kbd>Enter</kbd> sem digitar</td></tr>
+<tr><td><strong>Formato</strong></td><td>Pode ser convertido para o tipo esperado?</td><td><code>"vinte"</code> no lugar de <code>20</code></td></tr>
+<tr><td><strong>Regra</strong></td><td>O valor faz sentido?</td><td>Idade <code>-3</code>, nota <code>57</code>, mês <code>13</code></td></tr>
+</tbody></table></div>
+<p>Um dado pode passar nos dois primeiros e falhar no terceiro. É o caso mais perigoso, porque nenhuma mensagem de erro aparece sozinha.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Pessoas se enganam, arquivos vêm incompletos e outros sistemas mudam. O princípio profissional é: <strong>não confie em nenhum dado que venha de fora do programa</strong>. Quanto mais cedo o problema é percebido, mais fácil é explicá-lo a quem pode corrigi-lo.</p>
+<h2 id="ciclo">Como funciona: o ciclo de validação</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 180" role="img" aria-label="Ciclo: pedir, verificar o formato, verificar a regra; em caso de falha, explicar e pedir de novo">
+<rect class="d-caixa" x="10" y="30" width="110" height="50" rx="6"/><text class="meio" x="65" y="60">pedir</text><path class="d-seta" d="M120 55H157"/>
+<path class="d-azul" d="M235 15L312 55L235 95L160 55Z"/><text class="meio" x="235" y="51">formato</text><text class="meio" x="235" y="68">válido?</text><path class="d-seta" d="M312 55H357"/><text class="peq" x="320" y="47">sim</text>
+<path class="d-azul" d="M435 15L512 55L435 95L360 55Z"/><text class="meio" x="435" y="51">regra</text><text class="meio" x="435" y="68">atendida?</text><path class="d-seta" d="M512 55H557"/><text class="peq" x="520" y="47">sim</text>
+<rect class="d-verde" x="560" y="30" width="130" height="50" rx="6"/><text class="meio" x="625" y="60">usar o valor</text>
+<path class="d-linha" d="M435 95V140H385"/><path class="d-seta" d="M235 95V117"/><text class="peq" x="243" y="110">não</text><text class="peq" x="443" y="112">não</text>
+<rect class="d-verm" x="150" y="120" width="235" height="42" rx="6"/><text class="meio" x="267" y="146">explicar o que está errado</text><path class="d-seta" d="M150 141H65V83"/>
+</svg><figcaption>O programa só sai do ciclo com um valor que pode ser usado sem medo.</figcaption></figure>
+<h2 id="regras">Validar regras com while</h2>
+<p>Se o formato está garantido, falta verificar o intervalo:</p>
+<pre data-lang="python" data-entrada="15|-2|8.5">nota = float(input("Nota (0 a 10): "))
+while not 0 &lt;= nota &lt;= 10:
+    print("A nota deve estar entre 0 e 10.")
+    nota = float(input("Nota (0 a 10): "))
+print("Nota registrada:", nota)
+</pre>
+<pre data-lang="saida">Nota (0 a 10): 15
+A nota deve estar entre 0 e 10.
+Nota (0 a 10): -2
+A nota deve estar entre 0 e 10.
+Nota (0 a 10): 8.5
+Nota registrada: 8.5
+</pre>
+<p>Funciona até alguém digitar <code>oito</code>. Nesse caso, <code>float</code> falha antes de o <code>while</code> ter chance de verificar.</p>
+<h2 id="try-except">Validar o formato com try e except</h2>
+<p><code>float("oito")</code> lança uma exceção, e a exceção encerra o programa. A estrutura <code>try</code>/<code>except</code> permite reagir em vez de parar:</p>
+<pre data-lang="python" data-entrada="oito">try:
+    nota = float(input("Nota: "))
+    print("Convertida:", nota)
+except ValueError:
+    print("Isso não é um número.")
+print("O programa continua")
+</pre>
+<pre data-lang="saida">Nota: oito
+Isso não é um número.
+O programa continua
+</pre>
+<p><strong>Como ler:</strong> <em>tente</em> executar o bloco. Se ocorrer um <code>ValueError</code>, abandone o bloco e execute o <code>except</code>. Se não ocorrer, ignore o <code>except</code>. A linha <code>print("Convertida:"...)</code> foi pulada porque veio depois do ponto da falha.</p>
+<p>O <a href="../../modulos/07-excecoes/01-o-que-voce-ja-sabe.html">módulo 7</a> é inteiro sobre exceções. Por ora, bastam duas regras:</p>
+<ol>
+<li>Coloque no <code>try</code> apenas o que pode falhar.</li>
+<li>Informe <strong>qual</strong> exceção espera (<code>ValueError</code>). Um <code>except:</code> sozinho esconde qualquer defeito, inclusive os seus.</li>
+</ol>
+<h2 id="padrao-completo">O padrão completo</h2>
+<p>Juntando laço, <code>try</code> e regra:</p>
+<pre data-lang="python" data-arquivo="ler_nota.py" data-entrada="oito||12|8,5">while True:
+    texto = input("Nota (0 a 10): ").strip().replace(",", ".")
+    try:
+        nota = float(texto)
+    except ValueError:
+        print("Digite um número, como 7,5.")
+        continue
+    if 0 &lt;= nota &lt;= 10:
+        break
+    print("A nota deve estar entre 0 e 10.")
+
+print("Nota registrada:", nota)
+</pre>
+<pre data-lang="saida">Nota (0 a 10): oito
+Digite um número, como 7,5.
+Nota (0 a 10): 
+Digite um número, como 7,5.
+Nota (0 a 10): 12
+A nota deve estar entre 0 e 10.
+Nota (0 a 10): 8,5
+Nota registrada: 8.5
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Cada problema tem uma mensagem própria, que diz <strong>como corrigir</strong>. "Entrada inválida" não ajuda ninguém.</li>
+<li><code>continue</code> volta ao início quando o formato está errado, pois não há número para testar.</li>
+<li><code>break</code> só é alcançado com um valor convertido e dentro do intervalo. Depois do laço, <code>nota</code> é confiável.</li>
+<li><code>nan</code> também é barrado: qualquer comparação com <code>nan</code> é falsa.</li>
+</ul>
+<p>Memorize essa estrutura. Ela aparece em praticamente todo programa interativo, e no módulo 4 vira uma <a href="../../modulos/04-funcoes/03-return.html#exemplo-pratico">função reutilizável</a>.</p>
+<h2 id="isdecimal">Alternativa: testar o texto antes</h2>
+<p>Strings têm métodos que verificam o conteúdo:</p>
+<pre data-lang="python">for texto in ["42", "-5", "3.5", "", "²"]:
+    print(repr(texto), texto.isdecimal(), texto.isdigit())
+</pre>
+<pre data-lang="saida">'42' True True
+'-5' False False
+'3.5' False False
+'' False False
+'²' False True
+</pre>
+<p><code>isdecimal</code> é verdadeiro quando há pelo menos um caractere e todos são algarismos. Serve para inteiros sem sinal. Muitos tutoriais usam <code>isdigit</code>, que aceita o expoente <code>²</code>, e então <code>int("²")</code> falha mesmo assim.</p>
+<div class="tabela"><table><thead><tr><th>Abordagem</th><th>Quando usar</th></tr></thead>
+<tbody>
+<tr><td><code>try</code> e <code>except</code></td><td>Números em geral: cobre negativos, decimais e casos não previstos</td></tr>
+<tr><td><code>isdecimal</code></td><td>Códigos formados só por algarismos, mantidos como texto: CEP, matrícula</td></tr>
+<tr><td><code>in</code> com as opções</td><td>Escolhas fechadas: menus, sim ou não</td></tr>
+</tbody></table></div>
+<p>Em Python é comum preferir tentar e tratar a falha. O argumento é simples: quem melhor sabe se um texto pode virar número é a própria função que converte.</p>
+<h2 id="textos">Validar escolhas e textos</h2>
+<pre data-lang="python" data-entrada="talvez|SIM">resposta = input("Confirmar? (sim/não) ").strip().lower()
+while resposta not in ("sim", "não", "nao", "s", "n"):
+    resposta = input("Responda sim ou não: ").strip().lower()
+
+confirmado = resposta.startswith("s")
+print("Confirmado:", confirmado)
+</pre>
+<pre data-lang="saida">Confirmar? (sim/não) talvez
+Responda sim ou não: SIM
+Confirmado: True
+</pre>
+<p>Aceitar variações razoáveis ("SIM", "s", "nao" sem acento) é melhor do que recusar. O programa deve se adaptar às pessoas, desde que não haja dúvida sobre o que quiseram dizer.</p>
+<h2 id="exemplo-pratico">Exemplo prático: cadastro de produto</h2>
+<pre data-lang="python" data-arquivo="cadastro_produto.py" data-entrada="ab|Café 500g|grátis|0|18,90|-3|40">PRECO_MAXIMO = 10_000
+
+# Nome: presença e tamanho
+nome = input("Nome: ").strip()
+while len(nome) &lt; 3:
+    print("O nome precisa ter ao menos 3 caracteres.")
+    nome = input("Nome: ").strip()
+
+# Preço: formato e regra
+while True:
+    texto = input("Preço (ex.: 18,90): ").strip().replace(",", ".")
+    try:
+        preco = float(texto)
+    except ValueError:
+        print("Digite apenas o número, sem R$.")
+        continue
+    if 0 &lt; preco &lt;= PRECO_MAXIMO:
+        break
+    print(f"O preço deve ser maior que zero e até {PRECO_MAXIMO}.")
+
+# Quantidade: inteiro não negativo
+while True:
+    texto = input("Quantidade: ").strip()
+    if texto.isdecimal():
+        quantidade = int(texto)
+        break
+    print("Digite um número inteiro, zero ou maior.")
+
+print("-" * 30)
+print(f"{nome}: {quantidade} un. a R$ {preco:.2f}")
+</pre>
+<pre data-lang="saida">Nome: ab
+O nome precisa ter ao menos 3 caracteres.
+Nome: Café 500g
+Preço (ex.: 18,90): grátis
+Digite apenas o número, sem R$.
+Preço (ex.: 18,90): 0
+O preço deve ser maior que zero e até 10000.
+Preço (ex.: 18,90): 18,90
+Quantidade: -3
+Digite um número inteiro, zero ou maior.
+Quantidade: 40
+------------------------------
+Café 500g: 40 un. a R$ 18.90
+</pre>
+<p><strong>Análise.</strong> Três dados, três técnicas, escolhidas conforme o tipo. O preço máximo parece exagero, mas pega um erro comum: esquecer a vírgula e digitar <code>189000</code>. A quantidade zero é aceita, e o preço zero não. São decisões de negócio, e por isso devem estar explícitas no código.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Validar depois de usar.</strong> A verificação precisa vir antes da divisão ou do cálculo.</p>
+<p><strong>Usar <code>if</code> no lugar de <code>while</code>.</strong> Com <code>if</code>, a pessoa tem só uma segunda chance. O segundo valor não é verificado.</p>
+<p><strong><code>except</code> genérico.</strong> <code>except:</code> ou <code>except Exception:</code> sem critério transforma um erro de digitação <em>seu</em> em "número inválido", e você perde a pista.</p>
+<p><strong>Mensagens que culpam.</strong> Prefira "Digite um número entre 1 e 12" a "Você errou".</p>
+<p><strong>Validar só o caso que você imaginou.</strong> Teste vazio, espaços, letras, negativo, zero, valor enorme e os limites.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Diga na pergunta o que é aceito. A melhor validação é a que não precisa acontecer.</li>
+<li>Valide na entrada. O restante do programa pode então confiar nos dados.</li>
+<li>Guarde os limites em constantes, e use-as também nas mensagens.</li>
+<li>Limite as tentativas quando houver risco de abuso, como em senhas.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="mes-valido">Mês válido <span class="nivel">Básico</span></h3>
+<p>Peça um mês de 1 a 12 e repita até receber um válido. Suponha que a pessoa digita sempre um inteiro.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="0|13|7">mes = int(input("Mês (1 a 12): "))
+while mes &lt; 1 or mes &gt; 12:
+    mes = int(input("Inválido. Mês (1 a 12): "))
+print("Mês escolhido:", mes)
+</pre>
+<pre data-lang="saida">Mês (1 a 12): 0
+Inválido. Mês (1 a 12): 13
+Inválido. Mês (1 a 12): 7
+Mês escolhido: 7
+</pre>
+<p>Com <code>and</code> no lugar de <code>or</code>, a condição seria impossível e nada seria recusado.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="divisor-protegido">Divisor protegido <span class="nivel">Intermediário</span></h3>
+<p>Peça dois números e mostre a divisão. Trate textos que não são números e o divisor zero, repetindo apenas a pergunta que falhou.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-entrada="dez|10|0|4">while True:
+    try:
+        dividendo = float(input("Dividendo: "))
+        break
+    except ValueError:
+        print("Digite um número.")
+
+while True:
+    try:
+        divisor = float(input("Divisor: "))
+    except ValueError:
+        print("Digite um número.")
+        continue
+    if divisor != 0:
+        break
+    print("O divisor não pode ser zero.")
+
+print("Resultado:", dividendo / divisor)
+</pre>
+<pre data-lang="saida">Dividendo: dez
+Digite um número.
+Dividendo: 10
+Divisor: 0
+O divisor não pode ser zero.
+Divisor: 4
+Resultado: 2.5
+</pre>
+<p>Cada pergunta tem o próprio laço. Com um laço só, um erro no divisor obrigaria a digitar o dividendo outra vez. No primeiro laço, o <code>break</code> pode ficar dentro do <code>try</code>: ele só é alcançado se a conversão der certo.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="data-plausivel">Data plausível <span class="nivel">Desafiador</span></h3>
+<p>Leia dia, mês e ano e diga se a data existe, considerando meses de 30 e 31 dias e anos bissextos. Teste com 31/4/2027, 29/2/2028 e 29/2/2027.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">for dia, mes, ano in [(31, 4, 2027), (29, 2, 2028), (29, 2, 2027), (15, 13, 2027)]:
+    bissexto = (ano % 4 == 0 and ano % 100 != 0) or ano % 400 == 0
+
+    if mes == 2:
+        dias_no_mes = 29 if bissexto else 28
+    elif mes in (4, 6, 9, 11):
+        dias_no_mes = 30
+    else:
+        dias_no_mes = 31
+
+    valida = 1 &lt;= mes &lt;= 12 and 1 &lt;= dia &lt;= dias_no_mes
+    print(f"{dia:02d}/{mes:02d}/{ano}:", "existe" if valida else "não existe")
+</pre>
+<pre data-lang="saida">31/04/2027: não existe
+29/02/2028: existe
+29/02/2027: não existe
+15/13/2027: não existe
+</pre>
+<p>O mês é conferido junto com o dia, porque o mês 13 cairia no <code>else</code> e receberia 31 dias. Em um projeto real, use o módulo <code>datetime</code> (<a href="../../modulos/06-strings-datas-arquivos/04-date-time-datetime.html">módulo 6</a>), que já conhece essas regras. Escrever à mão uma vez ajuda a entender o que ele faz.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="13-input.html">Entrada de dados com input()</a> e <a href="09-conversao-de-tipos.html">Conversão de tipos</a></li>
+<li><a href="18-while.html">Repetição com while</a></li>
+<li><a href="../../modulos/01-introducao/12-erros.html">Erros de sintaxe e erros de execução</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/errors.html#handling-exceptions">tratamento de exceções</a> e <a href="https://docs.python.org/pt-br/3/library/stdtypes.html#str.isdecimal"><code>str.isdecimal</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

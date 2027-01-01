@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/01-introducao/07-algoritmos-e-logica.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algoritmos e lógica de programação | Python Learning</title>
+<meta name="description" content="Como sair de um problema em português e chegar a uma sequência de passos que qualquer linguagem consegue executar.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Algoritmos e lógica de programação</h1>
+<p class="resumo">Como sair de um problema em português e chegar a uma sequência de passos que qualquer linguagem consegue executar.</p>
+<h2 id="o-que-e">O que é um algoritmo</h2>
+<p>Um <strong>algoritmo</strong> é uma sequência finita de passos bem definidos que resolve um problema ou realiza uma tarefa. Três partes da definição merecem atenção:</p>
+<ul>
+<li><strong>Finita</strong>: em algum momento termina.</li>
+<li><strong>Bem definidos</strong>: cada passo tem um único significado.</li>
+<li><strong>Resolve um problema</strong>: produz o resultado esperado para todas as entradas válidas, e não só para o exemplo que você testou.</li>
+</ul>
+<p>O algoritmo existe antes do código. O mesmo algoritmo pode ser escrito em Python, em C# ou em um guardanapo.</p>
+<h2 id="logica">O que é lógica de programação</h2>
+<p><strong>Lógica de programação</strong> é a forma de raciocinar usada para construir algoritmos: decompor o problema, ordenar os passos, decidir com base em condições e repetir o que for necessário. Não é talento. É uma habilidade que se desenvolve com prática, como a escrita.</p>
+<p>Três estruturas são suficientes para expressar qualquer algoritmo:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 330" role="img" aria-label="As três estruturas básicas: sequência, decisão e repetição">
+<text class="meio forte" x="100" y="22">Sequência</text><text class="meio forte" x="345" y="22">Decisão</text><text class="meio forte" x="595" y="22">Repetição</text>
+<rect class="d-caixa" x="40" y="45" width="120" height="44" rx="6"/><text class="meio" x="100" y="72">passo 1</text><path class="d-seta" d="M100 89V127"/>
+<rect class="d-caixa" x="40" y="130" width="120" height="44" rx="6"/><text class="meio" x="100" y="157">passo 2</text><path class="d-seta" d="M100 174V212"/>
+<rect class="d-caixa" x="40" y="215" width="120" height="44" rx="6"/><text class="meio" x="100" y="242">passo 3</text>
+<path class="d-azul" d="M345 40L415 85L345 130L275 85Z"/><text class="meio" x="345" y="90">condição?</text>
+<path class="d-seta" d="M275 85H245V167"/><text class="peq" x="222" y="78">sim</text><path class="d-seta" d="M415 85H445V167"/><text class="peq" x="447" y="78">não</text>
+<rect class="d-caixa" x="195" y="170" width="100" height="44" rx="6"/><text class="meio" x="245" y="197">passo A</text><rect class="d-caixa" x="395" y="170" width="100" height="44" rx="6"/><text class="meio" x="445" y="197">passo B</text>
+<path class="d-linha" d="M245 214V255H445V214"/><path class="d-seta" d="M345 255V292"/>
+<path class="d-azul" d="M595 40L665 85L595 130L525 85Z"/><text class="meio" x="595" y="90">continua?</text>
+<path class="d-seta" d="M595 130V167"/><text class="peq" x="602" y="153">sim</text><rect class="d-caixa" x="545" y="170" width="100" height="44" rx="6"/><text class="meio" x="595" y="197">passo</text>
+<path class="d-seta" d="M545 192H512V85H523"/><path class="d-seta" d="M665 85H685V292"/><text class="peq" x="655" y="70">não</text>
+</svg><figcaption>Sequência, decisão e repetição. Programas grandes são combinações e encaixes dessas três formas.</figcaption></figure>
+<h2 id="por-que">Por que pensar antes de escrever código</h2>
+<p>Quando se tenta resolver o problema e lembrar da sintaxe ao mesmo tempo, as duas tarefas competem pela atenção. Separá-las torna cada uma mais simples: primeiro decida <em>o que</em> fazer, depois traduza.</p>
+<h2 id="representacoes">Como representar um algoritmo</h2>
+<h3 id="descricao">Descrição em português</h3>
+<p>Problema: descobrir o maior entre três números.</p>
+<ol>
+<li>Receber os três números.</li>
+<li>Considerar que o primeiro é o maior.</li>
+<li>Se o segundo for maior que o maior atual, ele passa a ser o maior.</li>
+<li>Se o terceiro for maior que o maior atual, ele passa a ser o maior.</li>
+<li>Informar o maior.</li>
+</ol>
+<h3 id="pseudocodigo">Pseudocódigo</h3>
+<p>O <strong>pseudocódigo</strong> tem a organização de um programa, sem se prender à sintaxe de uma linguagem:</p>
+<pre data-lang="texto">leia a, b, c
+maior = a
+se b &gt; maior então maior = b
+se c &gt; maior então maior = c
+escreva maior
+</pre>
+<h3 id="fluxograma">Fluxograma</h3>
+<p>O <strong>fluxograma</strong> mostra visualmente os caminhos possíveis. Losangos são decisões, retângulos são ações e formas arredondadas marcam o início e o fim.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 500" role="img" aria-label="Fluxograma para encontrar o maior entre três números">
+<rect class="d-verde" x="270" y="8" width="160" height="38" rx="19"/><text class="meio" x="350" y="32">Início</text><path class="d-seta" d="M350 46V71"/>
+<rect class="d-caixa" x="250" y="74" width="200" height="46" rx="4"/><text class="meio" x="350" y="102">ler a, b, c; maior = a</text><path class="d-seta" d="M350 120V145"/>
+<path class="d-azul" d="M350 148L460 193L350 238L240 193Z"/><text class="meio mono" x="350" y="198">b &gt; maior?</text>
+<path class="d-seta" d="M460 193H527"/><text class="peq" x="478" y="185">sim</text><rect class="d-caixa" x="530" y="170" width="130" height="46" rx="4"/><text class="meio mono" x="595" y="198">maior = b</text>
+<path class="d-seta" d="M350 238V287"/><text class="peq" x="358" y="258">não</text><path class="d-seta" d="M595 216V270H354"/>
+<path class="d-azul" d="M350 290L460 335L350 380L240 335Z"/><text class="meio mono" x="350" y="340">c &gt; maior?</text>
+<path class="d-seta" d="M460 335H527"/><text class="peq" x="478" y="327">sim</text><rect class="d-caixa" x="530" y="312" width="130" height="46" rx="4"/><text class="meio mono" x="595" y="340">maior = c</text>
+<path class="d-seta" d="M350 380V427"/><text class="peq" x="358" y="399">não</text><path class="d-seta" d="M595 358V411H354"/>
+<rect class="d-verde" x="250" y="430" width="200" height="46" rx="23"/><text class="meio" x="350" y="458">mostrar maior; fim</text>
+</svg><figcaption>Os dois caminhos de cada decisão voltam a se encontrar. A segunda pergunta é sempre feita, qualquer que seja a resposta da primeira.</figcaption></figure>
+<h3 id="codigo">Código</h3>
+<pre data-lang="python">a = 12
+b = 30
+c = 21
+
+maior = a
+if b &gt; maior:
+    maior = b
+if c &gt; maior:
+    maior = c
+
+print("O maior é", maior)
+</pre>
+<pre data-lang="saida">O maior é 30
+</pre>
+<p>A tradução é quase linha a linha. Essa é a recompensa por ter pensado antes.</p>
+<h2 id="metodo">Um método para resolver problemas</h2>
+<ol>
+<li><strong>Entender.</strong> Escreva o que entra, o que sai e as regras. Se não consegue explicar o problema, ainda não pode resolvê-lo.</li>
+<li><strong>Fazer à mão.</strong> Resolva um exemplo pequeno no papel e observe os passos que <em>você</em> seguiu.</li>
+<li><strong>Generalizar.</strong> Troque os valores do exemplo por nomes.</li>
+<li><strong>Procurar os casos especiais.</strong> Valores iguais, zero, negativos, vazios, limites.</li>
+<li><strong>Traduzir</strong> para código, uma parte de cada vez.</li>
+<li><strong>Testar</strong> com o exemplo feito à mão e com os casos especiais.</li>
+</ol>
+<h2 id="exemplo-pratico">Exemplo prático: cálculo de frete</h2>
+<p><strong>Pedido do cliente:</strong> "O frete custa R$ 15 até 5 kg. Acima disso, cobramos R$ 2 por quilo que passar. Compras a partir de R$ 300 têm frete grátis."</p>
+<p><strong>Entender.</strong> Entradas: peso e valor da compra. Saída: valor do frete.</p>
+<p><strong>Fazer à mão.</strong> Compra de R$ 100 com 8 kg: passaram 3 kg, então 15 + 3 × 2 = R$ 21.</p>
+<p><strong>Ordenar as regras.</strong> O frete grátis vale para qualquer peso, então deve ser verificado primeiro.</p>
+<p><strong>Traduzir.</strong></p>
+<pre data-lang="python">peso = 8
+valor_compra = 100
+
+if valor_compra &gt;= 300:
+    frete = 0
+elif peso &lt;= 5:
+    frete = 15
+else:
+    excedente = peso - 5
+    frete = 15 + excedente * 2
+
+print("Frete: R$", frete)
+</pre>
+<pre data-lang="saida">Frete: R$ 21
+</pre>
+<p><strong>Testar os limites.</strong> Escolha valores nas fronteiras das regras, porque é nelas que os erros se escondem:</p>
+<div class="tabela"><table><thead><tr><th>Peso</th><th>Compra</th><th>Frete esperado</th><th>O que verifica</th></tr></thead>
+<tbody>
+<tr><td>5</td><td>100</td><td>15</td><td>limite exato do peso</td></tr>
+<tr><td>6</td><td>100</td><td>17</td><td>primeiro quilo excedente</td></tr>
+<tr><td>50</td><td>300</td><td>0</td><td>limite exato da compra, com peso alto</td></tr>
+<tr><td>50</td><td>299</td><td>105</td><td>logo abaixo do limite</td></tr>
+</tbody></table></div>
+<h2 id="teste-de-mesa">Teste de mesa</h2>
+<p>O <strong>teste de mesa</strong> consiste em executar o algoritmo no papel, anotando o valor de cada variável a cada passo. É a técnica mais barata para encontrar erros de lógica. O painel abaixo faz isso para você, mas vale a pena preencher a tabela à mão antes de conferir.</p>
+<div class="rastreador">
+<pre data-lang="python">a = 12
+b = 30
+c = 21
+maior = a
+if b &gt; maior:
+    maior = b
+if c &gt; maior:
+    maior = c
+print("O maior é", maior)
+</pre>
+<script type="application/json">[{"l": 1, "v": {"a": "12"}, "s": "", "t": "a recebe 12."}, {"l": 2, "v": {"a": "12", "b": "30"}, "s": "", "t": "b recebe 30."}, {"l": 3, "v": {"a": "12", "b": "30", "c": "21"}, "s": "", "t": "c recebe 21."}, {"l": 4, "v": {"a": "12", "b": "30", "c": "21", "maior": "12"}, "s": "", "t": "Suposição inicial: o maior é o valor de a."}, {"l": 5, "v": {"a": "12", "b": "30", "c": "21", "maior": "12"}, "s": "", "t": "30 > 12 é verdadeiro, então a linha recuada será executada."}, {"l": 6, "v": {"a": "12", "b": "30", "c": "21", "maior": "30"}, "s": "", "t": "maior passa a ser 30."}, {"l": 7, "v": {"a": "12", "b": "30", "c": "21", "maior": "30"}, "s": "", "t": "21 > 30 é falso, então a linha 8 é pulada."}, {"l": 9, "v": {"a": "12", "b": "30", "c": "21", "maior": "30"}, "s": "O maior é 30", "t": "O resultado é exibido."}]</script>
+</div>
+<h2 id="alternativas">Mais de uma solução</h2>
+<p>O mesmo problema pode ser resolvido de outras formas:</p>
+<pre data-lang="python">a, b, c = 12, 30, 21
+
+# Alternativa 1: comparar todos com todos
+if a &gt;= b and a &gt;= c:
+    print(a)
+elif b &gt;= c:
+    print(b)
+else:
+    print(c)
+
+# Alternativa 2: usar uma função pronta do Python
+print(max(a, b, c))
+</pre>
+<pre data-lang="saida">30
+30
+</pre>
+<div class="tabela"><table><thead><tr><th>Solução</th><th>Vantagem</th><th>Limitação</th></tr></thead>
+<tbody>
+<tr><td>Atualizar <code>maior</code></td><td>Funciona para qualquer quantidade de valores, com uma repetição</td><td>Exige acompanhar uma variável que muda</td></tr>
+<tr><td>Comparar todos com todos</td><td>Deixa as condições explícitas</td><td>Fica inviável com muitos valores</td></tr>
+<tr><td><code>max</code></td><td>Curta, clara e testada</td><td>Esconde o raciocínio de quem ainda está aprendendo</td></tr>
+</tbody></table></div>
+<p>Em um projeto real, use <code>max</code>. Enquanto estuda, implemente ao menos uma vez à mão, porque problemas que não têm função pronta exigem o mesmo raciocínio.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li><strong>Começar pelo código.</strong> Quando travar, volte ao papel. A dificuldade costuma estar no problema, e não na linguagem.</li>
+<li><strong>Testar só o caso feliz.</strong> Um exemplo que funciona não prova que o algoritmo está certo.</li>
+<li><strong>Trocar a ordem das regras.</strong> No frete, verificar o peso antes do valor da compra cobraria de quem tem direito à gratuidade.</li>
+<li><strong>Esquecer a condição de parada.</strong> Uma repetição que nunca termina deixa de ser um algoritmo.</li>
+</ul>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Escreva os casos de teste antes de programar.</li>
+<li>Comece por uma versão simples que funciona e melhore depois.</li>
+<li>Dê aos valores nomes que expliquem o que são: <code>excedente</code> é melhor que <code>x</code>.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="ordene-os-passos">Ordene os passos <span class="nivel">Básico</span></h3>
+<p>Coloque em ordem os passos para calcular quanto cada pessoa paga em uma conta com 10% de serviço: (a) dividir o total pelo número de pessoas; (b) ler o valor da conta e o número de pessoas; (c) mostrar o valor por pessoa; (d) somar 10% ao valor da conta.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>A ordem é <strong>b, d, a, c</strong>. Também é possível calcular os 10% depois de dividir (b, a, d, c), pois o resultado matemático é o mesmo. Já ler os dados depois de calcular não faz sentido: um passo só pode usar valores que já existem.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="classificacao-por-idade">Classificação por idade <span class="nivel">Intermediário</span></h3>
+<p>Escreva um algoritmo em português ou pseudocódigo que receba uma idade e informe "criança" (até 11), "adolescente" (de 12 a 17) ou "adulto" (18 ou mais). Depois, liste as idades que você usaria para testar.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto">leia idade
+se idade &lt;= 11 então escreva "criança"
+senão, se idade &lt;= 17 então escreva "adolescente"
+senão escreva "adulto"
+</pre>
+<p>A segunda condição não precisa verificar <code>idade &gt;= 12</code>. Se chegou até ali, a primeira condição foi falsa, então a idade já é 12 ou mais.</p>
+<p>Testes úteis: 0, 11, 12, 17 e 18, que são os limites de cada faixa. Uma idade negativa também merece uma decisão: o algoritmo acima responderia "criança" para -5.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="troco-com-o-minimo-de-cedulas">Troco com o mínimo de cédulas <span class="nivel">Desafiador</span></h3>
+<p>Um caixa tem cédulas de 100, 50, 20, 10, 5 e 2 e moedas de 1. Descreva um algoritmo que receba um troco inteiro e informe quantas unidades de cada valor entregar, usando a menor quantidade possível. Faça à mão para R$ 188.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Ideia: comece pelo maior valor, entregue quantas unidades couberem e continue com o que restou.</p>
+<pre data-lang="texto">leia troco
+para cada valor em 100, 50, 20, 10, 5, 2, 1:
+    quantidade = quantas vezes valor cabe em troco
+    se quantidade &gt; 0 então escreva quantidade, valor
+    troco = o que sobrou
+</pre>
+<p>Para 188: uma de 100 (restam 88), uma de 50 (restam 38), uma de 20 (restam 18), uma de 10 (restam 8), uma de 5 (restam 3), uma de 2 (resta 1) e uma moeda de 1. São sete unidades.</p>
+<p>Em Python, com <code>//</code> (divisão inteira) e <code>%</code> (resto), estudados no módulo 2:</p>
+<pre data-lang="python">troco = 188
+for valor in [100, 50, 20, 10, 5, 2, 1]:
+    quantidade = troco // valor
+    if quantidade &gt; 0:
+        print(quantidade, "x R$", valor)
+    troco = troco % valor
+</pre>
+<pre data-lang="saida">1 x R$ 100
+1 x R$ 50
+1 x R$ 20
+1 x R$ 10
+1 x R$ 5
+1 x R$ 2
+1 x R$ 1
+</pre>
+<p>Esse tipo de estratégia se chama <strong>algoritmo guloso</strong>: a cada passo, faz a melhor escolha imediata. Ela funciona com esses valores, mas não com quaisquer valores. Se as cédulas fossem 4, 3 e 1, para um troco de 6 o guloso entregaria 4 + 1 + 1 (três unidades), quando 3 + 3 resolve com duas.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="01-o-que-e-programacao.html">O que é programação</a></li>
+<li><a href="10-estrutura-e-indentacao.html">Estrutura de um programa e indentação</a>: como a decisão e a repetição são escritas em Python</li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/functions.html#max"><code>max</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

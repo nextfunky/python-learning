@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/22-contadores-e-acumuladores.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contadores e acumuladores | Python Learning</title>
+<meta name="description" content="Padrões que resolvem a maior parte dos problemas com repetição: contar, somar, encontrar o maior e sinalizar.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Contadores e acumuladores</h1>
+<p class="resumo">Padrões que resolvem a maior parte dos problemas com repetição: contar, somar, encontrar o maior e sinalizar.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>São variáveis que guardam um resultado parcial enquanto um laço avança.</p>
+<div class="tabela"><table><thead><tr><th>Padrão</th><th>Guarda</th><th>Início</th><th>Atualização</th></tr></thead>
+<tbody>
+<tr><td><strong>Contador</strong></td><td>Quantas vezes algo ocorreu</td><td><code>0</code></td><td><code>+= 1</code></td></tr>
+<tr><td><strong>Acumulador</strong> (soma)</td><td>O total até agora</td><td><code>0</code></td><td><code>+= valor</code></td></tr>
+<tr><td><strong>Acumulador</strong> (produto)</td><td>O produto até agora</td><td><code>1</code></td><td><code>*= valor</code></td></tr>
+<tr><td><strong>Maior / menor</strong></td><td>O extremo encontrado</td><td>O primeiro item</td><td>Troca se for superado</td></tr>
+<tr><td><strong>Sinalizador</strong></td><td>Se algo aconteceu</td><td><code>False</code></td><td><code>= True</code></td></tr>
+</tbody></table></div>
+<h2 id="por-que-existem">Por que existem</h2>
+<p>Dentro de um laço, a variável do item é substituída a cada volta. Sem outra variável que atravesse as repetições, nada seria lembrado. Todos os padrões têm a mesma estrutura:</p>
+<pre data-lang="texto">prepara a variável          # antes do laço
+para cada item:
+    atualiza a variável     # dentro do laço
+usa o resultado             # depois do laço
+</pre>
+<h2 id="contador-e-acumulador">Contador e acumulador</h2>
+<div class="rastreador">
+<pre data-lang="python">notas = [8, 5, 9]
+soma = 0
+aprovados = 0
+for nota in notas:
+    soma += nota
+    if nota &gt;= 7:
+        aprovados += 1
+print(soma / len(notas), aprovados)
+</pre>
+<script type="application/json">[{"l": 1, "v": {"notas": "[8, 5, 9]"}, "s": "", "t": "Os dados a processar."}, {"l": 2, "v": {"notas": "[8, 5, 9]", "soma": "0"}, "s": "", "t": "O acumulador começa em 0, o valor que não altera uma soma."}, {"l": 3, "v": {"notas": "[8, 5, 9]", "soma": "0", "aprovados": "0"}, "s": "", "t": "O contador começa em 0: nada foi contado ainda."}, {"l": 4, "v": {"notas": "[8, 5, 9]", "soma": "0", "aprovados": "0", "nota": "8"}, "s": "", "t": "Primeira nota: 8."}, {"l": 5, "v": {"notas": "[8, 5, 9]", "soma": "8", "aprovados": "0", "nota": "8"}, "s": "", "t": "soma passa a valer 8."}, {"l": 6, "v": {"notas": "[8, 5, 9]", "soma": "8", "aprovados": "0", "nota": "8"}, "s": "", "t": "8 >= 7 é verdadeiro."}, {"l": 7, "v": {"notas": "[8, 5, 9]", "soma": "8", "aprovados": "1", "nota": "8"}, "s": "", "t": "aprovados passa a valer 1."}, {"l": 4, "v": {"notas": "[8, 5, 9]", "soma": "8", "aprovados": "1", "nota": "5"}, "s": "", "t": "Segunda nota: 5."}, {"l": 5, "v": {"notas": "[8, 5, 9]", "soma": "13", "aprovados": "1", "nota": "5"}, "s": "", "t": "soma passa a valer 13."}, {"l": 6, "v": {"notas": "[8, 5, 9]", "soma": "13", "aprovados": "1", "nota": "5"}, "s": "", "t": "5 >= 7 é falso. O contador não muda."}, {"l": 4, "v": {"notas": "[8, 5, 9]", "soma": "13", "aprovados": "1", "nota": "9"}, "s": "", "t": "Terceira nota: 9."}, {"l": 5, "v": {"notas": "[8, 5, 9]", "soma": "22", "aprovados": "1", "nota": "9"}, "s": "", "t": "soma passa a valer 22."}, {"l": 6, "v": {"notas": "[8, 5, 9]", "soma": "22", "aprovados": "1", "nota": "9"}, "s": "", "t": "9 >= 7 é verdadeiro."}, {"l": 7, "v": {"notas": "[8, 5, 9]", "soma": "22", "aprovados": "2", "nota": "9"}, "s": "", "t": "aprovados passa a valer 2."}, {"l": 4, "v": {"notas": "[8, 5, 9]", "soma": "22", "aprovados": "2", "nota": "9"}, "s": "", "t": "As notas acabaram."}, {"l": 8, "v": {"notas": "[8, 5, 9]", "soma": "22", "aprovados": "2", "nota": "9"}, "s": "7.333333333333333 2", "t": "Média e quantidade de aprovados, calculadas com os resultados acumulados."}]</script>
+</div>
+<p>O valor inicial precisa ser <strong>neutro</strong> para a operação. Zero não muda uma soma, e um não muda uma multiplicação. Um produto que começa em zero termina em zero:</p>
+<pre data-lang="python">fatorial = 1
+for n in range(1, 6):
+    fatorial *= n
+print("5! =", fatorial)
+</pre>
+<pre data-lang="saida">5! = 120
+</pre>
+<p>Textos também se acumulam, a partir de <code>""</code>:</p>
+<pre data-lang="python">sigla = ""
+for palavra in "Organização das Nações Unidas".split():
+    if palavra[0].isupper():
+        sigla += palavra[0]
+print(sigla)
+</pre>
+<pre data-lang="saida">ONU
+</pre>
+<h2 id="maior-e-menor">Maior e menor</h2>
+<pre data-lang="python">temperaturas = [-3, -7, -1, -4]
+
+maior = temperaturas[0]
+menor = temperaturas[0]
+for t in temperaturas:
+    if t &gt; maior:
+        maior = t
+    if t &lt; menor:
+        menor = t
+
+print("Maior:", maior)
+print("Menor:", menor)
+</pre>
+<pre data-lang="saida">Maior: -1
+Menor: -7
+</pre>
+<p>Comece com o <strong>primeiro item</strong>, e não com zero. Com <code>maior = 0</code>, o resultado seria 0, uma temperatura que não está na lista. É um defeito que só aparece quando todos os valores são negativos, e por isso passa despercebido.</p>
+<h2 id="sinalizador">Sinalizador</h2>
+<p>Um <strong>sinalizador</strong> (<em>flag</em>) registra se algo ocorreu em algum momento:</p>
+<pre data-lang="python">entregas = ["ok", "ok", "atrasada", "ok"]
+
+houve_atraso = False
+for situacao in entregas:
+    if situacao == "atrasada":
+        houve_atraso = True
+        break
+
+print("Houve atraso?", houve_atraso)
+</pre>
+<pre data-lang="saida">Houve atraso? True
+</pre>
+<p>O erro típico é acrescentar um <code>else: houve_atraso = False</code>. A última entrega, "ok", apagaria o registro do atraso. Um sinalizador só muda em uma direção.</p>
+<h2 id="funcoes-prontas">Funções prontas</h2>
+<p>Para os casos mais comuns, o Python já oferece funções:</p>
+<pre data-lang="python">notas = [8, 5, 9]
+
+print(sum(notas), len(notas))
+print(max(notas), min(notas))
+print("atrasada" in ["ok", "atrasada"])
+</pre>
+<pre data-lang="saida">22 3
+9 5
+True
+</pre>
+<div class="tabela"><table><thead><tr><th>Use a função pronta</th><th>Escreva o laço</th></tr></thead>
+<tbody>
+<tr><td>Uma única informação, direta</td><td>Várias informações na mesma passagem</td></tr>
+<tr><td>Os dados já estão em uma lista</td><td>Os dados chegam um a um, pelo teclado ou por um arquivo</td></tr>
+<tr><td></td><td>A regra tem condições próprias</td></tr>
+</tbody></table></div>
+<p>Aprenda o padrão mesmo assim. Muitas regras de negócio não têm função pronta, e você precisará reconhecê-lo em código alheio.</p>
+<h2 id="exemplo-pratico">Exemplo prático: resumo de vendas do dia</h2>
+<pre data-lang="python" data-arquivo="resumo.py" data-entrada="150|89.90|420|35.50|0">total = 0
+quantidade = 0
+acima_de_100 = 0
+maior = None
+
+while True:
+    valor = float(input("Venda (0 encerra): "))
+    if valor == 0:
+        break
+    total += valor
+    quantidade += 1
+    if valor &gt; 100:
+        acima_de_100 += 1
+    if maior is None or valor &gt; maior:
+        maior = valor
+
+print("-" * 30)
+if quantidade == 0:
+    print("Nenhuma venda registrada")
+else:
+    print(f"Vendas: {quantidade}")
+    print(f"Total: R$ {total:.2f}")
+    print(f"Ticket médio: R$ {total / quantidade:.2f}")
+    print(f"Maior venda: R$ {maior:.2f}")
+    print(f"Acima de R$ 100: {acima_de_100 / quantidade:.0%}")
+</pre>
+<pre data-lang="saida">Venda (0 encerra): 150
+Venda (0 encerra): 89.90
+Venda (0 encerra): 420
+Venda (0 encerra): 35.50
+Venda (0 encerra): 0
+------------------------------
+Vendas: 4
+Total: R$ 695.40
+Ticket médio: R$ 173.85
+Maior venda: R$ 420.00
+Acima de R$ 100: 50%
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Quatro resultados são obtidos em uma única passagem, sem guardar as vendas.</li>
+<li><code>maior</code> começa em <code>None</code>, porque ainda não há primeiro item. O teste <code>maior is None or valor &gt; maior</code> aproveita o <a href="11-operadores-relacionais-e-logicos.html#curto-circuito">curto-circuito</a>: na primeira venda, a comparação com <code>None</code>, que daria erro, nem é avaliada.</li>
+<li>O caso "nenhuma venda" é tratado antes da divisão. Programas reais encontram dias vazios.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Inicializar dentro do laço.</strong> O valor é zerado a cada volta:</p>
+<pre data-lang="python">total = 0
+for valor in [10, 20, 30]:
+    total = 0          # deveria estar só antes do laço
+    total += valor
+print(total)
+</pre>
+<pre data-lang="saida">30
+</pre>
+<p>O resultado é o último item, um sintoma fácil de reconhecer.</p>
+<p><strong>Usar <code>=</code> no lugar de <code>+=</code>.</strong> O sintoma é o mesmo: sobra só o último valor.</p>
+<p><strong>Dividir por uma contagem que pode ser zero.</strong> Se nenhum item passar pelo filtro, a média gera <code>ZeroDivisionError</code>. Teste <code>if quantidade &gt; 0</code> antes de dividir.</p>
+<p><strong>Calcular a média dentro do laço.</strong> Funciona, mas repete a divisão sem necessidade. Calcule uma vez, no final.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Use nomes que digam o que se acumula: <code>total_vendas</code>, <code>quantidade_erros</code>.</li>
+<li>Confira com um exemplo pequeno, calculado à mão.</li>
+<li>Pense no caso vazio antes de escrever a divisão.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="passos-da-semana">Passos da semana <span class="nivel">Básico</span></h3>
+<p>Com <code>passos = [4200, 8100, 6500, 3000, 9900]</code>, some tudo com um laço, sem usar <code>sum</code>, e mostre o total e a média.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">passos = [4200, 8100, 6500, 3000, 9900]
+
+total = 0
+for quantidade in passos:
+    total += quantidade
+
+print("Total:", total)
+print("Média:", total / len(passos))
+</pre>
+<pre data-lang="saida">Total: 31700
+Média: 6340.0
+</pre>
+<p>O acumulador nasce <strong>antes</strong> do laço e é usado <strong>depois</strong> dele. Confira com <code>sum(passos)</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="dias-de-chuva">Dias de chuva <span class="nivel">Básico</span></h3>
+<p>Com <code>chuva = [0, 12, 3, 0, 0, 25, 1]</code>, em milímetros por dia, conte em quantos dias choveu.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">chuva = [0, 12, 3, 0, 0, 25, 1]
+
+dias = 0
+for milimetros in chuva:
+    if milimetros &gt; 0:
+        dias += 1
+
+print("Choveu em", dias, "dias")
+</pre>
+<pre data-lang="saida">Choveu em 4 dias
+</pre>
+<p>Um contador soma sempre 1, e não o valor do item. Trocar <code>dias += 1</code> por <code>dias += milimetros</code> transformaria o contador em acumulador e daria 41.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="salto-mais-longo">Salto mais longo <span class="nivel">Básico</span></h3>
+<p>Com <code>saltos = [5.1, 6.3, 5.8]</code>, encontre o maior com um laço, sem usar <code>max</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">saltos = [5.1, 6.3, 5.8]
+
+maior = saltos[0]
+for salto in saltos:
+    if salto &gt; maior:
+        maior = salto
+
+print("Maior salto:", maior)
+</pre>
+<pre data-lang="saida">Maior salto: 6.3
+</pre>
+<p>Começar com o primeiro item, e não com zero, faz o programa funcionar também quando todos os valores são negativos, como em temperaturas.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="alguem-com-alergia">Alguém com alergia? <span class="nivel">Básico</span></h3>
+<p>Com <code>respostas = ["não", "não", "sim", "não"]</code>, use um sinalizador para mostrar <code>Separar o amendoim</code> se houver ao menos um "sim", ou <code>Cardápio liberado</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">respostas = ["não", "não", "sim", "não"]
+
+alergia = False
+for resposta in respostas:
+    if resposta == "sim":
+        alergia = True
+
+if alergia:
+    print("Separar o amendoim")
+else:
+    print("Cardápio liberado")
+</pre>
+<pre data-lang="saida">Separar o amendoim
+</pre>
+<p>A decisão vem depois do laço, quando todas as respostas já foram vistas. Não há <code>else</code> dentro do <code>for</code>: ele apagaria o "sim" encontrado antes.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="pares-e-impares">Pares e ímpares <span class="nivel">Básico</span></h3>
+<p>Na lista <code>[4, 7, 10, 3, 8, 5]</code>, conte os pares, some os ímpares e mostre os dois resultados.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">pares = 0
+soma_impares = 0
+for n in [4, 7, 10, 3, 8, 5]:
+    if n % 2 == 0:
+        pares += 1
+    else:
+        soma_impares += n
+
+print("Pares:", pares)
+print("Soma dos ímpares:", soma_impares)
+</pre>
+<pre data-lang="saida">Pares: 3
+Soma dos ímpares: 15
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="painel-de-vendas">Painel de vendas <span class="nivel">Intermediário</span></h3>
+<p>A partir de <code>vendas = [320, 150, 0, 480, 275]</code>, com os valores de segunda a sexta, mostre um gráfico de barras em que cada <code>#</code> vale R$ 50 (use <code>//</code>). Ao final, mostre o total da semana.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">vendas = [320, 150, 0, 480, 275]
+VALOR_POR_SIMBOLO = 50
+
+total = 0
+for venda in vendas:
+    print("#" * (venda // VALOR_POR_SIMBOLO), venda)
+    total += venda
+
+print("Total:", total)
+</pre>
+<pre data-lang="saida">###### 320
+### 150
+ 0
+######### 480
+##### 275
+Total: 1225
+</pre>
+<p><code>320 // 50</code> resulta em 6, a quantidade de vezes que 50 cabe inteiro em 320. Compare com o <a href="../../modulos/01-introducao/13-exercicios.html#desafiador">gráfico do módulo 1</a>, que precisava de uma linha para cada dia.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="media-sem-os-extremos">Média sem os extremos <span class="nivel">Intermediário</span></h3>
+<p>Em algumas competições, a maior e a menor nota são descartadas. Calcule a média restante de <code>[8.5, 9.0, 7.0, 9.5, 8.0]</code> com um único laço.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">notas = [8.5, 9.0, 7.0, 9.5, 8.0]
+
+soma = 0
+maior = menor = notas[0]
+for nota in notas:
+    soma += nota
+    if nota &gt; maior:
+        maior = nota
+    if nota &lt; menor:
+        menor = nota
+
+media = (soma - maior - menor) / (len(notas) - 2)
+print(f"{media:.2f}")
+</pre>
+<pre data-lang="saida">8.50
+</pre>
+<p>Não é preciso remover nada da lista: some tudo e desconte os extremos. Com menos de três notas a conta não faz sentido, e o programa deveria avisar.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="maior-sequencia">Maior sequência <span class="nivel">Desafiador</span></h3>
+<p>Na lista de resultados <code>"VVDVVVDDV"</code>, em que V é vitória e D é derrota, encontre o tamanho da maior sequência de vitórias seguidas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">resultados = "VVDVVVDDV"
+
+atual = 0
+recorde = 0
+for resultado in resultados:
+    if resultado == "V":
+        atual += 1
+        recorde = max(recorde, atual)
+    else:
+        atual = 0
+
+print("Maior sequência:", recorde)
+</pre>
+<pre data-lang="saida">Maior sequência: 3
+</pre>
+<p>São dois contadores com papéis diferentes: <code>atual</code> volta a zero a cada derrota, e <code>recorde</code> guarda o melhor. O recorde é atualizado dentro do <code>if</code>, a cada vitória. Se fosse atualizado só na derrota, uma sequência no final da lista se perderia.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="19-for-e-range.html">Repetição com for e range()</a></li>
+<li><a href="10-operadores-aritmeticos.html#atribuicao">Operadores aritméticos e de atribuição</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/functions.html#sum"><code>sum</code></a>, <a href="https://docs.python.org/pt-br/3/library/functions.html#max"><code>max</code></a> e <a href="https://docs.python.org/pt-br/3/library/functions.html#min"><code>min</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

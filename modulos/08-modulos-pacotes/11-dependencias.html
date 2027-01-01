@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/08-modulos-pacotes/11-dependencias.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>requirements.txt, pyproject.toml e dependências | Python Learning</title>
+<meta name="description" content="Como registrar do que o projeto precisa, para que ele funcione igual em outro computador e daqui a um ano.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>requirements.txt, pyproject.toml e dependências</h1>
+<p class="resumo">Como registrar do que o projeto precisa, para que ele funcione igual em outro computador e daqui a um ano.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>As <strong>dependências</strong> são os pacotes sem os quais o programa não funciona. Registrá-las em um arquivo transforma "aqui funciona" em uma lista que qualquer computador consegue seguir.</p>
+<p>Há dois arquivos para isso:</p>
+<div class="tabela"><table><thead><tr><th>Arquivo</th><th>O que contém</th><th>Bom para</th></tr></thead>
+<tbody>
+<tr><td><code>requirements.txt</code></td><td>Uma lista de pacotes</td><td>Refazer um ambiente</td></tr>
+<tr><td><code>pyproject.toml</code></td><td>Tudo sobre o projeto: nome, versão, dependências, configurações</td><td>Programas que serão instalados ou que usam várias ferramentas</td></tr>
+</tbody></table></div>
+<h2 id="requirements">requirements.txt</h2>
+<p>Um pacote por linha, com a <a href="09-pip-pypi.html#versoes">condição de versão</a>:</p>
+<pre data-lang="texto"># requirements.txt
+emoji&gt;=2.14,&lt;3
+humanize&gt;=4.9,&lt;5
+</pre>
+<pre data-lang="terminal">python -m pip install -r requirements.txt
+</pre>
+<p>O comando instala tudo de uma vez. Repetido, só instala o que faltar.</p>
+<h3 id="congelar">Faixas ou versões exatas?</h3>
+<p><code>pip freeze</code> mostra as versões <strong>exatas</strong> de tudo que está instalado, inclusive as dependências das dependências:</p>
+<pre data-lang="sessao" data-pular="1">&gt; python -m pip freeze
+beautifulsoup4==4.15.0
+soupsieve==4.1.6
+typing_extensions==4.16.0
+</pre>
+<p>Só a primeira foi pedida. As outras duas vieram com ela. As duas formas respondem a perguntas diferentes:</p>
+<div class="tabela"><table><thead><tr><th></th><th>Faixas escritas por você</th><th>Saída do <code>freeze</code></th></tr></thead>
+<tbody>
+<tr><td>Responde</td><td>De que o projeto <strong>precisa</strong>?</td><td>O que <strong>funcionou</strong> hoje?</td></tr>
+<tr><td>Quem decide</td><td>Você</td><td>O pip</td></tr>
+<tr><td>Daqui a um ano</td><td>Instala versões mais novas, talvez com surpresas</td><td>Instala exatamente o mesmo</td></tr>
+<tr><td>Leitura</td><td>Clara: poucas linhas, cada uma com um motivo</td><td>Longa, sem dizer o que é essencial</td></tr>
+</tbody></table></div>
+<p>Muitos projetos mantêm os dois: a lista curta, editada por pessoas, e a completa, gerada a partir dela. A completa é chamada de <strong>arquivo de trava</strong> (<em>lock file</em>). Para os seus primeiros projetos, um <code>requirements.txt</code> com faixas é suficiente. Para algo que outras pessoas usam todos os dias, trave as versões.</p>
+<h3 id="dev">Ferramentas de desenvolvimento</h3>
+<p>Quem <strong>usa</strong> o programa não precisa das ferramentas de quem o <strong>escreve</strong>, como as de teste e de formatação. Elas vão para outro arquivo, que inclui o primeiro:</p>
+<pre data-lang="texto"># requirements-dev.txt
+-r requirements.txt
+ruff
+pytest
+</pre>
+<h2 id="toml">TOML</h2>
+<p>O <code>pyproject.toml</code> usa o formato TOML, feito para configurações: fácil de ler, com comentários e tipos.</p>
+<pre data-lang="texto" data-arquivo="viagem.toml"># Comentários começam com cerquilha
+titulo = "Serra"
+dias = 4
+partida = 2026-07-10
+pontos = ["mirante", "cachoeira"]
+
+[hotel]
+nome = "Pousada do Lago"
+cafe = true
+</pre>
+<p>Cada <code>[seção]</code> vira um dicionário dentro do principal. A biblioteca padrão lê o formato com <code>tomllib</code>:</p>
+<pre data-lang="python">import tomllib
+
+with open("viagem.toml", "rb") as arquivo:
+    viagem = tomllib.load(arquivo)
+
+print(viagem["dias"] + 1, viagem["partida"].year, viagem["pontos"])
+print(viagem["hotel"])
+</pre>
+<pre data-lang="saida">5 2026 ['mirante', 'cachoeira']
+{'nome': 'Pousada do Lago', 'cafe': True}
+</pre>
+<p>O arquivo é aberto em <strong>modo binário</strong> (<code>"rb"</code>), porque o próprio formato define a codificação. Um arquivo malformado gera <code>TOMLDecodeError</code>, que é um <code>ValueError</code>. <code>tomllib</code> só lê. Para configurações editadas por pessoas, isso costuma bastar.</p>
+<h2 id="pyproject">pyproject.toml</h2>
+<p>É o arquivo padrão para descrever um projeto de Python:</p>
+<pre data-lang="texto" data-arquivo="pyproject.toml">[project]
+name = "trilhas"
+version = "1.0.0"
+description = "Planeja trilhas pelo terminal"
+requires-python = "&gt;=3.12"
+dependencies = ["humanize&gt;=4.9,&lt;5"]
+
+[project.scripts]
+trilhas = "trilhas.__main__:main"
+
+[dependency-groups]
+dev = ["ruff", "pytest"]
+
+[build-system]
+requires = ["setuptools&gt;=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["trilhas*"]
+
+[tool.ruff]
+line-length = 120
+</pre>
+<div class="tabela"><table><thead><tr><th>Seção</th><th>Para quê</th></tr></thead>
+<tbody>
+<tr><td><code>[project]</code></td><td>Identidade, versão mínima do Python e dependências</td></tr>
+<tr><td><code>[project.scripts]</code></td><td>Comandos criados na instalação. Aqui, <code>trilhas</code> chama a função <code>main</code> de <code>trilhas/__main__.py</code></td></tr>
+<tr><td><code>[dependency-groups]</code></td><td>Ferramentas de desenvolvimento. Instale com <code>pip install --group dev</code>, a partir do pip 25.1</td></tr>
+<tr><td><code>[build-system]</code></td><td>Que ferramenta transforma a pasta em um pacote instalável</td></tr>
+<tr><td><code>[tool.setuptools.packages.find]</code></td><td>Que pastas fazem parte do pacote. Sem isso, uma pasta <code>testes</code> ao lado confundiria a ferramenta</td></tr>
+<tr><td><code>[tool.nome]</code></td><td>Configurações de outras ferramentas, em um lugar só</td></tr>
+</tbody></table></div>
+<p>Só <code>name</code> e <code>version</code> são obrigatórios em <code>[project]</code>.</p>
+<h3 id="editavel">Instalar o próprio projeto</h3>
+<p>Com o <code>pyproject.toml</code> na pasta:</p>
+<pre data-lang="terminal">python -m pip install -e .
+</pre>
+<p>O ponto é a pasta atual. O <code>-e</code>, de <em>editable</em>, instala uma <strong>ligação</strong> para o seu código, e não uma cópia. Você ganha três coisas: as dependências são instaladas, <code>import trilhas</code> funciona a partir de qualquer pasta, e o comando <code>trilhas</code> passa a existir no terminal. Cada alteração no código vale na hora.</p>
+<h3 id="qual">Qual dos dois usar?</h3>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Escolha</th></tr></thead>
+<tbody>
+<tr><td>Programa pequeno, só para você</td><td><code>requirements.txt</code></td></tr>
+<tr><td>Site ou robô que roda em um servidor</td><td><code>requirements.txt</code> com versões travadas, ou <code>pyproject.toml</code> com arquivo de trava</td></tr>
+<tr><td>Pacote que outras pessoas vão instalar</td><td><code>pyproject.toml</code></td></tr>
+<tr><td>Projeto que usa várias ferramentas</td><td><code>pyproject.toml</code></td></tr>
+</tbody></table></div>
+<h2 id="atualizar">Atualizar sem susto</h2>
+<p>Nunca atualizar é perigoso, porque falhas de segurança são corrigidas em versões novas. Atualizar tudo de uma vez também, porque não se sabe o que quebrou. Uma rotina que funciona:</p>
+<ol>
+<li><code>python -m pip list --outdated</code> mostra o que mudou.</li>
+<li>Leia as notas de versão do que tiver mudado o primeiro número.</li>
+<li>Atualize <strong>um</strong> pacote: <code>python -m pip install --upgrade humanize</code>.</li>
+<li>Execute os testes e <code>python -m pip check</code>.</li>
+<li>Atualize a condição no arquivo e faça um commit.</li>
+</ol>
+<h2 id="exemplo-pratico">Exemplo prático: o ambiente confere com a lista?</h2>
+<p>Um colega atualizou o <code>requirements.txt</code>, você baixou o código e esqueceu de instalar. O programa falha de um jeito estranho. Este verificador aponta a diferença:</p>
+<pre data-lang="python" data-arquivo="conferir.py" data-modulo="1">"""Compara o requirements.txt travado com o que está instalado."""
+import sys
+from collections.abc import Callable
+from importlib import metadata
+from pathlib import Path
+
+
+def ler_travadas(texto: str) -&gt; dict[str, str]:
+    """Lê as linhas 'nome==versão'. Ignora comentários, opções e faixas."""
+    travadas = {}
+    for linha in texto.splitlines():
+        nome, separador, versao = linha.partition("#")[0].partition("==")
+        if separador:
+            travadas[nome.strip()] = versao.strip()
+    return travadas
+
+
+def diferencas(travadas: dict[str, str], consultar: Callable[[str], str] = metadata.version) -&gt; list[str]:
+    """Descreve cada pacote ausente ou em outra versão."""
+    problemas = []
+    for nome, esperada in travadas.items():
+        try:
+            instalada = consultar(nome)
+        except metadata.PackageNotFoundError:
+            problemas.append(f"{nome}: não está instalado")
+        else:
+            if instalada != esperada:
+                problemas.append(f"{nome}: esperava {esperada}, e há {instalada}")
+    return problemas
+
+
+def main() -&gt; int:
+    problemas = diferencas(ler_travadas(Path("requirements.txt").read_text(encoding="utf-8")))
+    print(*problemas or ["Ambiente em dia."], sep="\n")
+    return 1 if problemas else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+</pre>
+<p>Para testá-lo sem instalar nada, entregue uma consulta de mentira:</p>
+<pre data-lang="python">from importlib import metadata
+
+from conferir import diferencas, ler_travadas
+
+instalados = {"emoji": "2.14.0", "humanize": "4.17.0"}
+
+
+def consultar(nome: str) -&gt; str:
+    if nome not in instalados:
+        raise metadata.PackageNotFoundError(nome)
+    return instalados[nome]
+
+
+lista = """# travado em maio
+emoji==2.16.0
+humanize==4.17.0   # datas por extenso
+tzdata==2026.6
+"""
+for problema in diferencas(ler_travadas(lista), consultar):
+    print(problema)
+</pre>
+<pre data-lang="saida">emoji: esperava 2.16.0, e há 2.14.0
+tzdata: não está instalado
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>consultar</code> é um parâmetro com um padrão. O programa usa <code>metadata.version</code>, e o teste, uma função que não depende do computador.</li>
+<li><code>partition("==")</code> devolve um separador vazio se não o encontrar. Assim, comentários, linhas em branco e faixas são ignorados com um só <code>if</code>.</li>
+<li>O código de saída 1 permite usar o programa em uma automação.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Instalar e não registrar.</strong> O programa funciona aqui e falha em todos os outros lugares. Anote na hora.</p>
+<p><strong><code>pip freeze</code> no Python principal.</strong> A lista sai com dezenas de pacotes de outros projetos.</p>
+<p><strong>Travar versões exatas em um pacote para outras pessoas.</strong> <code>emoji==2.16.0</code> no seu pacote impede que ele conviva com qualquer outro que peça uma versão diferente. Em pacotes, use faixas. Em programas finais, trave.</p>
+<p><strong>Editar a lista completa à mão.</strong> Ela é gerada. Mude a curta e gere de novo.</p>
+<p><strong>Acentos no <code>requirements.txt</code> com o PowerShell antigo.</strong> O <code>&gt;</code> do Windows PowerShell 5 grava em UTF-16. O pip entende esse formato, mas outras ferramentas não. No PowerShell 7, o arquivo sai em UTF-8.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>A lista curta contém só o que você importa diretamente.</li>
+<li>Toda dependência tem um motivo que você sabe explicar.</li>
+<li>Ferramentas de desenvolvimento separadas.</li>
+<li>De vez em quando, recrie o ambiente do zero a partir do arquivo. É o único teste que prova que a lista está completa.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="escreva-a-lista">Escreva a lista <span class="nivel">Básico</span></h3>
+<p>Um projeto importa <code>requests</code>, <code>csv</code>, <code>PIL</code> e <code>bs4</code>. Ele usa <code>ruff</code> para formatação. Escreva <code>requirements.txt</code> e <code>requirements-dev.txt</code>. Aceite qualquer versão 2 do <code>requests</code> a partir da 2.32.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto"># requirements.txt
+requests&gt;=2.32,&lt;3
+pillow
+beautifulsoup4
+</pre>
+<pre data-lang="texto"># requirements-dev.txt
+-r requirements.txt
+ruff
+</pre>
+<p><code>csv</code> é da biblioteca padrão. Os outros nomes são os do <a href="09-pip-pypi.html#nomes">PyPI</a>, e não os do <code>import</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="leia-o-projeto">Leia o projeto <span class="nivel">Básico</span></h3>
+<p>Com o <code>pyproject.toml</code> deste capítulo, responda: (1) o programa pode ser instalado no Python 3.11? (2) o que será instalado além dele? (3) que comando passa a existir? (4) <code>ruff</code> é instalado para quem só usa o programa?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Não. <code>requires-python</code> exige o 3.12 ou mais novo, e o pip recusa a instalação.</li>
+<li><code>humanize</code>, em uma versão entre 4.9 e antes da 5.</li>
+<li><code>trilhas</code>.</li>
+<li>Não. Ele está em um grupo de desenvolvimento.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="ficha-do-projeto">Ficha do projeto <span class="nivel">Básico</span></h3>
+<p>Leia o <code>pyproject.toml</code> mostrado no capítulo e exiba <code>trilhas 1.0.0</code> e, em seguida, cada dependência, tanto a principal quanto as de desenvolvimento.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import tomllib
+
+with open("pyproject.toml", "rb") as arquivo:
+    dados = tomllib.load(arquivo)
+
+projeto = dados["project"]
+print(projeto["name"], projeto["version"])
+for dependencia in projeto["dependencies"]:
+    print("usa", dependencia)
+for ferramenta in dados["dependency-groups"]["dev"]:
+    print("desenvolvimento:", ferramenta)
+</pre>
+<pre data-lang="saida">trilhas 1.0.0
+usa humanize&gt;=4.9,&lt;5
+desenvolvimento: ruff
+desenvolvimento: pytest
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="configuracao-de-um-jogo">Configuração de um jogo <span class="nivel">Básico</span></h3>
+<p>Escreva <code>configuracao.toml</code> com a largura e a altura da janela, a lista de teclas permitidas e uma seção <code>[som]</code> com volume e uma opção de ligado ou desligado. Leia e mostre a área da janela e o volume, ou 0 se o som estiver desligado.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto" data-arquivo="configuracao.toml">largura = 800
+altura = 600
+teclas = ["a", "d", "espaço"]
+
+[som]
+ligado = false
+volume = 7
+</pre>
+<pre data-lang="python">import tomllib
+
+with open("configuracao.toml", "rb") as arquivo:
+    jogo = tomllib.load(arquivo)
+
+print(jogo["largura"] * jogo["altura"])
+print(jogo["som"]["volume"] if jogo["som"]["ligado"] else 0)
+</pre>
+<pre data-lang="saida">480000
+0
+</pre>
+<p>Os números e o <code>false</code> chegam com o tipo certo. Em um arquivo de texto comum, você teria de converter cada um.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="o-que-ninguem-usa">O que ninguém usa <span class="nivel">Intermediário</span></h3>
+<p>Com o tempo, a lista acumula pacotes que o código já não importa. Escreva <code>importados(codigo)</code>, que devolve os nomes de primeiro nível importados em um texto de código, e mostre quais itens de uma lista não aparecem. Considere que o nome do pacote e o do <code>import</code> são iguais. Use o módulo <code>ast</code>, que transforma o código em objetos: <code>ast.walk(ast.parse(codigo))</code> percorre todos, e interessam os do tipo <code>ast.Import</code>, com <code>no.names</code>, e <code>ast.ImportFrom</code>, com <code>no.module</code> e <code>no.level</code>.</p>
+<details class="solucao"><summary>Travou? Um caminho</summary>
+<p>Cada item de <code>no.names</code> tem um atributo <code>name</code>, como <code>"os.path"</code>. O primeiro nível é o que vem antes do primeiro ponto. Nos imports relativos, <code>no.level</code> é maior que 0, e eles devem ser ignorados.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import ast
+
+
+def importados(codigo: str) -&gt; set[str]:
+    """Devolve os módulos de primeiro nível importados, sem os relativos."""
+    nomes = set()
+    for no in ast.walk(ast.parse(codigo)):
+        if isinstance(no, ast.Import):
+            nomes.update(item.name for item in no.names)
+        elif isinstance(no, ast.ImportFrom) and no.level == 0:
+            nomes.add(no.module)
+    return {nome.partition(".")[0] for nome in nomes}
+
+
+codigo = '''
+import os.path, emoji as e
+from rich.table import Table
+from . import telas
+texto = "import humanize"
+'''
+print(sorted(importados(codigo)))
+print(sorted({"emoji", "rich", "humanize"} - importados(codigo)))
+</pre>
+<pre data-lang="saida">['emoji', 'os', 'rich']
+['humanize']
+</pre>
+<p>Uma busca por texto teria sido enganada pela última linha do código, em que <code>import</code> aparece dentro de uma string. Com <code>ast</code>, o próprio Python diz o que é um import.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="de-que-o-pacote-precisa">De que o pacote precisa? <span class="nivel">Desafiador</span></h3>
+<p><code>metadata.requires(nome)</code> devolve as dependências de um pacote instalado, em textos como <code>"cores&lt;2"</code> e <code>'colorama; sys_platform == "win32"'</code>, ou <code>None</code>. Escreva <code>arvore(nome, requisitos)</code>, que mostra as dependências com recuo, em qualquer profundidade. Um pacote já mostrado antes aparece com <code>(já visto)</code> e não é aberto de novo, o que também evita um laço infinito. <code>requisitos</code> é uma função, para poder ser trocada no teste. Ignore o que vem depois do nome.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p>Uma <a href="../../modulos/04-funcoes/10-recursao.html">função recursiva</a> com o nível de recuo e um conjunto de vistos resolve. Para extrair o nome, <code>re.match(r"[\w.-]+", texto)</code> pega os caracteres permitidos no começo.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import re
+from collections.abc import Callable
+
+
+def arvore(nome: str, requisitos: Callable[[str], list[str] | None]) -&gt; list[str]:
+    """Lista as dependências, diretas e indiretas, com recuo."""
+    linhas, vistos = [], set()
+
+    def visitar(pacote: str, nivel: int) -&gt; None:
+        repetido = pacote in vistos
+        linhas.append("  " * nivel + pacote + (" (já visto)" if repetido else ""))
+        if not repetido:
+            vistos.add(pacote)
+            for texto in requisitos(pacote) or []:
+                visitar(re.match(r"[\w.-]+", texto)[0], nivel + 1)
+
+    visitar(nome, 0)
+    return linhas
+
+
+ficticios = {
+    "painel": ["grafico&gt;=1", "cores&lt;2", 'colorama; sys_platform == "win32"'],
+    "grafico": ["cores"],
+}
+print("\n".join(arvore("painel", ficticios.get)))
+</pre>
+<pre data-lang="saida">painel
+  grafico
+    cores
+  cores (já visto)
+  colorama
+</pre>
+<p>Com pacotes reais, passe <code>metadata.requires</code>. Ele lança <code>PackageNotFoundError</code> para dependências opcionais que não foram instaladas, e a sua função de consulta precisa tratar esse caso. Uma árvore grande explica por que instalar "um" pacote às vezes traz trinta.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="09-pip-pypi.html">pip e PyPI</a></li>
+<li>Próximo passo: <a href="12-estrutura-de-projetos.html">estruturação de projetos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/tomllib.html"><code>tomllib</code></a> e o <a href="https://packaging.python.org/en/latest/guides/writing-pyproject-toml/">guia do pyproject.toml</a>, em inglês</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

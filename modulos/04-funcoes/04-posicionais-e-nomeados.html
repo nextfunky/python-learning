@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/04-funcoes/04-posicionais-e-nomeados.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argumentos posicionais e nomeados | Python Learning</title>
+<meta name="description" content="Enviar valores pela ordem ou pelo nome, e projetar funções difíceis de chamar errado.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Argumentos posicionais e nomeados</h1>
+<p class="resumo">Enviar valores pela ordem ou pelo nome, e projetar funções difíceis de chamar errado.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Um argumento pode ser associado a um parâmetro de duas formas:</p>
+<ul>
+<li><strong>Posicional:</strong> pela ordem. O primeiro argumento vai para o primeiro parâmetro.</li>
+<li><strong>Nomeado:</strong> pelo nome do parâmetro, com <code>=</code>. A ordem deixa de importar.</li>
+</ul>
+<pre data-lang="python">def agendar(cliente, dia, hora):
+    print(f"{cliente}: dia {dia}, às {hora}h")
+
+
+agendar("Ana", 12, 9)
+agendar("Ana", hora=9, dia=12)
+agendar(hora=9, dia=12, cliente="Ana")
+</pre>
+<pre data-lang="saida">Ana: dia 12, às 9h
+Ana: dia 12, às 9h
+Ana: dia 12, às 9h
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Leia esta chamada e tente dizer o que ela faz: <code>criar_conta("Lia", 31, True, False, 5)</code>. Agora leia esta:</p>
+<pre data-lang="texto">criar_conta("Lia", 31, receber_emails=True, administrador=False, limite_diario=5)
+</pre>
+<p>A segunda dispensa consultar a definição. Além da leitura, há segurança: em <code>agendar("Ana", 9, 12)</code>, os números trocados não geram erro nenhum. Só um cliente que aparece no dia errado.</p>
+<p>Você já usa argumentos nomeados: <code>print(x, end="")</code>, <code>sorted(v, reverse=True)</code>, <code>enumerate(itens, start=1)</code>.</p>
+<h2 id="regras">Regras</h2>
+<p><strong>1. Os posicionais vêm antes dos nomeados.</strong> <code>agendar(cliente="Ana", 12, 9)</code> gera <code>SyntaxError: positional argument follows keyword argument</code>.</p>
+<p><strong>2. Cada parâmetro recebe um valor só.</strong></p>
+<pre data-lang="python" data-erro="TypeError">def agendar(cliente, dia, hora):
+    print(cliente, dia, hora)
+
+
+agendar("Ana", 12, cliente="Rui")
+</pre>
+<p><code>"Ana"</code> já ocupou <code>cliente</code> pela posição. A mensagem é <code>agendar() got multiple values for argument 'cliente'</code>.</p>
+<p><strong>3. O nome precisa existir.</strong> Um engano de digitação é apontado pelo Python, que ainda sugere a correção: <code>agendar() got an unexpected keyword argument 'horas'. Did you mean 'hora'?</code>.</p>
+<aside class="caixa nota"><p class="caixa-titulo">O = da chamada não cria variáveis</p>
+<p>Em <code>agendar(dia=12)</code>, o <code>dia</code> à esquerda é o nome do <strong>parâmetro</strong>. É comum ver <code>agendar(dia=dia)</code>: o primeiro é o parâmetro, e o segundo, uma variável de quem chama. Por convenção, não há espaços em volta desse <code>=</code>.</p>
+</aside>
+<h2 id="quando">Quando usar cada um</h2>
+<div class="tabela"><table><thead><tr><th>Use posicional</th><th>Use nomeado</th></tr></thead>
+<tbody>
+<tr><td>Um ou dois argumentos de significado óbvio: <code>area(5, 3)</code></td><td>Valores <code>True</code>, <code>False</code> ou <code>None</code></td></tr>
+<tr><td>A função já indica a ordem: <code>mover(origem, destino)</code></td><td>Vários números seguidos</td></tr>
+<tr><td></td><td>Opções que ajustam o comportamento</td></tr>
+<tr><td></td><td>Qualquer caso em que você precisou consultar a definição</td></tr>
+</tbody></table></div>
+<h2 id="somente-nomeados">Exigir o nome: o asterisco</h2>
+<p>Quem escreve a função pode <strong>obrigar</strong> o uso do nome. Os parâmetros depois de um <code>*</code> só aceitam argumentos nomeados:</p>
+<pre data-lang="python">def exportar(dados, *, com_cabecalho, separador):
+    linhas = [separador.join(linha) for linha in dados]
+    if com_cabecalho:
+        linhas.insert(0, separador.join(["nome", "cidade"]))
+    return "\n".join(linhas)
+
+
+print(exportar([["Ana", "Natal"]], com_cabecalho=True, separador=";"))
+</pre>
+<pre data-lang="saida">nome;cidade
+Ana;Natal
+</pre>
+<p>A chamada <code>exportar(dados, True, ";")</code> seria recusada: <code>exportar() takes 1 positional argument but 3 were given</code>. A função ficou <strong>difícil de usar errado</strong>, uma das melhores qualidades que uma função pode ter.</p>
+<h2 id="somente-posicionais">Proibir o nome: a barra</h2>
+<p>O contrário também existe. Parâmetros antes de uma <code>/</code> só podem ser enviados pela posição:</p>
+<pre data-lang="python">def distancia(a, b, /):
+    return abs(a - b)
+
+
+print(distancia(10, 4))
+</pre>
+<pre data-lang="saida">6
+</pre>
+<p><code>distancia(a=10, b=4)</code> geraria <code>TypeError</code>. É útil quando os nomes não têm significado, ou quando se quer liberdade para mudá-los depois. Você raramente precisará escrever isso, mas precisa <strong>reconhecer</strong>, porque aparece na documentação oficial.</p>
+<h2 id="ler-assinaturas">Ler assinaturas na documentação</h2>
+<p>Com o que foi visto, dá para interpretar qualquer assinatura:</p>
+<pre data-lang="texto">sorted(iterable, /, *, key=None, reverse=False)
+</pre>
+<div class="tabela"><table><thead><tr><th>Trecho</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td><code>iterable, /</code></td><td>O primeiro só pode ser enviado pela posição</td></tr>
+<tr><td><code>*,</code></td><td>Daqui em diante, só pelo nome</td></tr>
+<tr><td><code>key=None, reverse=False</code></td><td>São opcionais, com estes valores se nada for informado</td></tr>
+</tbody></table></div>
+<p>Por isso <code>sorted(v, True)</code> não funciona e <code>sorted(v, reverse=True)</code> funciona.</p>
+<h2 id="exemplo-pratico">Exemplo prático: gerar um recibo</h2>
+<pre data-lang="python" data-arquivo="recibo.py">def linha_do_recibo(descricao, valor, *, largura, preenchimento):
+    preco = f"{valor:.2f}"
+    return descricao + preenchimento * (largura - len(descricao) - len(preco)) + preco
+
+
+def montar_recibo(titulo, itens, *, desconto, largura, preenchimento):
+    linhas = [titulo.center(largura), "=" * largura]
+    total = 0
+    for descricao, valor in itens:
+        linhas.append(
+            linha_do_recibo(descricao, valor, largura=largura, preenchimento=preenchimento)
+        )
+        total += valor
+    total -= desconto
+    linhas.append(linha_do_recibo("TOTAL", total, largura=largura, preenchimento=" "))
+    return "\n".join(linhas)
+
+
+itens = [("Café", 6.5), ("Pão de queijo", 5.0)]
+print(montar_recibo("Padaria Sol", itens, desconto=1.5, largura=30, preenchimento="."))
+</pre>
+<pre data-lang="saida">         Padaria Sol          
+==============================
+Café......................6.50
+Pão de queijo.............5.00
+TOTAL                    10.00
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>O que a função <strong>processa</strong> vai pela posição (<code>titulo</code>, <code>itens</code>). O que a <strong>configura</strong> exige nome.</li>
+<li>Sem os nomes, a chamada seria <code>montar_recibo("Padaria Sol", itens, 1.5, 30, ".")</code>, um enigma para quem lê.</li>
+<li>As duas funções devolvem texto. O recibo pode ser exibido, salvo ou enviado.</li>
+<li>Repetir <code>largura=largura</code> é normal: a função de fora repassa sua configuração para a de dentro.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Usar <code>:</code> em vez de <code>=</code>.</strong> <code>agendar(dia: 12)</code> é sintaxe inválida.</p>
+<p><strong>Renomear parâmetros sem cuidado.</strong> Se outras partes do programa usam <code>agendar(dia=12)</code>, mudar o parâmetro para <code>data</code> quebra todas elas. O nome do parâmetro faz parte do contrato.</p>
+<p><strong>Nomear tudo por hábito.</strong> <code>area(base=5, altura=3)</code> é aceitável, mas <code>len(obj=lista)</code> nem funciona. Use nomes quando ajudam.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Exija nome para opções booleanas. <code>buscar("ana", True)</code> não diz nada. <code>buscar("ana", ignorar_acentos=True)</code> diz tudo.</li>
+<li>Coloque depois do <code>*</code> tudo que for configuração.</li>
+<li>Escolha nomes de parâmetros pensando em quem chama.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="moldura">Moldura <span class="nivel">Básico</span></h3>
+<p>Escreva <code>moldura(texto, *, simbolo)</code>, que devolve o texto entre dois símbolos, com espaços. <code>moldura("Frágil", simbolo="#")</code> resulta em <code># Frágil #</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def moldura(texto, *, simbolo):
+    return f"{simbolo} {texto} {simbolo}"
+
+
+print(moldura("Frágil", simbolo="#"))
+</pre>
+<pre data-lang="saida"># Frágil #
+</pre>
+<p>O <code>*</code> obriga a escrever <code>simbolo=</code>. Sem ele, <code>moldura("#", "Frágil")</code> seria aceito, com os valores trocados.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="valida-ou-nao">Válida ou não? <span class="nivel">Básico</span></h3>
+<p>Dada <code>def reservar(hotel, noites, *, cafe)</code>, quais chamadas são válidas? (1) <code>reservar("Sol", 3, True)</code>; (2) <code>reservar("Sol", 3, cafe=True)</code>; (3) <code>reservar(noites=3, hotel="Sol", cafe=False)</code>; (4) <code>reservar("Sol", cafe=True)</code>; (5) <code>reservar("Sol", hotel="Mar", noites=2, cafe=True)</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Válidas: 2 e 3.</p>
+<ol>
+<li>Inválida: <code>cafe</code> só aceita nome.</li>
+<li>Inválida: falta <code>noites</code>.</li>
+<li>Inválida: <code>hotel</code> recebeu dois valores.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="melhore-a-assinatura">Melhore a assinatura <span class="nivel">Intermediário</span></h3>
+<p>A função é chamada assim: <code>enviar("ana@site.com", "Oi", True, False, 3)</code>. A definição é <code>def enviar(destino, texto, urgente, copia, tentativas)</code>. Reescreva a assinatura para que a chamada seja legível e mostre como ela ficaria. Faça a função devolver um resumo em texto.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def enviar(destino, texto, *, urgente, copia, tentativas):
+    marca = "[URGENTE] " if urgente else ""
+    extra = ", com cópia" if copia else ""
+    return f"{marca}{texto!r} para {destino}{extra}, até {tentativas} tentativas"
+
+
+print(enviar("ana@site.com", "Oi", urgente=True, copia=False, tentativas=3))
+</pre>
+<pre data-lang="saida">[URGENTE] 'Oi' para ana@site.com, até 3 tentativas
+</pre>
+<p>Destino e texto são óbvios pela ordem. Os outros três são configuração e passaram a exigir nome. O próximo passo seria dar a eles <a href="05-parametros-padrao.html">valores padrão</a>.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="05-parametros-padrao.html">Parâmetros padrão</a></li>
+<li><a href="06-args-e-kwargs.html"><code>*args</code> e <code>**kwargs</code></a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#keyword-arguments">argumentos nomeados</a> e <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#special-parameters">parâmetros especiais</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

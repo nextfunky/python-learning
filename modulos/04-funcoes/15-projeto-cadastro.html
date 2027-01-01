@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/04-funcoes/15-projeto-cadastro.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projeto 2: Cadastro de usuários | Python Learning</title>
+<meta name="description" content="Um programa completo com inclusão, listagem, busca, alteração e exclusão, em que as regras não sabem que existe um terminal.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Projeto 2: Cadastro de usuários</h1>
+<p class="resumo">Um programa completo com inclusão, listagem, busca, alteração e exclusão, em que as regras não sabem que existe um terminal.</p>
+<h2 id="objetivo">Objetivo</h2>
+<p>Construir um cadastro que mantenha os dados <strong>sempre corretos</strong>, não importa o que a pessoa digite. As cinco operações (incluir, listar, buscar, alterar e excluir) aparecem em quase todo sistema que você encontrará na vida profissional.</p>
+<p>O foco aqui é a <strong>organização</strong>. Um cadastro como este pode ser escrito em um bloco único de 150 linhas. Você vai escrevê-lo como um conjunto de funções pequenas, cada uma fácil de testar.</p>
+<p><strong>Você vai praticar:</strong> <a href="../../modulos/03-estruturas-de-dados/07-dicionarios.html">dicionários</a>, <a href="03-return.html">return</a>, <a href="04-posicionais-e-nomeados.html">parâmetros nomeados</a> e <a href="05-parametros-padrao.html">padrão</a>, <a href="08-primeira-classe.html">funções como valores</a>, <a href="09-lambda.html">lambda</a>, <a href="12-type-hints.html">type hints</a> e <a href="13-organizacao.html">organização</a>.</p>
+<aside class="caixa nota"><p class="caixa-titulo">Use dados fictícios</p>
+<p>Nomes, e-mails e idades reais são dados pessoais, protegidos por lei. Em estudos e testes, invente todos.</p>
+</aside>
+<h2 id="requisitos">Requisitos</h2>
+<ol>
+<li>Cada usuário tem código, nome, e-mail e idade. O código é gerado pelo programa e <strong>nunca é reaproveitado</strong>.</li>
+<li>Não pode haver dois usuários com o mesmo e-mail, sem diferenciar maiúsculas.</li>
+<li>O nome tem ao menos 2 letras, o e-mail tem formato válido, e a idade vai de 0 a 120.</li>
+<li>A listagem é em ordem alfabética. A busca é por parte do nome, sem diferenciar acentos nem maiúsculas.</li>
+<li>Na alteração, Enter mantém o valor atual de cada campo.</li>
+<li>A exclusão pede confirmação.</li>
+<li>Um dado inválido gera uma explicação e pede <strong>só aquele</strong> dado outra vez.</li>
+<li>Nenhuma função tem mais de uma responsabilidade, e as regras não usam <code>input</code> nem <code>print</code>.</li>
+</ol>
+<p>Os dados ficam na memória e desaparecem quando o programa fecha. Gravá-los em arquivo é assunto do <a href="../../modulos/06-strings-datas-arquivos/07-escrita-e-modos.html">módulo 6</a>.</p>
+<h3 id="exemplo-de-uso">Exemplo de uso</h3>
+<pre data-lang="texto">=== CADASTRO DE USUÁRIOS ===
+
+1 Incluir   2 Listar   3 Buscar   4 Alterar   5 Excluir   0 Sair
+Opção: 1
+Nome: João Lima
+E-mail: joao@site
+  E-mail inválido. Use o formato ana@site.com.
+E-mail: joao@site.com
+Idade: trinta
+  Digite um número inteiro.
+Idade: 30
+Cadastro de João Lima concluído.
+
+1 Incluir   2 Listar   3 Buscar   4 Alterar   5 Excluir   0 Sair
+Opção: 1
+Nome: Ana Souza
+E-mail: JOAO@site.com
+  Este e-mail já pertence a João Lima.
+E-mail: ana@site.com
+Idade: 25
+Cadastro de Ana Souza concluído.
+
+1 Incluir   2 Listar   3 Buscar   4 Alterar   5 Excluir   0 Sair
+Opção: 0
+Até logo! Usuários cadastrados: 1.
+</pre>
+<h2 id="planejamento">Planejamento</h2>
+<h3 id="dados">Como guardar os dados</h3>
+<div class="tabela"><table><thead><tr><th>Opção</th><th>Consequência</th></tr></thead>
+<tbody>
+<tr><td>Lista de dicionários</td><td>Simples, mas achar um código exige percorrer tudo</td></tr>
+<tr><td>Dicionário com o <strong>e-mail</strong> como chave</td><td>Garante e-mail único, mas a chave muda quando a pessoa troca de e-mail</td></tr>
+<tr><td>Dicionário com o <strong>código</strong> como chave</td><td>Acesso direto, e o código nunca muda</td></tr>
+</tbody></table></div>
+<p>A terceira é a escolhida. E de onde vem o próximo código? Usar a quantidade de usuários mais um parece razoável, até alguém ser excluído: com os códigos 1, 2 e 3, ao excluir o 1, o próximo seria 3, que já existe. O cadastro precisa guardar o próximo código:</p>
+<pre data-lang="texto">{
+    "proximo_id": 3,
+    "usuarios": {
+        1: {"id": 1, "nome": "João Lima", "email": "joao@site.com", "idade": 30},
+        2: {"id": 2, "nome": "Ana Souza", "email": "ana@site.com", "idade": 25},
+    },
+}
+</pre>
+<h3 id="camadas">Quem faz o quê</h3>
+<figure class="diagrama"><svg viewBox="0 0 700 320" role="img" aria-label="main chama as ações do menu; as ações usam entrada, saída e regras; somente as regras alteram os dados do cadastro">
+<rect class="d-caixa" x="270" y="10" width="160" height="40" rx="6"/><text class="meio mono" x="350" y="35">main</text>
+<path class="d-seta" d="M350 50V77"/><text class="peq" x="360" y="69">escolhe pelo dicionário ACOES</text>
+<rect class="d-caixa" x="170" y="80" width="360" height="46" rx="6"/><text class="meio forte" x="350" y="100">ações do menu</text><text class="meio mono peq" x="350" y="117">acao_incluir, acao_buscar, ...</text>
+<path class="d-seta" d="M230 126L130 167"/><path class="d-seta" d="M350 126V167"/><path class="d-seta" d="M470 126L570 167"/>
+<rect class="d-azul" x="30" y="170" width="190" height="56" rx="6"/><text class="meio forte" x="125" y="192">entrada</text><text class="meio mono peq" x="125" y="212">ler_campo</text>
+<rect class="d-aqui" x="255" y="170" width="190" height="56" rx="6"/><text class="meio forte" x="350" y="192">regras</text><text class="meio mono peq" x="350" y="212">incluir, buscar, ...</text>
+<rect class="d-azul" x="480" y="170" width="190" height="56" rx="6"/><text class="meio forte" x="575" y="192">saída</text><text class="meio mono peq" x="575" y="212">mostrar_tabela</text>
+<path class="d-seta" d="M350 226V267"/><text class="peq" x="360" y="252">só as regras alteram os dados</text>
+<rect class="d-verde" x="255" y="270" width="190" height="40" rx="6"/><text class="meio mono" x="350" y="295">cadastro</text>
+</svg><figcaption>Se um dia este cadastro virar um site, main, ações, entrada e saída serão trocadas. As regras continuarão as mesmas.</figcaption></figure>
+<h3 id="problemas">Como uma regra comunica um problema</h3>
+<p><code>incluir</code> pode ser recusada por vários motivos. Devolver <code>False</code> não diria qual. Exibir a mensagem dentro dela violaria o requisito 8. A convenção deste projeto: a regra <strong>devolve a descrição do problema</strong>, e um texto vazio significa que deu certo. Quem chamou decide o que fazer com ela. No módulo 7, você conhecerá o mecanismo próprio da linguagem para isso, as exceções.</p>
+<h2 id="git">Guardar cada etapa com Git</h2>
+<p>O <strong>Git</strong> registra versões do projeto. Se uma etapa nova estragar o que funcionava, você volta à anterior. Quase toda equipe de programação o utiliza, e o módulo 13 é dedicado a ele. Por enquanto, quatro comandos bastam.</p>
+<p>Instale-o a partir do <a href="https://git-scm.com/downloads">site oficial</a>, com as opções sugeridas, e abra um terminal novo. Uma vez por computador, diga quem você é. Esse nome e esse e-mail ficam gravados em cada versão e serão visíveis se um dia você publicar o projeto:</p>
+<pre data-lang="terminal">git config --global user.name "Ana Souza"
+git config --global user.email "ana@exemplo.com"
+git config --global init.defaultBranch main
+</pre>
+<p>Uma vez por projeto, dentro da pasta dele, comece o registro:</p>
+<pre data-lang="terminal">git init
+</pre>
+<p>Ao terminar cada etapa, com a conferência passando, escolha os arquivos e grave a versão com uma frase que diga o que mudou:</p>
+<pre data-lang="terminal">git add cadastro.py conferencia.py
+git commit -m "Etapa 1: dados e limpeza"
+</pre>
+<p>Para ver o histórico, da versão mais nova para a mais antiga:</p>
+<pre data-lang="terminal">git log --oneline
+</pre>
+<pre data-lang="texto">ba00bd0 Etapa 2: validações
+189d7a8 Etapa 1: dados e limpeza
+</pre>
+<p>O código no início identifica a versão e será diferente no seu computador. <code>git status</code> mostra, a qualquer momento, o que mudou desde a última gravação.</p>
+<aside class="caixa atencao"><p class="caixa-titulo">Para desfazer</p>
+<p><code>git restore cadastro.py</code> devolve o arquivo ao estado da última versão gravada e <strong>descarta</strong> o que foi escrito depois. Não há como recuperar. Use só quando quiser mesmo abandonar as mudanças.</p>
+</aside>
+<h2 id="etapas">Construção em etapas</h2>
+<p>Comece pelas regras e deixe o terminal para o fim. Cada etapa acrescenta funções ao mesmo arquivo, <code>cadastro.py</code>.</p>
+<p>As conferências usam <a href="03-return.html#assert"><code>assert</code></a> e ficam em outro arquivo, <code>conferencia.py</code>, na mesma pasta. Ele começa com esta linha:</p>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">from cadastro import *
+</pre>
+<p>O <code>*</code> traz todos os nomes de <code>cadastro.py</code>, e assim a linha não muda a cada etapa. Em um arquivo de conferência isso é cômodo. Em programas, prefira listar os nomes, para que se saiba de onde vem cada um.</p>
+<p>Ao terminar uma etapa, acrescente a conferência dela <strong>ao final</strong> desse arquivo e execute <code>python conferencia.py</code>. Se nada aparecer, tudo passou: grave a versão e siga. Se aparecer <code>AssertionError</code>, a linha indicada diz o que falhou.</p>
+<p>Tente cada etapa antes de abrir qualquer bloco. Se travar, abra primeiro a dica.</p>
+<aside class="caixa nota"><p class="caixa-titulo">Os tipos podem ficar para o fim</p>
+<p>As soluções usam <code>TypedDict</code> e <code>Callable</code>, que são opcionais. Se as anotações estiverem atrapalhando, escreva <code>dict</code> no lugar de <code>Usuario</code> e de <code>Cadastro</code>, deixe <code>ler_campo</code> sem anotações e acrescente-as quando o programa funcionar.</p>
+</aside>
+<h3 id="etapa-1">Etapa 1: os dados</h3>
+<p>Declare os tipos <code>Usuario</code> e <code>Cadastro</code> com <code>TypedDict</code>. Escreva <code>novo_cadastro()</code>, que devolve um cadastro vazio, <code>limpar_nome(texto)</code>, que elimina espaços extras, e <code>limpar_email(texto)</code>, que padroniza em minúsculas.</p>
+<details class="solucao"><summary>Travou? Uma dica por função</summary>
+<ul>
+<li><code>novo_cadastro</code> só devolve um dicionário com duas chaves: <code>proximo_id</code>, que começa em 1, e <code>usuarios</code>, um dicionário vazio.</li>
+<li><code>limpar_nome</code>: <code>split()</code> sem argumentos separa por qualquer quantidade de espaços. Junte de novo com <code>" ".join(...)</code>.</li>
+<li><code>limpar_email</code> são dois métodos de texto em sequência.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 1</summary>
+<pre data-lang="python" data-arquivo="cadastro.py" data-pular="1">"""Cadastro de usuários em memória, usado pelo terminal."""
+
+import unicodedata
+from collections.abc import Callable
+from typing import Any, TypedDict
+
+IDADE_MAXIMA = 120
+AVISO_IDADE = "Digite um número inteiro."
+
+
+class Usuario(TypedDict):
+    id: int
+    nome: str
+    email: str
+    idade: int
+
+
+class Cadastro(TypedDict):
+    proximo_id: int
+    usuarios: dict[int, Usuario]
+
+
+def novo_cadastro() -&gt; Cadastro:
+    """Cria um cadastro vazio."""
+    return {"proximo_id": 1, "usuarios": {}}
+
+
+def limpar_nome(texto: str) -&gt; str:
+    """Remove espaços das pontas e repetidos."""
+    return " ".join(texto.split())
+
+
+def limpar_email(texto: str) -&gt; str:
+    """Padroniza o e-mail em minúsculas, sem espaços nas pontas."""
+    return texto.strip().lower()
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">assert limpar_nome("  Ana   Souza ") == "Ana Souza"
+assert limpar_email(" ANA@Site.com ") == "ana@site.com"
+assert novo_cadastro()["usuarios"] == {}
+</pre>
+<p>Por que uma função para criar o cadastro vazio, e não uma variável global? Porque cada teste poderá começar com um cadastro próprio.</p>
+<h3 id="etapa-2">Etapa 2: as validações</h3>
+<p>Escreva <code>problema_nome</code>, <code>problema_idade</code> e <code>problema_email</code>. Cada uma devolve a descrição do problema ou um texto vazio. A última recebe também o cadastro, para conferir repetições, e um código a ignorar: ao alterar um usuário, o próprio e-mail dele não é repetido.</p>
+<details class="solucao"><summary>Travou? Uma dica por função</summary>
+<ul>
+<li><code>problema_nome</code>: o requisito fala em <strong>letras</strong>, e não em caracteres. <code>isalpha</code> diz se um caractere é letra. Conte quantos são.</li>
+<li><code>problema_idade</code>: uma expressão condicional com a comparação encadeada <code>0 &lt;= idade &lt;= IDADE_MAXIMA</code>.</li>
+<li><code>problema_email</code>: comece pelo formato e, se estiver certo, percorra os usuários procurando o mesmo e-mail. <code>partition("@")</code> corta o texto no primeiro <code>@</code> e devolve três partes: o que vem antes, o próprio <code>@</code> e o que vem depois.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 2</summary>
+<pre data-lang="python" data-arquivo="cadastro.py" data-pular="1">def problema_nome(nome: str) -&gt; str:
+    """Descreve o problema do nome, ou devolve um texto vazio."""
+    letras = sum(1 for caractere in nome if caractere.isalpha())
+    return "" if letras &gt;= 2 else "O nome precisa ter ao menos 2 letras."
+
+
+def problema_idade(idade: int) -&gt; str:
+    """Descreve o problema da idade, ou devolve um texto vazio."""
+    return "" if 0 &lt;= idade &lt;= IDADE_MAXIMA else f"A idade deve estar entre 0 e {IDADE_MAXIMA}."
+
+
+def problema_email(cadastro: Cadastro, email: str, id_usuario: int | None = None) -&gt; str:
+    """Confere o formato e a repetição. Ignora o próprio usuário, se informado."""
+    parte_local, _, dominio = email.partition("@")
+    partes_do_dominio = dominio.split(".")
+    if (
+        not parte_local
+        or email.count("@") != 1
+        or len(email.split()) != 1
+        or len(partes_do_dominio) &lt; 2
+        or "" in partes_do_dominio
+    ):
+        return "E-mail inválido. Use o formato ana@site.com."
+    for outro in cadastro["usuarios"].values():
+        if outro["email"] == email and outro["id"] != id_usuario:
+            return f"Este e-mail já pertence a {outro['nome']}."
+    return ""
+</pre>
+<p>Em <code>problema_nome</code>, contar com <code>len(nome)</code> aceitaria <code>"12"</code> e <code>"--"</code>, que têm dois caracteres e nenhuma letra.</p>
+<p>A conferência de formato do e-mail é propositalmente simples. A única prova de que um endereço existe é enviar uma mensagem a ele.</p>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">vazio = novo_cadastro()
+assert problema_nome("Lu") == ""
+for errado in ("", "A", "12", "--", "A1"):
+    assert problema_nome(errado) != "", errado
+assert problema_idade(0) == "" and problema_idade(121) != ""
+assert problema_email(vazio, "ana@site.com") == ""
+for errado in ("ana", "@site.com", "ana@site", "ana@.com", "a b@site.com"):
+    assert problema_email(vazio, errado) != "", errado
+</pre>
+<h3 id="etapa-3">Etapa 3: incluir</h3>
+<p>Incluir e alterar precisam das mesmas verificações. Coloque-as em uma função só, <code>gravar(cadastro, usuario)</code>, a <strong>única</strong> que escreve em <code>usuarios</code>. Depois escreva <code>incluir</code>, que monta o usuário, chama <code>gravar</code> e só avança o próximo código se tudo deu certo.</p>
+<details class="solucao"><summary>Travou? Uma dica por função</summary>
+<ul>
+<li><code>gravar</code>: chame as três funções da etapa 2. Se alguma devolver um texto, devolva-o sem gravar. Uma sequência de <code>if</code> funciona. Depois de pronta, tente reduzi-la com <code>or</code>.</li>
+<li><code>incluir</code>: o código do usuário é o <code>proximo_id</code> do cadastro. Monte o dicionário com os dados já limpos, envie-o a <code>gravar</code> e só some 1 a <code>proximo_id</code> se não houve problema.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 3</summary>
+<pre data-lang="python" data-arquivo="cadastro.py" data-pular="1">def gravar(cadastro: Cadastro, usuario: Usuario) -&gt; str:
+    """Guarda o usuário se todos os dados forem válidos. Devolve o problema, se houver."""
+    problema = (
+        problema_nome(usuario["nome"])
+        or problema_email(cadastro, usuario["email"], usuario["id"])
+        or problema_idade(usuario["idade"])
+    )
+    if not problema:
+        cadastro["usuarios"][usuario["id"]] = usuario
+    return problema
+
+
+def incluir(cadastro: Cadastro, nome: str, email: str, idade: int) -&gt; str:
+    """Inclui um usuário com um código novo. Devolve o problema, se houver."""
+    usuario: Usuario = {
+        "id": cadastro["proximo_id"],
+        "nome": limpar_nome(nome),
+        "email": limpar_email(email),
+        "idade": idade,
+    }
+    problema = gravar(cadastro, usuario)
+    if not problema:
+        cadastro["proximo_id"] += 1
+    return problema
+</pre>
+<p><code>a or b or c</code> devolve o primeiro valor verdadeiro, ou o último, se nenhum for. Como um texto vazio é falso, o resultado é o primeiro problema encontrado, ou <code>""</code>.</p>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">teste = novo_cadastro()
+assert incluir(teste, " João  Lima ", "JOAO@site.com", 30) == ""
+assert teste["usuarios"][1]["nome"] == "João Lima"
+assert "já pertence" in incluir(teste, "Outro", "joao@site.com", 20)
+assert len(teste["usuarios"]) == 1 and teste["proximo_id"] == 2
+</pre>
+<h3 id="etapa-4">Etapa 4: listar e buscar</h3>
+<p>Para que <code>joa</code> encontre <code>João</code>, os dois textos precisam ser simplificados antes da comparação. O módulo <code>unicodedata</code> faz isso em dois passos:</p>
+<pre data-lang="python">import unicodedata
+
+separado = unicodedata.normalize("NFD", "ã")
+print(len("ã"), len(separado))
+for caractere in separado:
+    print(unicodedata.category(caractere))
+</pre>
+<pre data-lang="saida">1 2
+Ll
+Mn
+</pre>
+<p><code>normalize("NFD", ...)</code> separa a letra do acento: um caractere virou dois. <code>category</code> diz o tipo de cada um: <code>Ll</code> é uma letra minúscula, e <code>Mn</code>, uma marca que se junta à letra anterior, como acentos, til e cedilha. Basta descartar os <code>Mn</code>. O <a href="../../modulos/06-strings-datas-arquivos/01-strings-avancadas.html">módulo 6</a> explica o que há por trás.</p>
+<details class="solucao"><summary>Travou? Uma dica por função</summary>
+<ul>
+<li><code>simplificar</code>: o modelo está no texto acima. Normalize com <code>"NFD"</code>, percorra os caracteres e junte os que não são da categoria <code>"Mn"</code>.</li>
+<li><code>listar</code>: <code>sorted</code> sobre <code>cadastro["usuarios"].values()</code>, com uma lambda que devolve o nome simplificado.</li>
+<li><code>buscar</code>: simplifique o trecho e o nome, e use <code>in</code>.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 4</summary>
+<pre data-lang="python" data-arquivo="cadastro.py" data-pular="1">def simplificar(texto: str) -&gt; str:
+    """Remove acentos e diferenças entre maiúsculas e minúsculas, para comparar."""
+    separado = unicodedata.normalize("NFD", texto.casefold())
+    return "".join(letra for letra in separado if unicodedata.category(letra) != "Mn")
+
+
+def listar(cadastro: Cadastro) -&gt; list[Usuario]:
+    """Devolve os usuários em ordem alfabética."""
+    return sorted(cadastro["usuarios"].values(), key=lambda u: simplificar(u["nome"]))
+
+
+def buscar(cadastro: Cadastro, trecho: str) -&gt; list[Usuario]:
+    """Devolve os usuários cujo nome contém o trecho, sem diferenciar acentos."""
+    procurado = simplificar(limpar_nome(trecho))
+    return [u for u in listar(cadastro) if procurado in simplificar(u["nome"])]
+</pre>
+<p><code>buscar</code> usa <code>listar</code> e já recebe os dados em ordem. O nome <strong>guardado</strong> mantém os acentos: a simplificação serve só para comparar.</p>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">assert simplificar("JOÃO Conceição") == "joao conceicao"
+assert incluir(teste, "Ana Joana", "ana@site.com", 25) == ""
+assert [u["nome"] for u in buscar(teste, "JOA")] == ["Ana Joana", "João Lima"]
+</pre>
+<h3 id="etapa-5">Etapa 5: alterar e excluir</h3>
+<p><code>alterar(cadastro, id_usuario, *, nome=None, email=None, idade=None)</code> muda só o que foi informado. Atenção ao caso em que o nome novo é válido, mas o e-mail não: <strong>nada</strong> pode ser alterado.</p>
+<details class="solucao"><summary>Travou? Uma dica por função</summary>
+<ul>
+<li><code>alterar</code>: encontre o usuário com <code>get</code>. Monte um dicionário <strong>novo</strong>, em que cada campo é o valor recebido ou, se ele for <code>None</code>, o atual. Entregue-o a <code>gravar</code>, que já confere tudo.</li>
+<li><code>excluir</code>: <code>pop(codigo, None)</code> retira e devolve o usuário, ou devolve <code>None</code> se ele não existir.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 5</summary>
+<pre data-lang="python" data-arquivo="cadastro.py" data-pular="1">def alterar(
+    cadastro: Cadastro,
+    id_usuario: int,
+    *,
+    nome: str | None = None,
+    email: str | None = None,
+    idade: int | None = None,
+) -&gt; str:
+    """Altera só os campos informados. Devolve o problema, se houver."""
+    atual = cadastro["usuarios"].get(id_usuario)
+    if atual is None:
+        return "Usuário não encontrado."
+    novo: Usuario = {
+        "id": id_usuario,
+        "nome": atual["nome"] if nome is None else limpar_nome(nome),
+        "email": atual["email"] if email is None else limpar_email(email),
+        "idade": atual["idade"] if idade is None else idade,
+    }
+    return gravar(cadastro, novo)
+
+
+def excluir(cadastro: Cadastro, id_usuario: int) -&gt; bool:
+    """Remove o usuário. Indica se ele existia."""
+    return cadastro["usuarios"].pop(id_usuario, None) is not None
+</pre>
+<p>A função monta um dicionário <strong>novo</strong> e só o guarda se estiver todo correto. Alterar o existente campo a campo deixaria o usuário pela metade quando o segundo campo fosse recusado. O teste é <code>is None</code>, e não <code>if idade</code>, porque 0 é uma idade válida.</p>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">assert alterar(teste, 1, idade=0) == ""
+assert teste["usuarios"][1]["idade"] == 0
+assert alterar(teste, 1, nome="Novo", email="ana@site.com") != ""
+assert teste["usuarios"][1]["nome"] == "João Lima"
+assert excluir(teste, 2) and not excluir(teste, 2)
+assert incluir(teste, "Bia", "bia@site.com", 40) == "" and 3 in teste["usuarios"]
+</pre>
+<p>Neste ponto, o cadastro inteiro funciona, e nenhuma linha foi digitada no terminal.</p>
+<h3 id="etapa-6">Etapa 6: entrada e saída</h3>
+<p>Os três campos são lidos do mesmo modo: pedir, converter, conferir e repetir. O que varia é <strong>como converter</strong> e <strong>como conferir</strong>, e as duas coisas são funções. Escreva <code>ler_campo(mensagem, converter, encontrar_problema, *, atual=None, aviso="Valor inválido.")</code>, além de <code>escolher_usuario</code> e <code>mostrar_tabela</code>.</p>
+<details class="solucao"><summary>Travou? Uma dica por função</summary>
+<ul>
+<li><code>ler_campo</code>: é o <code>ler_numero</code> do capítulo sobre <a href="03-return.html">return</a>, com duas partes trocadas por funções recebidas. <code>converter(texto)</code> entra no lugar de <code>float(texto)</code>, e <code>encontrar_problema(valor)</code>, no lugar da comparação com os limites.</li>
+<li>A mensagem para uma conversão que falha depende do dado. Receba-a em um parâmetro, <code>aviso</code>.</li>
+<li><code>escolher_usuario</code>: a conversão para <code>int</code> pode falhar, e o código pode não existir. Os dois casos têm a mesma resposta.</li>
+<li><code>mostrar_tabela</code>: trate a lista vazia primeiro. Depois, a largura da coluna é o tamanho do maior nome.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 6</summary>
+<pre data-lang="python" data-arquivo="cadastro.py" data-pular="1">def ler_campo(
+    mensagem: str,
+    converter: Callable[[str], Any],
+    encontrar_problema: Callable[[Any], str],
+    *,
+    atual: Any = None,
+    aviso: str = "Valor inválido.",
+) -&gt; Any:
+    """Pede um dado até que seja válido. Com valor atual, Enter o mantém."""
+    while True:
+        texto = input(mensagem)
+        if atual is not None and not texto.strip():
+            return atual
+        try:
+            valor = converter(texto)
+        except ValueError:
+            print(f"  {aviso}")
+            continue
+        problema = encontrar_problema(valor)
+        if not problema:
+            return valor
+        print(f"  {problema}")
+
+
+def escolher_usuario(cadastro: Cadastro) -&gt; Usuario | None:
+    """Pede um código e devolve o usuário, ou None se ele não existir."""
+    try:
+        usuario = cadastro["usuarios"].get(int(input("Código do usuário: ")))
+    except ValueError:
+        usuario = None
+    if usuario is None:
+        print("Nenhum usuário tem esse código.")
+    return usuario
+
+
+def mostrar_tabela(usuarios: list[Usuario]) -&gt; None:
+    """Exibe os usuários em colunas."""
+    if not usuarios:
+        print("Nenhum usuário encontrado.")
+        return
+    largura = max(len(u["nome"]) for u in usuarios)
+    for u in usuarios:
+        print(f"{u['id']:&gt;3}  {u['nome']:&lt;{largura}}  {u['idade']:&gt;3} anos  {u['email']}")
+</pre>
+<p><code>{u['nome']:&lt;{largura}}</code> usa uma variável dentro da formatação, e a coluna se ajusta ao maior nome.</p>
+</details>
+<h3 id="etapa-7">Etapa 7: ações e menu</h3>
+<p>Cada opção do menu é uma função que recebe o cadastro. Um dicionário associa a tecla ao título e à função, e o próprio menu é gerado a partir dele.</p>
+<details class="solucao"><summary>Travou? Uma dica por função</summary>
+<ul>
+<li>Comece por <code>acao_listar</code>, que tem uma linha, e por um <code>main</code> só com a opção 2. Execute. Acrescente uma ação por vez.</li>
+<li>Cada ação recebe o cadastro, lê o que precisa com as funções da etapa 6, chama <strong>uma</strong> regra e mostra o resultado.</li>
+<li><code>problema_email</code> precisa do cadastro, e <code>ler_campo</code> só envia o valor. Uma lambda completa: <code>lambda valor: problema_email(cadastro, valor)</code>.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 7</summary>
+<pre data-lang="python" data-arquivo="cadastro.py" data-pular="1">def acao_incluir(cadastro: Cadastro) -&gt; None:
+    nome = ler_campo("Nome: ", limpar_nome, problema_nome)
+    email = ler_campo("E-mail: ", limpar_email, lambda valor: problema_email(cadastro, valor))
+    idade = ler_campo("Idade: ", int, problema_idade, aviso=AVISO_IDADE)
+    print(incluir(cadastro, nome, email, idade) or f"Cadastro de {nome} concluído.")
+
+
+def acao_listar(cadastro: Cadastro) -&gt; None:
+    mostrar_tabela(listar(cadastro))
+
+
+def acao_buscar(cadastro: Cadastro) -&gt; None:
+    mostrar_tabela(buscar(cadastro, input("Parte do nome: ")))
+
+
+def acao_alterar(cadastro: Cadastro) -&gt; None:
+    usuario = escolher_usuario(cadastro)
+    if usuario is None:
+        return
+    codigo = usuario["id"]
+    print("Pressione Enter para manter o valor atual.")
+    nome = ler_campo(f"Nome [{usuario['nome']}]: ", limpar_nome, problema_nome, atual=usuario["nome"])
+    email = ler_campo(
+        f"E-mail [{usuario['email']}]: ",
+        limpar_email,
+        lambda valor: problema_email(cadastro, valor, codigo),
+        atual=usuario["email"],
+    )
+    idade = ler_campo(
+        f"Idade [{usuario['idade']}]: ",
+        int,
+        problema_idade,
+        atual=usuario["idade"],
+        aviso=AVISO_IDADE,
+    )
+    print(alterar(cadastro, codigo, nome=nome, email=email, idade=idade) or "Dados atualizados.")
+
+
+def acao_excluir(cadastro: Cadastro) -&gt; None:
+    usuario = escolher_usuario(cadastro)
+    if usuario is None:
+        return
+    resposta = input(f"Excluir {usuario['nome']}? Digite SIM para confirmar: ")
+    if resposta.strip().upper() == "SIM" and excluir(cadastro, usuario["id"]):
+        print("Usuário excluído.")
+    else:
+        print("Nada foi excluído.")
+
+
+ACOES: dict[str, tuple[str, Callable[[Cadastro], None]]] = {
+    "1": ("Incluir", acao_incluir),
+    "2": ("Listar", acao_listar),
+    "3": ("Buscar", acao_buscar),
+    "4": ("Alterar", acao_alterar),
+    "5": ("Excluir", acao_excluir),
+}
+
+
+def main() -&gt; None:
+    cadastro = novo_cadastro()
+    menu = "   ".join(f"{tecla} {titulo}" for tecla, (titulo, _) in ACOES.items())
+    print("=== CADASTRO DE USUÁRIOS ===")
+    while True:
+        print(f"\n{menu}   0 Sair")
+        opcao = input("Opção: ").strip()
+        if opcao == "0":
+            break
+        if opcao in ACOES:
+            _, executar = ACOES[opcao]
+            executar(cadastro)
+        else:
+            print("Opção inexistente.")
+    print(f"Até logo! Usuários cadastrados: {len(cadastro['usuarios'])}.")
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+</details>
+<h2 id="solucao">Solução completa</h2>
+<details class="solucao"><summary>Ver o programa completo</summary>
+<pre data-lang="python" data-arquivo="cadastro.py" data-entrada="1|João Lima|joao@site|joao@site.com|trinta|30|1|Ana Souza|JOAO@site.com|ana@site.com|25|2|3|joa|4|1||joao.lima@site.com||5|2|sim|7|0">"""Cadastro de usuários em memória, usado pelo terminal."""
+
+import unicodedata
+from collections.abc import Callable
+from typing import Any, TypedDict
+
+IDADE_MAXIMA = 120
+AVISO_IDADE = "Digite um número inteiro."
+
+
+class Usuario(TypedDict):
+    id: int
+    nome: str
+    email: str
+    idade: int
+
+
+class Cadastro(TypedDict):
+    proximo_id: int
+    usuarios: dict[int, Usuario]
+
+
+# ---------- Regras: sem input e sem print ----------
+
+def novo_cadastro() -&gt; Cadastro:
+    """Cria um cadastro vazio."""
+    return {"proximo_id": 1, "usuarios": {}}
+
+
+def limpar_nome(texto: str) -&gt; str:
+    """Remove espaços das pontas e repetidos."""
+    return " ".join(texto.split())
+
+
+def limpar_email(texto: str) -&gt; str:
+    """Padroniza o e-mail em minúsculas, sem espaços nas pontas."""
+    return texto.strip().lower()
+
+
+def simplificar(texto: str) -&gt; str:
+    """Remove acentos e diferenças entre maiúsculas e minúsculas, para comparar."""
+    separado = unicodedata.normalize("NFD", texto.casefold())
+    return "".join(letra for letra in separado if unicodedata.category(letra) != "Mn")
+
+
+def problema_nome(nome: str) -&gt; str:
+    """Descreve o problema do nome, ou devolve um texto vazio."""
+    letras = sum(1 for caractere in nome if caractere.isalpha())
+    return "" if letras &gt;= 2 else "O nome precisa ter ao menos 2 letras."
+
+
+def problema_idade(idade: int) -&gt; str:
+    """Descreve o problema da idade, ou devolve um texto vazio."""
+    return "" if 0 &lt;= idade &lt;= IDADE_MAXIMA else f"A idade deve estar entre 0 e {IDADE_MAXIMA}."
+
+
+def problema_email(cadastro: Cadastro, email: str, id_usuario: int | None = None) -&gt; str:
+    """Confere o formato e a repetição. Ignora o próprio usuário, se informado."""
+    parte_local, _, dominio = email.partition("@")
+    partes_do_dominio = dominio.split(".")
+    if (
+        not parte_local
+        or email.count("@") != 1
+        or len(email.split()) != 1
+        or len(partes_do_dominio) &lt; 2
+        or "" in partes_do_dominio
+    ):
+        return "E-mail inválido. Use o formato ana@site.com."
+    for outro in cadastro["usuarios"].values():
+        if outro["email"] == email and outro["id"] != id_usuario:
+            return f"Este e-mail já pertence a {outro['nome']}."
+    return ""
+
+
+def gravar(cadastro: Cadastro, usuario: Usuario) -&gt; str:
+    """Guarda o usuário se todos os dados forem válidos. Devolve o problema, se houver."""
+    problema = (
+        problema_nome(usuario["nome"])
+        or problema_email(cadastro, usuario["email"], usuario["id"])
+        or problema_idade(usuario["idade"])
+    )
+    if not problema:
+        cadastro["usuarios"][usuario["id"]] = usuario
+    return problema
+
+
+def incluir(cadastro: Cadastro, nome: str, email: str, idade: int) -&gt; str:
+    """Inclui um usuário com um código novo. Devolve o problema, se houver."""
+    usuario: Usuario = {
+        "id": cadastro["proximo_id"],
+        "nome": limpar_nome(nome),
+        "email": limpar_email(email),
+        "idade": idade,
+    }
+    problema = gravar(cadastro, usuario)
+    if not problema:
+        cadastro["proximo_id"] += 1
+    return problema
+
+
+def alterar(
+    cadastro: Cadastro,
+    id_usuario: int,
+    *,
+    nome: str | None = None,
+    email: str | None = None,
+    idade: int | None = None,
+) -&gt; str:
+    """Altera só os campos informados. Devolve o problema, se houver."""
+    atual = cadastro["usuarios"].get(id_usuario)
+    if atual is None:
+        return "Usuário não encontrado."
+    novo: Usuario = {
+        "id": id_usuario,
+        "nome": atual["nome"] if nome is None else limpar_nome(nome),
+        "email": atual["email"] if email is None else limpar_email(email),
+        "idade": atual["idade"] if idade is None else idade,
+    }
+    return gravar(cadastro, novo)
+
+
+def excluir(cadastro: Cadastro, id_usuario: int) -&gt; bool:
+    """Remove o usuário. Indica se ele existia."""
+    return cadastro["usuarios"].pop(id_usuario, None) is not None
+
+
+def listar(cadastro: Cadastro) -&gt; list[Usuario]:
+    """Devolve os usuários em ordem alfabética."""
+    return sorted(cadastro["usuarios"].values(), key=lambda u: simplificar(u["nome"]))
+
+
+def buscar(cadastro: Cadastro, trecho: str) -&gt; list[Usuario]:
+    """Devolve os usuários cujo nome contém o trecho, sem diferenciar acentos."""
+    procurado = simplificar(limpar_nome(trecho))
+    return [u for u in listar(cadastro) if procurado in simplificar(u["nome"])]
+
+
+# ---------- Entrada ----------
+
+def ler_campo(
+    mensagem: str,
+    converter: Callable[[str], Any],
+    encontrar_problema: Callable[[Any], str],
+    *,
+    atual: Any = None,
+    aviso: str = "Valor inválido.",
+) -&gt; Any:
+    """Pede um dado até que seja válido. Com valor atual, Enter o mantém."""
+    while True:
+        texto = input(mensagem)
+        if atual is not None and not texto.strip():
+            return atual
+        try:
+            valor = converter(texto)
+        except ValueError:
+            print(f"  {aviso}")
+            continue
+        problema = encontrar_problema(valor)
+        if not problema:
+            return valor
+        print(f"  {problema}")
+
+
+def escolher_usuario(cadastro: Cadastro) -&gt; Usuario | None:
+    """Pede um código e devolve o usuário, ou None se ele não existir."""
+    try:
+        usuario = cadastro["usuarios"].get(int(input("Código do usuário: ")))
+    except ValueError:
+        usuario = None
+    if usuario is None:
+        print("Nenhum usuário tem esse código.")
+    return usuario
+
+
+# ---------- Saída ----------
+
+def mostrar_tabela(usuarios: list[Usuario]) -&gt; None:
+    """Exibe os usuários em colunas."""
+    if not usuarios:
+        print("Nenhum usuário encontrado.")
+        return
+    largura = max(len(u["nome"]) for u in usuarios)
+    for u in usuarios:
+        print(f"{u['id']:&gt;3}  {u['nome']:&lt;{largura}}  {u['idade']:&gt;3} anos  {u['email']}")
+
+
+# ---------- Ações do menu ----------
+
+def acao_incluir(cadastro: Cadastro) -&gt; None:
+    nome = ler_campo("Nome: ", limpar_nome, problema_nome)
+    email = ler_campo("E-mail: ", limpar_email, lambda valor: problema_email(cadastro, valor))
+    idade = ler_campo("Idade: ", int, problema_idade, aviso=AVISO_IDADE)
+    print(incluir(cadastro, nome, email, idade) or f"Cadastro de {nome} concluído.")
+
+
+def acao_listar(cadastro: Cadastro) -&gt; None:
+    mostrar_tabela(listar(cadastro))
+
+
+def acao_buscar(cadastro: Cadastro) -&gt; None:
+    mostrar_tabela(buscar(cadastro, input("Parte do nome: ")))
+
+
+def acao_alterar(cadastro: Cadastro) -&gt; None:
+    usuario = escolher_usuario(cadastro)
+    if usuario is None:
+        return
+    codigo = usuario["id"]
+    print("Pressione Enter para manter o valor atual.")
+    nome = ler_campo(f"Nome [{usuario['nome']}]: ", limpar_nome, problema_nome, atual=usuario["nome"])
+    email = ler_campo(
+        f"E-mail [{usuario['email']}]: ",
+        limpar_email,
+        lambda valor: problema_email(cadastro, valor, codigo),
+        atual=usuario["email"],
+    )
+    idade = ler_campo(
+        f"Idade [{usuario['idade']}]: ",
+        int,
+        problema_idade,
+        atual=usuario["idade"],
+        aviso=AVISO_IDADE,
+    )
+    print(alterar(cadastro, codigo, nome=nome, email=email, idade=idade) or "Dados atualizados.")
+
+
+def acao_excluir(cadastro: Cadastro) -&gt; None:
+    usuario = escolher_usuario(cadastro)
+    if usuario is None:
+        return
+    resposta = input(f"Excluir {usuario['nome']}? Digite SIM para confirmar: ")
+    if resposta.strip().upper() == "SIM" and excluir(cadastro, usuario["id"]):
+        print("Usuário excluído.")
+    else:
+        print("Nada foi excluído.")
+
+
+ACOES: dict[str, tuple[str, Callable[[Cadastro], None]]] = {
+    "1": ("Incluir", acao_incluir),
+    "2": ("Listar", acao_listar),
+    "3": ("Buscar", acao_buscar),
+    "4": ("Alterar", acao_alterar),
+    "5": ("Excluir", acao_excluir),
+}
+
+
+# ---------- Programa principal ----------
+
+def main() -&gt; None:
+    cadastro = novo_cadastro()
+    menu = "   ".join(f"{tecla} {titulo}" for tecla, (titulo, _) in ACOES.items())
+    print("=== CADASTRO DE USUÁRIOS ===")
+    while True:
+        print(f"\n{menu}   0 Sair")
+        opcao = input("Opção: ").strip()
+        if opcao == "0":
+            break
+        if opcao in ACOES:
+            _, executar = ACOES[opcao]
+            executar(cadastro)
+        else:
+            print("Opção inexistente.")
+    print(f"Até logo! Usuários cadastrados: {len(cadastro['usuarios'])}.")
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="saida">=== CADASTRO DE USUÁRIOS ===
+
+1 Incluir   2 Listar   3 Buscar   4 Alterar   5 Excluir   0 Sair
+Opção: 1
+Nome: João Lima
+E-mail: joao@site
+  E-mail inválido. Use o formato ana@site.com.
+E-mail: joao@site.com
+Idade: trinta
+  Digite um número inteiro.
+Idade: 30
+Cadastro de João Lima concluído.
+
+1 Incluir   2 Listar   3 Buscar   4 Alterar   5 Excluir   0 Sair
+Opção: 1
+Nome: Ana Souza
+E-mail: JOAO@site.com
+  Este e-mail já pertence a João Lima.
+E-mail: ana@site.com
+Idade: 25
+Cadastro de Ana Souza concluído.
+
+1 Incluir   2 Listar   3 Buscar   4 Alterar   5 Excluir   0 Sair
+Opção: 2
+  2  Ana Souza   25 anos  ana@site.com
+  1  João Lima   30 anos  joao@site.com
+
+1 Incluir   2 Listar   3 Buscar   4 Alterar   5 Excluir   0 Sair
+Opção: 3
+Parte do nome: joa
+  1  João Lima   30 anos  joao@site.com
+
+1 Incluir   2 Listar   3 Buscar   4 Alterar   5 Excluir   0 Sair
+Opção: 4
+Código do usuário: 1
+Pressione Enter para manter o valor atual.
+Nome [João Lima]: 
+E-mail [joao@site.com]: joao.lima@site.com
+Idade [30]: 
+Dados atualizados.
+
+1 Incluir   2 Listar   3 Buscar   4 Alterar   5 Excluir   0 Sair
+Opção: 5
+Código do usuário: 2
+Excluir Ana Souza? Digite SIM para confirmar: sim
+Usuário excluído.
+
+1 Incluir   2 Listar   3 Buscar   4 Alterar   5 Excluir   0 Sair
+Opção: 7
+Opção inexistente.
+
+1 Incluir   2 Listar   3 Buscar   4 Alterar   5 Excluir   0 Sair
+Opção: 0
+Até logo! Usuários cadastrados: 1.
+</pre>
+</details>
+<h2 id="analise">Análise da solução</h2>
+<ul>
+<li><strong>Os dados são validados duas vezes, por motivos diferentes.</strong> <code>ler_campo</code> valida para <strong>ajudar a pessoa</strong>, que corrige um campo de cada vez. <code>gravar</code> valida para <strong>proteger os dados</strong>, não importa de onde venham. Em um site, a primeira ficaria no navegador, e a segunda, no servidor. Só a segunda é indispensável.</li>
+<li><strong>As mesmas funções servem às duas validações.</strong> A regra da idade está escrita em um só lugar.</li>
+<li><strong><code>lambda</code> adapta uma função.</strong> <code>ler_campo</code> espera uma verificação que receba um valor, mas <code>problema_email</code> precisa também do cadastro. A lambda completa o que falta.</li>
+<li><strong><code>print(incluir(...) or "concluído")</code></strong> exibe o problema ou, se ele for vazio, a mensagem de sucesso.</li>
+<li><strong>Acrescentar uma opção</strong> exige uma função e uma linha em <code>ACOES</code>. O menu e o laço principal não mudam.</li>
+<li><strong>Quase toda função recebe <code>cadastro</code>.</strong> Quando dados e funções andam sempre juntos, é sinal de que formam uma coisa só. É exatamente o que uma classe representa, e é o ponto de partida do <a href="../../modulos/05-poo/02-procedural-e-oo.html">módulo 5</a>.</li>
+</ul>
+<h2 id="testes">Testes</h2>
+<p>Como as regras não dependem do terminal, podem ser testadas de uma vez. Salve na mesma pasta e execute <code>python testes.py</code>:</p>
+<pre data-lang="python" data-arquivo="testes.py" data-pular="1">from cadastro import alterar, buscar, excluir, incluir, novo_cadastro
+
+cadastro = novo_cadastro()
+
+# Inclusão e padronização dos dados
+assert incluir(cadastro, "  João   Lima ", " JOAO@Site.com ", 30) == ""
+assert cadastro["usuarios"][1]["nome"] == "João Lima"
+assert cadastro["usuarios"][1]["email"] == "joao@site.com"
+
+# Recusas: nada pode ser gravado
+assert "já pertence a João Lima" in incluir(cadastro, "Outro", "joao@SITE.com", 20)
+for nome in ("", "A", "12", "--"):
+    assert incluir(cadastro, nome, "a@site.com", 20) != "", nome
+assert incluir(cadastro, "Ana", "ana@site.com", 121) != ""
+for email in ("", "ana", "ana@", "@site.com", "ana@site", "a b@site.com", "a@@site.com", "a@.com", "a@site."):
+    assert incluir(cadastro, "Ana", email, 20) != "", email
+assert len(cadastro["usuarios"]) == 1
+
+# Busca sem acento e com maiúsculas diferentes
+assert incluir(cadastro, "Ana Joana", "ana@site.com", 25) == ""
+assert [u["nome"] for u in buscar(cadastro, "JOA")] == ["Ana Joana", "João Lima"]
+assert buscar(cadastro, "xyz") == []
+
+# Alteração parcial, e alteração recusada que não muda nada
+assert alterar(cadastro, 1, idade=0) == ""
+assert cadastro["usuarios"][1]["idade"] == 0
+assert alterar(cadastro, 1, email="joao@site.com") == ""
+assert alterar(cadastro, 1, nome="Novo", email="ana@site.com") != ""
+assert cadastro["usuarios"][1]["nome"] == "João Lima"
+assert alterar(cadastro, 99, nome="Ninguém") == "Usuário não encontrado."
+
+# Exclusão, sem reaproveitar códigos
+assert excluir(cadastro, 2) and not excluir(cadastro, 2)
+assert incluir(cadastro, "Bia", "ana@site.com", 40) == ""
+assert list(cadastro["usuarios"]) == [1, 3]
+
+print("Todos os testes passaram.")
+</pre>
+<pre data-lang="saida">Todos os testes passaram.
+</pre>
+<p>O <code>import</code> só funciona sem abrir o menu por causa da condição <code>if __name__ == "__main__"</code>. O que depende do terminal precisa ser conferido manualmente:</p>
+<div class="tabela"><table><thead><tr><th>Ação</th><th>Digite</th><th>Esperado</th></tr></thead>
+<tbody>
+<tr><td>Menu</td><td><code>9</code>, depois Enter vazio</td><td>aviso e menu de novo, nos dois casos</td></tr>
+<tr><td>Incluir</td><td>nome <code>12</code>, depois <code>Ana</code></td><td>um aviso, e só o nome é pedido outra vez</td></tr>
+<tr><td>Incluir</td><td>idade <code>trinta</code>, <code>-1</code> e <code>30</code></td><td>dois avisos, e só a idade é pedida outra vez</td></tr>
+<tr><td>Buscar</td><td>Enter vazio</td><td>todos os usuários</td></tr>
+<tr><td>Alterar</td><td>código <code>abc</code> e código <code>99</code></td><td>aviso e volta ao menu</td></tr>
+<tr><td>Alterar</td><td>Enter nos três campos</td><td>nada muda</td></tr>
+<tr><td>Alterar</td><td>o próprio e-mail, em maiúsculas</td><td>aceito, pois não é repetição</td></tr>
+<tr><td>Excluir</td><td><code>não</code> na confirmação</td><td>nada é excluído</td></tr>
+</tbody></table></div>
+<h2 id="erros-comuns">Erros comuns neste projeto</h2>
+<ul>
+<li><strong>Ao alterar, o e-mail do próprio usuário é recusado.</strong> A verificação de repetição não está ignorando o código dele.</li>
+<li><strong>Depois de excluir, um usuário novo substitui outro.</strong> O código foi calculado com <code>len(usuarios) + 1</code>.</li>
+<li><strong>A idade 0 não é salva.</strong> Foi usado <code>if idade:</code> em vez de <code>if idade is not None:</code>.</li>
+<li><strong><code>RuntimeError: dictionary changed size during iteration</code>.</strong> O dicionário foi alterado durante o próprio laço. Encontre primeiro, exclua depois.</li>
+<li><strong>Os testes abrem o menu.</strong> Falta a condição antes de <code>main()</code>.</li>
+</ul>
+<h2 id="desafios">Desafios extras</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="resumo-do-cadastro">Resumo do cadastro <span class="nivel">Básico</span></h3>
+<p>Escreva <code>resumir(cadastro)</code>, que devolve a quantidade de usuários, a média de idade e o nome da pessoa mais nova. Decida o que devolver se o cadastro estiver vazio e acrescente a opção ao menu.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="resumo.py" data-pular="1">from cadastro import Cadastro, incluir, novo_cadastro
+
+
+def resumir(cadastro: Cadastro) -&gt; tuple[int, float, str] | None:
+    """Devolve (quantidade, média de idade, mais novo), ou None se estiver vazio."""
+    usuarios = cadastro["usuarios"].values()
+    if not usuarios:
+        return None
+    media = sum(u["idade"] for u in usuarios) / len(usuarios)
+    mais_novo = min(usuarios, key=lambda u: u["idade"])
+    return len(usuarios), media, mais_novo["nome"]
+
+
+cadastro = novo_cadastro()
+print(resumir(cadastro))
+incluir(cadastro, "Ana", "ana@site.com", 25)
+incluir(cadastro, "Rui", "rui@site.com", 40)
+print(resumir(cadastro))
+</pre>
+<pre data-lang="saida">None
+(2, 32.5, 'Ana')
+</pre>
+<p>Para o menu, crie <code>acao_resumir(cadastro)</code>, que exibe o resultado, e acrescente <code>"6": ("Resumo", acao_resumir)</code> a <code>ACOES</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="ordenacao-a-escolha">Ordenação à escolha <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>ordenar(usuarios, por="nome", *, decrescente=False)</code>, que aceita <code>nome</code>, <code>idade</code> ou <code>email</code>, sem uma sequência de <code>if</code>. Um critério desconhecido deve usar o nome.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="ordenacao.py" data-pular="1">from cadastro import Usuario, incluir, listar, novo_cadastro, simplificar
+
+CRITERIOS = {
+    "nome": lambda u: simplificar(u["nome"]),
+    "idade": lambda u: u["idade"],
+    "email": lambda u: u["email"],
+}
+
+
+def ordenar(usuarios: list[Usuario], por: str = "nome", *, decrescente: bool = False) -&gt; list[Usuario]:
+    """Devolve uma nova lista ordenada pelo critério escolhido."""
+    criterio = CRITERIOS.get(por, CRITERIOS["nome"])
+    return sorted(usuarios, key=criterio, reverse=decrescente)
+
+
+cadastro = novo_cadastro()
+for nome, email, idade in [("Érica", "z@site.com", 31), ("Davi", "b@site.com", 52), ("Fábio", "a@site.com", 19)]:
+    incluir(cadastro, nome, email, idade)
+usuarios = listar(cadastro)
+print([u["nome"] for u in ordenar(usuarios)])
+print([u["nome"] for u in ordenar(usuarios, "idade", decrescente=True)])
+print([u["nome"] for u in ordenar(usuarios, "email")])
+</pre>
+<pre data-lang="saida">['Davi', 'Érica', 'Fábio']
+['Davi', 'Érica', 'Fábio']
+['Fábio', 'Davi', 'Érica']
+</pre>
+<p>Sem <code>simplificar</code>, <code>Érica</code> ficaria depois de <code>Fábio</code>, porque letras acentuadas têm códigos maiores que as demais.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="importar-em-lote">Importar em lote <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>importar(cadastro, texto)</code>, que recebe várias linhas no formato <code>nome;email;idade</code>, inclui as válidas e devolve a quantidade incluída e a lista de problemas, com o número de cada linha. Linhas vazias são ignoradas. Nenhuma regra de validação deve ser repetida.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="importacao.py" data-pular="1">from cadastro import Cadastro, incluir, novo_cadastro
+
+
+def importar_linha(cadastro: Cadastro, linha: str) -&gt; str:
+    """Inclui o usuário descrito na linha. Devolve o problema, se houver."""
+    partes = linha.split(";")
+    if len(partes) != 3:
+        return "Use o formato nome;email;idade."
+    nome, email, idade = partes
+    try:
+        return incluir(cadastro, nome, email, int(idade))
+    except ValueError:
+        return "A idade não é um número inteiro."
+
+
+def importar(cadastro: Cadastro, texto: str) -&gt; tuple[int, list[str]]:
+    """Inclui as linhas válidas. Devolve a quantidade e os problemas encontrados."""
+    incluidos = 0
+    problemas = []
+    for numero, linha in enumerate(texto.splitlines(), start=1):
+        if not linha.strip():
+            continue
+        problema = importar_linha(cadastro, linha)
+        if problema:
+            problemas.append(f"Linha {numero}: {problema}")
+        else:
+            incluidos += 1
+    return incluidos, problemas
+
+
+dados = """Ana Souza;ana@site.com;25
+Rui;rui@site;40
+
+Leo;ANA@site.com;33
+Bia;bia@site.com;dez
+Caio;caio@site.com
+Eva;eva@site.com;61"""
+
+quantidade, problemas = importar(novo_cadastro(), dados)
+print("Incluídos:", quantidade)
+print("\n".join(problemas))
+</pre>
+<pre data-lang="saida">Incluídos: 2
+Linha 2: E-mail inválido. Use o formato ana@site.com.
+Linha 4: Este e-mail já pertence a Ana Souza.
+Linha 5: A idade não é um número inteiro.
+Linha 6: Use o formato nome;email;idade.
+</pre>
+<p>Este desafio mostra o resultado da organização: uma forma de entrada totalmente nova, e <strong>nenhuma</strong> alteração em <code>cadastro.py</code>. As regras foram reaproveitadas com um <code>import</code>.</p>
+</details>
+</section>
+<h2 id="conclusao">Lista de conclusão</h2>
+<ul>
+<li>O arquivo <code>testes.py</code> passa por inteiro, e os testes manuais da tabela também.</li>
+<li>Nenhuma função de regra contém <code>input</code> ou <code>print</code>.</li>
+<li>Nenhuma função usa <code>global</code>.</li>
+<li>Cada função tem um nome que dispensa explicação, anotações de tipo e, exceto nas ações do menu, uma docstring.</li>
+<li>Você consegue explicar por que <code>alterar</code> monta um dicionário novo.</li>
+</ul>
+<p>Guarde o arquivo. No <a href="../../modulos/05-poo/02-procedural-e-oo.html">módulo 5</a>, você verá como uma classe reúne os dados e as funções que os recebem, e o <a href="../../modulos/05-poo/23-projeto-estoque.html">projeto 3</a> aplica essa organização a um sistema parecido com este. No <a href="../../modulos/06-strings-datas-arquivos/07-escrita-e-modos.html">módulo 6</a>, aprenderá a gravar dados em arquivos, para que não se percam ao fechar o programa.</p>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="13-organizacao.html">Organização e reutilização de funções</a></li>
+<li><a href="../../modulos/03-estruturas-de-dados/13-listas-de-dicionarios.html">Listas de dicionários e dicionários com listas</a></li>
+<li><a href="../../projetos.html">Todos os projetos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/typing.html#typing.TypedDict"><code>typing.TypedDict</code></a>, <a href="https://docs.python.org/pt-br/3/library/unicodedata.html"><code>unicodedata</code></a> e <a href="https://docs.python.org/pt-br/3/reference/simple_stmts.html#the-assert-statement">a instrução <code>assert</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

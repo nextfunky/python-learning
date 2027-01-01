@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/21-aninhadas.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estruturas aninhadas | Python Learning</title>
+<meta name="description" content="Decisões dentro de decisões e laços dentro de laços: como ler, como escrever e como evitar o excesso.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Estruturas aninhadas</h1>
+<p class="resumo">Decisões dentro de decisões e laços dentro de laços: como ler, como escrever e como evitar o excesso.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma estrutura é <strong>aninhada</strong> quando está dentro do bloco de outra. Qualquer combinação é possível: <code>if</code> em <code>if</code>, <code>if</code> em <code>for</code>, <code>for</code> em <code>for</code>.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Alguns problemas têm mais de uma dimensão. Uma tabela tem linhas <em>e</em> colunas. Uma escola tem turmas, e cada turma tem alunos. Uma decisão pode depender do resultado de outra.</p>
+<h2 id="condicionais">Condicionais aninhadas</h2>
+<pre data-lang="python">cliente_ativo = True
+saldo = 80
+compra = 120
+
+if cliente_ativo:
+    if compra &lt;= saldo:
+        print("Compra aprovada")
+    else:
+        print("Saldo insuficiente")
+else:
+    print("Cadastro inativo")
+</pre>
+<pre data-lang="saida">Saldo insuficiente
+</pre>
+<p>O segundo teste só é feito se o primeiro for verdadeiro. O aninhamento se justifica porque cada caminho dá uma resposta diferente.</p>
+<h3 id="evitar">Quando dá para evitar</h3>
+<p>Se o <code>if</code> externo não tem <code>else</code> nem outras linhas, os dois podem virar um só, com <code>and</code>:</p>
+<pre data-lang="python">idade = 25
+habilitado = True
+
+if idade &gt;= 18:
+    if habilitado:
+        print("Pode alugar")
+
+if idade &gt;= 18 and habilitado:
+    print("Pode alugar")
+</pre>
+<pre data-lang="saida">Pode alugar
+Pode alugar
+</pre>
+<p>Quando há várias verificações, uma sequência com <code>elif</code> elimina os níveis. As duas versões abaixo são equivalentes, mas a segunda é lida de cima para baixo:</p>
+<pre data-lang="python">cliente_ativo, saldo, compra, estoque = True, 500, 120, 0
+
+# Aninhada: três níveis
+if cliente_ativo:
+    if compra &lt;= saldo:
+        if estoque &gt; 0:
+            print("Venda realizada")
+        else:
+            print("Sem estoque")
+    else:
+        print("Saldo insuficiente")
+else:
+    print("Cadastro inativo")
+
+# Plana: os problemas primeiro, o sucesso por último
+if not cliente_ativo:
+    print("Cadastro inativo")
+elif compra &gt; saldo:
+    print("Saldo insuficiente")
+elif estoque == 0:
+    print("Sem estoque")
+else:
+    print("Venda realizada")
+</pre>
+<pre data-lang="saida">Sem estoque
+Sem estoque
+</pre>
+<h2 id="lacos">Laços aninhados</h2>
+<p>Para <strong>cada</strong> volta do laço externo, o laço interno é executado <strong>por inteiro</strong>:</p>
+<div class="rastreador">
+<pre data-lang="python">for linha in range(1, 3):
+    for coluna in range(1, 4):
+        print(linha * coluna, end=" ")
+    print()
+</pre>
+<script type="application/json">[{"l": 1, "v": {"linha": "1"}, "s": "", "t": "Laço externo: linha recebe 1."}, {"l": 2, "v": {"linha": "1", "coluna": "1"}, "s": "", "t": "Laço interno começa: coluna recebe 1."}, {"l": 3, "v": {"linha": "1", "coluna": "1"}, "s": "1 ", "t": "Mostra 1 x 1 = 1, sem pular linha."}, {"l": 2, "v": {"linha": "1", "coluna": "2"}, "s": "1 ", "t": "coluna recebe 2. A linha continua 1."}, {"l": 3, "v": {"linha": "1", "coluna": "2"}, "s": "1 2 ", "t": "Mostra 1 x 2 = 2."}, {"l": 2, "v": {"linha": "1", "coluna": "3"}, "s": "1 2 ", "t": "coluna recebe 3."}, {"l": 3, "v": {"linha": "1", "coluna": "3"}, "s": "1 2 3 ", "t": "Mostra 1 x 3 = 3."}, {"l": 2, "v": {"linha": "1", "coluna": "3"}, "s": "1 2 3 ", "t": "O laço interno terminou."}, {"l": 4, "v": {"linha": "1", "coluna": "3"}, "s": "1 2 3 ", "t": "Este print está no bloco externo: fecha a primeira linha da tabela."}, {"l": 1, "v": {"linha": "2", "coluna": "3"}, "s": "1 2 3 ", "t": "Laço externo: linha recebe 2."}, {"l": 2, "v": {"linha": "2", "coluna": "1"}, "s": "1 2 3 ", "t": "O laço interno recomeça do início: coluna volta a ser 1."}, {"l": 3, "v": {"linha": "2", "coluna": "1"}, "s": "1 2 3 \n2 ", "t": "Mostra 2 x 1 = 2."}, {"l": 2, "v": {"linha": "2", "coluna": "2"}, "s": "1 2 3 \n2 ", "t": "coluna recebe 2."}, {"l": 3, "v": {"linha": "2", "coluna": "2"}, "s": "1 2 3 \n2 4 ", "t": "Mostra 2 x 2 = 4."}, {"l": 2, "v": {"linha": "2", "coluna": "3"}, "s": "1 2 3 \n2 4 ", "t": "coluna recebe 3."}, {"l": 3, "v": {"linha": "2", "coluna": "3"}, "s": "1 2 3 \n2 4 6 ", "t": "Mostra 2 x 3 = 6."}, {"l": 2, "v": {"linha": "2", "coluna": "3"}, "s": "1 2 3 \n2 4 6 ", "t": "O laço interno terminou outra vez."}, {"l": 4, "v": {"linha": "2", "coluna": "3"}, "s": "1 2 3 \n2 4 6 ", "t": "Fecha a segunda linha."}, {"l": 1, "v": {"linha": "2", "coluna": "3"}, "s": "1 2 3 \n2 4 6 ", "t": "Não há mais linhas. O laço externo termina."}]</script>
+</div>
+<aside class="caixa analogia"><p class="caixa-titulo">Comparação: o relógio</p>
+<p>O ponteiro dos minutos dá uma volta completa para cada avanço do ponteiro das horas. O laço interno é o dos minutos: rápido, sempre recomeçando. O externo é o das horas.</p>
+</aside>
+<h3 id="quantas-vezes">Quantas vezes executa?</h3>
+<p>Multiplique. Com 2 voltas externas e 3 internas, são 6 execuções. Com 1.000 e 1.000, um milhão. Laços aninhados são a causa mais comum de lentidão em programas que funcionavam bem com poucos dados, e o módulo 9 volta ao tema.</p>
+<h2 id="desenhos">Desenhar com laços</h2>
+<p>Um exercício clássico para dominar o aninhamento. O laço externo controla as linhas, e o interno, o que há em cada uma:</p>
+<pre data-lang="python">altura = 4
+for linha in range(1, altura + 1):
+    for _ in range(altura - linha):
+        print(" ", end="")
+    for _ in range(2 * linha - 1):
+        print("*", end="")
+    print()
+</pre>
+<pre data-lang="saida">   *
+  ***
+ *****
+*******
+</pre>
+<p>Para descobrir as fórmulas, monte uma tabela: na linha 1 há 3 espaços e 1 asterisco; na linha 2, 2 e 3; na linha 3, 1 e 5. Os espaços são <code>altura - linha</code>, e os asteriscos, <code>2 * linha - 1</code>.</p>
+<p>Em Python, a repetição de texto dispensa os laços internos: <code>print(" " * (altura - linha) + "*" * (2 * linha - 1))</code>. Vale praticar a forma longa, porque nem todo laço interno tem um atalho.</p>
+<h2 id="exemplo-pratico">Exemplo prático: relatório por turma</h2>
+<pre data-lang="python" data-arquivo="boletim.py">turmas = [
+    ("1º A", [7.5, 8.0, 4.5]),
+    ("1º B", [9.0, 6.5]),
+    ("1º C", []),
+]
+
+for turma, notas in turmas:
+    print("Turma", turma)
+    if not notas:
+        print("  sem notas lançadas")
+        continue
+
+    aprovados = 0
+    soma = 0
+    for nota in notas:
+        soma += nota
+        if nota &gt;= 6:
+            aprovados += 1
+
+    print(f"  média {soma / len(notas):.2f}, {aprovados} de {len(notas)} aprovados")
+</pre>
+<pre data-lang="saida">Turma 1º A
+  média 6.67, 2 de 3 aprovados
+Turma 1º B
+  média 7.75, 2 de 2 aprovados
+Turma 1º C
+  sem notas lançadas
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>aprovados</code> e <code>soma</code> são zerados <strong>dentro</strong> do laço externo e <strong>antes</strong> do interno. Cada turma precisa começar do zero.</li>
+<li><code>continue</code> afeta o laço em que está, o externo. A turma sem notas é pulada, evitando uma divisão por zero.</li>
+<li>A linha do resultado fica depois do laço interno, no nível do externo: uma por turma.</li>
+</ul>
+<h2 id="sair-de-dois">Sair de dois laços</h2>
+<p><code>break</code> só encerra o laço mais interno. Para sair de ambos, uma variável de controle resolve:</p>
+<pre data-lang="python">assentos = [["X", "X", "X"], ["X", "O", "X"], ["O", "X", "X"]]
+
+encontrado = False
+for fileira in range(3):
+    for poltrona in range(3):
+        if assentos[fileira][poltrona] == "O":
+            print(f"Lugar livre: fileira {fileira + 1}, poltrona {poltrona + 1}")
+            encontrado = True
+            break
+    if encontrado:
+        break
+</pre>
+<pre data-lang="saida">Lugar livre: fileira 2, poltrona 2
+</pre>
+<p>No módulo 4 surge uma solução mais limpa: <a href="../../modulos/04-funcoes/03-return.html#sair-de-lacos">colocar os laços em uma função e usar <code>return</code></a>.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Zerar o acumulador no lugar errado.</strong> Antes do laço externo, os valores de uma turma somam-se aos da outra. Dentro do interno, ele é zerado a cada nota.</p>
+<p><strong>Usar a mesma variável nos dois laços.</strong> <code>for i</code> dentro de <code>for i</code> faz o interno sobrescrever o externo. Dê nomes diferentes, de preferência com significado.</p>
+<p><strong>Recuo do <code>print</code> final.</strong> Um nível a mais ou a menos muda quantas vezes ele aparece.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Até dois níveis de laço é normal. Três pede atenção. Mais do que isso pede uma função.</li>
+<li>Nomeie pelo papel: <code>linha</code> e <code>coluna</code>, <code>turma</code> e <code>aluno</code>.</li>
+<li>Para condições, prefira tratar os casos inválidos primeiro.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="conte-as-execucoes">Conte as execuções <span class="nivel">Básico</span></h3>
+<p>Quantas vezes <code>"oi"</code> é exibido?</p>
+<pre data-lang="texto">for a in range(4):
+    for b in range(1, 6):
+        print("oi")
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>20 vezes. O externo dá 4 voltas (0 a 3), e o interno, 5 (1 a 5): 4 × 5 = 20.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="escada-numerica">Escada numérica <span class="nivel">Intermediário</span></h3>
+<p>Produza, para uma altura qualquer:</p>
+<pre data-lang="texto">1
+1 2
+1 2 3
+1 2 3 4
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">altura = 4
+for linha in range(1, altura + 1):
+    for n in range(1, linha + 1):
+        print(n, end=" ")
+    print()
+</pre>
+<pre data-lang="saida">1 
+1 2 
+1 2 3 
+1 2 3 4 
+</pre>
+<p>O limite do laço interno depende da variável do externo. É isso que faz cada linha ter um tamanho diferente.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="combinacoes-de-compra">Combinações de compra <span class="nivel">Desafiador</span></h3>
+<p>Com exatamente R$ 50, quais combinações de cadernos (R$ 12), canetas (R$ 3) e borrachas (R$ 2) usam todo o dinheiro, com pelo menos um item de cada? Mostre as que têm no máximo 10 itens.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">TOTAL = 50
+
+for cadernos in range(1, TOTAL // 12 + 1):
+    for canetas in range(1, TOTAL // 3 + 1):
+        resto = TOTAL - cadernos * 12 - canetas * 3
+        if resto &lt;= 0 or resto % 2 != 0:
+            continue
+        borrachas = resto // 2
+        if cadernos + canetas + borrachas &lt;= 10:
+            print(cadernos, "cadernos,", canetas, "canetas,", borrachas, "borrachas")
+</pre>
+<pre data-lang="saida">3 cadernos, 2 canetas, 4 borrachas
+3 cadernos, 4 canetas, 1 borrachas
+</pre>
+<p>Um terceiro laço para as borrachas também funcionaria. Mas, depois de escolher cadernos e canetas, a quantidade de borrachas já está determinada pelo dinheiro que resta. Calcular em vez de procurar elimina um nível inteiro. Conferindo: 36 + 6 + 8 = 50 e 36 + 12 + 2 = 50.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="16-condicionais.html">Condicionais: if, elif e else</a></li>
+<li><a href="22-contadores-e-acumuladores.html">Contadores e acumuladores</a></li>
+<li><a href="../../modulos/01-introducao/10-estrutura-e-indentacao.html#aninhados">Estrutura de um programa e indentação</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html">mais ferramentas de controle de fluxo</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

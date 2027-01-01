@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/15-composicao.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Associação, agregação e composição | Python Learning</title>
+<meta name="description" content="Objetos que usam, reúnem ou são feitos de outros objetos, e por que essa costuma ser uma escolha melhor que a herança.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Associação, agregação e composição</h1>
+<p class="resumo">Objetos que usam, reúnem ou são feitos de outros objetos, e por que essa costuma ser uma escolha melhor que a herança.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Quase nenhum objeto trabalha sozinho. Além da herança ("é um"), há três relações do tipo "tem um" ou "usa um", que diferem pela <strong>força do vínculo</strong>:</p>
+<div class="tabela"><table><thead><tr><th>Relação</th><th>Vínculo</th><th>Exemplo</th><th>Se o todo deixar de existir</th></tr></thead>
+<tbody>
+<tr><td><strong>Associação</strong></td><td>Um conhece o outro</td><td>Um médico atende pacientes</td><td>Os dois continuam</td></tr>
+<tr><td><strong>Agregação</strong></td><td>Um todo reúne partes independentes</td><td>Um time tem jogadores</td><td>As partes continuam</td></tr>
+<tr><td><strong>Composição</strong></td><td>Um todo é formado por partes que só existem nele</td><td>Um pedido tem itens</td><td>As partes perdem o sentido</td></tr>
+</tbody></table></div>
+<p>Em código Python, as três são parecidas: um objeto guarda outro em um atributo. A diferença está em <strong>quem cria</strong> a parte e <strong>quem é responsável</strong> por ela.</p>
+<h2 id="diagrama">Diagrama de classes</h2>
+<p>Diagramas de classes mostram essas relações. O padrão mais usado é a UML. Você precisa reconhecer poucos símbolos:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 330" role="img" aria-label="Símbolos da UML: triângulo vazio para herança, linha simples para associação, losango vazio para agregação e losango cheio para composição">
+<rect class="d-azul" x="20" y="15" width="180" height="96" rx="4"/><text class="meio forte" x="110" y="36">Pedido</text><path class="d-linha" d="M20 46H200"/><text class="mono peq" x="32" y="65">- itens: list[Item]</text><path class="d-linha" d="M20 75H200"/><text class="mono peq" x="32" y="94">+ total(): float</text>
+<text class="peq" x="225" y="35">nome da classe</text><text class="peq" x="225" y="65">atributos: - é interno, + é público</text><text class="peq" x="225" y="94">métodos</text>
+<path class="d-guia" d="M20 130H680"/>
+<text class="meio peq" x="65" y="160">Gerente</text><path class="d-linha" d="M100 156H178"/><path class="d-vazio" d="M178 147L196 156L178 165Z"/><text class="peq" x="205" y="160">Funcionario</text><text class="forte" x="340" y="160">herança</text><text class="peq" x="450" y="160">gerente é um funcionário</text>
+<text class="meio peq" x="65" y="205">Medico</text><path class="d-linha" d="M100 201H196"/><text class="peq" x="205" y="205">Paciente</text><text class="forte" x="340" y="205">associação</text><text class="peq" x="450" y="205">um conhece o outro</text>
+<text class="meio peq" x="65" y="250">Time</text><path class="d-vazio" d="M100 246L112 238L124 246L112 254Z"/><path class="d-linha" d="M124 246H196"/><text class="peq" x="205" y="250">Jogador</text><text class="forte" x="340" y="250">agregação</text><text class="peq" x="450" y="250">time reúne jogadores independentes</text>
+<text class="meio peq" x="65" y="295">Pedido</text><path class="d-cheio" d="M100 291L112 283L124 291L112 299Z"/><path class="d-linha" d="M124 291H196"/><text class="peq" x="205" y="295">Item</text><text class="forte" x="340" y="295">composição</text><text class="peq" x="450" y="295">itens só existem dentro do pedido</text>
+</svg><figcaption>O losango fica sempre do lado do todo. O triângulo fica do lado da superclasse.</figcaption></figure>
+<p>Um diagrama serve para <strong>conversar</strong> sobre o projeto antes de escrevê-lo. Inclua só o que ajuda a entender, e não todos os métodos.</p>
+<h2 id="associacao">Associação</h2>
+<p>O outro objeto é recebido, muitas vezes só durante uma chamada:</p>
+<pre data-lang="python">class Paciente:
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+
+
+class Medico:
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+
+    def atender(self, paciente: Paciente) -&gt; str:
+        return f"{self.nome} atendeu {paciente.nome}"
+
+
+print(Medico("Dra. Lia").atender(Paciente("Rui")))
+</pre>
+<pre data-lang="saida">Dra. Lia atendeu Rui
+</pre>
+<h2 id="agregacao">Agregação</h2>
+<p>O todo guarda as partes, mas elas são criadas <strong>fora</strong> e podem pertencer a outros:</p>
+<pre data-lang="python">class Jogador:
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+
+
+class Time:
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+        self._jogadores: list[Jogador] = []
+
+    def contratar(self, jogador: Jogador) -&gt; None:
+        self._jogadores.append(jogador)
+
+    @property
+    def elenco(self) -&gt; list[str]:
+        return [jogador.nome for jogador in self._jogadores]
+
+
+marta = Jogador("Marta")
+clube, selecao = Time("Clube"), Time("Seleção")
+clube.contratar(marta)
+selecao.contratar(marta)
+marta.nome = "Marta Vieira"
+print(clube.elenco, selecao.elenco)
+</pre>
+<pre data-lang="saida">['Marta Vieira'] ['Marta Vieira']
+</pre>
+<p>Os dois times guardam referências ao <strong>mesmo</strong> objeto. A mudança do nome aparece em ambos, e aqui isso é desejado.</p>
+<h2 id="composicao">Composição</h2>
+<p>O todo <strong>cria</strong> as partes e é o único a lidar com elas:</p>
+<pre data-lang="python">class Item:
+    def __init__(self, produto: str, preco: float, quantidade: int) -&gt; None:
+        self.produto = produto
+        self.preco = preco
+        self.quantidade = quantidade
+
+    @property
+    def subtotal(self) -&gt; float:
+        return self.preco * self.quantidade
+
+
+class Pedido:
+    def __init__(self, cliente: str) -&gt; None:
+        self.cliente = cliente
+        self._itens: list[Item] = []
+
+    def adicionar(self, produto: str, preco: float, quantidade: int = 1) -&gt; None:
+        self._itens.append(Item(produto, preco, quantidade))
+
+    @property
+    def total(self) -&gt; float:
+        return sum(item.subtotal for item in self._itens)
+
+
+pedido = Pedido("Ana")
+pedido.adicionar("Café", 12.5, 2)
+pedido.adicionar("Pão", 0.8, 10)
+print(pedido.total)
+</pre>
+<pre data-lang="saida">33.0
+</pre>
+<p>Quem usa <code>Pedido</code> nem precisa saber que <code>Item</code> existe. Cada classe faz a sua parte: o item conhece o subtotal, e o pedido soma. Isso é <strong>delegar</strong>.</p>
+<h2 id="em-vez-de-heranca">Composição em vez de herança</h2>
+<p>Suponha uma loja em que os produtos podem ter garantia, ser importados e estar em promoção. Com herança, as combinações explodem: <code>ProdutoImportado</code>, <code>ProdutoComGarantia</code>, <code>ProdutoImportadoComGarantiaEmPromocao</code>... Com três características, são oito classes. Com composição, cada característica é uma <strong>peça</strong>:</p>
+<pre data-lang="python">class SemDesconto:
+    def aplicar(self, preco: float) -&gt; float:
+        return preco
+
+
+class DescontoPercentual:
+    def __init__(self, percentual: float) -&gt; None:
+        self.percentual = percentual
+
+    def aplicar(self, preco: float) -&gt; float:
+        return preco * (1 - self.percentual / 100)
+
+
+class Produto:
+    def __init__(self, nome: str, preco: float, *, desconto=None, meses_de_garantia: int = 0) -&gt; None:
+        self.nome = nome
+        self.preco = preco
+        self.desconto = desconto or SemDesconto()
+        self.meses_de_garantia = meses_de_garantia
+
+    @property
+    def preco_final(self) -&gt; float:
+        return self.desconto.aplicar(self.preco)
+
+
+tv = Produto("TV", 2000, meses_de_garantia=12)
+print(tv.preco_final)
+tv.desconto = DescontoPercentual(15)
+print(tv.preco_final)
+</pre>
+<pre data-lang="saida">2000
+1700.0
+</pre>
+<div class="tabela"><table><thead><tr><th></th><th>Herança</th><th>Composição</th></tr></thead>
+<tbody>
+<tr><td>Relação</td><td>Fixada na definição da classe</td><td>Pode mudar durante a execução</td></tr>
+<tr><td>Combinar variações</td><td>Uma classe para cada combinação</td><td>Uma peça para cada variação</td></tr>
+<tr><td>Dependência</td><td>A subclasse conhece detalhes da superclasse</td><td>Só a interface da peça</td></tr>
+<tr><td>Quando usar</td><td>O "é um" é verdadeiro e estável</td><td>Nos demais casos</td></tr>
+</tbody></table></div>
+<p>"Prefira composição a herança" é um dos conselhos mais repetidos da área. Ele não proíbe a herança: diz por onde começar.</p>
+<h2 id="exemplo-pratico">Exemplo prático: biblioteca de fotos</h2>
+<pre data-lang="python" data-arquivo="fotos.py">class Foto:
+    def __init__(self, arquivo: str, megabytes: float) -&gt; None:
+        self.arquivo = arquivo
+        self.megabytes = megabytes
+
+
+class Album:
+    """Reúne fotos, que podem estar em vários álbuns (agregação)."""
+
+    def __init__(self, titulo: str) -&gt; None:
+        self.titulo = titulo
+        self._fotos: list[Foto] = []
+
+    def incluir(self, foto: Foto) -&gt; None:
+        if foto not in self._fotos:
+            self._fotos.append(foto)
+
+    def descartar(self, foto: Foto) -&gt; None:
+        if foto in self._fotos:
+            self._fotos.remove(foto)
+
+    def __len__(self) -&gt; int:
+        return len(self._fotos)
+
+
+class Biblioteca:
+    """Dona das fotos e dos álbuns (composição)."""
+
+    def __init__(self) -&gt; None:
+        self._fotos: list[Foto] = []
+        self._albuns: dict[str, Album] = {}
+
+    def importar(self, arquivo: str, megabytes: float) -&gt; Foto:
+        foto = Foto(arquivo, megabytes)
+        self._fotos.append(foto)
+        return foto
+
+    def album(self, titulo: str) -&gt; Album:
+        """Devolve o álbum com esse título, criando-o se for preciso."""
+        if titulo not in self._albuns:
+            self._albuns[titulo] = Album(titulo)
+        return self._albuns[titulo]
+
+    def apagar(self, foto: Foto) -&gt; None:
+        """Remove a foto da biblioteca e de todos os álbuns."""
+        self._fotos.remove(foto)
+        for album in self._albuns.values():
+            album.descartar(foto)
+
+    @property
+    def espaco_usado(self) -&gt; float:
+        return sum(foto.megabytes for foto in self._fotos)
+
+
+biblioteca = Biblioteca()
+praia = biblioteca.importar("praia.jpg", 4.5)
+serra = biblioteca.importar("serra.jpg", 3.0)
+for titulo in ("Férias", "Favoritas"):
+    biblioteca.album(titulo).incluir(praia)
+biblioteca.album("Férias").incluir(serra)
+print(len(biblioteca.album("Férias")), len(biblioteca.album("Favoritas")), biblioteca.espaco_usado)
+biblioteca.apagar(praia)
+print(len(biblioteca.album("Férias")), len(biblioteca.album("Favoritas")), biblioteca.espaco_usado)
+</pre>
+<pre data-lang="saida">2 1 7.5
+1 0 3.0
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>A mesma foto em dois álbuns ocupa espaço uma vez só, porque os álbuns guardam referências.</li>
+<li>Tirar de um álbum não apaga a foto. Apagar da biblioteca a tira de todos. As duas operações refletem os dois tipos de vínculo.</li>
+<li>A regra "apagar de todos os lugares" fica em <code>Biblioteca</code>, a única que conhece todos os álbuns.</li>
+<li><code>__len__</code> permite <code>len(album)</code>, assunto do <a href="17-len-eq-lt.html">capítulo 17</a>.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Herdar quando a relação é "tem um".</strong> <code>class Pedido(Cliente)</code> faria todo pedido ter e-mail, senha e aniversário.</p>
+<p><strong>Compartilhar uma parte que deveria ser exclusiva.</strong> Se dois pedidos receberem a mesma lista de itens, alterar um altera o outro.</p>
+<p><strong>Discutir se é agregação ou composição por muito tempo.</strong> Em Python, a distinção não muda a sintaxe. O que importa é decidir quem cria, quem altera e quem remove.</p>
+<p><strong>Correntes longas.</strong> <code>pedido.cliente.endereco.cidade.nome</code> prende o código à estrutura de quatro classes. Ofereça <code>pedido.cidade_de_entrega</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Comece pela composição e use herança quando o "é um" for indiscutível.</li>
+<li>Receba os colaboradores pelo <code>__init__</code>. Assim, um teste pode enviar uma versão simplificada.</li>
+<li>Cada classe responde pelos próprios dados. O todo coordena.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="playlist">Playlist <span class="nivel">Básico</span></h3>
+<p>Crie <code>Musica(titulo, segundos)</code> e <code>Playlist(nome)</code>. A playlist tem uma lista de músicas, o método <code>adicionar(musica)</code> e o método <code>duracao()</code>, que devolve o total em segundos.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Musica:
+    def __init__(self, titulo: str, segundos: int) -&gt; None:
+        self.titulo = titulo
+        self.segundos = segundos
+
+
+class Playlist:
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+        self.musicas: list[Musica] = []
+
+    def adicionar(self, musica: Musica) -&gt; None:
+        self.musicas.append(musica)
+
+    def duracao(self) -&gt; int:
+        return sum(musica.segundos for musica in self.musicas)
+
+
+viagem = Playlist("Viagem")
+viagem.adicionar(Musica("Maré", 214))
+viagem.adicionar(Musica("Neblina", 186))
+print(viagem.duracao())
+</pre>
+<pre data-lang="saida">400
+</pre>
+<p>Uma playlist <strong>tem</strong> músicas, e não <strong>é</strong> uma música. Por isso, não há herança.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="qual-relacao">Qual relação? <span class="nivel">Básico</span></h3>
+<p>Classifique em herança, associação, agregação ou composição: (1) livro e capítulos; (2) universidade e professores; (3) <code>Cachorro</code> e <code>Animal</code>; (4) motorista e carro alugado por um dia; (5) casa e cômodos; (6) lista de reprodução e músicas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Composição: um capítulo não existe fora do livro.</li>
+<li>Agregação: os professores continuam se a universidade fechar.</li>
+<li>Herança.</li>
+<li>Associação: vínculo temporário de uso.</li>
+<li>Composição.</li>
+<li>Agregação: a mesma música pode estar em várias listas.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="carro-com-motor">Carro com motor <span class="nivel">Intermediário</span></h3>
+<p>Modele <code>Carro</code>, que <strong>tem um</strong> <code>Motor</code>. O motor liga, desliga e informa se está ligado. O carro só acelera com o motor ligado. Deve ser possível trocar o motor por outro.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Motor:
+    def __init__(self, potencia: int) -&gt; None:
+        self.potencia = potencia
+        self.ligado = False
+
+    def ligar(self) -&gt; None:
+        self.ligado = True
+
+    def desligar(self) -&gt; None:
+        self.ligado = False
+
+
+class Carro:
+    def __init__(self, motor: Motor) -&gt; None:
+        self.motor = motor
+        self.velocidade = 0
+
+    def dar_partida(self) -&gt; None:
+        self.motor.ligar()
+
+    def acelerar(self) -&gt; bool:
+        if not self.motor.ligado:
+            return False
+        self.velocidade += self.motor.potencia // 10
+        return True
+
+
+carro = Carro(Motor(100))
+print(carro.acelerar(), carro.velocidade)
+carro.dar_partida()
+print(carro.acelerar(), carro.velocidade)
+carro.motor = Motor(200)
+print(carro.acelerar(), carro.velocidade)
+</pre>
+<pre data-lang="saida">False 0
+True 10
+False 10
+</pre>
+<p>O motor novo chega desligado, e o carro não acelera até uma nova partida. O comportamento correto surgiu sem nenhum código extra, porque cada objeto cuida do próprio estado. Como o motor é recebido de fora, a relação é uma agregação.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="desenhe-e-implemente">Desenhe e implemente <span class="nivel">Desafiador</span></h3>
+<p>Uma escola tem turmas. Cada turma tem um professor e vários alunos. Um aluno pode estar em mais de uma turma. Ao <strong>fechar</strong> uma turma, professor e alunos continuam. Desenhe as relações e implemente <code>Escola.turmas_de(aluno)</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p><code>Escola</code> ◆— <code>Turma</code> (composição). <code>Turma</code> — <code>Professor</code> (associação). <code>Turma</code> ◇— <code>Aluno</code> (agregação).</p>
+<pre data-lang="python">class Pessoa:
+    def __init__(self, nome: str) -&gt; None:
+        self.nome = nome
+
+
+class Turma:
+    def __init__(self, nome: str, professor: Pessoa) -&gt; None:
+        self.nome = nome
+        self.professor = professor
+        self._alunos: list[Pessoa] = []
+
+    def matricular(self, aluno: Pessoa) -&gt; None:
+        if aluno not in self._alunos:
+            self._alunos.append(aluno)
+
+    def tem(self, aluno: Pessoa) -&gt; bool:
+        return aluno in self._alunos
+
+
+class Escola:
+    def __init__(self) -&gt; None:
+        self._turmas: dict[str, Turma] = {}
+
+    def abrir_turma(self, nome: str, professor: Pessoa) -&gt; Turma:
+        if nome in self._turmas:
+            raise ValueError(f"A turma {nome} já existe.")
+        self._turmas[nome] = Turma(nome, professor)
+        return self._turmas[nome]
+
+    def fechar_turma(self, nome: str) -&gt; None:
+        self._turmas.pop(nome, None)
+
+    def turmas_de(self, aluno: Pessoa) -&gt; list[str]:
+        return [turma.nome for turma in self._turmas.values() if turma.tem(aluno)]
+
+
+escola = Escola()
+lia, rui = Pessoa("Lia"), Pessoa("Rui")
+escola.abrir_turma("Python", lia).matricular(rui)
+escola.abrir_turma("Lógica", lia).matricular(rui)
+print(escola.turmas_de(rui))
+escola.fechar_turma("Python")
+print(escola.turmas_de(rui), rui.nome)
+</pre>
+<pre data-lang="saida">['Python', 'Lógica']
+['Lógica'] Rui
+</pre>
+<p>Não foi preciso criar <code>Professor</code> e <code>Aluno</code> como subclasses de <code>Pessoa</code>. Neste problema, ser professor ou aluno é um <strong>papel</strong> em uma turma, e a mesma pessoa pode ter os dois.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="10-heranca.html">Herança e super()</a></li>
+<li><a href="../../modulos/03-estruturas-de-dados/15-referencias.html">Referências de objetos</a></li>
+<li><a href="21-estudo-de-caso.html">Estudo de caso</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/classes.html#random-remarks">observações aleatórias sobre classes</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

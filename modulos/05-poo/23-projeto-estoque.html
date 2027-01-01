@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/23-projeto-estoque.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projeto 3: Controle de estoque | Python Learning</title>
+<meta name="description" content="Produtos, categorias e movimentações como classes que se ajudam, com um estoque que nunca fica negativo e um histórico que sempre confere.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Projeto 3: Controle de estoque</h1>
+<p class="resumo">Produtos, categorias e movimentações como classes que se ajudam, com um estoque que nunca fica negativo e um histórico que sempre confere.</p>
+<h2 id="objetivo">Objetivo</h2>
+<p>Construir um controle de estoque em que os <strong>objetos garantem as regras</strong>. Não deve existir, em nenhum lugar do programa, um caminho que deixe a quantidade negativa ou que a altere sem registro no histórico.</p>
+<p>No <a href="../../modulos/04-funcoes/15-projeto-cadastro.html">projeto anterior</a>, quase toda função recebia o cadastro como parâmetro. Aqui, os dados e as operações que cuidam deles ficam juntos, e cada classe responde por uma parte do problema.</p>
+<p><strong>Você vai praticar:</strong> <a href="07-encapsulamento.html">encapsulamento</a>, <a href="08-properties.html">properties</a>, <a href="10-heranca.html">herança</a>, <a href="12-polimorfismo.html">polimorfismo</a>, <a href="13-classmethod-e-staticmethod.html">métodos de classe</a>, <a href="14-classes-abstratas.html">classes abstratas</a>, <a href="15-composicao.html">composição</a>, <a href="17-len-eq-lt.html">métodos especiais</a> e <a href="18-dataclasses.html">dataclasses</a>.</p>
+<h2 id="requisitos">Requisitos</h2>
+<ol>
+<li>Cada produto tem código, nome, categoria, preço e estoque mínimo. Não há dois produtos com o mesmo código, sem diferenciar maiúsculas.</li>
+<li>A quantidade só muda por <strong>entradas</strong> e <strong>saídas</strong>, cada uma com quantidade e motivo.</li>
+<li>A quantidade <strong>nunca fica negativa</strong>. Uma saída maior que o estoque é recusada por inteiro.</li>
+<li>O histórico mostra todas as movimentações e o saldo depois de cada uma. Movimentações registradas não podem ser alteradas.</li>
+<li>O programa avisa quando um produto fica abaixo do mínimo e lista tudo que precisa ser reposto.</li>
+<li>O resumo mostra o valor armazenado, por categoria e no total, sem erros de arredondamento.</li>
+<li>Apenas uma classe usa <code>input</code> e <code>print</code>.</li>
+</ol>
+<p>Datas nas movimentações e gravação em arquivo ficam para o <a href="../../modulos/06-strings-datas-arquivos/12-serializacao.html#exemplo-pratico">módulo 6</a>.</p>
+<h3 id="exemplo-de-uso">Exemplo de uso</h3>
+<pre data-lang="texto">=== CONTROLE DE ESTOQUE ===
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 1
+Código: caf01
+Nome: Café
+Categoria: bebidas
+Preço: doze
+  Digite um valor como 12,50.
+Preço: 12,50
+Estoque mínimo: 5
+Café (CAF01) cadastrado com estoque zero.
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 2
+Código: caf01
+Quantidade de Café: 20
+Motivo: compra
+Entrada registrada. Café (CAF01) tem 20.
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 3
+Código: caf01
+Quantidade de Café: 17
+Motivo: venda
+Saída registrada. Café (CAF01) tem 3.
+ATENÇÃO: abaixo do mínimo, que é 5.
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 3
+Código: caf01
+Quantidade de Café: 4
+Motivo: venda
+Estoque insuficiente. Café (CAF01) tem 3.
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 0
+Até logo!
+</pre>
+<h2 id="planejamento">Planejamento</h2>
+<h3 id="classes">Que classes existem</h3>
+<p>Aplicando o roteiro do <a href="21-estudo-de-caso.html#roteiro">estudo de caso</a>:</p>
+<div class="tabela"><table><thead><tr><th>Candidato</th><th>Decisão</th><th>Responsabilidade</th></tr></thead>
+<tbody>
+<tr><td>Produto</td><td>Classe</td><td>Conhece os próprios dados e o próprio histórico, e recusa saídas impossíveis</td></tr>
+<tr><td>Categoria</td><td>Dataclass imutável</td><td>É um valor: duas categorias com o mesmo nome são a mesma</td></tr>
+<tr><td>Movimentação</td><td>Classe abstrata, com <code>Entrada</code> e <code>Saida</code></td><td>Registra um fato que não muda mais</td></tr>
+<tr><td>Estoque</td><td>Classe</td><td>Reúne os produtos e garante códigos únicos</td></tr>
+<tr><td>Menu</td><td>Classe <code>Terminal</code></td><td>Conversa com a pessoa</td></tr>
+<tr><td>Preço</td><td>Inteiro, em centavos</td><td>Evita os erros de <code>float</code></td></tr>
+<tr><td>Quantidade</td><td><strong>Não é guardada</strong></td><td>É calculada a partir do histórico</td></tr>
+</tbody></table></div>
+<h3 id="decisao">A decisão mais importante</h3>
+<p>A solução imediata seria ter um atributo <code>quantidade</code> e uma lista <code>historico</code>, e atualizar os dois a cada movimentação. Funciona, até que algum método atualize um e esqueça o outro. A partir daí, o sistema tem duas versões da verdade e nenhuma forma de saber qual é a correta.</p>
+<p>Neste projeto, só o <strong>histórico</strong> é guardado. A quantidade é a soma dos efeitos dele:</p>
+<div class="tabela"><table><thead><tr><th>Movimentação</th><th>Efeito</th><th>Soma</th></tr></thead>
+<tbody>
+<tr><td>Entrada de 20</td><td>+20</td><td>20</td></tr>
+<tr><td>Saída de 17</td><td>-17</td><td>3</td></tr>
+<tr><td>Entrada de 10</td><td>+10</td><td>13</td></tr>
+</tbody></table></div>
+<p>Os dois não podem discordar, porque só existe um. Somar o histórico a cada consulta custa um pouco mais. Com centenas de movimentações, isso não é perceptível. Com milhões, seria preciso guardar saldos intermediários, como fazem os bancos.</p>
+<h3 id="diagrama">Como as classes se relacionam</h3>
+<figure class="diagrama"><svg viewBox="0 0 700 410" role="img" aria-label="Terminal usa Estoque. Estoque é composto de Produtos. Produto tem uma Categoria e é composto de Movimentações. Entrada e Saida herdam de Movimentacao">
+<rect class="d-caixa" x="10" y="20" width="130" height="66" rx="4"/><text class="meio forte" x="75" y="41">Terminal</text><path class="d-linha" d="M10 51H140"/><text class="mono peq" x="20" y="71">+ executar()</text>
+<path class="d-seta" d="M140 53H197"/><text class="meio peq" x="168" y="44">usa um</text>
+<rect class="d-azul" x="200" y="20" width="190" height="128" rx="4"/><text class="meio forte" x="295" y="41">Estoque</text><path class="d-linha" d="M200 51H390"/><text class="mono peq" x="210" y="71">+ valor_total</text><path class="d-linha" d="M200 81H390"/><text class="mono peq" x="210" y="101">+ cadastrar(produto)</text><text class="mono peq" x="210" y="119">+ buscar(codigo)</text><text class="mono peq" x="210" y="137">+ para_repor()</text>
+<path class="d-cheio" d="M390 53L403 44L416 53L403 62Z"/><path class="d-linha" d="M416 53H470"/><text class="meio peq" x="440" y="36">vários</text>
+<rect class="d-azul" x="470" y="20" width="220" height="128" rx="4"/><text class="meio forte" x="580" y="41">Produto</text><path class="d-linha" d="M470 51H690"/><text class="mono peq" x="480" y="71">+ codigo, preco, minimo</text><text class="mono peq" x="480" y="89">+ quantidade, valor</text><text class="mono peq" x="480" y="107">+ historico</text><path class="d-linha" d="M470 116H690"/><text class="mono peq" x="480" y="137">+ registrar(movimentacao)</text>
+<path class="d-linha" d="M470 130L390 232"/><text class="peq" x="350" y="190" style="text-anchor:end">cada produto tem uma</text>
+<rect class="d-caixa" x="230" y="232" width="190" height="56" rx="4"/><text class="meio forte" x="325" y="253">Categoria</text><path class="d-linha" d="M230 262H420"/><text class="mono peq" x="240" y="280">+ nome</text>
+<path class="d-cheio" d="M580 148L589 161L580 174L571 161Z"/><path class="d-linha" d="M580 174V210"/><text class="peq" x="598" y="196">várias</text>
+<rect class="d-aqui" x="470" y="210" width="220" height="92" rx="4"/><text class="meio forte" x="580" y="231">Movimentacao</text><text class="meio peq" x="580" y="247">classe abstrata</text><path class="d-linha" d="M470 255H690"/><text class="mono peq" x="480" y="274">+ quantidade, motivo</text><text class="mono peq" x="480" y="292">+ efeito</text>
+<path class="d-vazio" d="M580 302L590 320H570Z"/><path class="d-linha" d="M580 320V336M497 352V336H632V352"/>
+<rect class="d-caixa" x="440" y="352" width="115" height="44" rx="4"/><text class="meio forte" x="497" y="371">Entrada</text><text class="meio mono peq" x="497" y="387">+quantidade</text>
+<rect class="d-caixa" x="575" y="352" width="115" height="44" rx="4"/><text class="meio forte" x="632" y="371">Saida</text><text class="meio mono peq" x="632" y="387">-quantidade</text>
+<path class="d-cheio" d="M20 352L33 343L46 352L33 361Z"/><text class="peq" x="56" y="356">composição: a parte só existe no todo</text><path class="d-vazio" d="M33 372L43 390H23Z"/><text class="peq" x="56" y="386">herança: é um</text>
+</svg><figcaption>Só Movimentacao tem subclasses. As demais relações são de composição, associação e uso.</figcaption></figure>
+<p>Por que a herança é adequada em <code>Movimentacao</code>? Toda entrada <strong>é uma</strong> movimentação, ambas têm os mesmos dados e a mesma validação, e só diferem no efeito. O produto trabalha com qualquer movimentação sem perguntar o tipo.</p>
+<h2 id="etapas">Construção em etapas</h2>
+<p>Escreva de dentro para fora: primeiro os valores, depois quem os reúne e, por último, o terminal. Cada etapa acrescenta código ao fim do mesmo arquivo, <code>estoque.py</code>.</p>
+<p>As conferências ficam em <code>conferencia.py</code>, na mesma pasta, como no <a href="../../modulos/04-funcoes/15-projeto-cadastro.html#etapas">projeto 2</a>. Ao terminar uma etapa, acrescente a conferência dela ao final desse arquivo e execute <code>python conferencia.py</code>. Se nada aparecer, tudo passou: <a href="../../modulos/04-funcoes/15-projeto-cadastro.html#git">grave a versão com Git</a> e siga.</p>
+<p>As regras usam <code>raise ValueError(...)</code>. Para conferir uma recusa com <code>assert</code>, é útil uma pequena função que executa uma ação e informa se ela foi recusada. O arquivo começa assim:</p>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">from estoque import *
+
+
+def recusa(acao) -&gt; bool:
+    """Executa a ação e informa se ela foi recusada com ValueError."""
+    try:
+        acao()
+    except ValueError:
+        return True
+    return False
+</pre>
+<p>A ação é enviada como função, e por isso as conferências a envolvem em uma lambda: <code>recusa(lambda: Entrada(0, "nada"))</code>. Sem ela, o erro aconteceria antes de <code>recusa</code> começar.</p>
+<p>Tente cada etapa antes de abrir qualquer bloco. Se travar, abra primeiro a dica. As anotações mais longas, como <code>Callable</code>, <code>Self</code> e <code>type[Movimentacao]</code>, são opcionais e podem ser acrescentadas no fim.</p>
+<h3 id="etapa-1">Etapa 1: textos, dinheiro e categoria</h3>
+<p>Escreva <code>limpar</code> e <code>limpar_codigo</code>, para textos, <code>para_inteiro</code> e <code>para_centavos</code>, que convertem o que a pessoa digita, e <code>em_reais</code>, que faz o caminho inverso. Crie a dataclass imutável <code>Categoria</code>, com o construtor alternativo <code>de_texto</code>, que padroniza o nome.</p>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li><code>limpar</code>: a mesma ideia de <code>limpar_nome</code>, do projeto 2, com um <code>raise ValueError</code> quando o resultado é vazio. <code>limpar_codigo</code> chama <code>limpar</code> e põe em maiúsculas.</li>
+<li><code>para_inteiro</code>: <code>isdecimal</code> recusa sinal, vírgula e letras. Limite também a quantidade de dígitos.</li>
+<li><code>para_centavos</code>: troque a vírgula por ponto e use <code>partition(".")</code>. Complete os centavos com zeros à direita, usando <code>ljust(2, "0")</code>. Recuse o que não for dígito e o que tiver mais de duas casas. Só então converta as duas partes para <code>int</code>.</li>
+<li><code>em_reais</code>: <code>divmod(centavos, 100)</code> devolve os reais e o resto de uma vez.</li>
+<li><code>Categoria</code>: uma dataclass com <code>frozen=True</code> e um campo, <code>nome</code>. A recusa do nome vazio vai em <code>__post_init__</code>, e <code>de_texto</code> é um <code>@classmethod</code>.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 1</summary>
+<pre data-lang="python" data-arquivo="estoque.py" data-pular="1">"""Controle de estoque em memória, usado pelo terminal. Os preços são em centavos."""
+
+from abc import ABC, abstractmethod
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+from typing import Any, Self
+
+MAXIMO_DE_DIGITOS = 9
+
+
+# ---------- Textos e números ----------
+
+def limpar(texto: str) -&gt; str:
+    """Remove espaços extras e recusa um texto vazio."""
+    limpo = " ".join(texto.split())
+    if not limpo:
+        raise ValueError("Este campo não pode ficar em branco.")
+    return limpo
+
+
+def limpar_codigo(texto: str) -&gt; str:
+    """Padroniza um código de produto em maiúsculas."""
+    return limpar(texto).upper()
+
+
+def para_inteiro(texto: str) -&gt; int:
+    """Converte '12' em 12. Recusa sinais, letras e números enormes."""
+    texto = texto.strip()
+    if not texto.isdecimal() or len(texto) &gt; MAXIMO_DE_DIGITOS:
+        raise ValueError("Digite um número inteiro, sem sinal.")
+    return int(texto)
+
+
+def para_centavos(texto: str) -&gt; int:
+    """Converte '12,50', '12.5' ou '12' em centavos."""
+    reais, _, centavos = texto.strip().replace(",", ".").partition(".")
+    centavos = centavos.ljust(2, "0")
+    if not (reais.isdecimal() and centavos.isdecimal()) or len(centavos) &gt; 2 or len(reais) &gt; MAXIMO_DE_DIGITOS:
+        raise ValueError("Digite um valor como 12,50.")
+    return int(reais) * 100 + int(centavos)
+
+
+def em_reais(centavos: int) -&gt; str:
+    """Converte 1250 em 'R$ 12,50'."""
+    reais, resto = divmod(centavos, 100)
+    return f"R$ {reais},{resto:02d}"
+
+
+# ---------- Categorias e movimentações ----------
+
+@dataclass(frozen=True)
+class Categoria:
+    """Grupo de produtos. Duas categorias com o mesmo nome são iguais."""
+
+    nome: str
+
+    def __post_init__(self) -&gt; None:
+        if not self.nome.strip():
+            raise ValueError("Informe a categoria.")
+
+    @classmethod
+    def de_texto(cls, texto: str) -&gt; Self:
+        """Cria a categoria a partir do que foi digitado, já padronizada."""
+        return cls(" ".join(texto.split()).capitalize())
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">assert limpar("  café   torrado ") == "café torrado"
+assert para_centavos("12,50") == para_centavos("12.5") == 1250
+assert para_centavos("7") == 700 and em_reais(705) == "R$ 7,05"
+for texto in ("", "abc", "-1", "1,234", "1.234,50"):
+    assert recusa(lambda: para_centavos(texto)), texto
+assert Categoria.de_texto("  BEBIDAS ") == Categoria("Bebidas")
+assert recusa(lambda: Categoria.de_texto("   "))
+</pre>
+<p><code>para_centavos</code> nunca passa por <code>float</code>. Separa o texto na vírgula, completa os centavos com zeros e trabalha só com inteiros. O valor <code>1.234,50</code> é recusado, e não interpretado errado: na dúvida sobre dinheiro, peça de novo.</p>
+<h3 id="etapa-2">Etapa 2: as movimentações</h3>
+<p>Crie a classe abstrata <code>Movimentacao</code>, também uma dataclass imutável, com quantidade e motivo. A quantidade deve ser positiva. A property abstrata <code>efeito</code> diz quanto ela soma ao estoque. <code>Entrada</code> e <code>Saida</code> a implementam.</p>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li><code>Movimentacao</code> herda de <code>ABC</code> e também é uma dataclass com <code>frozen=True</code>, com os campos <code>quantidade</code> e <code>motivo</code>.</li>
+<li><code>efeito</code> leva os dois decoradores, nesta ordem: <code>@property</code> e, abaixo, <code>@abstractmethod</code>.</li>
+<li><code>Entrada</code> e <code>Saida</code> só precisam definir <code>efeito</code>. Uma devolve a quantidade, e a outra, a quantidade com sinal trocado.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 2</summary>
+<pre data-lang="python" data-arquivo="estoque.py" data-pular="1">@dataclass(frozen=True)
+class Movimentacao(ABC):
+    """Mudança na quantidade de um produto. É um fato: depois de criada, não muda."""
+
+    ROTULO = "Movimentação"
+
+    quantidade: int
+    motivo: str
+
+    def __post_init__(self) -&gt; None:
+        if self.quantidade &lt;= 0:
+            raise ValueError("A quantidade deve ser maior que zero.")
+
+    @property
+    @abstractmethod
+    def efeito(self) -&gt; int:
+        """Quanto a movimentação soma ao estoque. Negativo, se ela retira."""
+
+
+class Entrada(Movimentacao):
+    """Compra, devolução de cliente ou qualquer acréscimo."""
+
+    ROTULO = "Entrada"
+
+    @property
+    def efeito(self) -&gt; int:
+        return self.quantidade
+
+
+class Saida(Movimentacao):
+    """Venda, perda ou qualquer retirada."""
+
+    ROTULO = "Saída"
+
+    @property
+    def efeito(self) -&gt; int:
+        return -self.quantidade
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">assert Entrada(5, "compra").efeito == 5
+assert Saida(5, "venda").efeito == -5
+assert recusa(lambda: Entrada(0, "nada")) and recusa(lambda: Saida(-3, "truque"))
+assert Entrada(5, "compra") != Saida(5, "compra")
+</pre>
+<ul>
+<li>As subclasses não repetem <code>@dataclass</code>, porque não acrescentam campos. Herdam o construtor, a validação e a imutabilidade.</li>
+<li><code>ROTULO</code> não tem anotação de tipo e, por isso, não vira campo da dataclass. É um <a href="06-atributos-de-classe.html">atributo de classe</a> comum.</li>
+<li>Sem a validação, <code>Saida(-3, ...)</code> teria efeito +3: uma saída que <strong>aumenta</strong> o estoque.</li>
+</ul>
+<h3 id="etapa-3">Etapa 3: o produto</h3>
+<p><code>Produto</code> guarda o histórico e calcula <code>quantidade</code>, <code>valor</code> e <code>precisa_repor</code>. O código é somente para leitura. Preço e mínimo não podem ser negativos. <code>registrar</code> é o <strong>único</strong> caminho para mudar a quantidade.</p>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li>Comece pelo <code>__init__</code> e por <code>registrar</code>. Execute. Acrescente as properties uma por vez.</li>
+<li><code>quantidade</code> não é guardada: é a soma do <code>efeito</code> de cada movimentação do histórico.</li>
+<li><code>registrar</code>: calcule como a quantidade <strong>ficaria</strong>. Se for negativa, recuse. Só depois use <code>append</code>.</li>
+<li><code>preco</code> e <code>minimo</code> precisam de um setter que recuse valores negativos. No <code>__init__</code>, escreva <code>self.preco = preco</code>, sem sublinhado, para que o setter também valha na criação.</li>
+<li><code>historico</code> deve devolver uma cópia. Uma tupla impede alterações.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 3</summary>
+<pre data-lang="python" data-arquivo="estoque.py" data-pular="1"># ---------- Produto ----------
+
+class Produto:
+    """Item do estoque, cuja quantidade nunca é negativa e vem sempre do histórico."""
+
+    def __init__(self, codigo: str, nome: str, categoria: Categoria, preco: int, minimo: int = 0) -&gt; None:
+        self._codigo = limpar_codigo(codigo)
+        self.nome = limpar(nome)
+        self.categoria = categoria
+        self.preco = preco
+        self.minimo = minimo
+        self._historico: list[Movimentacao] = []
+
+    @property
+    def codigo(self) -&gt; str:
+        return self._codigo
+
+    @property
+    def preco(self) -&gt; int:
+        """Preço de uma unidade, em centavos."""
+        return self._preco
+
+    @preco.setter
+    def preco(self, valor: int) -&gt; None:
+        if valor &lt; 0:
+            raise ValueError("O preço não pode ser negativo.")
+        self._preco = valor
+
+    @property
+    def minimo(self) -&gt; int:
+        """Quantidade abaixo da qual é preciso repor."""
+        return self._minimo
+
+    @minimo.setter
+    def minimo(self, valor: int) -&gt; None:
+        if valor &lt; 0:
+            raise ValueError("O estoque mínimo não pode ser negativo.")
+        self._minimo = valor
+
+    @property
+    def historico(self) -&gt; tuple[Movimentacao, ...]:
+        return tuple(self._historico)
+
+    @property
+    def quantidade(self) -&gt; int:
+        return sum(movimentacao.efeito for movimentacao in self._historico)
+
+    @property
+    def valor(self) -&gt; int:
+        """Valor de todas as unidades, em centavos."""
+        return self.quantidade * self.preco
+
+    @property
+    def precisa_repor(self) -&gt; bool:
+        return self.quantidade &lt; self.minimo
+
+    def registrar(self, movimentacao: Movimentacao) -&gt; None:
+        """Acrescenta a movimentação ao histórico, se houver estoque para ela."""
+        if self.quantidade + movimentacao.efeito &lt; 0:
+            raise ValueError(f"Estoque insuficiente. {self} tem {self.quantidade}.")
+        self._historico.append(movimentacao)
+
+    def __str__(self) -&gt; str:
+        return f"{self.nome} ({self.codigo})"
+
+    def __repr__(self) -&gt; str:
+        return f"&lt;Produto {self.codigo}: {self.quantidade} de {self.nome!r}&gt;"
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">cafe = Produto("caf01", "Café", Categoria("Bebidas"), preco=1250, minimo=5)
+cafe.registrar(Entrada(20, "compra"))
+cafe.registrar(Saida(17, "venda"))
+assert (cafe.codigo, cafe.quantidade, cafe.valor, cafe.precisa_repor) == ("CAF01", 3, 3750, True)
+assert recusa(lambda: cafe.registrar(Saida(4, "venda")))
+assert cafe.quantidade == 3 and len(cafe.historico) == 2
+</pre>
+<p>A última linha é a mais importante: depois de uma recusa, <strong>nada</strong> pode ter mudado.</p>
+<h3 id="etapa-4">Etapa 4: o estoque</h3>
+<p><code>Estoque</code> reúne os produtos em um dicionário, com o código como chave. Ele cadastra, busca, calcula totais e pode ser percorrido com <code>for</code>, em ordem alfabética.</p>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li><code>codigo_livre</code>: padronize o código e recuse se ele já for uma chave do dicionário. <code>cadastrar</code> usa essa função e guarda o produto.</li>
+<li><code>buscar</code>: padronize e recuse se <strong>não</strong> for uma chave.</li>
+<li><code>__iter__</code>: devolva <code>iter(...)</code> sobre a lista ordenada dos produtos. A partir daí, os outros métodos podem usar <code>for produto in self</code>.</li>
+<li><code>valor_por_categoria</code>: é o acumulador com <code>get</code>, do capítulo de dicionários, com a categoria como chave.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 4</summary>
+<pre data-lang="python" data-arquivo="estoque.py" data-pular="1"># ---------- Estoque ----------
+
+class Estoque:
+    """Reúne os produtos, sem códigos repetidos."""
+
+    def __init__(self) -&gt; None:
+        self._produtos: dict[str, Produto] = {}
+
+    def codigo_livre(self, texto: str) -&gt; str:
+        """Devolve o código padronizado e recusa se já estiver em uso."""
+        codigo = limpar_codigo(texto)
+        if codigo in self._produtos:
+            raise ValueError(f"Código em uso por {self._produtos[codigo].nome}.")
+        return codigo
+
+    def cadastrar(self, produto: Produto) -&gt; None:
+        self._produtos[self.codigo_livre(produto.codigo)] = produto
+
+    def buscar(self, codigo: str) -&gt; Produto:
+        codigo = limpar_codigo(codigo)
+        if codigo not in self._produtos:
+            raise ValueError(f"Não há produto com o código {codigo}.")
+        return self._produtos[codigo]
+
+    def __len__(self) -&gt; int:
+        return len(self._produtos)
+
+    def __iter__(self) -&gt; Iterator[Produto]:
+        """Percorre os produtos em ordem alfabética."""
+        return iter(sorted(self._produtos.values(), key=lambda produto: produto.nome.lower()))
+
+    @property
+    def valor_total(self) -&gt; int:
+        return sum(produto.valor for produto in self)
+
+    def para_repor(self) -&gt; list[Produto]:
+        return [produto for produto in self if produto.precisa_repor]
+
+    def valor_por_categoria(self) -&gt; dict[Categoria, int]:
+        valores: dict[Categoria, int] = {}
+        for produto in self:
+            valores[produto.categoria] = valores.get(produto.categoria, 0) + produto.valor
+        return valores
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py" data-pular="1">estoque = Estoque()
+estoque.cadastrar(cafe)
+estoque.cadastrar(Produto("CHA01", "chá", Categoria("Bebidas"), preco=800))
+estoque.buscar("cha01").registrar(Entrada(10, "compra"))
+assert recusa(lambda: estoque.cadastrar(Produto("Caf01", "Outro", Categoria("X"), 1)))
+assert recusa(lambda: estoque.buscar("nada"))
+assert [produto.nome for produto in estoque] == ["Café", "chá"]
+assert estoque.valor_total == 3750 + 8000
+assert estoque.valor_por_categoria() == {Categoria("Bebidas"): 11750}
+assert estoque.para_repor() == [cafe]
+</pre>
+<p><code>Categoria</code> é usada como <strong>chave de dicionário</strong>. Isso só é possível por ser uma dataclass com <code>frozen=True</code>, que gera o hash a partir do nome.</p>
+<h3 id="etapa-5">Etapa 5: as ações do terminal</h3>
+<p><code>Terminal</code> recebe o estoque no construtor e tem um método interno para cada opção do menu. <code>_perguntar</code> repete a pergunta até que a conversão aceite a resposta. Ainda não há laço principal.</p>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li><code>_perguntar</code>: um laço infinito com <code>try</code>. Se a conversão funcionar, <code>return</code>. Se gerar <code>ValueError</code>, mostre a mensagem e repita.</li>
+<li>Escreva primeiro <code>_listar</code> e <code>_cadastrar</code>, e teste com <code>Terminal(Estoque())._cadastrar()</code> em um arquivo à parte.</li>
+<li><code>_movimentar</code> serve para entrada e saída. Receba a classe como parâmetro, <code>tipo</code>, e crie o objeto com <code>tipo(quantidade, motivo)</code>.</li>
+<li><code>_mostrar_historico</code>: comece com saldo zero e some o efeito de cada movimentação ao percorrer.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 5</summary>
+<pre data-lang="python" data-arquivo="estoque.py" data-pular="1"># ---------- Terminal ----------
+
+class Terminal:
+    """Opera um estoque pelo teclado. É a única parte que usa input e print."""
+
+    def __init__(self, estoque: Estoque) -&gt; None:
+        self._estoque = estoque
+
+    @staticmethod
+    def _perguntar(rotulo: str, converter: Callable[[str], Any]) -&gt; Any:
+        """Repete a pergunta até a conversão aceitar a resposta."""
+        while True:
+            try:
+                return converter(input(rotulo))
+            except ValueError as erro:
+                print(f"  {erro}")
+
+    def _cadastrar(self) -&gt; None:
+        produto = Produto(
+            codigo=self._perguntar("Código: ", self._estoque.codigo_livre),
+            nome=self._perguntar("Nome: ", limpar),
+            categoria=self._perguntar("Categoria: ", Categoria.de_texto),
+            preco=self._perguntar("Preço: ", para_centavos),
+            minimo=self._perguntar("Estoque mínimo: ", para_inteiro),
+        )
+        self._estoque.cadastrar(produto)
+        print(f"{produto} cadastrado com estoque zero.")
+
+    def _movimentar(self, tipo: type[Movimentacao]) -&gt; None:
+        produto = self._estoque.buscar(input("Código: "))
+        quantidade = self._perguntar(f"Quantidade de {produto.nome}: ", para_inteiro)
+        produto.registrar(tipo(quantidade, self._perguntar("Motivo: ", limpar)))
+        print(f"{tipo.ROTULO} registrada. {produto} tem {produto.quantidade}.")
+        if produto.precisa_repor:
+            print(f"ATENÇÃO: abaixo do mínimo, que é {produto.minimo}.")
+
+    def _listar(self) -&gt; None:
+        if len(self._estoque) == 0:
+            print("Nenhum produto cadastrado.")
+        for produto in self._estoque:
+            aviso = "  repor" if produto.precisa_repor else ""
+            print(
+                f"  {produto.codigo:&lt;6} {produto.nome:&lt;16} {produto.categoria.nome:&lt;12}"
+                f"{produto.quantidade:&gt;5} x {em_reais(produto.preco):&lt;10}{aviso}".rstrip()
+            )
+
+    def _mostrar_historico(self) -&gt; None:
+        produto = self._estoque.buscar(input("Código: "))
+        print(f"Histórico de {produto}")
+        saldo = 0
+        for movimentacao in produto.historico:
+            saldo += movimentacao.efeito
+            print(f"  {movimentacao.ROTULO:&lt;8}{movimentacao.efeito:&gt;+5}  saldo {saldo:&lt;5} {movimentacao.motivo}")
+        if not produto.historico:
+            print("  Nenhuma movimentação.")
+
+    def _resumir(self) -&gt; None:
+        for categoria, valor in self._estoque.valor_por_categoria().items():
+            print(f"  {categoria.nome:&lt;12} {em_reais(valor)}")
+        print(f"Valor total: {em_reais(self._estoque.valor_total)}")
+        for produto in self._estoque.para_repor():
+            print(f"Repor {produto}: tem {produto.quantidade}, mínimo {produto.minimo}.")
+</pre>
+</details>
+<ul>
+<li><code>_movimentar</code> recebe uma <strong>classe</strong> como argumento, <code>Entrada</code> ou <code>Saida</code>, e cria o objeto com <code>tipo(quantidade, motivo)</code>. Classes também são valores, como as funções. A anotação é <code>type[Movimentacao]</code>.</li>
+<li><code>_perguntar</code> recebe a conversão. O método <code>self._estoque.codigo_livre</code> converte <strong>e</strong> confere se o código está disponível, usando a mesma regra que <code>cadastrar</code> usa.</li>
+</ul>
+<h3 id="etapa-6">Etapa 6: o menu e o laço</h3>
+<p>Acrescente a <code>Terminal</code> o método <code>executar</code>, que mostra o menu e chama a ação escolhida, e a função <code>main</code>.</p>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li>A estrutura é a do menu do projeto 2: um dicionário que leva a tecla ao título e à ação.</li>
+<li>As ações são métodos, como <code>self._listar</code>, sem parênteses. Para enviar um argumento, use uma lambda.</li>
+<li>Coloque <strong>um</strong> <code>try</code> em volta da chamada da ação. Ele vale para todas as regras.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 6</summary>
+<pre data-lang="python" data-arquivo="estoque.py" data-pular="1">    def executar(self) -&gt; None:
+        opcoes: dict[str, tuple[str, Callable[[], None]]] = {
+            "1": ("Cadastrar", self._cadastrar),
+            "2": ("Entrada", lambda: self._movimentar(Entrada)),
+            "3": ("Saída", lambda: self._movimentar(Saida)),
+            "4": ("Listar", self._listar),
+            "5": ("Histórico", self._mostrar_historico),
+            "6": ("Resumo", self._resumir),
+        }
+        menu = "  ".join(f"{tecla} {titulo}" for tecla, (titulo, _) in opcoes.items())
+        print("=== CONTROLE DE ESTOQUE ===")
+        while True:
+            print(f"\n{menu}  0 Sair")
+            opcao = input("Opção: ").strip()
+            if opcao == "0":
+                break
+            if opcao not in opcoes:
+                print("Opção inexistente.")
+                continue
+            _, acao = opcoes[opcao]
+            try:
+                acao()
+            except ValueError as erro:
+                print(erro)
+        print("Até logo!")
+
+
+# ---------- Programa principal ----------
+
+def main() -&gt; None:
+    Terminal(Estoque()).executar()
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+</details>
+<p>Um único <code>try</code> protege todas as ações. Qualquer regra violada, em qualquer classe, interrompe a ação, mostra a explicação e devolve a pessoa ao menu.</p>
+<h2 id="solucao">Solução completa</h2>
+<details class="solucao"><summary>Ver o programa completo</summary>
+<pre data-lang="python" data-arquivo="estoque.py" data-entrada="1|caf01|Café|bebidas|doze|12,50|5|1|CAF01|cha01|Chá|bebidas|8|2|2|caf01|20|compra|2|cha01|10|compra|3|caf01|17|venda|3|caf01|4|venda|4|5|caf01|6|9|0">"""Controle de estoque em memória, usado pelo terminal. Os preços são em centavos."""
+
+from abc import ABC, abstractmethod
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+from typing import Any, Self
+
+MAXIMO_DE_DIGITOS = 9
+
+
+# ---------- Textos e números ----------
+
+def limpar(texto: str) -&gt; str:
+    """Remove espaços extras e recusa um texto vazio."""
+    limpo = " ".join(texto.split())
+    if not limpo:
+        raise ValueError("Este campo não pode ficar em branco.")
+    return limpo
+
+
+def limpar_codigo(texto: str) -&gt; str:
+    """Padroniza um código de produto em maiúsculas."""
+    return limpar(texto).upper()
+
+
+def para_inteiro(texto: str) -&gt; int:
+    """Converte '12' em 12. Recusa sinais, letras e números enormes."""
+    texto = texto.strip()
+    if not texto.isdecimal() or len(texto) &gt; MAXIMO_DE_DIGITOS:
+        raise ValueError("Digite um número inteiro, sem sinal.")
+    return int(texto)
+
+
+def para_centavos(texto: str) -&gt; int:
+    """Converte '12,50', '12.5' ou '12' em centavos."""
+    reais, _, centavos = texto.strip().replace(",", ".").partition(".")
+    centavos = centavos.ljust(2, "0")
+    if not (reais.isdecimal() and centavos.isdecimal()) or len(centavos) &gt; 2 or len(reais) &gt; MAXIMO_DE_DIGITOS:
+        raise ValueError("Digite um valor como 12,50.")
+    return int(reais) * 100 + int(centavos)
+
+
+def em_reais(centavos: int) -&gt; str:
+    """Converte 1250 em 'R$ 12,50'."""
+    reais, resto = divmod(centavos, 100)
+    return f"R$ {reais},{resto:02d}"
+
+
+# ---------- Categorias e movimentações ----------
+
+@dataclass(frozen=True)
+class Categoria:
+    """Grupo de produtos. Duas categorias com o mesmo nome são iguais."""
+
+    nome: str
+
+    def __post_init__(self) -&gt; None:
+        if not self.nome.strip():
+            raise ValueError("Informe a categoria.")
+
+    @classmethod
+    def de_texto(cls, texto: str) -&gt; Self:
+        """Cria a categoria a partir do que foi digitado, já padronizada."""
+        return cls(" ".join(texto.split()).capitalize())
+
+
+@dataclass(frozen=True)
+class Movimentacao(ABC):
+    """Mudança na quantidade de um produto. É um fato: depois de criada, não muda."""
+
+    ROTULO = "Movimentação"
+
+    quantidade: int
+    motivo: str
+
+    def __post_init__(self) -&gt; None:
+        if self.quantidade &lt;= 0:
+            raise ValueError("A quantidade deve ser maior que zero.")
+
+    @property
+    @abstractmethod
+    def efeito(self) -&gt; int:
+        """Quanto a movimentação soma ao estoque. Negativo, se ela retira."""
+
+
+class Entrada(Movimentacao):
+    """Compra, devolução de cliente ou qualquer acréscimo."""
+
+    ROTULO = "Entrada"
+
+    @property
+    def efeito(self) -&gt; int:
+        return self.quantidade
+
+
+class Saida(Movimentacao):
+    """Venda, perda ou qualquer retirada."""
+
+    ROTULO = "Saída"
+
+    @property
+    def efeito(self) -&gt; int:
+        return -self.quantidade
+
+
+# ---------- Produto ----------
+
+class Produto:
+    """Item do estoque, cuja quantidade nunca é negativa e vem sempre do histórico."""
+
+    def __init__(self, codigo: str, nome: str, categoria: Categoria, preco: int, minimo: int = 0) -&gt; None:
+        self._codigo = limpar_codigo(codigo)
+        self.nome = limpar(nome)
+        self.categoria = categoria
+        self.preco = preco
+        self.minimo = minimo
+        self._historico: list[Movimentacao] = []
+
+    @property
+    def codigo(self) -&gt; str:
+        return self._codigo
+
+    @property
+    def preco(self) -&gt; int:
+        """Preço de uma unidade, em centavos."""
+        return self._preco
+
+    @preco.setter
+    def preco(self, valor: int) -&gt; None:
+        if valor &lt; 0:
+            raise ValueError("O preço não pode ser negativo.")
+        self._preco = valor
+
+    @property
+    def minimo(self) -&gt; int:
+        """Quantidade abaixo da qual é preciso repor."""
+        return self._minimo
+
+    @minimo.setter
+    def minimo(self, valor: int) -&gt; None:
+        if valor &lt; 0:
+            raise ValueError("O estoque mínimo não pode ser negativo.")
+        self._minimo = valor
+
+    @property
+    def historico(self) -&gt; tuple[Movimentacao, ...]:
+        return tuple(self._historico)
+
+    @property
+    def quantidade(self) -&gt; int:
+        return sum(movimentacao.efeito for movimentacao in self._historico)
+
+    @property
+    def valor(self) -&gt; int:
+        """Valor de todas as unidades, em centavos."""
+        return self.quantidade * self.preco
+
+    @property
+    def precisa_repor(self) -&gt; bool:
+        return self.quantidade &lt; self.minimo
+
+    def registrar(self, movimentacao: Movimentacao) -&gt; None:
+        """Acrescenta a movimentação ao histórico, se houver estoque para ela."""
+        if self.quantidade + movimentacao.efeito &lt; 0:
+            raise ValueError(f"Estoque insuficiente. {self} tem {self.quantidade}.")
+        self._historico.append(movimentacao)
+
+    def __str__(self) -&gt; str:
+        return f"{self.nome} ({self.codigo})"
+
+    def __repr__(self) -&gt; str:
+        return f"&lt;Produto {self.codigo}: {self.quantidade} de {self.nome!r}&gt;"
+
+
+# ---------- Estoque ----------
+
+class Estoque:
+    """Reúne os produtos, sem códigos repetidos."""
+
+    def __init__(self) -&gt; None:
+        self._produtos: dict[str, Produto] = {}
+
+    def codigo_livre(self, texto: str) -&gt; str:
+        """Devolve o código padronizado e recusa se já estiver em uso."""
+        codigo = limpar_codigo(texto)
+        if codigo in self._produtos:
+            raise ValueError(f"Código em uso por {self._produtos[codigo].nome}.")
+        return codigo
+
+    def cadastrar(self, produto: Produto) -&gt; None:
+        self._produtos[self.codigo_livre(produto.codigo)] = produto
+
+    def buscar(self, codigo: str) -&gt; Produto:
+        codigo = limpar_codigo(codigo)
+        if codigo not in self._produtos:
+            raise ValueError(f"Não há produto com o código {codigo}.")
+        return self._produtos[codigo]
+
+    def __len__(self) -&gt; int:
+        return len(self._produtos)
+
+    def __iter__(self) -&gt; Iterator[Produto]:
+        """Percorre os produtos em ordem alfabética."""
+        return iter(sorted(self._produtos.values(), key=lambda produto: produto.nome.lower()))
+
+    @property
+    def valor_total(self) -&gt; int:
+        return sum(produto.valor for produto in self)
+
+    def para_repor(self) -&gt; list[Produto]:
+        return [produto for produto in self if produto.precisa_repor]
+
+    def valor_por_categoria(self) -&gt; dict[Categoria, int]:
+        valores: dict[Categoria, int] = {}
+        for produto in self:
+            valores[produto.categoria] = valores.get(produto.categoria, 0) + produto.valor
+        return valores
+
+
+# ---------- Terminal ----------
+
+class Terminal:
+    """Opera um estoque pelo teclado. É a única parte que usa input e print."""
+
+    def __init__(self, estoque: Estoque) -&gt; None:
+        self._estoque = estoque
+
+    @staticmethod
+    def _perguntar(rotulo: str, converter: Callable[[str], Any]) -&gt; Any:
+        """Repete a pergunta até a conversão aceitar a resposta."""
+        while True:
+            try:
+                return converter(input(rotulo))
+            except ValueError as erro:
+                print(f"  {erro}")
+
+    def _cadastrar(self) -&gt; None:
+        produto = Produto(
+            codigo=self._perguntar("Código: ", self._estoque.codigo_livre),
+            nome=self._perguntar("Nome: ", limpar),
+            categoria=self._perguntar("Categoria: ", Categoria.de_texto),
+            preco=self._perguntar("Preço: ", para_centavos),
+            minimo=self._perguntar("Estoque mínimo: ", para_inteiro),
+        )
+        self._estoque.cadastrar(produto)
+        print(f"{produto} cadastrado com estoque zero.")
+
+    def _movimentar(self, tipo: type[Movimentacao]) -&gt; None:
+        produto = self._estoque.buscar(input("Código: "))
+        quantidade = self._perguntar(f"Quantidade de {produto.nome}: ", para_inteiro)
+        produto.registrar(tipo(quantidade, self._perguntar("Motivo: ", limpar)))
+        print(f"{tipo.ROTULO} registrada. {produto} tem {produto.quantidade}.")
+        if produto.precisa_repor:
+            print(f"ATENÇÃO: abaixo do mínimo, que é {produto.minimo}.")
+
+    def _listar(self) -&gt; None:
+        if len(self._estoque) == 0:
+            print("Nenhum produto cadastrado.")
+        for produto in self._estoque:
+            aviso = "  repor" if produto.precisa_repor else ""
+            print(
+                f"  {produto.codigo:&lt;6} {produto.nome:&lt;16} {produto.categoria.nome:&lt;12}"
+                f"{produto.quantidade:&gt;5} x {em_reais(produto.preco):&lt;10}{aviso}".rstrip()
+            )
+
+    def _mostrar_historico(self) -&gt; None:
+        produto = self._estoque.buscar(input("Código: "))
+        print(f"Histórico de {produto}")
+        saldo = 0
+        for movimentacao in produto.historico:
+            saldo += movimentacao.efeito
+            print(f"  {movimentacao.ROTULO:&lt;8}{movimentacao.efeito:&gt;+5}  saldo {saldo:&lt;5} {movimentacao.motivo}")
+        if not produto.historico:
+            print("  Nenhuma movimentação.")
+
+    def _resumir(self) -&gt; None:
+        for categoria, valor in self._estoque.valor_por_categoria().items():
+            print(f"  {categoria.nome:&lt;12} {em_reais(valor)}")
+        print(f"Valor total: {em_reais(self._estoque.valor_total)}")
+        for produto in self._estoque.para_repor():
+            print(f"Repor {produto}: tem {produto.quantidade}, mínimo {produto.minimo}.")
+
+    def executar(self) -&gt; None:
+        opcoes: dict[str, tuple[str, Callable[[], None]]] = {
+            "1": ("Cadastrar", self._cadastrar),
+            "2": ("Entrada", lambda: self._movimentar(Entrada)),
+            "3": ("Saída", lambda: self._movimentar(Saida)),
+            "4": ("Listar", self._listar),
+            "5": ("Histórico", self._mostrar_historico),
+            "6": ("Resumo", self._resumir),
+        }
+        menu = "  ".join(f"{tecla} {titulo}" for tecla, (titulo, _) in opcoes.items())
+        print("=== CONTROLE DE ESTOQUE ===")
+        while True:
+            print(f"\n{menu}  0 Sair")
+            opcao = input("Opção: ").strip()
+            if opcao == "0":
+                break
+            if opcao not in opcoes:
+                print("Opção inexistente.")
+                continue
+            _, acao = opcoes[opcao]
+            try:
+                acao()
+            except ValueError as erro:
+                print(erro)
+        print("Até logo!")
+
+
+# ---------- Programa principal ----------
+
+def main() -&gt; None:
+    Terminal(Estoque()).executar()
+
+
+if __name__ == "__main__":
+    main()
+</pre>
+<pre data-lang="saida">=== CONTROLE DE ESTOQUE ===
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 1
+Código: caf01
+Nome: Café
+Categoria: bebidas
+Preço: doze
+  Digite um valor como 12,50.
+Preço: 12,50
+Estoque mínimo: 5
+Café (CAF01) cadastrado com estoque zero.
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 1
+Código: CAF01
+  Código em uso por Café.
+Código: cha01
+Nome: Chá
+Categoria: bebidas
+Preço: 8
+Estoque mínimo: 2
+Chá (CHA01) cadastrado com estoque zero.
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 2
+Código: caf01
+Quantidade de Café: 20
+Motivo: compra
+Entrada registrada. Café (CAF01) tem 20.
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 2
+Código: cha01
+Quantidade de Chá: 10
+Motivo: compra
+Entrada registrada. Chá (CHA01) tem 10.
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 3
+Código: caf01
+Quantidade de Café: 17
+Motivo: venda
+Saída registrada. Café (CAF01) tem 3.
+ATENÇÃO: abaixo do mínimo, que é 5.
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 3
+Código: caf01
+Quantidade de Café: 4
+Motivo: venda
+Estoque insuficiente. Café (CAF01) tem 3.
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 4
+  CAF01  Café             Bebidas         3 x R$ 12,50    repor
+  CHA01  Chá              Bebidas        10 x R$ 8,00
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 5
+Código: caf01
+Histórico de Café (CAF01)
+  Entrada   +20  saldo 20    compra
+  Saída     -17  saldo 3     venda
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 6
+  Bebidas      R$ 117,50
+Valor total: R$ 117,50
+Repor Café (CAF01): tem 3, mínimo 5.
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 9
+Opção inexistente.
+
+1 Cadastrar  2 Entrada  3 Saída  4 Listar  5 Histórico  6 Resumo  0 Sair
+Opção: 0
+Até logo!
+</pre>
+</details>
+<h2 id="analise">Análise da solução</h2>
+<ul>
+<li><strong>Cada regra está onde estão os dados.</strong> Quantidade positiva, em <code>Movimentacao</code>. Estoque não negativo, em <code>Produto</code>. Código único, em <code>Estoque</code>. Nenhuma está em <code>Terminal</code>.</li>
+<li><strong>A quantidade não pode ser atribuída.</strong> <code>cafe.quantidade = 50</code> gera <code>AttributeError</code>, porque a property não tem setter. Para corrigir um erro de contagem, é preciso registrar uma movimentação, com motivo, e o histórico explica o que houve.</li>
+<li><strong><code>historico</code> devolve uma tupla</strong>, e as movimentações são imutáveis. Quem consulta não tem como alterar o passado.</li>
+<li><strong>O polimorfismo elimina decisões.</strong> <code>registrar</code> soma <code>movimentacao.efeito</code> e não tem <code>if</code> para entrada ou saída.</li>
+<li><strong>As exceções simplificaram a comunicação.</strong> No projeto 2, cada regra devolvia a descrição do problema, e era fácil esquecer de conferi-la. Um <code>raise</code> não pode ser ignorado por esquecimento: ou alguém o trata, ou o programa para.</li>
+<li><strong><code>Terminal</code> recebe o estoque pronto.</strong> Um teste pode criar um estoque já preenchido. Um site poderia usar as mesmas classes e descartar só o terminal.</li>
+</ul>
+<h2 id="testes">Testes</h2>
+<p>Salve na mesma pasta e execute <code>python testes.py</code>:</p>
+<pre data-lang="python" data-arquivo="testes.py" data-pular="1">from estoque import Categoria, Entrada, Estoque, Produto, Saida, em_reais, para_centavos, para_inteiro
+
+
+def recusa(acao) -&gt; bool:
+    """Executa a ação e informa se ela foi recusada com ValueError."""
+    try:
+        acao()
+    except ValueError:
+        return True
+    return False
+
+
+bebidas = Categoria.de_texto(" bebidas")
+
+# Dinheiro e números
+for texto, esperado in {"0": 0, "0,05": 5, "12,5": 1250, "12.50": 1250, " 7 ": 700}.items():
+    assert para_centavos(texto) == esperado, texto
+for texto in ("", ",", ",50", "-1", "1e3", "1,999", "1.234,50", "nan"):
+    assert recusa(lambda: para_centavos(texto)), texto
+for texto in ("", "-1", "1,5", "dez", "9" * 10):
+    assert recusa(lambda: para_inteiro(texto)), texto
+assert em_reais(0) == "R$ 0,00" and em_reais(100_005) == "R$ 1000,05"
+
+# Produto: dados inválidos
+assert recusa(lambda: Produto("", "Café", bebidas, 100))
+assert recusa(lambda: Produto("C1", "   ", bebidas, 100))
+assert recusa(lambda: Produto("C1", "Café", bebidas, -1))
+assert recusa(lambda: Produto("C1", "Café", bebidas, 100, minimo=-1))
+
+# A quantidade nunca é negativa, e uma recusa não deixa rastro
+cafe = Produto("c1", "Café", bebidas, 1250, minimo=5)
+assert recusa(lambda: cafe.registrar(Saida(1, "venda")))
+cafe.registrar(Entrada(10, "compra"))
+assert recusa(lambda: cafe.registrar(Saida(11, "venda")))
+cafe.registrar(Saida(10, "venda"))
+assert cafe.quantidade == 0 and len(cafe.historico) == 2
+
+# O alerta só vale abaixo do mínimo
+cafe.registrar(Entrada(5, "compra"))
+assert not cafe.precisa_repor
+cafe.registrar(Saida(1, "venda"))
+assert cafe.precisa_repor
+
+# O estado não pode ser alterado por fora. setattr(cafe, "codigo", 99) equivale a cafe.codigo = 99
+for nome in ("quantidade", "codigo", "historico", "valor"):
+    try:
+        setattr(cafe, nome, 99)
+    except AttributeError:
+        continue
+    raise AssertionError(f"{nome} foi alterado")
+
+# Estoque
+estoque = Estoque()
+estoque.cadastrar(cafe)
+assert recusa(lambda: estoque.cadastrar(Produto(" C1 ", "Outro", bebidas, 1)))
+assert estoque.buscar("c1") is cafe and len(estoque) == 1
+assert estoque.valor_total == 4 * 1250
+
+print("Todos os testes passaram.")
+</pre>
+<p>Confira à mão o que depende do terminal:</p>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Como testar</th><th>Resultado esperado</th></tr></thead>
+<tbody>
+<tr><td>Código repetido</td><td>Cadastrar <code>caf01</code> duas vezes</td><td>A recusa aparece logo após o código</td></tr>
+<tr><td>Preço inválido</td><td><code>abc</code>, <code>-5</code>, <code>1,999</code></td><td>Pede só o preço outra vez</td></tr>
+<tr><td>Saída maior que o estoque</td><td>Retirar 10 quando há 3</td><td>Mensagem, e o histórico não muda</td></tr>
+<tr><td>Saída exata</td><td>Retirar 3 quando há 3</td><td>Aceita, e a quantidade é 0</td></tr>
+<tr><td>Abaixo do mínimo</td><td>Ficar com menos que o mínimo</td><td>Aviso na hora e no resumo</td></tr>
+<tr><td>Código inexistente</td><td>Movimentar <code>xyz</code></td><td>Mensagem, e o menu volta</td></tr>
+<tr><td>Estoque vazio</td><td>Listar antes de cadastrar</td><td>"Nenhum produto cadastrado."</td></tr>
+</tbody></table></div>
+<h2 id="erros-comuns">Erros comuns neste projeto</h2>
+<ul>
+<li><strong>Guardar a quantidade e o histórico.</strong> Mais cedo ou mais tarde, eles divergem.</li>
+<li><strong>Registrar antes de verificar.</strong> Se <code>append</code> vem antes do <code>if</code>, a movimentação recusada fica no histórico.</li>
+<li><strong>Validar só no terminal.</strong> As classes ficam desprotegidas, e um segundo programa que as use repetirá os defeitos.</li>
+<li><strong>Usar <code>float</code> para o preço.</strong> Somas de muitos itens acumulam diferenças de centavos.</li>
+<li><strong>Fazer <code>Produto</code> herdar de <code>Categoria</code>.</strong> Um produto não <strong>é</strong> uma categoria. Ele <strong>tem</strong> uma.</li>
+<li><strong>Testar <code>if self._estoque:</code> para saber se há um estoque.</strong> Com <code>__len__</code>, um estoque vazio é falso.</li>
+</ul>
+<h2 id="desafios">Desafios extras</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="reajuste-por-categoria">Reajuste por categoria <span class="nivel">Básico</span></h3>
+<p>Escreva a função <code>reajustar(estoque, categoria, percentual)</code>, que altera os preços dos produtos daquela categoria e devolve quantos foram alterados. Percentuais negativos são descontos. Os preços continuam em centavos inteiros.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="reajuste.py" data-pular="1">from estoque import Categoria, Estoque, Produto, em_reais
+
+
+def reajustar(estoque: Estoque, categoria: Categoria, percentual: float) -&gt; int:
+    """Reajusta os preços da categoria e devolve quantos produtos mudaram."""
+    alterados = 0
+    for produto in estoque:
+        if produto.categoria == categoria:
+            produto.preco = round(produto.preco * (1 + percentual / 100))
+            alterados += 1
+    return alterados
+
+
+bebidas, limpeza = Categoria("Bebidas"), Categoria("Limpeza")
+estoque = Estoque()
+for codigo, nome, categoria, preco in [
+    ("C1", "Café", bebidas, 1250),
+    ("C2", "Chá", bebidas, 799),
+    ("S1", "Sabão", limpeza, 350),
+]:
+    estoque.cadastrar(Produto(codigo, nome, categoria, preco))
+print(reajustar(estoque, bebidas, 10))
+print([em_reais(produto.preco) for produto in estoque])
+</pre>
+<pre data-lang="saida">2
+['R$ 13,75', 'R$ 8,79', 'R$ 3,50']
+</pre>
+<p><code>for produto in estoque</code> e <code>==</code> entre categorias funcionam graças às etapas 1 e 4. O setter de <code>preco</code> continua protegendo: um percentual de -200 seria recusado por ele.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="perdas-e-devolucoes">Perdas e devoluções <span class="nivel">Intermediário</span></h3>
+<p>A loja quer diferenciar <strong>perdas</strong> (validade vencida, quebra) das vendas e <strong>devoluções</strong> das compras, e saber quanto perdeu em dinheiro. Nenhuma classe existente pode ser alterada.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="perdas.py" data-pular="1">from estoque import Categoria, Entrada, Estoque, Produto, Saida, em_reais
+
+
+class Perda(Saida):
+    """Saída sem venda: vencimento, quebra ou extravio."""
+
+    ROTULO = "Perda"
+
+
+class Devolucao(Entrada):
+    """Produto que um cliente trouxe de volta."""
+
+    ROTULO = "Devol."
+
+
+def valor_perdido(estoque: Estoque) -&gt; int:
+    """Soma as perdas de todos os produtos, em centavos, pelo preço atual."""
+    return sum(
+        movimentacao.quantidade * produto.preco
+        for produto in estoque
+        for movimentacao in produto.historico
+        if isinstance(movimentacao, Perda)
+    )
+
+
+cafe = Produto("C1", "Café", Categoria("Bebidas"), 1250)
+for movimentacao in (Entrada(20, "compra"), Saida(5, "venda"), Devolucao(1, "troca"), Perda(2, "vencido")):
+    cafe.registrar(movimentacao)
+    print(f"{movimentacao.ROTULO:&lt;8}{movimentacao.efeito:+}")
+estoque = Estoque()
+estoque.cadastrar(cafe)
+print(cafe.quantidade, em_reais(valor_perdido(estoque)))
+</pre>
+<pre data-lang="saida">Entrada +20
+Saída   -5
+Devol.  +1
+Perda   -2
+14 R$ 25,00
+</pre>
+<p>Uma perda <strong>é uma</strong> saída: retira do estoque e obedece às mesmas regras. Basta uma subclasse com outro rótulo, e o terminal e o histórico já sabem exibi-la. Aqui <code>isinstance</code> é adequado, porque o relatório quer justamente <strong>selecionar por tipo</strong>, e não decidir como cada um se comporta.</p>
+<p>Há um limite: o valor é calculado com o preço atual. Se os preços mudam, seria melhor a movimentação guardar o preço do momento.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="kits">Kits <span class="nivel">Desafiador</span></h3>
+<p>Uma cesta de café da manhã é formada por 2 cafés e 1 chá. O kit não tem estoque próprio: a quantidade disponível depende dos componentes. Vender um kit dá saída em todos eles, ou em <strong>nenhum</strong>, se faltar algum.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="kits.py" data-pular="1">from estoque import Categoria, Entrada, Produto, Saida
+
+
+class Kit:
+    """Produtos vendidos juntos. Não tem estoque próprio: depende dos componentes."""
+
+    def __init__(self, nome: str, componentes: dict[Produto, int]) -&gt; None:
+        if not componentes or any(quantidade &lt;= 0 for quantidade in componentes.values()):
+            raise ValueError("Informe ao menos um componente, com quantidade positiva.")
+        self.nome = nome
+        self._componentes = dict(componentes)
+
+    @property
+    def disponivel(self) -&gt; int:
+        """Quantos kits podem ser montados agora."""
+        return min(produto.quantidade // usada for produto, usada in self._componentes.items())
+
+    def vender(self, quantidade: int = 1) -&gt; None:
+        """Dá saída em todos os componentes, ou em nenhum."""
+        if quantidade &lt;= 0:
+            raise ValueError("A quantidade deve ser maior que zero.")
+        if quantidade &gt; self.disponivel:
+            raise ValueError(f"Só é possível montar {self.disponivel} de {self.nome}.")
+        for produto, usada in self._componentes.items():
+            produto.registrar(Saida(usada * quantidade, f"kit {self.nome}"))
+
+
+bebidas = Categoria("Bebidas")
+cafe, cha = Produto("C1", "Café", bebidas, 1250), Produto("C2", "Chá", bebidas, 800)
+cafe.registrar(Entrada(9, "compra"))
+cha.registrar(Entrada(3, "compra"))
+cesta = Kit("Cesta", {cafe: 2, cha: 1})
+print(cesta.disponivel)
+cesta.vender(2)
+print(cesta.disponivel, cafe.quantidade, cha.quantidade)
+try:
+    cesta.vender(2)
+except ValueError as erro:
+    print(erro)
+print(cafe.quantidade, cha.quantidade)
+</pre>
+<pre data-lang="saida">3
+1 5 1
+Só é possível montar 1 de Cesta.
+5 1
+</pre>
+<ul>
+<li>A verificação de <code>disponivel</code> acontece <strong>antes</strong> da primeira saída. Sem ela, faltaria chá depois de já ter retirado os cafés, e o estoque ficaria incoerente.</li>
+<li><code>Produto</code> pode ser chave de dicionário porque não define <code>__eq__</code>: dois produtos só são iguais se forem o mesmo objeto, o que é correto para algo com identidade própria.</li>
+<li><code>Kit</code> <strong>não</strong> herda de <code>Produto</code>. Ele não tem código, histórico nem entradas. É composição.</li>
+</ul>
+</details>
+</section>
+<h2 id="conclusao">Lista de conclusão</h2>
+<ul>
+<li>Todos os requisitos foram atendidos, e os testes passam.</li>
+<li>Não há como alterar a quantidade sem passar por <code>registrar</code>.</li>
+<li>Cada classe tem uma docstring que diz o que ela garante.</li>
+<li><code>input</code> e <code>print</code> aparecem só em <code>Terminal</code>.</li>
+<li>Você sabe explicar por que <code>Saida</code> herda de <code>Movimentacao</code> e <code>Produto</code> não herda de <code>Categoria</code>.</li>
+<li>Uma recusa nunca deixa dados pela metade.</li>
+</ul>
+<p>Concluído o projeto, avance na <a href="../../trilha.html#etapa-5">trilha de estudos</a>. O <a href="../../modulos/06-strings-datas-arquivos/01-strings-avancadas.html">módulo 6</a> trata de textos, datas e arquivos, e permitirá guardar o estoque entre uma execução e outra.</p>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="21-estudo-de-caso.html">Estudo de caso: um pequeno sistema orientado a objetos</a></li>
+<li><a href="../../projetos.html">Todos os projetos</a></li>
+<li><a href="../../modulos/04-funcoes/15-projeto-cadastro.html">Projeto 2: Cadastro de usuários</a>, para comparar as duas organizações</li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/classes.html">classes</a> e <a href="https://docs.python.org/pt-br/3/library/dataclasses.html"><code>dataclasses</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/08-modulos-pacotes/15-projeto-biblioteca.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projeto 5: Sistema de biblioteca | Python Learning</title>
+<meta name="description" content="Livros, leitores e empréstimos em um pacote com vários módulos, executado por comandos.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Projeto 5: Sistema de biblioteca</h1>
+<p class="resumo">Livros, leitores e empréstimos em um pacote com vários módulos, executado por comandos.</p>
+<h2 id="objetivo">Objetivo</h2>
+<p>Construir o controle de empréstimos de uma biblioteca como um <strong>pacote</strong>: cada assunto em um módulo, importações em uma só direção e um único arquivo que conversa com a pessoa.</p>
+<p>Os projetos anteriores cabiam em um arquivo e mostravam um menu. Este tem oito módulos e é usado por comandos, como as ferramentas de trabalho. O desafio deixa de ser só escrever as regras. Passa a ser também decidir onde cada uma mora.</p>
+<p><strong>Você vai praticar:</strong> <a href="03-modulos-proprios.html">módulos</a>, <a href="04-pacotes.html">pacotes</a>, <a href="08-linha-de-comando.html">argumentos</a>, <a href="12-estrutura-de-projetos.html">estrutura de projetos</a>, <a href="13-variaveis-de-ambiente.html">variáveis de ambiente</a>, <a href="../../modulos/07-excecoes/06-excecoes-personalizadas.html">exceções próprias</a>, <a href="../../modulos/05-poo/18-dataclasses.html">dataclasses</a> e <a href="../../modulos/06-strings-datas-arquivos/11-json.html">JSON</a>.</p>
+<h2 id="requisitos">Requisitos</h2>
+<ol>
+<li>Um livro tem título, autor e uma quantidade de exemplares. Um leitor tem um nome. Os dois recebem um código automático.</li>
+<li>Um empréstimo tem um prazo, contado a partir da retirada.</li>
+<li>Um empréstimo é <strong>recusado</strong> se o leitor tiver um livro atrasado, se já estiver com o mesmo livro, se tiver atingido o limite ou se não houver exemplar na estante.</li>
+<li>Cada motivo de recusa tem a própria exceção.</li>
+<li>Na devolução, cada dia de atraso gera uma multa. Devolver no último dia do prazo não é atraso.</li>
+<li>Prazo, limite, multa e local do arquivo podem ser mudados sem editar o código.</li>
+<li>Os dados ficam em JSON. Um arquivo ilegível nunca é sobrescrito.</li>
+<li>O programa é usado por comandos, com código de saída 0 quando dá certo e diferente de 0 quando não dá.</li>
+</ol>
+<h3 id="exemplo-de-uso">Exemplo de uso</h3>
+<pre data-lang="sessao" data-quando="pronto">&gt; $env:BIBLIOTECA_ARQUIVO = "dados.json"
+&gt; python -m biblioteca novo-livro "Vidas Secas" "Graciliano Ramos"
+Livro 1 cadastrado: Vidas Secas.
+
+&gt; python -m biblioteca novo-livro "Dom Casmurro" "Machado de Assis" --exemplares 2
+Livro 2 cadastrado: Dom Casmurro.
+
+&gt; python -m biblioteca novo-leitor "Lia Prado"
+Leitor 1 cadastrado: Lia Prado.
+
+&gt; python -m biblioteca novo-leitor "Rui Lima"
+Leitor 2 cadastrado: Rui Lima.
+
+&gt; python -m biblioteca emprestar 1 1 --data 2/3/2026
+Vidas Secas emprestado. Devolver até 16/03/2026.
+
+&gt; python -m biblioteca emprestar 1 2 --data 3/3/2026
+Erro: Vidas Secas não tem exemplar na estante, e o próximo prazo vence em 16/03/2026.
+
+&gt; python -m biblioteca livros machado
+  2  Dom Casmurro, de Machado de Assis (2 de 2 na estante)
+
+&gt; python -m biblioteca atrasos --data 20/3/2026
+Lia Prado: Vidas Secas, 4 dia(s)
+
+&gt; python -m biblioteca devolver 1 1 --data 20/3/2026
+Vidas Secas devolvido com 4 dia(s) de atraso. Multa: R$ 2,00.
+</pre>
+<h2 id="planejamento">Planejamento</h2>
+<h3 id="modulos">Os módulos</h3>
+<pre data-lang="texto">sistema-biblioteca/
+    biblioteca/
+        __init__.py
+        __main__.py
+        erros.py
+        modelos.py
+        acervo.py
+        armazenamento.py
+        configuracao.py
+        cli.py
+    testes/
+        teste_biblioteca.py
+    conferencia.py
+</pre>
+<div class="tabela"><table><thead><tr><th>Módulo</th><th>Responsabilidade</th><th>O que ele <strong>não</strong> sabe</th></tr></thead>
+<tbody>
+<tr><td><code>erros.py</code></td><td>Dar nome a cada recusa</td><td>Quem vai mostrá-la</td></tr>
+<tr><td><code>modelos.py</code></td><td><code>Livro</code>, <code>Leitor</code>, <code>Emprestimo</code> e <code>Regras</code>, sempre válidos</td><td>Que existem outros objetos</td></tr>
+<tr><td><code>acervo.py</code></td><td>As regras que envolvem vários objetos</td><td>Que há um arquivo e uma tela</td></tr>
+<tr><td><code>armazenamento.py</code></td><td>Converter o acervo em JSON e de volta</td><td>Por que um empréstimo foi recusado</td></tr>
+<tr><td><code>configuracao.py</code></td><td>Ler as variáveis de ambiente</td><td>Como os valores serão usados</td></tr>
+<tr><td><code>cli.py</code></td><td>Argumentos, mensagens e código de saída</td><td>Como se calcula e como se grava</td></tr>
+</tbody></table></div>
+<figure class="diagrama"><svg viewBox="0 0 700 222" role="img" aria-label="main importa cli. cli importa configuracao, armazenamento e acervo. armazenamento importa acervo. acervo, armazenamento e configuracao importam modelos, que importa erros. Nenhuma seta sobe">
+<rect class="d-caixa" x="10" y="12" width="130" height="38" rx="6"/><text class="meio mono peq" x="75" y="35">__main__.py</text>
+<rect class="d-azul" x="270" y="12" width="160" height="38" rx="6"/><text class="meio mono" x="350" y="36">cli.py</text>
+<rect class="d-caixa" x="20" y="92" width="170" height="38" rx="6"/><text class="meio mono peq" x="105" y="115">configuracao.py</text>
+<rect class="d-caixa" x="265" y="92" width="170" height="38" rx="6"/><text class="meio mono peq" x="350" y="115">armazenamento.py</text>
+<rect class="d-aqui" x="510" y="92" width="170" height="38" rx="6"/><text class="meio mono peq" x="595" y="115">acervo.py</text>
+<rect class="d-verde" x="180" y="172" width="150" height="38" rx="6"/><text class="meio mono peq" x="255" y="195">modelos.py</text>
+<rect class="d-verde" x="440" y="172" width="150" height="38" rx="6"/><text class="meio mono peq" x="515" y="195">erros.py</text>
+<path class="d-seta" d="M140 31H267"/><path class="d-seta" d="M290 50L130 90"/><path class="d-seta" d="M350 50V89"/><path class="d-seta" d="M410 50L570 90"/><path class="d-seta" d="M435 111H507"/>
+<path class="d-seta" d="M120 130L215 170"/><path class="d-seta" d="M340 130L280 170"/><path class="d-seta" d="M570 130L320 171"/><path class="d-seta" d="M330 191H437"/>
+</svg><figcaption>As importações só descem ou vão para o lado. cli, configuracao, armazenamento e acervo usam também erros.py, e essas setas foram omitidas. Construa de baixo para cima: cada módulo só depende dos que já estão prontos.</figcaption></figure>
+<h3 id="decisoes">Decisões</h3>
+<p><strong>O empréstimo guarda códigos, e não objetos.</strong> <code>Emprestimo(livro=1, leitor=2, ...)</code> vai para o JSON sem tradução, e corrigir o título de um livro não exige procurar cópias dele. O custo é precisar consultar o acervo para mostrar o nome.</p>
+<p><strong>"Atrasado" não é um campo.</strong> Ninguém vira a chave à meia-noite. O atraso é calculado a partir do prazo e de uma data. Guardar o que pode ser calculado abre espaço para contradições.</p>
+<p><strong>A multa é um campo.</strong> Parece o contrário da decisão anterior, mas o valor depende da tarifa <strong>do dia da devolução</strong>. Se a biblioteca aumentar a multa amanhã, as antigas não podem mudar.</p>
+<p><strong>A data de hoje é sempre recebida.</strong> Nenhum módulo além de <code>cli.py</code> consulta o relógio. Assim, um teste pode avançar dez dias em uma linha.</p>
+<p><strong>Livros e leitores não são excluídos.</strong> Empréstimos antigos apontam para eles. Um sistema real os marcaria como inativos.</p>
+<h2 id="etapas">Construção em etapas</h2>
+<p>Crie a pasta <code>sistema-biblioteca</code>, com a pasta <code>biblioteca</code> dentro. Abra o terminal na primeira e fique nela até o fim. O projeto não usa pacotes de terceiros, portanto o ambiente virtual é opcional.</p>
+<p>As conferências ficam em <code>conferencia.py</code>, <strong>fora</strong> do pacote. Ao terminar uma etapa, acrescente a conferência dela ao final do arquivo e execute <code>python conferencia.py</code>. Se nada aparecer, tudo passou: <a href="../../modulos/04-funcoes/15-projeto-cadastro.html#git">grave a versão com Git</a> e siga. Tente cada etapa antes de abrir os blocos, e abra primeiro a dica.</p>
+<h3 id="etapa-1">Etapa 1: erros e modelos</h3>
+<p>Crie <code>biblioteca/__init__.py</code>, só com a docstring e a versão, e dois módulos:</p>
+<ul>
+<li><code>erros.py</code>, com a base <code>ErroDaBiblioteca</code> e uma exceção para cada situação dos requisitos. As quatro recusas de empréstimo descendem de <code>EmprestimoRecusado</code>. <code>SemExemplar</code> guarda a data prevista para o próximo exemplar.</li>
+<li><code>modelos.py</code>, com quatro dataclasses imutáveis: <code>Regras</code>, <code>Livro</code>, <code>Leitor</code> e <code>Emprestimo</code>. As três últimas recusam dados sem sentido com <code>DadoInvalido</code>. <code>Emprestimo</code> tem a property <code>aberto</code> e o método <code>atraso(hoje)</code>.</li>
+</ul>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li>Quase todas as exceções só precisam da docstring. <code>SemExemplar</code> tem um <code>__init__</code>, que monta a mensagem e a entrega a <code>super().__init__</code>.</li>
+<li>As validações ficam em <code>__post_init__</code>.</li>
+<li><code>devolucao</code> é <code>date | None</code>, com <code>None</code> enquanto o livro está com o leitor.</li>
+<li><code>atraso</code>: subtraia o prazo da data de devolução ou, se não houver, de <code>hoje</code>. Um resultado negativo vira zero com <code>max</code>.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 1</summary>
+<pre data-lang="python" data-arquivo="biblioteca/__init__.py" data-modulo="1">"""Sistema de empréstimos de uma biblioteca."""
+
+__version__ = "1.0.0"
+</pre>
+<pre data-lang="python" data-arquivo="biblioteca/erros.py" data-modulo="1">"""As recusas do sistema. Toda mensagem está pronta para ser mostrada a uma pessoa."""
+from datetime import date
+
+
+class ErroDaBiblioteca(Exception):
+    """Base de todas. Permite tratar qualquer recusa com um só except."""
+
+
+class DadoInvalido(ErroDaBiblioteca):
+    """Um campo está vazio ou fora do permitido."""
+
+
+class NaoEncontrado(ErroDaBiblioteca):
+    """Não há livro ou leitor com o código informado."""
+
+
+class EmprestimoInexistente(ErroDaBiblioteca):
+    """O leitor não está com o livro que tenta devolver."""
+
+
+class EmprestimoRecusado(ErroDaBiblioteca):
+    """Uma regra impede o empréstimo. As subclasses dizem qual."""
+
+
+class LeitorComAtraso(EmprestimoRecusado):
+    """O leitor precisa devolver um livro atrasado antes."""
+
+
+class LimiteAtingido(EmprestimoRecusado):
+    """O leitor já está com o máximo de livros."""
+
+
+class LivroRepetido(EmprestimoRecusado):
+    """O leitor já está com um exemplar do mesmo livro."""
+
+
+class SemExemplar(EmprestimoRecusado):
+    """Todos os exemplares estão emprestados. Guarda a previsão do próximo."""
+
+    def __init__(self, titulo: str, previsao: date) -&gt; None:
+        super().__init__(f"{titulo} não tem exemplar na estante, e o próximo prazo vence em {previsao:%d/%m/%Y}")
+        self.previsao = previsao
+
+
+class ArquivoInvalido(ErroDaBiblioteca):
+    """O arquivo existe, mas não contém um acervo."""
+
+
+class ConfiguracaoInvalida(ErroDaBiblioteca):
+    """Uma variável de ambiente tem um valor que não serve."""
+</pre>
+<pre data-lang="python" data-arquivo="biblioteca/modelos.py" data-modulo="1">"""O que a biblioteca registra: livros, leitores e empréstimos."""
+from dataclasses import dataclass
+from datetime import date
+
+from .erros import DadoInvalido
+
+
+@dataclass(frozen=True)
+class Regras:
+    """O que cada biblioteca pode decidir. A multa é em centavos por dia."""
+    prazo_dias: int = 14
+    limite: int = 3
+    multa_diaria: int = 50
+
+
+@dataclass(frozen=True)
+class Livro:
+    codigo: int
+    titulo: str
+    autor: str
+    exemplares: int = 1
+
+    def __post_init__(self) -&gt; None:
+        if not self.titulo.strip() or not self.autor.strip():
+            raise DadoInvalido("o livro precisa de título e autor")
+        if self.exemplares &lt; 1:
+            raise DadoInvalido("o livro precisa de ao menos um exemplar")
+
+
+@dataclass(frozen=True)
+class Leitor:
+    codigo: int
+    nome: str
+
+    def __post_init__(self) -&gt; None:
+        if not self.nome.strip():
+            raise DadoInvalido("o leitor precisa de um nome")
+
+
+@dataclass(frozen=True)
+class Emprestimo:
+    """Liga um livro a um leitor pelos códigos. A multa é definida na devolução."""
+    livro: int
+    leitor: int
+    retirada: date
+    prazo: date
+    devolucao: date | None = None
+    multa: int = 0
+
+    def __post_init__(self) -&gt; None:
+        if self.devolucao is not None and self.devolucao &lt; self.retirada:
+            raise DadoInvalido(f"a devolução não pode ser anterior à retirada, em {self.retirada:%d/%m/%Y}")
+
+    @property
+    def aberto(self) -&gt; bool:
+        return self.devolucao is None
+
+    def atraso(self, hoje: date) -&gt; int:
+        """Conta os dias de atraso até hoje ou, se o livro já voltou, até a devolução."""
+        return max(0, ((self.devolucao or hoje) - self.prazo).days)
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py">from datetime import date, timedelta
+
+from biblioteca.erros import DadoInvalido, EmprestimoRecusado, ErroDaBiblioteca, SemExemplar
+from biblioteca.modelos import Emprestimo, Leitor, Livro, Regras
+
+
+def recusa(acao, excecao) -&gt; bool:
+    """Executa a ação e informa se ela gerou exatamente essa exceção."""
+    try:
+        acao()
+    except ErroDaBiblioteca as erro:
+        return type(erro) is excecao
+    return False
+
+
+assert recusa(lambda: Livro(1, " ", "Autor"), DadoInvalido)
+assert recusa(lambda: Livro(1, "Título", "Autor", exemplares=0), DadoInvalido)
+assert recusa(lambda: Leitor(1, ""), DadoInvalido)
+
+retirada, prazo = date(2026, 3, 2), date(2026, 3, 16)
+aberto = Emprestimo(1, 1, retirada, prazo)
+assert aberto.aberto and aberto.atraso(prazo) == 0
+assert aberto.atraso(date(2026, 3, 20)) == 4
+devolvido = Emprestimo(1, 1, retirada, prazo, devolucao=date(2026, 3, 18))
+assert not devolvido.aberto and devolvido.atraso(date(2030, 1, 1)) == 2
+assert recusa(lambda: Emprestimo(1, 1, retirada, prazo, devolucao=date(2026, 3, 1)), DadoInvalido)
+assert issubclass(SemExemplar, EmprestimoRecusado) and SemExemplar("X", prazo).previsao == prazo
+</pre>
+<ul>
+<li>Os imports dentro do pacote são relativos: <code>from .erros import DadoInvalido</code>. Executar <code>python biblioteca/modelos.py</code> daria o <a href="04-pacotes.html#sem-pacote">erro do capítulo 4</a>. Por isso, quem executa é a conferência, do lado de fora.</li>
+<li>Para um livro já devolvido, o atraso não cresce mais: a data da devolução substitui <code>hoje</code>.</li>
+<li><code>Regras</code> tem valores padrão. Ela reúne o que cada biblioteca decide, e quem calcula recebe um objeto só, em vez de três números soltos.</li>
+</ul>
+<h3 id="etapa-2">Etapa 2: o acervo</h3>
+<p>Em <code>acervo.py</code>, escreva a função <code>simplificar</code>, do projeto 4, e a classe <code>Acervo</code>. Ela recebe as regras e, opcionalmente, livros, leitores e empréstimos já existentes. Nesta etapa, faça:</p>
+<ul>
+<li><code>incluir_livro(titulo, autor, exemplares=1)</code> e <code>incluir_leitor(nome)</code>, que criam o código, guardam e devolvem o objeto;</li>
+<li><code>livro(codigo)</code> e <code>leitor(codigo)</code>, que devolvem o objeto ou geram <code>NaoEncontrado</code>;</li>
+<li><code>buscar(texto="")</code>, que procura no título e no autor;</li>
+<li>as properties <code>leitores</code> e <code>emprestimos</code>, que devolvem <strong>cópias</strong> das listas.</li>
+</ul>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li>Guarde livros e leitores em dicionários de código para objeto. Os empréstimos ficam em uma lista.</li>
+<li>Como nada é excluído, o próximo código é o tamanho do dicionário mais 1.</li>
+<li><code>Livro</code> já valida os dados. Crie o objeto <strong>antes</strong> de guardá-lo, e um dado inválido não deixará rastro.</li>
+<li>Qualquer texto contém o texto vazio. Por isso, <code>buscar()</code> devolve todos sem nenhum <code>if</code>.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 2</summary>
+<pre data-lang="python" data-arquivo="biblioteca/acervo.py" data-modulo="1">"""As regras da biblioteca. Este módulo não grava arquivos nem mostra mensagens."""
+import unicodedata
+from collections.abc import Iterable
+
+from .erros import NaoEncontrado
+from .modelos import Emprestimo, Leitor, Livro, Regras
+
+
+def simplificar(texto: str) -&gt; str:
+    """Devolve o texto sem acentos e sem diferença de maiúsculas, para comparar."""
+    separado = unicodedata.normalize("NFD", " ".join(texto.casefold().split()))
+    return "".join(c for c in separado if not unicodedata.combining(c))
+
+
+class Acervo:
+    """Reúne livros, leitores e empréstimos, e só aceita mudanças que respeitem as regras."""
+
+    def __init__(
+        self,
+        regras: Regras,
+        livros: Iterable[Livro] = (),
+        leitores: Iterable[Leitor] = (),
+        emprestimos: Iterable[Emprestimo] = (),
+    ) -&gt; None:
+        self.regras = regras
+        self._livros = {livro.codigo: livro for livro in livros}
+        self._leitores = {leitor.codigo: leitor for leitor in leitores}
+        self._emprestimos = list(emprestimos)
+
+    @property
+    def leitores(self) -&gt; list[Leitor]:
+        return list(self._leitores.values())
+
+    @property
+    def emprestimos(self) -&gt; list[Emprestimo]:
+        return list(self._emprestimos)
+
+    def incluir_livro(self, titulo: str, autor: str, exemplares: int = 1) -&gt; Livro:
+        livro = Livro(len(self._livros) + 1, titulo, autor, exemplares)
+        self._livros[livro.codigo] = livro
+        return livro
+
+    def incluir_leitor(self, nome: str) -&gt; Leitor:
+        leitor = Leitor(len(self._leitores) + 1, nome)
+        self._leitores[leitor.codigo] = leitor
+        return leitor
+
+    def livro(self, codigo: int) -&gt; Livro:
+        """Devolve o livro. Gera NaoEncontrado."""
+        if codigo not in self._livros:
+            raise NaoEncontrado(f"não há livro com o código {codigo}")
+        return self._livros[codigo]
+
+    def leitor(self, codigo: int) -&gt; Leitor:
+        """Devolve o leitor. Gera NaoEncontrado."""
+        if codigo not in self._leitores:
+            raise NaoEncontrado(f"não há leitor com o código {codigo}")
+        return self._leitores[codigo]
+
+    def buscar(self, texto: str = "") -&gt; list[Livro]:
+        """Procura no título e no autor, sem diferenciar acentos. Um texto vazio traz todos."""
+        procurado = simplificar(texto)
+        return [
+            livro for livro in self._livros.values()
+            if procurado in simplificar(livro.titulo) or procurado in simplificar(livro.autor)
+        ]
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py">from biblioteca.acervo import Acervo
+from biblioteca.erros import NaoEncontrado
+
+acervo = Acervo(Regras(prazo_dias=7, limite=2, multa_diaria=50))
+assert acervo.incluir_livro("Vidas Secas", "Graciliano Ramos").codigo == 1
+assert acervo.incluir_livro("Dom Casmurro", "Machado de Assis", 3).codigo == 2
+assert acervo.incluir_livro("Capitães da Areia", "Jorge Amado").codigo == 3
+assert recusa(lambda: acervo.incluir_livro("", "Alguém"), DadoInvalido)
+assert [livro.codigo for livro in acervo.buscar()] == [1, 2, 3]
+assert [livro.codigo for livro in acervo.buscar("CAPITAES")] == [3]
+assert [livro.codigo for livro in acervo.buscar("machado")] == [2]
+for nome in ("Lia", "Rui", "Ana"):
+    acervo.incluir_leitor(nome)
+assert acervo.leitor(2).nome == "Rui"
+assert recusa(lambda: acervo.livro(9), NaoEncontrado) and recusa(lambda: acervo.leitor(0), NaoEncontrado)
+acervo.leitores.clear()
+assert len(acervo.leitores) == 3
+</pre>
+<p>A última verificação tenta esvaziar a lista por fora. Como a property devolve uma cópia, o acervo não é afetado.</p>
+<h3 id="etapa-3">Etapa 3: emprestar</h3>
+<p>Acrescente à classe:</p>
+<ul>
+<li><code>abertos(leitor=None)</code>, com os empréstimos não devolvidos, de um leitor ou de todos, em ordem de prazo;</li>
+<li><code>disponiveis(livro)</code>, com a quantidade de exemplares na estante;</li>
+<li><code>emprestar(livro, leitor, hoje)</code>, que aplica as regras nesta ordem:</li>
+</ul>
+<figure class="diagrama"><svg viewBox="0 0 700 176" role="img" aria-label="As verificações acontecem em sequência: livro e leitor existem, leitor sem atraso, livro não repetido, limite não atingido, exemplar na estante. Cada uma que falha gera a própria exceção. Se todas passam, o empréstimo é registrado">
+<rect class="d-caixa" x="6" y="20" width="106" height="50" rx="6"/><text class="meio peq" x="59" y="42">livro e leitor</text><text class="meio peq" x="59" y="58">existem?</text>
+<rect class="d-caixa" x="140" y="20" width="106" height="50" rx="6"/><text class="meio peq" x="193" y="42">leitor sem</text><text class="meio peq" x="193" y="58">atraso?</text>
+<rect class="d-caixa" x="274" y="20" width="106" height="50" rx="6"/><text class="meio peq" x="327" y="42">ainda não tem</text><text class="meio peq" x="327" y="58">este livro?</text>
+<rect class="d-caixa" x="408" y="20" width="106" height="50" rx="6"/><text class="meio peq" x="461" y="42">abaixo do</text><text class="meio peq" x="461" y="58">limite?</text>
+<rect class="d-caixa" x="542" y="20" width="106" height="50" rx="6"/><text class="meio peq" x="595" y="42">há exemplar</text><text class="meio peq" x="595" y="58">na estante?</text>
+<path class="d-seta" d="M112 45H137"/><path class="d-seta" d="M246 45H271"/><path class="d-seta" d="M380 45H405"/><path class="d-seta" d="M514 45H539"/><path class="d-seta" d="M648 45H690"/><text class="meio peq" x="668" y="36">ok</text>
+<path class="d-seta" d="M59 70V107"/><path class="d-seta" d="M193 70V107"/><path class="d-seta" d="M327 70V107"/><path class="d-seta" d="M461 70V107"/><path class="d-seta" d="M595 70V107"/>
+<rect class="d-verm" x="2" y="110" width="114" height="30" rx="5"/><text class="meio mono peq" x="59" y="129">NaoEncontrado</text>
+<rect class="d-verm" x="131" y="110" width="124" height="30" rx="5"/><text class="meio mono peq" x="193" y="129">LeitorComAtraso</text>
+<rect class="d-verm" x="270" y="110" width="114" height="30" rx="5"/><text class="meio mono peq" x="327" y="129">LivroRepetido</text>
+<rect class="d-verm" x="401" y="110" width="120" height="30" rx="5"/><text class="meio mono peq" x="461" y="129">LimiteAtingido</text>
+<rect class="d-verm" x="540" y="110" width="110" height="30" rx="5"/><text class="meio mono peq" x="595" y="129">SemExemplar</text>
+<text class="meio peq" x="327" y="164">Nenhuma dessas saídas altera o acervo.</text>
+</svg><figcaption>Primeiro tudo é verificado. Só depois da última pergunta o empréstimo entra na lista.</figcaption></figure>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li><code>abertos</code>: <code>leitor in (None, item.leitor)</code> é verdadeiro quando não se pediu um leitor ou quando é o pedido.</li>
+<li><code>disponiveis</code>: o total de exemplares menos a quantidade de empréstimos abertos daquele livro. Não crie um contador. Ele precisaria ser corrigido em vários lugares.</li>
+<li><code>emprestar</code>: comece por <code>self.livro(livro)</code> e <code>self.leitor(leitor)</code>, que já geram <code>NaoEncontrado</code>. Guarde os empréstimos abertos do leitor em uma variável, porque três regras dependem dela.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 3</summary>
+<p>Troque o import de <code>.erros</code>, acrescente o de <code>datetime</code> e inclua os três métodos no final da classe:</p>
+<pre data-lang="python" data-arquivo="biblioteca/acervo.py" data-modulo="altera">from datetime import date, timedelta
+from .erros import LeitorComAtraso, LimiteAtingido, LivroRepetido, NaoEncontrado, SemExemplar
+
+
+class Acervo:
+    def abertos(self, leitor: int | None = None) -&gt; list[Emprestimo]:
+        """Devolve os empréstimos não devolvidos, de um leitor ou de todos, a começar pelo prazo mais antigo."""
+        return sorted(
+            (item for item in self._emprestimos if item.aberto and leitor in (None, item.leitor)),
+            key=lambda item: item.prazo,
+        )
+
+    def disponiveis(self, livro: int) -&gt; int:
+        """Conta os exemplares que estão na estante."""
+        return self.livro(livro).exemplares - sum(item.livro == livro for item in self.abertos())
+
+    def emprestar(self, livro: int, leitor: int, hoje: date) -&gt; Emprestimo:
+        """Registra um empréstimo. Gera NaoEncontrado ou uma subclasse de EmprestimoRecusado."""
+        titulo, nome = self.livro(livro).titulo, self.leitor(leitor).nome
+        com_o_leitor = self.abertos(leitor)
+        if any(item.atraso(hoje) for item in com_o_leitor):
+            raise LeitorComAtraso(f"{nome} tem livro atrasado")
+        if any(item.livro == livro for item in com_o_leitor):
+            raise LivroRepetido(f"{nome} já está com um exemplar de {titulo}")
+        if len(com_o_leitor) &gt;= self.regras.limite:
+            raise LimiteAtingido(f"{nome} já atingiu o limite de {self.regras.limite} livro(s)")
+        if self.disponiveis(livro) &lt;= 0:
+            previsao = min(item.prazo for item in self.abertos() if item.livro == livro)
+            raise SemExemplar(titulo, previsao)
+        novo = Emprestimo(livro, leitor, hoje, hoje + timedelta(days=self.regras.prazo_dias))
+        self._emprestimos.append(novo)
+        return novo
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py">from biblioteca.erros import LeitorComAtraso, LimiteAtingido, LivroRepetido
+
+hoje = date(2026, 3, 2)
+assert acervo.emprestar(1, 1, hoje).prazo == date(2026, 3, 9)
+assert acervo.disponiveis(1) == 0 and acervo.disponiveis(2) == 3
+assert recusa(lambda: acervo.emprestar(1, 2, hoje), SemExemplar)
+assert recusa(lambda: acervo.emprestar(1, 1, hoje), LivroRepetido)
+acervo.emprestar(2, 1, hoje + timedelta(days=1))
+assert recusa(lambda: acervo.emprestar(3, 1, hoje), LimiteAtingido)
+assert recusa(lambda: acervo.emprestar(3, 1, date(2026, 3, 10)), LeitorComAtraso)
+assert recusa(lambda: acervo.emprestar(9, 1, hoje), NaoEncontrado)
+assert recusa(lambda: acervo.emprestar(1, 9, hoje), NaoEncontrado)
+assert [item.livro for item in acervo.abertos(1)] == [1, 2] and acervo.abertos(2) == []
+assert len(acervo.emprestimos) == 2
+</pre>
+<ul>
+<li>A última linha é a mais importante. Depois de seis recusas, o acervo continua com dois empréstimos.</li>
+<li>A ordem das perguntas define a mensagem. Quem tem um livro atrasado e também atingiu o limite precisa ouvir primeiro sobre o atraso, que é o que deve resolver.</li>
+</ul>
+<h3 id="etapa-4">Etapa 4: devolver</h3>
+<p>Acrescente <code>devolver(livro, leitor, hoje)</code>, que encerra o empréstimo, registra a multa e devolve o registro atualizado, e <code>atrasados(hoje)</code>.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p><code>Emprestimo</code> é imutável. Crie outro com <code>replace</code>, do módulo <code>dataclasses</code>, e coloque-o no lugar do antigo na lista. Para isso, percorra com <code>enumerate</code>. <code>replace</code> executa <code>__post_init__</code> de novo e recusa uma devolução anterior à retirada.</p>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 4</summary>
+<pre data-lang="python" data-arquivo="biblioteca/acervo.py" data-modulo="altera">from dataclasses import replace
+from .erros import EmprestimoInexistente, LeitorComAtraso, LimiteAtingido, LivroRepetido, NaoEncontrado, SemExemplar
+
+
+class Acervo:
+    def devolver(self, livro: int, leitor: int, hoje: date) -&gt; Emprestimo:
+        """Encerra o empréstimo e fixa a multa. Gera NaoEncontrado, EmprestimoInexistente ou DadoInvalido."""
+        titulo, nome = self.livro(livro).titulo, self.leitor(leitor).nome
+        for posicao, item in enumerate(self._emprestimos):
+            if item.aberto and item.livro == livro and item.leitor == leitor:
+                multa = item.atraso(hoje) * self.regras.multa_diaria
+                self._emprestimos[posicao] = replace(item, devolucao=hoje, multa=multa)
+                return self._emprestimos[posicao]
+        raise EmprestimoInexistente(f"{nome} não está com {titulo}")
+
+    def atrasados(self, hoje: date) -&gt; list[Emprestimo]:
+        """Devolve os empréstimos abertos com prazo vencido."""
+        return [item for item in self.abertos() if item.atraso(hoje)]
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py">from biblioteca.erros import EmprestimoInexistente
+
+assert recusa(lambda: acervo.devolver(3, 1, hoje), EmprestimoInexistente)
+assert recusa(lambda: acervo.devolver(1, 1, date(2026, 3, 1)), DadoInvalido)
+assert acervo.atrasados(date(2026, 3, 9)) == []
+assert [item.livro for item in acervo.atrasados(date(2026, 3, 10))] == [1]
+assert acervo.devolver(1, 1, date(2026, 3, 9)).multa == 0
+assert acervo.devolver(2, 1, date(2026, 3, 13)).multa == 150
+assert recusa(lambda: acervo.devolver(1, 1, hoje), EmprestimoInexistente)
+assert acervo.disponiveis(1) == 1 and len(acervo.emprestimos) == 2
+</pre>
+<p>O livro 1 venceu no dia 9 e foi devolvido no dia 9, sem multa. O livro 2 venceu no dia 10 e voltou no dia 13: três dias, a 50 centavos cada. Os testes dos limites encontram os erros de "um dia a mais".</p>
+<h3 id="etapa-5">Etapa 5: gravar e recuperar</h3>
+<p>Em <code>armazenamento.py</code>, escreva <code>salvar(acervo, caminho)</code>, que usa um arquivo temporário, como no projeto 4, e <code>carregar(caminho, regras)</code>. Sem o arquivo, <code>carregar</code> devolve um acervo vazio. Com um conteúdo que não serve, por qualquer motivo, gera <code>ArquivoInvalido</code>.</p>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li><code>dataclasses.asdict</code> converte cada objeto. As datas são o único tipo que o JSON recusa: o parâmetro <code>default</code> de <code>json.dumps</code> recebe a função que as converte, <code>date.isoformat</code>.</li>
+<li>Separe a leitura do arquivo, que pode não existir, da montagem dos objetos, que pode encontrar dados errados.</li>
+<li>Uma função que receba o registro e os tipos esperados, como <code>_conferir(item, codigo=int, nome=str)</code>, serve para livros, leitores e empréstimos.</li>
+<li>Empréstimos podem apontar para um livro que não existe. <code>acervo.livro(codigo)</code> já sabe reclamar disso.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 5</summary>
+<pre data-lang="python" data-arquivo="biblioteca/armazenamento.py" data-modulo="1">"""Grava o acervo em JSON e o reconstrói, com validação."""
+import json
+from dataclasses import asdict
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+from .acervo import Acervo
+from .erros import ArquivoInvalido, ErroDaBiblioteca
+from .modelos import Emprestimo, Leitor, Livro, Regras
+
+VERSAO = 1
+
+
+def salvar(acervo: Acervo, caminho: Path) -&gt; None:
+    """Grava tudo em um arquivo temporário e só então troca o definitivo."""
+    dados = {
+        "versao": VERSAO,
+        "livros": [asdict(livro) for livro in acervo.buscar()],
+        "leitores": [asdict(leitor) for leitor in acervo.leitores],
+        "emprestimos": [asdict(item) for item in acervo.emprestimos],
+    }
+    temporario = caminho.with_name(caminho.name + ".tmp")
+    temporario.write_text(json.dumps(dados, ensure_ascii=False, indent=2, default=date.isoformat), encoding="utf-8")
+    temporario.replace(caminho)
+
+
+def carregar(caminho: Path, regras: Regras) -&gt; Acervo:
+    """Lê o acervo. Sem o arquivo, devolve um vazio. Gera ArquivoInvalido se o conteúdo não servir."""
+    try:
+        return _montar(json.loads(caminho.read_text(encoding="utf-8")), regras)
+    except FileNotFoundError:
+        return Acervo(regras)
+    except (KeyError, TypeError, ValueError, ErroDaBiblioteca) as erro:
+        raise ArquivoInvalido(f"{caminho} não contém um acervo válido ({type(erro).__name__}: {erro})") from erro
+
+
+def _montar(dados: dict[str, Any], regras: Regras) -&gt; Acervo:
+    if dados["versao"] != VERSAO:
+        raise ValueError(f"versão {dados['versao']!r} desconhecida")
+    livros = [Livro(**_conferir(item, codigo=int, titulo=str, autor=str, exemplares=int)) for item in dados["livros"]]
+    leitores = [Leitor(**_conferir(item, codigo=int, nome=str)) for item in dados["leitores"]]
+    emprestimos = [_ler_emprestimo(item) for item in dados["emprestimos"]]
+    for registros in (livros, leitores):
+        if [item.codigo for item in registros] != list(range(1, len(registros) + 1)):
+            raise ValueError("os códigos não estão em sequência")
+    acervo = Acervo(regras, livros, leitores, emprestimos)
+    for item in emprestimos:
+        acervo.livro(item.livro)
+        acervo.leitor(item.leitor)
+    return acervo
+
+
+def _conferir(item: dict[str, Any], **tipos: type) -&gt; dict[str, Any]:
+    """Confere se o registro tem exatamente os campos e os tipos esperados."""
+    certo = isinstance(item, dict) and item.keys() == tipos.keys()
+    if not certo or any(type(item[nome]) is not tipo for nome, tipo in tipos.items()):
+        raise ValueError(f"registro inesperado: {item}")
+    return item
+
+
+def _ler_emprestimo(item: dict[str, Any]) -&gt; Emprestimo:
+    devolucao = item["devolucao"]
+    tipos = {"livro": int, "leitor": int, "retirada": str, "prazo": str, "devolucao": str, "multa": int}
+    _conferir({**item, "devolucao": devolucao or ""}, **tipos)
+    return Emprestimo(
+        item["livro"],
+        item["leitor"],
+        date.fromisoformat(item["retirada"]),
+        date.fromisoformat(item["prazo"]),
+        None if devolucao is None else date.fromisoformat(devolucao),
+        item["multa"],
+    )
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py">import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from biblioteca.armazenamento import carregar, salvar
+from biblioteca.erros import ArquivoInvalido
+
+with TemporaryDirectory() as pasta:
+    caminho = Path(pasta) / "dados.json"
+    assert carregar(caminho, Regras()).buscar() == []
+    salvar(acervo, caminho)
+    lido = carregar(caminho, acervo.regras)
+    assert lido.buscar() == acervo.buscar() and lido.emprestimos == acervo.emprestimos
+
+    certo = json.loads(caminho.read_text(encoding="utf-8"))
+    for estragado in ({}, [], {**certo, "versao": 9}, {**certo, "livros": []}, {**certo, "leitores": ["Lia"]}):
+        caminho.write_text(json.dumps(estragado), encoding="utf-8")
+        assert recusa(lambda: carregar(caminho, Regras()), ArquivoInvalido), estragado
+    caminho.write_text("{", encoding="utf-8")
+    assert recusa(lambda: carregar(caminho, Regras()), ArquivoInvalido)
+</pre>
+<ul>
+<li>As dataclasses são comparadas campo por campo. Por isso, a ida e a volta cabem em uma linha.</li>
+<li><code>carregar</code> transforma quatro tipos de falha em um só, com <code>raise ... from erro</code>. Quem chama só precisa saber que o arquivo não serve, e a causa fica guardada para quem investigar.</li>
+<li><code>except FileNotFoundError</code> vem separado. Um arquivo ausente é normal no primeiro uso. Um arquivo estragado nunca é.</li>
+</ul>
+<h3 id="etapa-6">Etapa 6: configuração</h3>
+<p>Em <code>configuracao.py</code>, crie a dataclass <code>Configuracao</code>, com o caminho do arquivo e as <code>Regras</code>, e o método de classe <code>do_ambiente(ambiente=os.environ)</code>:</p>
+<div class="tabela"><table><thead><tr><th>Variável</th><th>Padrão</th><th>Aceita</th></tr></thead>
+<tbody>
+<tr><td><code>BIBLIOTECA_ARQUIVO</code></td><td><code>biblioteca.json</code>, na pasta da pessoa</td><td>Um caminho</td></tr>
+<tr><td><code>BIBLIOTECA_PRAZO</code></td><td>14</td><td>1 a 9999</td></tr>
+<tr><td><code>BIBLIOTECA_LIMITE</code></td><td>3</td><td>1 a 9999</td></tr>
+<tr><td><code>BIBLIOTECA_MULTA</code></td><td>50</td><td>0 a 9999, em centavos</td></tr>
+</tbody></table></div>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p>Três variáveis seguem o mesmo roteiro: vazia usa o padrão, fora da faixa gera <code>ConfiguracaoInvalida</code>. Escreva uma função que receba o nome, o padrão e o mínimo. Os padrões já estão em <code>Regras()</code>. Não os repita.</p>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 6</summary>
+<pre data-lang="python" data-arquivo="biblioteca/configuracao.py" data-modulo="1">"""Lê das variáveis de ambiente o que muda de uma biblioteca para outra."""
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Self
+
+from .erros import ConfiguracaoInvalida
+from .modelos import Regras
+
+
+@dataclass(frozen=True)
+class Configuracao:
+    arquivo: Path
+    regras: Regras
+
+    @classmethod
+    def do_ambiente(cls, ambiente: Mapping[str, str] = os.environ) -&gt; Self:
+        """Lê as variáveis BIBLIOTECA_*. Gera ConfiguracaoInvalida."""
+        padrao = Regras()
+        return cls(
+            Path(ambiente.get("BIBLIOTECA_ARQUIVO") or Path.home() / "biblioteca.json"),
+            Regras(
+                _inteiro(ambiente, "BIBLIOTECA_PRAZO", padrao.prazo_dias, minimo=1),
+                _inteiro(ambiente, "BIBLIOTECA_LIMITE", padrao.limite, minimo=1),
+                _inteiro(ambiente, "BIBLIOTECA_MULTA", padrao.multa_diaria, minimo=0),
+            ),
+        )
+
+
+def _inteiro(ambiente: Mapping[str, str], nome: str, padrao: int, minimo: int) -&gt; int:
+    texto = ambiente.get(nome, "")
+    if not texto:
+        return padrao
+    if not texto.isdecimal() or not minimo &lt;= int(texto) &lt;= 9999:
+        raise ConfiguracaoInvalida(f"{nome} deve ser um inteiro de {minimo} a 9999, e não {texto!r}")
+    return int(texto)
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py">from biblioteca.configuracao import Configuracao
+from biblioteca.erros import ConfiguracaoInvalida
+
+assert Configuracao.do_ambiente({}).regras == Regras()
+lida = Configuracao.do_ambiente({"BIBLIOTECA_MULTA": "0", "BIBLIOTECA_ARQUIVO": "x.json"})
+assert lida.regras.multa_diaria == 0 and lida.arquivo == Path("x.json")
+for nome, valor in (("PRAZO", "0"), ("LIMITE", "muitos"), ("MULTA", "-1"), ("PRAZO", "99999")):
+    assert recusa(lambda: Configuracao.do_ambiente({f"BIBLIOTECA_{nome}": valor}), ConfiguracaoInvalida), valor
+</pre>
+<p><code>.get(...) or ...</code> trata do mesmo modo a variável ausente e a vazia. Um caminho vazio não serviria para nada.</p>
+<h3 id="etapa-7">Etapa 7: os comandos</h3>
+<p>Falta a interface. Em <code>cli.py</code>:</p>
+<ol>
+<li>Uma função por comando, que recebe o acervo e os argumentos e <strong>devolve</strong> o texto a mostrar: <code>novo_livro</code>, <code>novo_leitor</code>, <code>livros</code>, <code>leitores</code>, <code>emprestar</code>, <code>devolver</code> e <code>atrasos</code>.</li>
+<li><code>criar_leitor()</code>, que monta o <code>argparse</code>, com um subcomando para cada função.</li>
+<li><code>main(argumentos=None) -&gt; int</code>, que lê a configuração, carrega, executa, grava se for preciso e mostra a mensagem.</li>
+</ol>
+<p><code>emprestar</code>, <code>devolver</code> e <code>atrasos</code> aceitam <code>--data</code>, para registrar na segunda-feira o que aconteceu no sábado. Datas no futuro são recusadas.</p>
+<p>Por último, <code>__main__.py</code> chama <code>main</code>.</p>
+<details class="solucao"><summary>Travou? Uma dica por parte</summary>
+<ul>
+<li>Comece com <strong>um</strong> comando, <code>novo-livro</code>, e faça-o funcionar do começo ao fim. Depois acrescente os outros.</li>
+<li><code>comando.set_defaults(acao=novo_livro, grava=True)</code> guarda a função e a informação de que ela altera os dados.</li>
+<li><code>data</code> é uma função de conversão para o <code>type</code> do <code>argparse</code>, como a do <a href="08-linha-de-comando.html#type">capítulo 8</a>.</li>
+<li><code>main</code> tem um único <code>try</code>, com <code>except (ErroDaBiblioteca, OSError)</code>. A mensagem vai para <code>sys.stderr</code>.</li>
+<li>Grave <strong>antes</strong> de mostrar a mensagem de sucesso. Por isso as funções devolvem o texto, em vez de usar <code>print</code>.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver uma solução para a etapa 7</summary>
+<pre data-lang="python" data-arquivo="biblioteca/cli.py" data-modulo="1">"""A interface do terminal. Só este módulo lê argumentos e mostra mensagens."""
+import argparse
+import sys
+from datetime import date, datetime
+
+from .acervo import Acervo
+from .armazenamento import carregar, salvar
+from .configuracao import Configuracao
+from .erros import ErroDaBiblioteca
+
+
+def em_reais(centavos: int) -&gt; str:
+    return f"R$ {centavos // 100},{centavos % 100:02}"
+
+
+def data(texto: str) -&gt; date:
+    """Converte '5/3/2026', para o argparse. Recusa o futuro: um ano errado criaria uma multa enorme."""
+    try:
+        convertida = datetime.strptime(texto, "%d/%m/%Y").date()
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{texto!r} não é uma data como 5/3/2026") from None
+    if convertida &gt; date.today():
+        raise argparse.ArgumentTypeError(f"{texto} está no futuro")
+    return convertida
+
+
+# ---------- Uma função por comando. Cada uma devolve o texto a mostrar ----------
+
+def novo_livro(acervo: Acervo, opcoes: argparse.Namespace) -&gt; str:
+    livro = acervo.incluir_livro(opcoes.titulo, opcoes.autor, opcoes.exemplares)
+    return f"Livro {livro.codigo} cadastrado: {livro.titulo}."
+
+
+def novo_leitor(acervo: Acervo, opcoes: argparse.Namespace) -&gt; str:
+    leitor = acervo.incluir_leitor(opcoes.nome)
+    return f"Leitor {leitor.codigo} cadastrado: {leitor.nome}."
+
+
+def livros(acervo: Acervo, opcoes: argparse.Namespace) -&gt; str:
+    linhas = []
+    for livro in acervo.buscar(opcoes.texto):
+        estante = f"{acervo.disponiveis(livro.codigo)} de {livro.exemplares} na estante"
+        linhas.append(f"{livro.codigo:&gt;3}  {livro.titulo}, de {livro.autor} ({estante})")
+    return "\n".join(linhas) or "Nenhum livro encontrado."
+
+
+def leitores(acervo: Acervo, opcoes: argparse.Namespace) -&gt; str:
+    linhas = []
+    for leitor in acervo.leitores:
+        linhas.append(f"{leitor.codigo:&gt;3}  {leitor.nome} ({len(acervo.abertos(leitor.codigo))} livro(s))")
+    return "\n".join(linhas) or "Nenhum leitor cadastrado."
+
+
+def emprestar(acervo: Acervo, opcoes: argparse.Namespace) -&gt; str:
+    novo = acervo.emprestar(opcoes.livro, opcoes.leitor, opcoes.data)
+    return f"{acervo.livro(novo.livro).titulo} emprestado. Devolver até {novo.prazo:%d/%m/%Y}."
+
+
+def devolver(acervo: Acervo, opcoes: argparse.Namespace) -&gt; str:
+    encerrado = acervo.devolver(opcoes.livro, opcoes.leitor, opcoes.data)
+    titulo, dias = acervo.livro(encerrado.livro).titulo, encerrado.atraso(opcoes.data)
+    if dias == 0:
+        return f"{titulo} devolvido no prazo."
+    return f"{titulo} devolvido com {dias} dia(s) de atraso. Multa: {em_reais(encerrado.multa)}."
+
+
+def atrasos(acervo: Acervo, opcoes: argparse.Namespace) -&gt; str:
+    linhas = []
+    for item in acervo.atrasados(opcoes.data):
+        nome, titulo = acervo.leitor(item.leitor).nome, acervo.livro(item.livro).titulo
+        linhas.append(f"{nome}: {titulo}, {item.atraso(opcoes.data)} dia(s)")
+    return "\n".join(linhas) or "Nenhum atraso."
+
+
+def criar_leitor() -&gt; argparse.ArgumentParser:
+    leitor = argparse.ArgumentParser(prog="biblioteca", description="Controla os empréstimos de uma biblioteca.")
+    comandos = leitor.add_subparsers(title="comandos", metavar="comando", required=True)
+
+    comando = comandos.add_parser("novo-livro", help="cadastra um livro")
+    comando.add_argument("titulo")
+    comando.add_argument("autor")
+    comando.add_argument("--exemplares", type=int, default=1, help="quantidade (padrão: %(default)s)")
+    comando.set_defaults(acao=novo_livro, grava=True)
+
+    comando = comandos.add_parser("novo-leitor", help="cadastra um leitor")
+    comando.add_argument("nome")
+    comando.set_defaults(acao=novo_leitor, grava=True)
+
+    comando = comandos.add_parser("livros", help="lista ou procura livros")
+    comando.add_argument("texto", nargs="?", default="", help="parte do título ou do autor")
+    comando.set_defaults(acao=livros, grava=False)
+
+    comando = comandos.add_parser("leitores", help="lista os leitores")
+    comando.set_defaults(acao=leitores, grava=False)
+
+    for acao, ajuda in ((emprestar, "registra um empréstimo"), (devolver, "registra uma devolução")):
+        comando = comandos.add_parser(acao.__name__, help=ajuda)
+        comando.add_argument("livro", type=int, help="código do livro")
+        comando.add_argument("leitor", type=int, help="código do leitor")
+        comando.set_defaults(acao=acao, grava=True)
+        com_data(comando)
+
+    comando = comandos.add_parser("atrasos", help="lista os livros atrasados")
+    comando.set_defaults(acao=atrasos, grava=False)
+    com_data(comando)
+    return leitor
+
+
+def com_data(comando: argparse.ArgumentParser) -&gt; None:
+    comando.add_argument("--data", type=data, default=date.today(), help="dia da operação (padrão: hoje)")
+
+
+def main(argumentos: list[str] | None = None) -&gt; int:
+    """Executa um comando e devolve o código de saída."""
+    opcoes = criar_leitor().parse_args(argumentos)
+    try:
+        configuracao = Configuracao.do_ambiente()
+        acervo = carregar(configuracao.arquivo, configuracao.regras)
+        mensagem = opcoes.acao(acervo, opcoes)
+        if opcoes.grava:
+            salvar(acervo, configuracao.arquivo)
+    except (ErroDaBiblioteca, OSError) as erro:
+        print(f"Erro: {erro}.", file=sys.stderr)
+        return 1
+    print(mensagem)
+    return 0
+</pre>
+<pre data-lang="python" data-arquivo="biblioteca/__main__.py" data-modulo="1">"""Executa o sistema: python -m biblioteca"""
+import sys
+
+from .cli import main
+
+sys.exit(main())
+</pre>
+</details>
+<pre data-lang="python" data-arquivo="conferencia.py">import os
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+
+from biblioteca.cli import main
+
+
+def executar(*argumentos) -&gt; tuple[int, str]:
+    """Executa um comando e devolve o código de saída e o que apareceu na tela."""
+    tela = StringIO()
+    with redirect_stdout(tela), redirect_stderr(tela):
+        codigo = main(list(argumentos))
+    return codigo, tela.getvalue()
+
+
+with TemporaryDirectory() as pasta:
+    os.environ["BIBLIOTECA_ARQUIVO"] = str(Path(pasta) / "dados.json")
+    assert executar("livros") == (0, "Nenhum livro encontrado.\n")
+    assert executar("novo-livro", "Vidas Secas", "Graciliano Ramos")[0] == 0
+    assert executar("novo-leitor", "Lia")[0] == 0
+    assert "16/03/2026" in executar("emprestar", "1", "1", "--data", "2/3/2026")[1]
+    assert "0 de 1 na estante" in executar("livros", "secas")[1]
+    assert "Multa: R$ 2,00" in executar("devolver", "1", "1", "--data", "20/3/2026")[1]
+    codigo, mensagem = executar("devolver", "1", "1")
+    assert codigo == 1 and mensagem == "Erro: Lia não está com Vidas Secas.\n"
+</pre>
+<p>Agora use o programa de verdade, com os comandos do <a href="#exemplo-de-uso">exemplo de uso</a>. <code>python -m biblioteca --help</code> mostra todos:</p>
+<pre data-lang="sessao" data-quando="pronto">&gt; python -m biblioteca --help
+usage: biblioteca [-h] comando ...
+
+Controla os empréstimos de uma biblioteca.
+
+options:
+  -h, --help     show this help message and exit
+
+comandos:
+  comando
+    novo-livro   cadastra um livro
+    novo-leitor  cadastra um leitor
+    livros       lista ou procura livros
+    leitores     lista os leitores
+    emprestar    registra um empréstimo
+    devolver     registra uma devolução
+    atrasos      lista os livros atrasados
+</pre>
+<p>Em <code>__main__.py</code>, a condição <code>if __name__ == "__main__":</code> é dispensável. Ninguém tem motivo para importar esse arquivo.</p>
+<h3 id="etapa-8">Etapa 8: entregar</h3>
+<p>Um projeto termina quando outra pessoa consegue usá-lo. Acrescente à pasta <code>sistema-biblioteca</code>:</p>
+<ul>
+<li><code>README.md</code>, com uma frase sobre o programa, três comandos de exemplo e a tabela de variáveis da etapa 6;</li>
+<li><code>.gitignore</code>, com <code>.venv/</code>, <code>__pycache__/</code>, <code>.env</code> e <code>*.json</code>;</li>
+<li><code>pyproject.toml</code>, que transforma o pacote em um programa instalável:</li>
+</ul>
+<pre data-lang="texto" data-arquivo="pyproject.toml">[project]
+name = "sistema-biblioteca"
+version = "1.0.0"
+description = "Controla os empréstimos de uma biblioteca"
+requires-python = "&gt;=3.12"
+
+[project.scripts]
+biblioteca = "biblioteca.cli:main"
+
+[build-system]
+requires = ["setuptools&gt;=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["biblioteca*"]
+</pre>
+<p>Em um <a href="10-ambientes-virtuais.html">ambiente virtual</a>, <code>python -m pip install -e .</code> cria o comando. A partir daí, <code>biblioteca livros</code> funciona em qualquer pasta. O valor devolvido por <code>main</code> vira o código de saída.</p>
+<h2 id="solucao">Solução completa</h2>
+<p>Sete dos oito módulos já aparecem inteiros nas etapas: <a href="#etapa-1"><code>__init__.py</code>, <code>erros.py</code> e <code>modelos.py</code></a>, <a href="#etapa-5"><code>armazenamento.py</code></a>, <a href="#etapa-6"><code>configuracao.py</code></a>, <a href="#etapa-7"><code>cli.py</code> e <code>__main__.py</code></a>. O acervo foi construído em três partes. Este é o arquivo final:</p>
+<details class="solucao"><summary>Ver acervo.py completo</summary>
+<pre data-lang="python" data-arquivo="biblioteca/acervo.py" data-modulo="1">"""As regras da biblioteca. Este módulo não grava arquivos nem mostra mensagens."""
+import unicodedata
+from collections.abc import Iterable
+from dataclasses import replace
+from datetime import date, timedelta
+
+from .erros import EmprestimoInexistente, LeitorComAtraso, LimiteAtingido, LivroRepetido, NaoEncontrado, SemExemplar
+from .modelos import Emprestimo, Leitor, Livro, Regras
+
+
+def simplificar(texto: str) -&gt; str:
+    """Devolve o texto sem acentos e sem diferença de maiúsculas, para comparar."""
+    separado = unicodedata.normalize("NFD", " ".join(texto.casefold().split()))
+    return "".join(c for c in separado if not unicodedata.combining(c))
+
+
+class Acervo:
+    """Reúne livros, leitores e empréstimos, e só aceita mudanças que respeitem as regras."""
+
+    def __init__(
+        self,
+        regras: Regras,
+        livros: Iterable[Livro] = (),
+        leitores: Iterable[Leitor] = (),
+        emprestimos: Iterable[Emprestimo] = (),
+    ) -&gt; None:
+        self.regras = regras
+        self._livros = {livro.codigo: livro for livro in livros}
+        self._leitores = {leitor.codigo: leitor for leitor in leitores}
+        self._emprestimos = list(emprestimos)
+
+    @property
+    def leitores(self) -&gt; list[Leitor]:
+        return list(self._leitores.values())
+
+    @property
+    def emprestimos(self) -&gt; list[Emprestimo]:
+        return list(self._emprestimos)
+
+    def incluir_livro(self, titulo: str, autor: str, exemplares: int = 1) -&gt; Livro:
+        livro = Livro(len(self._livros) + 1, titulo, autor, exemplares)
+        self._livros[livro.codigo] = livro
+        return livro
+
+    def incluir_leitor(self, nome: str) -&gt; Leitor:
+        leitor = Leitor(len(self._leitores) + 1, nome)
+        self._leitores[leitor.codigo] = leitor
+        return leitor
+
+    def livro(self, codigo: int) -&gt; Livro:
+        """Devolve o livro. Gera NaoEncontrado."""
+        if codigo not in self._livros:
+            raise NaoEncontrado(f"não há livro com o código {codigo}")
+        return self._livros[codigo]
+
+    def leitor(self, codigo: int) -&gt; Leitor:
+        """Devolve o leitor. Gera NaoEncontrado."""
+        if codigo not in self._leitores:
+            raise NaoEncontrado(f"não há leitor com o código {codigo}")
+        return self._leitores[codigo]
+
+    def buscar(self, texto: str = "") -&gt; list[Livro]:
+        """Procura no título e no autor, sem diferenciar acentos. Um texto vazio traz todos."""
+        procurado = simplificar(texto)
+        return [
+            livro for livro in self._livros.values()
+            if procurado in simplificar(livro.titulo) or procurado in simplificar(livro.autor)
+        ]
+
+    def abertos(self, leitor: int | None = None) -&gt; list[Emprestimo]:
+        """Devolve os empréstimos não devolvidos, de um leitor ou de todos, a começar pelo prazo mais antigo."""
+        return sorted(
+            (item for item in self._emprestimos if item.aberto and leitor in (None, item.leitor)),
+            key=lambda item: item.prazo,
+        )
+
+    def disponiveis(self, livro: int) -&gt; int:
+        """Conta os exemplares que estão na estante."""
+        return self.livro(livro).exemplares - sum(item.livro == livro for item in self.abertos())
+
+    def emprestar(self, livro: int, leitor: int, hoje: date) -&gt; Emprestimo:
+        """Registra um empréstimo. Gera NaoEncontrado ou uma subclasse de EmprestimoRecusado."""
+        titulo, nome = self.livro(livro).titulo, self.leitor(leitor).nome
+        com_o_leitor = self.abertos(leitor)
+        if any(item.atraso(hoje) for item in com_o_leitor):
+            raise LeitorComAtraso(f"{nome} tem livro atrasado")
+        if any(item.livro == livro for item in com_o_leitor):
+            raise LivroRepetido(f"{nome} já está com um exemplar de {titulo}")
+        if len(com_o_leitor) &gt;= self.regras.limite:
+            raise LimiteAtingido(f"{nome} já atingiu o limite de {self.regras.limite} livro(s)")
+        if self.disponiveis(livro) &lt;= 0:
+            previsao = min(item.prazo for item in self.abertos() if item.livro == livro)
+            raise SemExemplar(titulo, previsao)
+        novo = Emprestimo(livro, leitor, hoje, hoje + timedelta(days=self.regras.prazo_dias))
+        self._emprestimos.append(novo)
+        return novo
+
+    def devolver(self, livro: int, leitor: int, hoje: date) -&gt; Emprestimo:
+        """Encerra o empréstimo e fixa a multa. Gera NaoEncontrado, EmprestimoInexistente ou DadoInvalido."""
+        titulo, nome = self.livro(livro).titulo, self.leitor(leitor).nome
+        for posicao, item in enumerate(self._emprestimos):
+            if item.aberto and item.livro == livro and item.leitor == leitor:
+                multa = item.atraso(hoje) * self.regras.multa_diaria
+                self._emprestimos[posicao] = replace(item, devolucao=hoje, multa=multa)
+                return self._emprestimos[posicao]
+        raise EmprestimoInexistente(f"{nome} não está com {titulo}")
+
+    def atrasados(self, hoje: date) -&gt; list[Emprestimo]:
+        """Devolve os empréstimos abertos com prazo vencido."""
+        return [item for item in self.abertos() if item.atraso(hoje)]
+</pre>
+</details>
+<h2 id="analise">Análise</h2>
+<ul>
+<li><strong>As regras cabem em um arquivo sem distrações.</strong> <code>acervo.py</code> não tem <code>print</code>, caminhos nem JSON. Para saber o que a biblioteca permite, basta lê-lo.</li>
+<li><strong>Uma mudança, um módulo.</strong> Trocar JSON por banco de dados mexe em <code>armazenamento.py</code>. Criar um site acrescenta um módulo ao lado de <code>cli.py</code>. Mudar o prazo não mexe em nenhum: é uma variável de ambiente.</li>
+<li><strong>As exceções atravessam três módulos sem serem tocadas.</strong> <code>acervo.py</code> lança, <code>armazenamento.py</code> e as funções de comando ignoram, e <code>main</code> trata. É a <a href="../../modulos/07-excecoes/07-capturar-ou-propagar.html">propagação</a> do módulo 7, agora entre arquivos.</li>
+<li><strong><code>except ErroDaBiblioteca</code> não esconde defeitos.</strong> Um <code>TypeError</code> causado por um erro de programação continua aparecendo com o traceback completo.</li>
+<li><strong>Há um limite conhecido.</strong> Se duas pessoas executarem um comando no mesmo instante, a última gravação vence, e a outra se perde. Um arquivo JSON serve a um usuário por vez. O módulo 10 resolve isso com um banco de dados.</li>
+</ul>
+<h2 id="testes">Testes</h2>
+<p>Salve em <code>testes/teste_biblioteca.py</code> e execute a partir da pasta do projeto. O terminal inteiro é testado, sem tocar no arquivo verdadeiro:</p>
+<pre data-lang="python" data-arquivo="testes/teste_biblioteca.py" data-modulo="1">"""Testa as regras, o arquivo e o terminal. Execute com: python -m testes.teste_biblioteca"""
+import json
+import os
+from contextlib import redirect_stderr, redirect_stdout
+from datetime import date, timedelta
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from biblioteca.acervo import Acervo
+from biblioteca.armazenamento import carregar, salvar
+from biblioteca.cli import main
+from biblioteca.configuracao import Configuracao
+from biblioteca.erros import (
+    ArquivoInvalido, ConfiguracaoInvalida, DadoInvalido, EmprestimoInexistente, LeitorComAtraso,
+    LimiteAtingido, LivroRepetido, NaoEncontrado, SemExemplar,
+)
+from biblioteca.modelos import Regras
+
+
+def recusa(acao, excecao) -&gt; bool:
+    """Executa a ação e informa se ela gerou exatamente essa exceção."""
+    try:
+        acao()
+    except Exception as erro:
+        return type(erro) is excecao
+    return False
+
+
+hoje = date(2026, 3, 2)
+
+# Cada regra, com a exceção dela
+acervo = Acervo(Regras(prazo_dias=7, limite=2, multa_diaria=50))
+for titulo, exemplares in (("Vidas Secas", 1), ("Dom Casmurro", 3), ("Capitães da Areia", 1)):
+    acervo.incluir_livro(titulo, "Autor", exemplares)
+for nome in ("Lia", "Rui", "Ana"):
+    acervo.incluir_leitor(nome)
+acervo.emprestar(1, 1, hoje)
+assert recusa(lambda: acervo.emprestar(1, 2, hoje), SemExemplar)
+assert recusa(lambda: acervo.emprestar(1, 1, hoje), LivroRepetido)
+acervo.emprestar(2, 1, hoje)
+assert recusa(lambda: acervo.emprestar(3, 1, hoje), LimiteAtingido)
+assert recusa(lambda: acervo.emprestar(3, 1, hoje + timedelta(days=8)), LeitorComAtraso)
+assert recusa(lambda: acervo.emprestar(9, 1, hoje), NaoEncontrado)
+assert recusa(lambda: acervo.emprestar(1, 9, hoje), NaoEncontrado)
+assert recusa(lambda: acervo.devolver(3, 1, hoje), EmprestimoInexistente)
+assert recusa(lambda: acervo.devolver(1, 1, hoje - timedelta(days=1)), DadoInvalido)
+assert len(acervo.emprestimos) == 2, "uma recusa não pode alterar o acervo"
+
+# O último dia do prazo não é atraso
+assert acervo.atrasados(hoje + timedelta(days=7)) == []
+assert len(acervo.atrasados(hoje + timedelta(days=8))) == 2
+assert acervo.devolver(1, 1, hoje + timedelta(days=7)).multa == 0
+assert acervo.devolver(2, 1, hoje + timedelta(days=10)).multa == 150
+assert acervo.disponiveis(1) == 1 and acervo.abertos() == []
+
+with TemporaryDirectory() as pasta:
+    caminho = Path(pasta) / "dados.json"
+
+    # Ida e volta
+    assert carregar(caminho, acervo.regras).buscar() == []
+    salvar(acervo, caminho)
+    lido = carregar(caminho, acervo.regras)
+    assert (lido.buscar(), lido.leitores, lido.emprestimos) == (acervo.buscar(), acervo.leitores, acervo.emprestimos)
+
+    # Conteúdo estragado: sempre ArquivoInvalido, e o arquivo continua como estava
+    certo = json.loads(caminho.read_text(encoding="utf-8"))
+    livro, emprestimo = certo["livros"][0], certo["emprestimos"][0]
+    ruins = [
+        {}, [], {**certo, "versao": 2}, {**certo, "livros": None},
+        {**certo, "livros": ["x"]}, {**certo, "livros": []},
+        {**certo, "livros": [livro, livro]}, {**certo, "livros": [{**livro, "exemplares": "2"}]},
+        {**certo, "livros": [{**livro, "titulo": " "}]}, {**certo, "leitores": [{"codigo": 1}]},
+        *({**certo, "emprestimos": [{**emprestimo, **troca}]} for troca in (
+            {"livro": 99}, {"retirada": "2026-02-30"}, {"devolucao": 0},
+            {"devolucao": "2020-01-01"}, {"multa": "1"}, {"extra": 1},
+        )),
+    ]
+    os.environ["BIBLIOTECA_ARQUIVO"] = str(caminho)
+    for texto in ["", "{", *map(json.dumps, ruins)]:
+        caminho.write_text(texto, encoding="utf-8")
+        assert recusa(lambda: carregar(caminho, acervo.regras), ArquivoInvalido), texto
+        with redirect_stderr(StringIO()):
+            assert main(["novo-leitor", "Caio"]) == 1
+        assert caminho.read_text(encoding="utf-8") == texto
+
+    # O terminal, do começo ao fim
+    caminho.unlink()
+    tela = StringIO()
+    with redirect_stdout(tela), redirect_stderr(tela):
+        codigos = [main(comando) for comando in (
+            ["novo-livro", "Vidas Secas", "Graciliano Ramos"], ["novo-leitor", "Lia"],
+            ["emprestar", "1", "1", "--data", "2/3/2026"], ["devolver", "1", "1", "--data", "20/3/2026"],
+            ["devolver", "1", "1"], ["livros", "secas"],
+        )]
+    assert codigos == [0, 0, 0, 0, 1, 0]
+    assert "Multa: R$ 2,00" in tela.getvalue() and "1 de 1 na estante" in tela.getvalue()
+
+# Configuração
+assert Configuracao.do_ambiente({}).regras == Regras()
+assert Configuracao.do_ambiente({"BIBLIOTECA_MULTA": "0"}).regras.multa_diaria == 0
+for nome, valor in (("PRAZO", "0"), ("LIMITE", "muitos"), ("MULTA", "-1"), ("PRAZO", "99999")):
+    assert recusa(lambda: Configuracao.do_ambiente({f"BIBLIOTECA_{nome}": valor}), ConfiguracaoInvalida), valor
+
+print("Todos os testes passaram.")
+</pre>
+<pre data-lang="sessao" data-quando="pronto">&gt; python -m testes.teste_biblioteca
+Todos os testes passaram.
+</pre>
+<p>Confira à mão o que depende do computador:</p>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Como testar</th><th>Resultado esperado</th></tr></thead>
+<tbody>
+<tr><td>Padrão do arquivo</td><td>Executar sem <code>BIBLIOTECA_ARQUIVO</code></td><td><code>biblioteca.json</code> criado na sua pasta de usuário</td></tr>
+<tr><td>Outra pasta</td><td>Chamar de outro lugar, depois de instalar</td><td>Os mesmos dados</td></tr>
+<tr><td>Configuração errada</td><td><code>$env:BIBLIOTECA_LIMITE = "dez"</code></td><td>Mensagem com o nome da variável e código 1</td></tr>
+<tr><td>Comando incompleto</td><td><code>python -m biblioteca emprestar 1</code></td><td>Ajuda do <code>argparse</code> e código 2</td></tr>
+<tr><td>Arquivo estragado</td><td>Apagar o final do JSON no editor</td><td>Mensagem, e o arquivo fica como estava</td></tr>
+</tbody></table></div>
+<h2 id="erros-comuns">Erros comuns neste projeto</h2>
+<ul>
+<li><strong>Abrir o terminal dentro de <code>biblioteca</code>.</strong> <code>python -m biblioteca</code> responde <code>No module named biblioteca</code>. Volte uma pasta.</li>
+<li><strong>Usar <code>print</code> em <code>acervo.py</code>.</strong> O teste fica poluído, e um futuro site não teria o que fazer com a mensagem.</li>
+<li><strong>Importar <code>cli</code> em outro módulo.</strong> Provavelmente alguma função está no lugar errado. <code>em_reais</code> é da tela, e <code>atraso</code>, das regras.</li>
+<li><strong>Registrar antes de verificar tudo.</strong> Uma recusa no meio deixa um empréstimo pela metade.</li>
+<li><strong>Chamar <code>date.today()</code> nas regras.</strong> Os testes passam hoje e falham na semana que vem.</li>
+<li><strong>Mostrar "emprestado" antes de gravar.</strong> Se o disco estiver cheio, a pessoa leva o livro, e o sistema não sabe.</li>
+<li><strong>Repetir os padrões.</strong> Com o 14 em <code>modelos.py</code> e também em <code>configuracao.py</code>, um dia alguém muda só um deles.</li>
+</ul>
+<h2 id="desafios">Desafios extras</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="renovar">Renovar <span class="nivel">Básico</span></h3>
+<p>Acrescente <code>renovar(livro, leitor, hoje)</code> ao acervo. O novo prazo conta a partir de hoje. Um empréstimo atrasado não pode ser renovado e gera <code>LeitorComAtraso</code>. Depois, crie o comando.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="biblioteca/acervo.py" data-modulo="altera">class Acervo:
+    def renovar(self, livro: int, leitor: int, hoje: date) -&gt; Emprestimo:
+        """Estende o prazo a partir de hoje. Gera EmprestimoInexistente ou LeitorComAtraso."""
+        titulo, nome = self.livro(livro).titulo, self.leitor(leitor).nome
+        for posicao, item in enumerate(self._emprestimos):
+            if item.aberto and item.livro == livro and item.leitor == leitor:
+                if item.atraso(hoje):
+                    raise LeitorComAtraso(f"{titulo} está atrasado e não pode ser renovado")
+                self._emprestimos[posicao] = replace(item, prazo=hoje + timedelta(days=self.regras.prazo_dias))
+                return self._emprestimos[posicao]
+        raise EmprestimoInexistente(f"{nome} não está com {titulo}")
+</pre>
+<pre data-lang="python" data-arquivo="teste_renovar.py">from datetime import date
+
+from biblioteca.acervo import Acervo
+from biblioteca.erros import LeitorComAtraso
+from biblioteca.modelos import Regras
+
+acervo = Acervo(Regras())
+acervo.incluir_livro("Vidas Secas", "Graciliano Ramos")
+acervo.incluir_leitor("Lia")
+acervo.emprestar(1, 1, date(2026, 3, 2))
+print(acervo.renovar(1, 1, date(2026, 3, 16)).prazo)
+try:
+    acervo.renovar(1, 1, date(2026, 3, 31))
+except LeitorComAtraso as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">2026-03-30
+Vidas Secas está atrasado e não pode ser renovado
+</pre>
+<p>Em <code>cli.py</code>, acrescente <code>(renovar, "estende o prazo")</code> à tupla que cria <code>emprestar</code> e <code>devolver</code>, e uma função <code>renovar</code> que devolva o texto com o novo prazo. A procura do empréstimo aberto agora aparece duas vezes. É hora de levá-la para um método <code>_posicao(livro, leitor)</code>, usado por <code>devolver</code> e <code>renovar</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="os-mais-procurados">Os mais procurados <span class="nivel">Básico</span></h3>
+<p>Escreva <code>mais_emprestados(acervo, quantidade)</code> em um novo módulo, <code>relatorios.py</code>. Ela devolve pares de título e número de empréstimos, incluindo os já devolvidos.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="biblioteca/relatorios.py" data-modulo="proximo">"""Estatísticas do acervo."""
+from collections import Counter
+
+from .acervo import Acervo
+
+
+def mais_emprestados(acervo: Acervo, quantidade: int = 3) -&gt; list[tuple[str, int]]:
+    """Devolve os títulos mais emprestados, do maior para o menor."""
+    contagem = Counter(item.livro for item in acervo.emprestimos)
+    return [(acervo.livro(codigo).titulo, vezes) for codigo, vezes in contagem.most_common(quantidade)]
+</pre>
+<pre data-lang="python" data-arquivo="teste_relatorios.py">from datetime import date
+
+from biblioteca.acervo import Acervo
+from biblioteca.modelos import Regras
+from biblioteca.relatorios import mais_emprestados
+
+acervo = Acervo(Regras())
+for titulo in ("Vidas Secas", "Dom Casmurro"):
+    acervo.incluir_livro(titulo, "Autor", 2)
+for codigo, nome in enumerate(("Lia", "Rui"), start=1):
+    acervo.incluir_leitor(nome)
+    acervo.emprestar(2, codigo, date(2026, 3, 2))
+acervo.emprestar(1, 1, date(2026, 3, 2))
+acervo.devolver(2, 1, date(2026, 3, 5))
+print(mais_emprestados(acervo))
+</pre>
+<pre data-lang="saida">[('Dom Casmurro', 2), ('Vidas Secas', 1)]
+</pre>
+<p>Um relatório só lê. Por isso ele fica fora de <code>Acervo</code>, que continua tratando apenas das regras.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="teto-para-a-multa">Teto para a multa <span class="nivel">Intermediário</span></h3>
+<p>A multa nunca deve passar de um teto, com padrão de R$ 20,00, mudado por <code>BIBLIOTECA_MULTA_MAXIMA</code>. Liste os módulos que precisam mudar <strong>antes</strong> de escrever, e compare depois.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>São três: <code>modelos.py</code> ganha um campo em <code>Regras</code>, <code>acervo.py</code> muda uma linha, e <code>configuracao.py</code> lê a variável. <code>cli.py</code> e <code>armazenamento.py</code> não mudam.</p>
+<pre data-lang="python" data-arquivo="biblioteca/modelos.py" data-modulo="altera">@dataclass(frozen=True)
+class Regras:
+    """O que cada biblioteca pode decidir. As multas são em centavos."""
+    prazo_dias: int = 14
+    limite: int = 3
+    multa_diaria: int = 50
+    multa_maxima: int = 2000
+</pre>
+<p>Em <code>devolver</code>:</p>
+<pre data-lang="texto">multa = min(item.atraso(hoje) * self.regras.multa_diaria, self.regras.multa_maxima)
+</pre>
+<p>Em <code>configuracao.py</code>, mais uma linha em <code>Regras(...)</code>:</p>
+<pre data-lang="texto">_inteiro(ambiente, "BIBLIOTECA_MULTA_MAXIMA", padrao.multa_maxima, minimo=0),
+</pre>
+<p>Se você precisou mexer em mais módulos do que previu, procure a regra que está no lugar errado.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="fila-de-reservas">Fila de reservas <span class="nivel">Desafiador</span></h3>
+<p>Um leitor pode <strong>reservar</strong> um livro sem exemplar na estante. Quando um exemplar volta, só o primeiro da fila pode retirá-lo, e os outros recebem <code>LivroReservado</code>. Ao retirar, ele sai da fila. Não se reserva um livro que está na estante, nem duas vezes o mesmo, nem um que já está com o leitor: nos três casos, <code>ReservaRecusada</code>. Faça a regra em <code>acervo.py</code>. Depois, planeje a mudança em <code>armazenamento.py</code>: o que fazer com os arquivos já gravados?</p>
+<details class="solucao"><summary>Travou? Um caminho</summary>
+<ol>
+<li>Guarde em <code>self._filas</code> um <code>defaultdict(list)</code> de código do livro para códigos de leitores, na ordem.</li>
+<li>Um exemplar que voltou está prometido ao primeiro da fila. Com dois exemplares na estante e dois na fila, os dois primeiros podem retirar. Em geral, podem retirar os <code>disponiveis</code> primeiros da fila, e quem não está nela, só se sobrar.</li>
+<li>Em <code>emprestar</code>, acrescente a verificação depois de <code>SemExemplar</code>.</li>
+<li><code>carregar</code> precisa aceitar as versões 1 e 2. A versão 1 é um acervo sem reservas.</li>
+</ol>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>As duas exceções novas, em <code>erros.py</code>:</p>
+<pre data-lang="python" data-arquivo="biblioteca/erros.py" data-modulo="altera">class LivroReservado(EmprestimoRecusado):
+    """Os exemplares da estante estão prometidos a quem reservou antes."""
+
+
+class ReservaRecusada(ErroDaBiblioteca):
+    """A reserva não faz sentido: o livro está na estante, com o leitor ou já reservado por ele."""
+</pre>
+<p>Em <code>acervo.py</code>, o <code>__init__</code> ganha <code>self._filas = defaultdict(list)</code>, e a classe, dois métodos:</p>
+<pre data-lang="python" data-arquivo="biblioteca/acervo.py" data-modulo="altera">from collections import defaultdict
+from .erros import (
+    EmprestimoInexistente, LeitorComAtraso, LimiteAtingido, LivroRepetido, LivroReservado,
+    NaoEncontrado, ReservaRecusada, SemExemplar,
+)
+
+
+class Acervo:
+    def __init__(
+        self,
+        regras: Regras,
+        livros: Iterable[Livro] = (),
+        leitores: Iterable[Leitor] = (),
+        emprestimos: Iterable[Emprestimo] = (),
+    ) -&gt; None:
+        self.regras = regras
+        self._livros = {livro.codigo: livro for livro in livros}
+        self._leitores = {leitor.codigo: leitor for leitor in leitores}
+        self._emprestimos = list(emprestimos)
+        self._filas: defaultdict[int, list[int]] = defaultdict(list)
+
+    def reservar(self, livro: int, leitor: int) -&gt; int:
+        """Coloca o leitor na fila e devolve a posição. Gera NaoEncontrado ou ReservaRecusada."""
+        titulo, nome = self.livro(livro).titulo, self.leitor(leitor).nome
+        if any(item.livro == livro for item in self.abertos(leitor)):
+            raise ReservaRecusada(f"{nome} já está com {titulo}")
+        if leitor in self._filas[livro]:
+            raise ReservaRecusada(f"{nome} já reservou {titulo}")
+        if self.disponiveis(livro) &gt; len(self._filas[livro]):
+            raise ReservaRecusada(f"{titulo} está na estante")
+        self._filas[livro].append(leitor)
+        return len(self._filas[livro])
+
+    def _conferir_fila(self, livro: int, leitor: int) -&gt; None:
+        """Gera LivroReservado se os exemplares da estante forem de outros leitores."""
+        fila, na_estante = self._filas[livro], self.disponiveis(livro)
+        if leitor in fila[:na_estante] or na_estante &gt; len(fila):
+            return
+        raise LivroReservado(f"{self.livro(livro).titulo} está reservado para {self.leitor(fila[0]).nome}")
+</pre>
+<p><code>emprestar</code> ganha uma linha antes de criar o empréstimo e duas depois de acrescentá-lo à lista:</p>
+<pre data-lang="python" data-arquivo="biblioteca/acervo.py" data-modulo="altera">class Acervo:
+    def emprestar(self, livro: int, leitor: int, hoje: date) -&gt; Emprestimo:
+        """Registra um empréstimo. Gera NaoEncontrado ou uma subclasse de EmprestimoRecusado."""
+        titulo, nome = self.livro(livro).titulo, self.leitor(leitor).nome
+        com_o_leitor = self.abertos(leitor)
+        if any(item.atraso(hoje) for item in com_o_leitor):
+            raise LeitorComAtraso(f"{nome} tem livro atrasado")
+        if any(item.livro == livro for item in com_o_leitor):
+            raise LivroRepetido(f"{nome} já está com um exemplar de {titulo}")
+        if len(com_o_leitor) &gt;= self.regras.limite:
+            raise LimiteAtingido(f"{nome} já atingiu o limite de {self.regras.limite} livro(s)")
+        if self.disponiveis(livro) &lt;= 0:
+            previsao = min(item.prazo for item in self.abertos() if item.livro == livro)
+            raise SemExemplar(titulo, previsao)
+        self._conferir_fila(livro, leitor)
+        novo = Emprestimo(livro, leitor, hoje, hoje + timedelta(days=self.regras.prazo_dias))
+        self._emprestimos.append(novo)
+        if leitor in self._filas[livro]:
+            self._filas[livro].remove(leitor)
+        return novo
+</pre>
+<pre data-lang="python" data-arquivo="teste_reservas.py">from datetime import date
+
+from biblioteca.acervo import Acervo
+from biblioteca.erros import ErroDaBiblioteca
+from biblioteca.modelos import Regras
+
+acervo, hoje = Acervo(Regras()), date(2026, 3, 2)
+acervo.incluir_livro("Vidas Secas", "Graciliano Ramos")
+for nome in ("Lia", "Rui", "Ana"):
+    acervo.incluir_leitor(nome)
+
+
+def tentar(acao) -&gt; None:
+    try:
+        print("ok", acao())
+    except ErroDaBiblioteca as erro:
+        print(f"{type(erro).__name__}: {erro}")
+
+
+tentar(lambda: acervo.reservar(1, 2))
+acervo.emprestar(1, 1, hoje)
+tentar(lambda: acervo.reservar(1, 2))
+tentar(lambda: acervo.reservar(1, 2))
+tentar(lambda: acervo.reservar(1, 3))
+acervo.devolver(1, 1, hoje)
+tentar(lambda: acervo.emprestar(1, 3, hoje))
+tentar(lambda: acervo.emprestar(1, 2, hoje).leitor)
+</pre>
+<pre data-lang="saida">ReservaRecusada: Vidas Secas está na estante
+ok 1
+ReservaRecusada: Rui já reservou Vidas Secas
+ok 2
+LivroReservado: Vidas Secas está reservado para Rui
+ok 2
+</pre>
+<p>Para a gravação, acrescente a chave <code>"reservas"</code>, com registros de livro e leitor na ordem da fila, e mude <code>VERSAO</code> para 2. Ao ler, um arquivo da versão 1 é válido e tem zero reservas: <code>reservas = dados["reservas"] if dados["versao"] == 2 else []</code>. O próximo <code>salvar</code> já o grava no formato novo. Foi para este momento que o número da versão entrou no arquivo.</p>
+</details>
+</section>
+<h2 id="conclusao">Lista de conclusão</h2>
+<ul>
+<li><code>python conferencia.py</code> e <code>python -m testes.teste_biblioteca</code> passam.</li>
+<li>Só <code>cli.py</code> usa <code>print</code>, e nenhum módulo além de <code>__main__.py</code> o importa.</li>
+<li>Nenhuma regra consulta o relógio.</li>
+<li>Cada motivo de recusa tem a própria exceção, e nenhuma recusa altera os dados.</li>
+<li>O local do arquivo e as regras mudam sem editar o código.</li>
+<li>Um arquivo estragado gera uma mensagem e continua como estava.</li>
+<li>Consigo explicar por que o atraso é calculado, e a multa, guardada.</li>
+<li>O <code>README.md</code> permite que outra pessoa use o programa sem me perguntar nada.</li>
+</ul>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/06-strings-datas-arquivos/17-projeto-financeiro.html">Projeto 4: Gerenciamento financeiro</a>, o anterior</li>
+<li><a href="../../projetos.html#projeto-5">Página dos projetos</a></li>
+<li><a href="14-exercicios.html">Exercícios do módulo 8</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

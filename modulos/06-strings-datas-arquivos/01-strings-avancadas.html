@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/01-strings-avancadas.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manipulação avançada de strings | Python Learning</title>
+<meta name="description" content="O que existe por trás de um texto: códigos, acentos, bytes e codificações. E como comparar, ordenar e montar textos do mundo real.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Manipulação avançada de strings</h1>
+<p class="resumo">O que existe por trás de um texto: códigos, acentos, bytes e codificações. E como comparar, ordenar e montar textos do mundo real.</p>
+<h2 id="antes-de-comecar">Antes de começar</h2>
+<p>Três problemas do módulo 5, para resolver sem consultar. Se dois deles travarem, revise os capítulos indicados antes de seguir.</p>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-garrafa">Aquecimento: garrafa <span class="nivel">Básico</span></h3>
+<p>Crie <code>Garrafa(capacidade)</code>, em mililitros, que começa vazia. <code>encher(ml)</code> nunca passa da capacidade. Mostre o volume com uma property <code>volume</code>, somente para leitura.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Garrafa:
+    def __init__(self, capacidade: int) -&gt; None:
+        self.capacidade = capacidade
+        self._volume = 0
+
+    @property
+    def volume(self) -&gt; int:
+        return self._volume
+
+    def encher(self, ml: int) -&gt; None:
+        self._volume = min(self._volume + ml, self.capacidade)
+
+
+garrafa = Garrafa(500)
+garrafa.encher(300)
+print(garrafa.volume)
+garrafa.encher(300)
+print(garrafa.volume)
+</pre>
+<pre data-lang="saida">300
+500
+</pre>
+<p>Para revisar: <a href="../../modulos/05-poo/07-encapsulamento.html">encapsulamento</a> e <a href="../../modulos/05-poo/08-properties.html">properties</a>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-receita">Aquecimento: receita <span class="nivel">Básico</span></h3>
+<p>Crie a dataclass <code>Receita</code>, com nome, minutos de preparo e uma lista de ingredientes, que começa vazia. Crie um objeto e acrescente um ingrediente.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from dataclasses import dataclass, field
+
+
+@dataclass
+class Receita:
+    nome: str
+    minutos: int
+    ingredientes: list[str] = field(default_factory=list)
+
+
+bolo = Receita("Bolo de fubá", 50)
+bolo.ingredientes.append("fubá")
+print(bolo)
+</pre>
+<pre data-lang="saida">Receita(nome='Bolo de fubá', minutos=50, ingredientes=['fubá'])
+</pre>
+<p>Para revisar: <a href="../../modulos/05-poo/18-dataclasses.html">dataclasses</a>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-avisos">Aquecimento: avisos <span class="nivel">Básico</span></h3>
+<p>Crie <code>Aviso(texto)</code>, com o método <code>mostrar()</code>, que devolve o texto. A subclasse <code>AvisoUrgente</code> devolve o texto em maiúsculas, precedido de <code>URGENTE: </code>. Percorra uma lista com um aviso de cada tipo.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Aviso:
+    def __init__(self, texto: str) -&gt; None:
+        self.texto = texto
+
+    def mostrar(self) -&gt; str:
+        return self.texto
+
+
+class AvisoUrgente(Aviso):
+    def mostrar(self) -&gt; str:
+        return "URGENTE: " + super().mostrar().upper()
+
+
+for aviso in [Aviso("Reunião às 15h"), AvisoUrgente("Sistema fora do ar")]:
+    print(aviso.mostrar())
+</pre>
+<pre data-lang="saida">Reunião às 15h
+URGENTE: SISTEMA FORA DO AR
+</pre>
+<p>Para revisar: <a href="../../modulos/05-poo/11-sobrescrita.html">sobrescrita</a> e <a href="../../modulos/05-poo/12-polimorfismo.html">polimorfismo</a>.</p>
+</details>
+</section>
+<h2 id="o-que-e">O que é</h2>
+<p>O <a href="../../modulos/02-fundamentos/07-strings.html">capítulo sobre strings</a> mostrou como criar, fatiar e transformar textos. Este trata do que acontece quando o texto vem de <strong>fora</strong> do programa: nomes com acentos digitados de formas diferentes, arquivos que mostram <code>aÃ§Ã£o</code> no lugar de <code>ação</code>, listas que ordenam <code>Édson</code> depois de <code>Zélia</code>.</p>
+<p>Para resolver isso sem tentativa e erro, é preciso saber o que um texto realmente é.</p>
+<h2 id="por-que-existe">Por que existe: caracteres são números</h2>
+<p>Um computador só guarda números. Para guardar texto, é preciso uma tabela que associe cada caractere a um número. Essa tabela é o <strong>Unicode</strong>, com mais de 150 mil caracteres de quase todas as escritas do mundo. O número de cada caractere é o seu <strong>ponto de código</strong> (<em>code point</em>).</p>
+<pre data-lang="python">print(ord("A"), ord("a"), ord("ç"), ord("€"), ord("🙂"))
+print(chr(65), chr(231), chr(8364))
+print("\u00e7", "\N{EURO SIGN}")
+</pre>
+<pre data-lang="saida">65 97 231 8364 128578
+A ç €
+ç €
+</pre>
+<p><code>ord</code> devolve o número de um caractere, e <code>chr</code> faz o contrário. Dentro de um texto, <code>\u</code> seguido de quatro dígitos hexadecimais, ou <code>\N{...}</code> com o nome oficial, representa um caractere que o teclado não tem.</p>
+<p>É por esse número que <code>&lt;</code> compara textos. <code>"Z" &lt; "a"</code> é verdadeiro porque 90 é menor que 97, e <code>"z" &lt; "é"</code> também, porque 122 é menor que 233.</p>
+<h2 id="bytes">De texto para bytes</h2>
+<p>Um arquivo ou uma conexão de rede não transporta caracteres. Transporta <strong>bytes</strong>, números de 0 a 255. Como 8364 não cabe em um byte, é preciso uma regra para converter pontos de código em bytes: a <strong>codificação</strong> (<em>encoding</em>).</p>
+<figure class="diagrama"><svg viewBox="0 0 700 215" role="img" aria-label="A palavra ação: quatro caracteres, quatro pontos de código e seis bytes em UTF-8, porque ç e ã ocupam dois bytes cada">
+<text class="peq" x="10" y="42">caracteres</text><text class="peq" x="10" y="107">pontos de código</text><text class="peq" x="10" y="177">bytes em UTF-8</text>
+<rect class="d-caixa" x="140" y="18" width="80" height="40" rx="6"/><text class="meio mono" x="180" y="43">a</text><rect class="d-aqui" x="250" y="18" width="130" height="40" rx="6"/><text class="meio mono" x="315" y="43">ç</text><rect class="d-aqui" x="410" y="18" width="130" height="40" rx="6"/><text class="meio mono" x="475" y="43">ã</text><rect class="d-caixa" x="570" y="18" width="80" height="40" rx="6"/><text class="meio mono" x="610" y="43">o</text>
+<text class="meio mono" x="180" y="107">97</text><text class="meio mono" x="315" y="107">231</text><text class="meio mono" x="475" y="107">227</text><text class="meio mono" x="610" y="107">111</text>
+<path class="d-seta" d="M180 58V86"/><path class="d-seta" d="M315 58V86"/><path class="d-seta" d="M475 58V86"/><path class="d-seta" d="M610 58V86"/>
+<path class="d-seta" d="M180 116V149"/><path class="d-seta" d="M305 116L285 149"/><path class="d-seta" d="M325 116L345 149"/><path class="d-seta" d="M465 116L445 149"/><path class="d-seta" d="M485 116L505 149"/><path class="d-seta" d="M610 116V149"/>
+<rect class="d-caixa" x="150" y="152" width="60" height="38" rx="6"/><text class="meio mono" x="180" y="176">61</text><rect class="d-aqui" x="250" y="152" width="60" height="38" rx="6"/><text class="meio mono" x="280" y="176">c3</text><rect class="d-aqui" x="320" y="152" width="60" height="38" rx="6"/><text class="meio mono" x="350" y="176">a7</text><rect class="d-aqui" x="410" y="152" width="60" height="38" rx="6"/><text class="meio mono" x="440" y="176">c3</text><rect class="d-aqui" x="480" y="152" width="60" height="38" rx="6"/><text class="meio mono" x="510" y="176">a3</text><rect class="d-caixa" x="580" y="152" width="60" height="38" rx="6"/><text class="meio mono" x="610" y="176">6f</text>
+</svg><figcaption>Em UTF-8, letras sem acento ocupam um byte, e as acentuadas, dois. Os bytes são mostrados em hexadecimal.</figcaption></figure>
+<pre data-lang="python">texto = "ação"
+dados = texto.encode("utf-8")
+print(dados, len(texto), len(dados))
+print(dados.decode("utf-8"))
+print(dados.decode("latin-1"))
+</pre>
+<pre data-lang="saida">b'a\xc3\xa7\xc3\xa3o' 4 6
+ação
+aÃ§Ã£o
+</pre>
+<ul>
+<li><code>encode</code> transforma <code>str</code> em <code>bytes</code>, e <code>decode</code> faz o contrário. O <code>b</code> antes das aspas indica o tipo <code>bytes</code>.</li>
+<li>A última linha mostra o defeito clássico: os bytes foram gravados com uma codificação e lidos com <strong>outra</strong>. Cada <code>ç</code> virou dois caracteres, <code>Ã§</code>.</li>
+</ul>
+<div class="tabela"><table><thead><tr><th>Codificação</th><th>O que é</th><th>Quando aparece</th></tr></thead>
+<tbody>
+<tr><td>UTF-8</td><td>Representa todo o Unicode, com 1 a 4 bytes</td><td>O padrão atual. Use sempre</td></tr>
+<tr><td>Latin-1 (ISO 8859-1)</td><td>Um byte por caractere, só línguas ocidentais</td><td>Sistemas antigos</td></tr>
+<tr><td>cp1252</td><td>Variação da Latin-1 usada pelo Windows</td><td>Arquivos gerados por programas antigos no Windows</td></tr>
+<tr><td>ASCII</td><td>128 caracteres, sem acentos</td><td>Base de todas as outras</td></tr>
+</tbody></table></div>
+<p>Ao ver <code>Ã§</code>, <code>Ã£</code> ou <code>Ã©</code>, você já sabe o diagnóstico: um texto em UTF-8 foi lido como Latin-1 ou cp1252.</p>
+<h2 id="normalizacao">Dois textos iguais que são diferentes</h2>
+<p>O <code>é</code> pode ser escrito de duas formas em Unicode: como um caractere único ou como <code>e</code> seguido de um acento separado. Na tela, são idênticos:</p>
+<pre data-lang="python">import unicodedata
+
+a = "café"
+b = "cafe\u0301"
+print(a, b, a == b, len(a), len(b))
+b = unicodedata.normalize("NFC", b)
+print(a == b, len(b))
+</pre>
+<pre data-lang="saida">café café False 4 5
+True 4
+</pre>
+<p>A função <code>normalize</code> converte para uma forma única. <code>"NFC"</code> <strong>junta</strong> letra e acento. <code>"NFD"</code> <strong>separa</strong>. Nomes de arquivos vindos de um Mac e textos copiados de PDFs podem chegar separados. Se duas palavras "iguais" não são encontradas, compare <code>len</code> das duas.</p>
+<h2 id="comparar">Comparar sem diferenciar acentos e maiúsculas</h2>
+<p>Juntando as peças, é possível simplificar um texto para comparação:</p>
+<pre data-lang="python" data-arquivo="textos.py">import unicodedata
+
+
+def simplificar(texto: str) -&gt; str:
+    """Devolve o texto sem acentos, sem diferença de maiúsculas e sem espaços extras."""
+    separado = unicodedata.normalize("NFD", texto.casefold())
+    sem_acento = "".join(c for c in separado if not unicodedata.combining(c))
+    return " ".join(sem_acento.split())
+
+
+print(simplificar("  São   PAULO "))
+print(simplificar("Ação") == simplificar("ACAO"))
+
+nomes = ["Zélia", "Édson", "ana", "Ênio", "Carlos", "Álvaro"]
+print(sorted(nomes))
+print(sorted(nomes, key=simplificar))
+</pre>
+<pre data-lang="saida">sao paulo
+True
+['Carlos', 'Zélia', 'ana', 'Álvaro', 'Édson', 'Ênio']
+['Álvaro', 'ana', 'Carlos', 'Édson', 'Ênio', 'Zélia']
+</pre>
+<ul>
+<li><code>casefold</code> é uma versão mais rigorosa de <code>lower</code>, feita para comparar. O <code>ß</code> alemão, por exemplo, vira <code>ss</code>.</li>
+<li><code>combining</code> devolve um número diferente de zero para acentos separados, que são descartados.</li>
+<li>A função serve como <code>key</code>: a ordem usa a versão simplificada, e a lista mantém os nomes originais.</li>
+</ul>
+<aside class="caixa atencao"><p class="caixa-titulo">Simplifique para comparar, nunca para guardar</p>
+<p>O nome da pessoa é <code>Álvaro</code>. Gravar <code>alvaro</code> destrói uma informação que não pode ser recuperada.</p>
+</aside>
+<h2 id="montar">Montar textos longos</h2>
+<h3 id="join">Junte com join</h3>
+<p>Strings são imutáveis. Em um laço, <code>texto += parte</code> cria uma string nova a cada volta. Para muitos pedaços, acumule em uma lista e una no final:</p>
+<pre data-lang="python">linhas = []
+for numero in range(1, 4):
+    linhas.append(f"{numero} x 7 = {numero * 7}")
+print("\n".join(linhas))
+</pre>
+<pre data-lang="saida">1 x 7 = 7
+2 x 7 = 14
+3 x 7 = 21
+</pre>
+<p>Com <code>join</code>, o separador aparece só <strong>entre</strong> os itens, e não sobra um no fim.</p>
+<h3 id="textwrap">Textos de várias linhas</h3>
+<p>Aspas triplas preservam tudo, inclusive o recuo do código. O módulo <code>textwrap</code> resolve isso e também quebra parágrafos em uma largura:</p>
+<pre data-lang="python">import textwrap
+
+
+def aviso(nome: str) -&gt; str:
+    texto = f"""\
+        Olá, {nome}.
+        Sua assinatura termina em breve.
+    """
+    return textwrap.dedent(texto)
+
+
+print(aviso("Lia"))
+longo = "Python lê o arquivo inteiro para a memória, o que pode ser um problema com arquivos grandes."
+print(textwrap.fill(longo, width=40))
+print(textwrap.shorten(longo, width=40, placeholder="..."))
+</pre>
+<pre data-lang="saida">Olá, Lia.
+Sua assinatura termina em breve.
+
+Python lê o arquivo inteiro para a
+memória, o que pode ser um problema com
+arquivos grandes.
+Python lê o arquivo inteiro para a...
+</pre>
+<ul>
+<li><code>dedent</code> remove o recuo comum a todas as linhas. A barra no fim de <code>"""\</code> evita uma linha vazia no começo.</li>
+<li><code>fill</code> quebra entre palavras, sem ultrapassar a largura.</li>
+<li><code>shorten</code> corta em uma palavra inteira e acrescenta o sinal de corte.</li>
+</ul>
+<h3 id="formato-brasileiro">Números no formato brasileiro</h3>
+<p>A f-string separa milhares com vírgula e decimais com ponto, como nos Estados Unidos. Para o formato brasileiro, troque os dois sinais com a ajuda de um terceiro:</p>
+<pre data-lang="python">def em_reais(valor: float) -&gt; str:
+    """Formata 1234.5 como 'R$ 1.234,50'."""
+    americano = f"{valor:,.2f}"
+    return "R$ " + americano.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+print(em_reais(1234.5), em_reais(0.9), em_reais(1_000_000))
+</pre>
+<pre data-lang="saida">R$ 1.234,50 R$ 0,90 R$ 1.000.000,00
+</pre>
+<p>Sem o passo intermediário, a segunda troca desfaria a primeira: todas as vírgulas virariam pontos, e todos os pontos, vírgulas.</p>
+<h2 id="exemplo-pratico">Exemplo prático: recuperar nomes corrompidos</h2>
+<p>Um sistema antigo exportou uma lista de clientes. Alguns nomes foram gravados em UTF-8 e relidos com outra codificação: Latin-1 ou <code>cp1252</code>, a variação dele usada pelo Windows. Outros estão corretos. O programa precisa consertar só os primeiros:</p>
+<pre data-lang="python" data-arquivo="consertar.py">SINAIS = ("Ã", "Â")
+
+
+def consertar(texto: str) -&gt; str:
+    """Desfaz a leitura de UTF-8 como cp1252 ou Latin-1, se for esse o caso."""
+    if not any(sinal in texto for sinal in SINAIS):
+        return texto
+    for codificacao in ("cp1252", "latin-1"):
+        try:
+            return texto.encode(codificacao).decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            continue
+    return texto
+
+
+for nome in ["JosÃ© da ConceiÃ§Ã£o", "Ana Lima", "JOÃO ÂNGELO", "Ã‰DSON", "SÃ£o Paulo"]:
+    print(f"{nome:&lt;22} -&gt; {consertar(nome)}")
+</pre>
+<pre data-lang="saida">JosÃ© da ConceiÃ§Ã£o   -&gt; José da Conceição
+Ana Lima               -&gt; Ana Lima
+JOÃO ÂNGELO            -&gt; JOÃO ÂNGELO
+Ã‰DSON                 -&gt; ÉDSON
+SÃ£o Paulo             -&gt; São Paulo
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>O conserto percorre o caminho inverso do defeito: volta aos bytes com a codificação errada e os lê com a correta.</li>
+<li><code>JOÃO ÂNGELO</code> contém os sinais suspeitos, mas está correto. Ao tentar convertê-lo, os bytes não formam um UTF-8 válido, e o texto original é mantido.</li>
+<li>As duas codificações só diferem em alguns símbolos. Em <code>Ã‰DSON</code>, o <code>‰</code> existe em <code>cp1252</code> e não existe em Latin-1. Por isso, as duas são tentadas.</li>
+<li>Há um limite: se algum byte foi descartado na leitura errada, não há como recuperá-lo. Em <code>cp1252</code>, isso pode ocorrer com <code>Á</code> e <code>Í</code>.</li>
+<li><code>UnicodeEncodeError</code> e <code>UnicodeDecodeError</code> são tipos de <code>ValueError</code>. O módulo 7 trata da <a href="../../modulos/07-excecoes/02-hierarquia.html">relação entre os tipos de erro</a>.</li>
+<li>O melhor conserto é não precisar dele: abrir o arquivo com a codificação certa, assunto do <a href="06-leitura-de-arquivos.html">capítulo 6</a>.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Misturar <code>str</code> e <code>bytes</code>.</strong> <code>"total: " + b"10"</code> gera <code>TypeError</code>. Converta com <code>decode</code> assim que os bytes chegarem.</p>
+<p><strong>Ignorar erros de decodificação.</strong> <code>dados.decode("utf-8", errors="ignore")</code> faz o erro sumir e <strong>apaga</strong> os acentos, sem aviso. Descubra a codificação correta.</p>
+<p><strong>Contar com <code>len</code> para medir o que se vê.</strong> Alguns emojis são formados por vários caracteres: <code>len("👨‍👩‍👧")</code> é 5.</p>
+<p><strong>Usar <code>title()</code> em nomes.</strong> <code>"maria da silva"</code> vira <code>"Maria Da Silva"</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Converta bytes em texto na entrada, trabalhe só com <code>str</code> e converta de volta na saída.</li>
+<li>Escolha UTF-8 em tudo que você criar.</li>
+<li>Mantenha o texto original e calcule a versão simplificada quando precisar comparar.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="cifra-de-cesar">Cifra de César <span class="nivel">Básico</span></h3>
+<p>Você já resolveu este problema <a href="../../modulos/02-fundamentos/25-exercicios.html#desafiador">no módulo 2</a>, com 3 posições e uma busca no alfabeto. Refaça com <code>ord</code> e <code>chr</code>, e com qualquer passo. Escreva <code>cifrar(texto, passo)</code>, que troca cada letra minúscula de <code>a</code> a <code>z</code> pela que está <code>passo</code> posições adiante, voltando ao início depois do <code>z</code>. Os demais caracteres não mudam. Como decifrar com a mesma função?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def cifrar(texto: str, passo: int) -&gt; str:
+    """Desloca as letras de a a z, circularmente."""
+    resultado = []
+    for c in texto:
+        if "a" &lt;= c &lt;= "z":
+            posicao = (ord(c) - ord("a") + passo) % 26
+            c = chr(ord("a") + posicao)
+        resultado.append(c)
+    return "".join(resultado)
+
+
+secreto = cifrar("python, xyz!", 3)
+print(secreto)
+print(cifrar(secreto, -3))
+</pre>
+<pre data-lang="saida">sbwkrq, abc!
+python, xyz!
+</pre>
+<p>Um passo negativo decifra, porque em Python o resto de uma divisão por 26 nunca é negativo. A cifra é um exercício histórico e não protege nada.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="nome-proprio-a-brasileira">Nome próprio à brasileira <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>nome_proprio(texto)</code>, que padroniza espaços e maiúsculas, mantendo <code>da</code>, <code>de</code>, <code>do</code>, <code>das</code>, <code>dos</code> e <code>e</code> em minúsculas, exceto no início.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">PARTICULAS = {"da", "de", "do", "das", "dos", "e"}
+
+
+def nome_proprio(texto: str) -&gt; str:
+    palavras = texto.lower().split()
+    prontas = [
+        palavra if i &gt; 0 and palavra in PARTICULAS else palavra.capitalize()
+        for i, palavra in enumerate(palavras)
+    ]
+    return " ".join(prontas)
+
+
+for nome in ["  MARIA   DA silva", "joão dos santos e souza", "DE PAULA"]:
+    print(nome_proprio(nome))
+</pre>
+<pre data-lang="saida">Maria da Silva
+João dos Santos e Souza
+De Paula
+</pre>
+<p>Nenhuma regra automática acerta todos os nomes: <code>McDonald</code> e <code>D'Ávila</code> sairiam errados. Em um cadastro, ofereça a correção e deixe a pessoa decidir.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="endereco-de-pagina">Endereço de página <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>slug(titulo)</code>, que transforma um título em um trecho de endereço: <code>"Programação: o que é, afinal?"</code> vira <code>programacao-o-que-e-afinal</code>. Só podem restar letras de <code>a</code> a <code>z</code>, números e hifens, sem hifens repetidos nem nas pontas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import unicodedata
+
+
+def slug(titulo: str) -&gt; str:
+    """Converte um título em texto seguro para endereços e nomes de arquivos."""
+    separado = unicodedata.normalize("NFD", titulo.casefold())
+    permitido = []
+    for c in separado:
+        if unicodedata.combining(c):
+            continue
+        permitido.append(c if c.isascii() and c.isalnum() else " ")
+    return "-".join("".join(permitido).split())
+
+
+for titulo in ["Programação: o que é, afinal?", "  10 dicas -- de Python!  ", "¿Qué?"]:
+    print(slug(titulo))
+</pre>
+<pre data-lang="saida">programacao-o-que-e-afinal
+10-dicas-de-python
+que
+</pre>
+<p>O truque é trocar tudo que não é permitido por <strong>espaço</strong>. Depois, <code>split()</code> sem argumentos elimina os repetidos e os das pontas, e <code>join</code> coloca os hifens. Os acentos são removidos sem virar espaço, para não partir as palavras.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/02-fundamentos/07-strings.html">Strings (str)</a></li>
+<li><a href="02-metodos-de-strings.html">Métodos de strings</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/howto/unicode.html">Unicode HOWTO</a>, <a href="https://docs.python.org/pt-br/3/library/unicodedata.html"><code>unicodedata</code></a> e <a href="https://docs.python.org/pt-br/3/library/textwrap.html"><code>textwrap</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/03-estruturas-de-dados/03-indexacao-e-slicing.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indexação e slicing | Python Learning</title>
+<meta name="description" content="Obter um item, um trecho, um item a cada tantos ou a sequência invertida, com uma única notação.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Indexação e slicing</h1>
+<p class="resumo">Obter um item, um trecho, um item a cada tantos ou a sequência invertida, com uma única notação.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>Indexação</strong> é obter <strong>um</strong> item pela posição: <code>dias[2]</code>. <strong>Slicing</strong>, ou fatiamento, é obter <strong>um trecho</strong>: <code>dias[1:4]</code>. As duas funcionam em qualquer sequência: listas, tuplas, strings e <code>range</code>.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Pegar os três primeiros colocados, ignorar o cabeçalho de um arquivo, dividir resultados em páginas: são tarefas diárias que exigiriam um laço com contador. O slicing descreve o trecho desejado em vez de descrever como percorrê-lo.</p>
+<h2 id="indexacao">Indexação</h2>
+<pre data-lang="repl">&gt;&gt;&gt; dias = ["seg", "ter", "qua", "qui", "sex", "sáb"]
+&gt;&gt;&gt; dias[0]
+'seg'
+&gt;&gt;&gt; dias[-1]
+'sáb'
+&gt;&gt;&gt; dias[-2]
+'sex'
+&gt;&gt;&gt; dias[len(dias) - 1]
+'sáb'
+&gt;&gt;&gt; dias[6]
+Traceback (most recent call last):
+  ...
+IndexError: list index out of range
+</pre>
+<p>As posições válidas vão de <code>0</code> a <code>len(dias) - 1</code>, ou de <code>-len(dias)</code> a <code>-1</code>. O índice pode ser qualquer expressão que resulte em um inteiro. Um <code>float</code> não serve: <code>dias[4 / 2]</code> gera <code>TypeError</code>, e <code>dias[4 // 2]</code> funciona.</p>
+<h2 id="slicing">Slicing: os números são cortes</h2>
+<p>A notação é <code>sequencia[inicio:fim]</code>. O item da posição <code>inicio</code> entra, e o da posição <code>fim</code> <strong>não</strong>. A regra parece arbitrária até que se imaginem os números <strong>entre</strong> os itens, como marcas de corte:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 200" role="img" aria-label="Fatia de 1 a 4: os cortes ficam entre os itens, e a fatia contém ter, qua e qui">
+<rect class="d-caixa" x="50" y="60" width="100" height="54"/><rect class="d-aqui" x="150" y="60" width="100" height="54"/><rect class="d-aqui" x="250" y="60" width="100" height="54"/><rect class="d-aqui" x="350" y="60" width="100" height="54"/><rect class="d-caixa" x="450" y="60" width="100" height="54"/><rect class="d-caixa" x="550" y="60" width="100" height="54"/>
+<text class="meio mono" x="100" y="92">"seg"</text><text class="meio mono" x="200" y="92">"ter"</text><text class="meio mono" x="300" y="92">"qua"</text><text class="meio mono" x="400" y="92">"qui"</text><text class="meio mono" x="500" y="92">"sex"</text><text class="meio mono" x="600" y="92">"sáb"</text>
+<path class="d-linha" d="M150 46V126M450 46V126"/>
+<text class="meio mono" x="50" y="38">0</text><text class="meio mono forte" x="150" y="38">1</text><text class="meio mono" x="250" y="38">2</text><text class="meio mono" x="350" y="38">3</text><text class="meio mono forte" x="450" y="38">4</text><text class="meio mono" x="550" y="38">5</text><text class="meio mono" x="650" y="38">6</text>
+<text class="meio mono" x="50" y="146">-6</text><text class="meio mono" x="150" y="146">-5</text><text class="meio mono" x="250" y="146">-4</text><text class="meio mono" x="350" y="146">-3</text><text class="meio mono" x="450" y="146">-2</text><text class="meio mono" x="550" y="146">-1</text>
+<text class="meio mono" x="350" y="184">dias[1:4]  ou  dias[-5:-2]</text>
+</svg><figcaption>Corte na marca 1 e na marca 4: sobram três itens. A quantidade é sempre fim menos início.</figcaption></figure>
+<pre data-lang="repl">&gt;&gt;&gt; dias = ["seg", "ter", "qua", "qui", "sex", "sáb"]
+&gt;&gt;&gt; dias[1:4]
+['ter', 'qua', 'qui']
+&gt;&gt;&gt; dias[:3]
+['seg', 'ter', 'qua']
+&gt;&gt;&gt; dias[3:]
+['qui', 'sex', 'sáb']
+&gt;&gt;&gt; dias[-2:]
+['sex', 'sáb']
+&gt;&gt;&gt; dias[:-1]
+['seg', 'ter', 'qua', 'qui', 'sex']
+</pre>
+<div class="tabela"><table><thead><tr><th>Quero</th><th>Escrevo</th></tr></thead>
+<tbody>
+<tr><td>Os <code>n</code> primeiros</td><td><code>itens[:n]</code></td></tr>
+<tr><td>Os <code>n</code> últimos</td><td><code>itens[-n:]</code></td></tr>
+<tr><td>Tudo menos o primeiro</td><td><code>itens[1:]</code></td></tr>
+<tr><td>Tudo menos o último</td><td><code>itens[:-1]</code></td></tr>
+<tr><td>Uma cópia de tudo</td><td><code>itens[:]</code></td></tr>
+</tbody></table></div>
+<p>Omitir o início equivale ao começo da sequência, e omitir o fim, ao final. <code>itens[:n]</code> e <code>itens[n:]</code> dividem a sequência em duas partes, sem repetir nem perder nenhum item.</p>
+<aside class="caixa atencao"><p class="caixa-titulo">Os n últimos quando n é zero</p>
+<p><code>itens[-n:]</code> com <code>n = 0</code> vira <code>itens[0:]</code>, ou seja, <strong>tudo</strong>, e não uma lista vazia. Se <code>n</code> vier de um cálculo, trate o zero à parte ou use <code>itens[len(itens) - n:]</code>.</p>
+</aside>
+<h3 id="sem-erro">Fatias não geram IndexError</h3>
+<p>Um índice fora do limite é erro. Uma fatia que ultrapassa o limite devolve o que houver:</p>
+<pre data-lang="repl">&gt;&gt;&gt; top = ["Ana", "Bia"]
+&gt;&gt;&gt; top[:10]
+['Ana', 'Bia']
+&gt;&gt;&gt; top[5:]
+[]
+</pre>
+<p>Isso evita verificações: <code>top[:3]</code> serve para dois ou para mil itens. Também esconde enganos: um trecho vazio inesperado não avisa que algo está errado.</p>
+<h2 id="passo">O passo</h2>
+<p>O terceiro número define de quantos em quantos itens avançar: <code>sequencia[inicio:fim:passo]</code>.</p>
+<pre data-lang="repl">&gt;&gt;&gt; numeros = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+&gt;&gt;&gt; numeros[::2]
+[0, 2, 4, 6, 8]
+&gt;&gt;&gt; numeros[1::3]
+[1, 4, 7]
+&gt;&gt;&gt; numeros[::-1]
+[9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+&gt;&gt;&gt; numeros[7:2:-1]
+[7, 6, 5, 4, 3]
+</pre>
+<p>Com passo negativo, a leitura vai do fim para o começo, e o início precisa ser <strong>maior</strong> que o fim. <code>[::-1]</code> inverte a sequência. É conhecido em Python, mas, para apenas percorrer ao contrário, <code>reversed(numeros)</code> é mais claro.</p>
+<h2 id="copia">Fatia é uma lista nova</h2>
+<pre data-lang="python">original = [10, 20, 30, 40]
+trecho = original[:2]
+trecho[0] = 999
+
+print("Original:", original)
+print("Trecho:  ", trecho)
+</pre>
+<pre data-lang="saida">Original: [10, 20, 30, 40]
+Trecho:   [999, 20]
+</pre>
+<p>Alterar o trecho não afetou a original. A cópia é <a href="16-copias.html">rasa</a>, detalhe que só importa quando os itens também são listas ou dicionários.</p>
+<h2 id="alterar">Alterar por fatias</h2>
+<p>Em listas, uma fatia também pode ficar do <strong>lado esquerdo</strong> da atribuição ou ser removida com <code>del</code>:</p>
+<pre data-lang="python">etapas = ["ler", "calcular", "mostrar", "sair"]
+
+etapas[1:3] = ["validar", "processar", "exibir"]
+print(etapas)
+
+del etapas[-1]
+print(etapas)
+
+del etapas[:2]
+print(etapas)
+</pre>
+<pre data-lang="saida">['ler', 'validar', 'processar', 'exibir', 'sair']
+['ler', 'validar', 'processar', 'exibir']
+['processar', 'exibir']
+</pre>
+<p>O trecho novo pode ter tamanho diferente do antigo. Strings e tuplas não aceitam essas operações, porque são <a href="14-mutabilidade.html">imutáveis</a>.</p>
+<h2 id="exemplo-pratico">Exemplo prático: paginação</h2>
+<p>Lojas e buscadores mostram os resultados em páginas. Cada página é uma fatia:</p>
+<pre data-lang="python" data-arquivo="paginacao.py">produtos = ["caderno", "caneta", "lápis", "borracha", "régua", "cola", "tesoura"]
+POR_PAGINA = 3
+
+total_paginas = (len(produtos) + POR_PAGINA - 1) // POR_PAGINA
+
+for pagina in range(1, total_paginas + 1):
+    inicio = (pagina - 1) * POR_PAGINA
+    itens = produtos[inicio:inicio + POR_PAGINA]
+    print(f"Página {pagina} de {total_paginas}: {', '.join(itens)}")
+</pre>
+<pre data-lang="saida">Página 1 de 3: caderno, caneta, lápis
+Página 2 de 3: borracha, régua, cola
+Página 3 de 3: tesoura
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>A página 1 começa no índice 0, a 2 no 3 e a 3 no 6. A fórmula é <code>(pagina - 1) * POR_PAGINA</code>.</li>
+<li>A última página tem um item só. A fatia <code>[6:9]</code> ultrapassa o fim e simplesmente devolve o que existe.</li>
+<li><code>total_paginas</code> é uma <strong>divisão arredondada para cima</strong>. Somar <code>POR_PAGINA - 1</code> antes de usar <code>//</code> faz qualquer sobra ocupar mais uma página: (7 + 2) // 3 = 3. Com 6 produtos, (6 + 2) // 3 = 2.</li>
+<li>Bancos de dados fazem o mesmo com <code>LIMIT</code> e <code>OFFSET</code>, no módulo 10.</li>
+</ul>
+<h2 id="alternativas">Alternativas</h2>
+<div class="tabela"><table><thead><tr><th>Necessidade</th><th>Fatia</th><th>Alternativa</th></tr></thead>
+<tbody>
+<tr><td>Separar o primeiro do resto</td><td><code>primeiro, resto = v[0], v[1:]</code></td><td><code>primeiro, *resto = v</code> (<a href="05-tuplas.html#desempacotamento">tuplas</a>)</td></tr>
+<tr><td>Percorrer ao contrário</td><td><code>for x in v[::-1]</code></td><td><code>for x in reversed(v)</code>: não cria outra lista</td></tr>
+<tr><td>Verificar o começo de um texto</td><td><code>nome[:2] == "Dr"</code></td><td><code>nome.startswith("Dr")</code>: mais claro</td></tr>
+<tr><td>Dividir em grupos</td><td><code>v[i:i + n]</code> em um laço</td><td><a href="../../modulos/08-modulos-pacotes/07-itertools-functools.html#percorrer"><code>itertools.batched</code></a></td></tr>
+</tbody></table></div>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Errar por um no fim.</strong> <code>dias[0:5]</code> não inclui a posição 5. Pense em cortes, ou confira que fim menos início é a quantidade desejada.</p>
+<p><strong>Trocar <code>[2]</code> por <code>[2:3]</code>.</strong> O primeiro devolve o <strong>item</strong>, e o segundo, uma <strong>lista</strong> com um item. Em strings a diferença não aparece, porque um caractere também é uma string.</p>
+<p><strong>Usar vírgula no lugar de dois-pontos.</strong> <code>dias[1,4]</code> gera <code>TypeError: list indices must be integers or slices, not tuple</code>.</p>
+<p><strong>Esperar que a fatia altere a original.</strong> <code>dias[:3]</code> sozinho não faz nada. É preciso guardar o resultado ou usar <code>del</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Omita o que é padrão: <code>itens[:3]</code>, e não <code>itens[0:3:1]</code>.</li>
+<li>Dê nomes aos limites quando eles tiverem significado: <code>itens[inicio:inicio + tamanho]</code>.</li>
+<li>Evite combinar início, fim e passo na mesma fatia. Duas linhas simples são mais fáceis de conferir.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="preveja-as-fatias">Preveja as fatias <span class="nivel">Básico</span></h3>
+<p>Sendo <code>v = [10, 20, 30, 40, 50]</code>, o que resulta de cada expressão? (1) <code>v[1:3]</code>; (2) <code>v[-3:]</code>; (3) <code>v[:-3]</code>; (4) <code>v[3:1]</code>; (5) <code>v[::2]</code>; (6) <code>v[2:100]</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="repl">&gt;&gt;&gt; v = [10, 20, 30, 40, 50]
+&gt;&gt;&gt; v[1:3]
+[20, 30]
+&gt;&gt;&gt; v[-3:]
+[30, 40, 50]
+&gt;&gt;&gt; v[:-3]
+[10, 20]
+&gt;&gt;&gt; v[3:1]
+[]
+&gt;&gt;&gt; v[::2]
+[10, 30, 50]
+&gt;&gt;&gt; v[2:100]
+[30, 40, 50]
+</pre>
+<p>A quarta é vazia porque, com passo positivo, não há caminho de 3 até 1.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="palindromo">Palíndromo <span class="nivel">Básico</span></h3>
+<p>Você resolveu este problema <a href="../../modulos/02-fundamentos/07-strings.html#exercicios">no módulo 2</a>, para uma frase. Refaça de memória, agora para todas as frases de uma lista: "A base do teto desaba" e "Python". Ignore espaços e maiúsculas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">for frase in ["A base do teto desaba", "Python"]:
+    limpa = frase.lower().replace(" ", "")
+    print(frase, "-&gt;", limpa == limpa[::-1])
+</pre>
+<pre data-lang="saida">A base do teto desaba -&gt; True
+Python -&gt; False
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="media-movel">Média móvel <span class="nivel">Intermediário</span></h3>
+<p>Para suavizar oscilações, calcula-se a média de cada grupo de 3 valores consecutivos. Para <code>[10, 12, 17, 13, 15, 20]</code>, o primeiro resultado é a média de 10, 12 e 17. Mostre todas, com uma casa decimal.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">valores = [10, 12, 17, 13, 15, 20]
+JANELA = 3
+
+for i in range(len(valores) - JANELA + 1):
+    trecho = valores[i:i + JANELA]
+    print(trecho, f"{sum(trecho) / JANELA:.1f}")
+</pre>
+<pre data-lang="saida">[10, 12, 17] 13.0
+[12, 17, 13] 14.0
+[17, 13, 15] 15.0
+[13, 15, 20] 16.0
+</pre>
+<p>O limite do laço é o ponto delicado. Com 6 valores e janela 3, há 4 posições iniciais possíveis: 6 - 3 + 1. Sem o ajuste, as últimas fatias viriam incompletas, sem nenhum aviso, e a média sairia errada.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="rotacao-de-escala">Rotação de escala <span class="nivel">Desafiador</span></h3>
+<p>Em uma escala de plantão, a cada semana a lista gira uma posição: quem era o primeiro vai para o fim. Dada <code>["Ana", "Bia", "Caio", "Davi"]</code>, mostre a escala da semana 1 (original) até a 4 e, depois, diga quem é o primeiro na semana 100, sem laço.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">equipe = ["Ana", "Bia", "Caio", "Davi"]
+
+for semana in range(1, 5):
+    giro = (semana - 1) % len(equipe)
+    escala = equipe[giro:] + equipe[:giro]
+    print(f"Semana {semana}: {escala}")
+
+print("Semana 100:", equipe[(100 - 1) % len(equipe)])
+</pre>
+<pre data-lang="saida">Semana 1: ['Ana', 'Bia', 'Caio', 'Davi']
+Semana 2: ['Bia', 'Caio', 'Davi', 'Ana']
+Semana 3: ['Caio', 'Davi', 'Ana', 'Bia']
+Semana 4: ['Davi', 'Ana', 'Bia', 'Caio']
+Semana 100: Davi
+</pre>
+<p>Cortar em um ponto e trocar as duas metades de lugar gira a lista. O resto da divisão mantém o giro dentro do tamanho da equipe, por mais semanas que passem.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/02-fundamentos/07-strings.html">Strings (str)</a></li>
+<li><a href="../../modulos/02-fundamentos/19-for-e-range.html#range">Repetição com for e range()</a>: a mesma regra do fim excluído</li>
+<li><a href="16-copias.html">Cópias rasas e profundas</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/stdtypes.html#common-sequence-operations">operações comuns de sequências</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

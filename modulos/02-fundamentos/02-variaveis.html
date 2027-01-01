@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/02-variaveis.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variáveis | Python Learning</title>
+<meta name="description" content="Nomes que se referem a valores. Entender essa frase ao pé da letra evita muita confusão mais adiante.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Variáveis</h1>
+<p class="resumo">Nomes que se referem a valores. Entender essa frase ao pé da letra evita muita confusão mais adiante.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>variável</strong> é um <strong>nome</strong> que se refere a um <strong>valor</strong> guardado na memória. Ela é criada na primeira vez que recebe um valor, com o sinal <code>=</code>.</p>
+<pre data-lang="python">cidade = "Salvador"
+populacao = 2_400_000
+print(cidade, populacao)
+</pre>
+<pre data-lang="saida">Salvador 2400000
+</pre>
+<p>O sublinhado em <code>2_400_000</code> só facilita a leitura. O Python o ignora.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Sem variáveis, todo valor teria de ser repetido onde fosse usado. Dar um nome resolve três problemas:</p>
+<ol>
+<li><strong>Reaproveitar</strong> um valor sem calculá-lo de novo.</li>
+<li><strong>Alterar</strong> em um lugar só.</li>
+<li><strong>Explicar</strong> o que o número significa. <code>0.08</code> não diz nada. <code>percentual_fgts</code> diz.</li>
+</ol>
+<h2 id="como-funciona">Como funciona</h2>
+<p>Leia <code>=</code> como <strong>"passa a se referir a"</strong>, e não como "é igual a". A linha é executada da direita para a esquerda:</p>
+<ol>
+<li>O lado direito é calculado e resulta em um valor.</li>
+<li>O nome do lado esquerdo passa a se referir a esse valor.</li>
+</ol>
+<figure class="diagrama"><svg viewBox="0 0 700 245" role="img" aria-label="Nomes apontam para valores: antes e depois de uma nova atribuição">
+<text class="forte" x="10" y="22">Depois de: preco = 50 e valor = preco</text><text class="forte" x="380" y="22">Depois de: preco = 80</text>
+<rect class="d-azul" x="10" y="50" width="100" height="42" rx="6"/><text class="meio mono" x="60" y="76">preco</text><rect class="d-azul" x="10" y="130" width="100" height="42" rx="6"/><text class="meio mono" x="60" y="156">valor</text>
+<rect class="d-caixa" x="210" y="90" width="90" height="42" rx="21"/><text class="meio mono" x="255" y="116">50</text><path class="d-seta" d="M110 71L208 103"/><path class="d-seta" d="M110 151L208 120"/>
+<path class="d-guia" d="M345 40V190"/>
+<rect class="d-azul" x="380" y="50" width="100" height="42" rx="6"/><text class="meio mono" x="430" y="76">preco</text><rect class="d-azul" x="380" y="130" width="100" height="42" rx="6"/><text class="meio mono" x="430" y="156">valor</text>
+<rect class="d-aqui" x="580" y="50" width="90" height="42" rx="21"/><text class="meio mono" x="625" y="76">80</text><rect class="d-caixa" x="580" y="130" width="90" height="42" rx="21"/><text class="meio mono" x="625" y="156">50</text><path class="d-seta" d="M480 71H577"/><path class="d-seta" d="M480 151H577"/>
+<text class="meio peq" x="350" y="225">Só o nome que recebeu a nova atribuição mudou de alvo. O valor 50 continua o mesmo.</text>
+</svg><figcaption>A atribuição liga um nome a um valor. Ela não altera o valor antigo nem os outros nomes ligados a ele.</figcaption></figure>
+<aside class="caixa analogia"><p class="caixa-titulo">Comparação: etiquetas, e não caixas</p>
+<p>É comum ouvir que a variável é uma caixa em que se guarda um valor. Em Python, a imagem mais fiel é a de uma <strong>etiqueta</strong> amarrada ao valor. Um mesmo objeto pode ter duas etiquetas, e uma etiqueta pode ser retirada de um objeto e amarrada em outro. Com números e textos as duas imagens dão o mesmo resultado. Com listas, <a href="../../modulos/03-estruturas-de-dados/15-referencias.html">no módulo 3</a>, só a das etiquetas explica o que acontece.</p>
+</aside>
+<p>Acompanhe a execução:</p>
+<div class="rastreador">
+<pre data-lang="python">preco = 50
+valor = preco
+preco = 80
+print(preco, valor)
+</pre>
+<script type="application/json">[{"l": 1, "v": {"preco": "50"}, "s": "", "t": "O nome preco passa a se referir a 50."}, {"l": 2, "v": {"preco": "50", "valor": "50"}, "s": "", "t": "O lado direito é avaliado: preco vale 50. O nome valor passa a se referir ao mesmo 50."}, {"l": 3, "v": {"preco": "80", "valor": "50"}, "s": "", "t": "preco passa a se referir a 80. O nome valor não é afetado."}, {"l": 4, "v": {"preco": "80", "valor": "50"}, "s": "80 50", "t": "São exibidos os valores atuais de cada nome."}]</script>
+</div>
+<h2 id="sintaxe">Sintaxe</h2>
+<pre data-lang="texto">nome = expressão
+</pre>
+<p>A <strong>expressão</strong> pode ser um valor (<code>10</code>), outra variável (<code>preco</code>), um cálculo (<code>preco * 2</code>) ou o resultado de uma função (<code>input("Nome: ")</code>).</p>
+<h3 id="regras">Regras para nomes</h3>
+<div class="tabela"><table><thead><tr><th>Regra</th><th>Válido</th><th>Inválido</th></tr></thead>
+<tbody>
+<tr><td>Letras, números e sublinhado</td><td><code>nota_1</code></td><td><code>nota-1</code>, <code>nota 1</code></td></tr>
+<tr><td>Não começa com número</td><td><code>turma2</code></td><td><code>2turma</code></td></tr>
+<tr><td>Não pode ser palavra reservada</td><td><code>classe</code></td><td><code>class</code>, <code>if</code>, <code>for</code></td></tr>
+<tr><td>Diferencia maiúsculas</td><td><code>total</code> e <code>Total</code> são nomes distintos</td><td></td></tr>
+</tbody></table></div>
+<p>As convenções para escolher <em>bons</em> nomes estão no <a href="03-constantes-e-nomes.html">próximo capítulo</a>.</p>
+<h2 id="atualizar">Usar o próprio valor para calcular o novo</h2>
+<pre data-lang="python">saldo = 100
+saldo = saldo + 50
+saldo = saldo - 30
+print(saldo)
+</pre>
+<pre data-lang="saida">120
+</pre>
+<p>Na matemática, <code>saldo = saldo + 50</code> seria impossível. Aqui não há contradição: primeiro calcula-se o lado direito com o valor atual (100 + 50) e só depois o nome recebe o resultado. Há uma forma abreviada, <code>saldo += 50</code>, estudada em <a href="10-operadores-aritmeticos.html#atribuicao">Operadores aritméticos</a>.</p>
+<h2 id="multiplas">Atribuições múltiplas</h2>
+<pre data-lang="python">largura, altura = 1920, 1080
+print(largura, altura)
+
+a = 1
+b = 2
+a, b = b, a          # troca os valores
+print(a, b)
+</pre>
+<pre data-lang="saida">1920 1080
+2 1
+</pre>
+<p>Na troca, o lado direito inteiro é avaliado antes de qualquer atribuição. Por isso nenhum valor se perde. Em linguagens sem esse recurso, usa-se uma terceira variável:</p>
+<pre data-lang="python">a = 1
+b = 2
+
+temporaria = a
+a = b
+b = temporaria
+print(a, b)
+</pre>
+<pre data-lang="saida">2 1
+</pre>
+<p>Vale entender as duas formas. A segunda mostra o raciocínio, e a primeira é a usada em Python.</p>
+<h2 id="tipo">O tipo pertence ao valor</h2>
+<p>Você não declara o tipo da variável. O mesmo nome pode se referir a valores de tipos diferentes ao longo do programa:</p>
+<pre data-lang="python">codigo = 105
+print(type(codigo))
+codigo = "A-105"
+print(type(codigo))
+</pre>
+<pre data-lang="saida">&lt;class 'int'&gt;
+&lt;class 'str'&gt;
+</pre>
+<p>É permitido, mas raramente é boa ideia. Quem lê espera que <code>codigo</code> seja sempre a mesma coisa.</p>
+<h2 id="exemplo-pratico">Exemplo prático: fechamento de caixa</h2>
+<pre data-lang="python" data-arquivo="caixa.py">saldo_inicial = 200.00
+vendas_dinheiro = 1350.50
+vendas_cartao = 2890.00
+retirada = 400.00
+valor_contado = 1148.50
+
+vendas_total = vendas_dinheiro + vendas_cartao
+saldo_esperado = saldo_inicial + vendas_dinheiro - retirada
+diferenca = valor_contado - saldo_esperado
+
+print("Total vendido:", vendas_total)
+print("Esperado na gaveta:", saldo_esperado)
+print("Diferença:", diferenca)
+</pre>
+<pre data-lang="saida">Total vendido: 4240.5
+Esperado na gaveta: 1150.5
+Diferença: -2.0
+</pre>
+<p><strong>Análise.</strong> Cada etapa tem um nome, então a conta pode ser conferida por alguém que não programa. As vendas no cartão entram no total vendido, mas não no dinheiro da gaveta. Essa regra de negócio fica visível na linha de <code>saldo_esperado</code>. A diferença negativa indica falta de R$ 2,00.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Usar antes de criar, ou digitar o nome de outra forma.</strong></p>
+<pre data-lang="python" data-erro="NameError">total_vendas = 100
+print(total_venda)
+</pre>
+<pre data-lang="saida">Traceback (most recent call last):
+  File "C:\estudos\programa.py", line 2, in &lt;module&gt;
+    print(total_venda)
+          ^^^^^^^^^^^
+NameError: name 'total_venda' is not defined. Did you mean: 'total_vendas'?
+</pre>
+<p><strong>Inverter os lados.</strong> <code>10 = idade</code> gera <code>SyntaxError</code>. O nome fica sempre à esquerda.</p>
+<p><strong>Achar que variáveis continuam ligadas por uma fórmula.</strong> Depois de <code>total = preco * 2</code>, mudar <code>preco</code> não atualiza <code>total</code>. É preciso executar o cálculo de novo.</p>
+<p><strong>Usar o nome de uma função embutida.</strong> Esta é traiçoeira, porque a linha errada não gera erro:</p>
+<pre data-lang="python" data-erro="TypeError">print = "relatório"
+print("Olá")
+</pre>
+<p>A segunda linha falha com <code>TypeError: 'str' object is not callable</code>, pois <code>print</code> deixou de ser a função. O mesmo acontece com <code>input</code>, <code>sum</code>, <code>max</code>, <code>list</code> e <code>str</code>. Se ocorrer no modo interativo, <code>del print</code> desfaz.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Crie a variável perto do ponto em que será usada.</li>
+<li>Mantenha um significado e um tipo por nome.</li>
+<li>Prefira criar um nome novo a reaproveitar um antigo: <code>preco_com_desconto</code> em vez de sobrescrever <code>preco</code>.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="preveja-os-valores">Preveja os valores <span class="nivel">Básico</span></h3>
+<p>Quais são os valores de <code>x</code>, <code>y</code> e <code>z</code> no final?</p>
+<pre data-lang="python">x = 4
+y = x * 2
+x = y + 1
+z = x
+x = 0
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p><code>x</code> vale <code>0</code>, <code>y</code> vale <code>8</code> e <code>z</code> vale <code>9</code>.</p>
+<p>Passo a passo: <code>y</code> é 4 × 2 = 8. <code>x</code> passa a ser 8 + 1 = 9. <code>z</code> se refere ao mesmo 9. A última linha muda somente <code>x</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="nomes-validos">Nomes válidos <span class="nivel">Básico</span></h3>
+<p>Quais nomes são aceitos pelo Python? <code>media_final</code>, <code>3lugar</code>, <code>lugar3</code>, <code>valor total</code>, <code>_interno</code>, <code>class</code>, <code>Class</code>, <code>e-mail</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Aceitos: <code>media_final</code>, <code>lugar3</code>, <code>_interno</code> e <code>Class</code>.</p>
+<p>Recusados: <code>3lugar</code> começa com número, <code>valor total</code> tem espaço, <code>class</code> é palavra reservada e <code>e-mail</code> seria interpretado como <code>e</code> menos <code>mail</code>.</p>
+<p><code>Class</code> é aceito porque maiúsculas e minúsculas são diferentes, mas não é um bom nome: confunde quem lê.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="rotacao-de-turnos">Rotação de turnos <span class="nivel">Intermediário</span></h3>
+<p>As variáveis <code>manha</code>, <code>tarde</code> e <code>noite</code> guardam os nomes de três pessoas. Faça a rotação: quem está de manhã vai para a tarde, quem está à tarde vai para a noite e quem está à noite vai para a manhã. Resolva de duas formas, com e sem atribuição múltipla.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">manha, tarde, noite = "Ana", "Bruno", "Carla"
+tarde, noite, manha = manha, tarde, noite
+print(manha, tarde, noite)
+
+manha, tarde, noite = "Ana", "Bruno", "Carla"
+guardada = noite
+noite = tarde
+tarde = manha
+manha = guardada
+print(manha, tarde, noite)
+</pre>
+<pre data-lang="saida">Carla Ana Bruno
+Carla Ana Bruno
+</pre>
+<p>Na segunda forma a ordem é essencial. Se a primeira linha fosse <code>tarde = manha</code>, o nome de Bruno se perderia antes de ser copiado para <code>noite</code>.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="03-constantes-e-nomes.html">Constantes e convenções de nomes</a></li>
+<li><a href="04-tipos-de-dados.html">Tipos de dados: visão geral</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/simple_stmts.html#assignment-statements">atribuição na referência da linguagem</a> e <a href="https://docs.python.org/pt-br/3/reference/lexical_analysis.html#identifiers">nomes</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

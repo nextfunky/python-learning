@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/13-pathlib.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caminhos com pathlib | Python Learning</title>
+<meta name="description" content="Montar, decompor e consultar caminhos como objetos, em vez de colar textos com barras.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Caminhos com pathlib</h1>
+<p class="resumo">Montar, decompor e consultar caminhos como objetos, em vez de colar textos com barras.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Um <strong>caminho</strong> indica onde um arquivo ou pasta está. O módulo <code>pathlib</code> o representa com a classe <code>Path</code>, que conhece suas partes e sabe consultar o disco.</p>
+<pre data-lang="python">from pathlib import Path
+
+caminho = Path("dados") / "2026" / "vendas.csv"
+print(caminho.name, caminho.suffix, caminho.parent.name)
+print(caminho.exists())
+</pre>
+<pre data-lang="saida">vendas.csv .csv 2026
+False
+</pre>
+<p>O operador <code>/</code> une partes de um caminho. É um <a href="../../modulos/05-poo/17-len-eq-lt.html#outros">método especial</a>, <code>__truediv__</code>, redefinido com um significado evidente.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Montar caminhos como texto causa três problemas: barras duplicadas ou ausentes, diferenças entre sistemas (o Windows usa <code>\</code>, os demais, <code>/</code>) e fatias confusas para descobrir a extensão. <code>Path</code> resolve os três. O mesmo código funciona em qualquer sistema:</p>
+<div class="tabela"><table><thead><tr><th>Com textos</th><th>Com <code>pathlib</code></th></tr></thead>
+<tbody>
+<tr><td><code>pasta + "/" + nome</code></td><td><code>pasta / nome</code></td></tr>
+<tr><td><code>caminho.split("/")[-1]</code></td><td><code>caminho.name</code></td></tr>
+<tr><td><code>caminho[:-4] + ".json"</code></td><td><code>caminho.with_suffix(".json")</code></td></tr>
+<tr><td><code>os.path.exists(caminho)</code></td><td><code>caminho.exists()</code></td></tr>
+</tbody></table></div>
+<p>O módulo mais antigo, <code>os.path</code>, faz parte das mesmas tarefas com funções sobre textos. Você o encontrará em código existente. Para código novo, use <code>pathlib</code>.</p>
+<h2 id="relativo-e-absoluto">Relativo e absoluto</h2>
+<ul>
+<li>Um caminho <strong>absoluto</strong> começa na raiz: <code>C:\estudos\notas.txt</code> ou <code>/home/ana/notas.txt</code>. Vale de qualquer lugar.</li>
+<li>Um caminho <strong>relativo</strong> parte da <a href="06-leitura-de-arquivos.html#onde">pasta de trabalho</a>: <code>dados/notas.txt</code>.</li>
+</ul>
+<pre data-lang="python">from pathlib import Path
+
+print(Path("notas.txt").is_absolute(), Path.cwd().is_absolute())
+print(Path("notas.txt").resolve() == Path.cwd() / "notas.txt")
+print(Path("a/b/../c").as_posix())
+</pre>
+<pre data-lang="saida">False True
+True
+a/b/../c
+</pre>
+<div class="tabela"><table><thead><tr><th>Expressão</th><th>Devolve</th></tr></thead>
+<tbody>
+<tr><td><code>Path.cwd()</code></td><td>A pasta de trabalho</td></tr>
+<tr><td><code>Path.home()</code></td><td>A pasta do usuário</td></tr>
+<tr><td><code>Path(__file__).parent</code></td><td>A pasta do programa</td></tr>
+<tr><td><code>caminho.resolve()</code></td><td>O caminho absoluto, com os <code>..</code> resolvidos</td></tr>
+</tbody></table></div>
+<p>Dois pontos seguidos significam "a pasta acima". <code>resolve</code> os elimina.</p>
+<h2 id="partes">As partes de um caminho</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 190" role="img" aria-label="Partes do caminho dados/2026/vendas.final.csv: parent é dados/2026, name é vendas.final.csv, stem é vendas.final, suffix é .csv">
+<rect class="d-caixa" x="30" y="70" width="230" height="44" rx="6"/><text class="meio mono" x="145" y="97">dados/2026</text><text class="meio mono" x="275" y="97">/</text>
+<rect class="d-aqui" x="290" y="70" width="260" height="44" rx="6"/><text class="meio mono" x="420" y="97">vendas.final</text><rect class="d-azul" x="550" y="70" width="110" height="44" rx="6"/><text class="meio mono" x="605" y="97">.csv</text>
+<path class="d-linha" d="M290 58V48H660V58"/><text class="meio mono" x="475" y="38">name</text>
+<path class="d-linha" d="M30 126V136H260V126"/><text class="meio mono" x="145" y="158">parent</text>
+<path class="d-linha" d="M290 126V136H546V126"/><text class="meio mono" x="418" y="158">stem</text>
+<path class="d-linha" d="M554 126V136H660V126"/><text class="meio mono" x="607" y="158">suffix</text>
+</svg><figcaption>Só a última extensão faz parte de suffix. O restante fica em stem.</figcaption></figure>
+<pre data-lang="python">from pathlib import Path
+
+caminho = Path("dados/2026/vendas.final.csv")
+print(caminho.name, "|", caminho.stem, "|", caminho.suffix, "|", caminho.suffixes)
+print(caminho.parts)
+print(caminho.with_suffix(".json").name, caminho.with_name("total.csv").name)
+print(caminho.with_stem(caminho.stem + "-copia").name)
+print(caminho.parent.as_posix(), caminho.parent.parent.as_posix())
+</pre>
+<pre data-lang="saida">vendas.final.csv | vendas.final | .csv | ['.final', '.csv']
+('dados', '2026', 'vendas.final.csv')
+vendas.final.json total.csv
+vendas.final-copia.csv
+dados/2026 dados
+</pre>
+<p>Nenhuma dessas operações toca o disco. Elas calculam um caminho novo, que pode nem existir. <code>Path</code> é imutável, como as strings.</p>
+<p>Ao exibir um <code>Path</code> no Windows, as barras aparecem como <code>\</code>. <code>as_posix()</code> mostra sempre com <code>/</code>, útil para gravar caminhos que serão lidos em outro sistema.</p>
+<h2 id="consultar">Consultar o disco</h2>
+<pre data-lang="python">from datetime import datetime
+from pathlib import Path
+
+caminho = Path("teste.txt")
+caminho.write_text("olá\n", encoding="utf-8", newline="\n")
+print(caminho.exists(), caminho.is_file(), caminho.is_dir())
+informacoes = caminho.stat()
+print(informacoes.st_size, "bytes")
+modificado = datetime.fromtimestamp(informacoes.st_mtime)
+print(modificado.date() == datetime.now().date())
+</pre>
+<pre data-lang="saida">True True False
+5 bytes
+True
+</pre>
+<p><code>st_size</code> conta bytes: o <code>á</code> ocupa dois. <code>st_mtime</code> é o instante da última modificação, em segundos desde 1970, e <code>fromtimestamp</code> o converte em data.</p>
+<h2 id="ler-e-gravar">Ler e gravar</h2>
+<div class="tabela"><table><thead><tr><th>Método</th><th>Equivale a</th></tr></thead>
+<tbody>
+<tr><td><code>caminho.read_text(encoding="utf-8")</code></td><td>Abrir, ler tudo e fechar</td></tr>
+<tr><td><code>caminho.write_text(texto, encoding="utf-8")</code></td><td>Abrir em <code>"w"</code>, gravar e fechar</td></tr>
+<tr><td><code>caminho.read_bytes()</code>, <code>caminho.write_bytes(dados)</code></td><td>O mesmo, em modo binário</td></tr>
+<tr><td><code>caminho.open("a", encoding="utf-8")</code></td><td><code>open(caminho, "a", ...)</code></td></tr>
+</tbody></table></div>
+<p><code>open</code> também aceita um <code>Path</code> diretamente.</p>
+<h2 id="exemplo-pratico">Exemplo prático: o lugar certo para cada arquivo</h2>
+<pre data-lang="python" data-arquivo="organizacao.py">from datetime import date
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent
+DADOS = RAIZ / "dados"
+
+
+def caminho_do_relatorio(nome: str, dia: date, extensao: str = "txt") -&gt; Path:
+    """Devolve dados/2026/03/2026-03-05-nome.txt, criando as pastas."""
+    pasta = DADOS / f"{dia:%Y}" / f"{dia:%m}"
+    pasta.mkdir(parents=True, exist_ok=True)
+    return pasta / f"{dia.isoformat()}-{nome}.{extensao}"
+
+
+def sem_conflito(caminho: Path) -&gt; Path:
+    """Se o arquivo existir, acrescenta (2), (3)... ao nome."""
+    candidato, numero = caminho, 2
+    while candidato.exists():
+        candidato = caminho.with_stem(f"{caminho.stem} ({numero})")
+        numero += 1
+    return candidato
+
+
+for _ in range(3):
+    destino = sem_conflito(caminho_do_relatorio("vendas", date(2026, 3, 5)))
+    destino.write_text("...\n", encoding="utf-8")
+    print(destino.relative_to(RAIZ).as_posix())
+</pre>
+<pre data-lang="saida">dados/2026/03/2026-03-05-vendas.txt
+dados/2026/03/2026-03-05-vendas (2).txt
+dados/2026/03/2026-03-05-vendas (3).txt
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>RAIZ</code> é definida uma vez, a partir de <code>__file__</code>. O programa funciona de qualquer pasta de trabalho.</li>
+<li><code>relative_to</code> calcula a parte do caminho a partir de outra pasta. É ideal para mensagens, porque omite o que não interessa.</li>
+<li>Datas ISO no nome fazem a ordem alfabética coincidir com a cronológica.</li>
+<li><code>with_stem</code> recebe sempre o nome <strong>original</strong>. Se usasse o <code>candidato</code>, o resultado seria <code>vendas (2) (3)</code>.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Somar texto.</strong> <code>Path("dados") + "x"</code> gera <code>TypeError</code>. Use <code>/</code>.</p>
+<p><strong>Começar a segunda parte com barra.</strong> <code>Path("dados") / "/vendas.csv"</code> resulta em <code>/vendas.csv</code>: um caminho absoluto substitui o que veio antes.</p>
+<p><strong>Aceitar um nome digitado sem conferir.</strong> Com <code>PASTA / nome</code>, o texto <code>../../senhas.txt</code> sai da pasta. Confira o resultado:</p>
+<pre data-lang="python">from pathlib import Path
+
+
+def dentro_de(pasta: Path, nome: str) -&gt; Path:
+    """Devolve o caminho, ou recusa se ele escapar da pasta."""
+    destino = (pasta / nome).resolve()
+    if not destino.is_relative_to(pasta.resolve()):
+        raise ValueError(f"Nome não permitido: {nome}")
+    return destino
+
+
+print(dentro_de(Path("notas"), "aula.txt").name)
+try:
+    dentro_de(Path("notas"), "../segredo.txt")
+except ValueError as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">aula.txt
+Nome não permitido: ../segredo.txt
+</pre>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Receba e devolva <code>Path</code> nas suas funções. Converta textos na entrada.</li>
+<li>Nunca escreva caminhos da sua máquina, como <code>C:\Users\ana\...</code>, no código.</li>
+<li>Nomes de arquivos sem acentos e sem espaços dão menos trabalho no terminal e em outros sistemas.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="montar-um-caminho">Montar um caminho <span class="nivel">Básico</span></h3>
+<p>Com <code>/</code>, monte o caminho <code>fotos/2026/praia.jpg</code>. Mostre o nome do arquivo, a extensão e como ficaria o nome em <code>.png</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from pathlib import Path
+
+foto = Path("fotos") / "2026" / "praia.jpg"
+print(foto.name)
+print(foto.suffix)
+print(foto.with_suffix(".png").name)
+</pre>
+<pre data-lang="saida">praia.jpg
+.jpg
+praia.png
+</pre>
+<p>Nada disso consulta o disco. A foto não precisa existir.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="partes-2">Partes <span class="nivel">Básico</span></h3>
+<p>Para <code>Path("backup/2026-03.tar.gz")</code>, diga <code>name</code>, <code>stem</code>, <code>suffix</code>, <code>parent.name</code> e <code>with_suffix("").name</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p><code>2026-03.tar.gz</code>, <code>2026-03.tar</code>, <code>.gz</code>, <code>backup</code> e <code>2026-03.tar</code>. <code>with_suffix("")</code> remove só a última extensão.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="tamanho-legivel">Tamanho legível <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>tamanho(caminho)</code>, que devolve <code>"512 B"</code>, <code>"1.5 KB"</code> ou <code>"3.0 MB"</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from pathlib import Path
+
+
+def tamanho(caminho: Path) -&gt; str:
+    valor = float(caminho.stat().st_size)
+    for unidade in ("B", "KB", "MB", "GB"):
+        if valor &lt; 1024 or unidade == "GB":
+            break
+        valor /= 1024
+    return f"{valor:.0f} B" if unidade == "B" else f"{valor:.1f} {unidade}"
+
+
+arquivo = Path("a.bin")
+for quantidade in (512, 1536, 3 * 1024 * 1024):
+    arquivo.write_bytes(bytes(quantidade))
+    print(tamanho(arquivo))
+</pre>
+<pre data-lang="saida">512 B
+1.5 KB
+3.0 MB
+</pre>
+<p><code>bytes(512)</code> cria 512 bytes com valor zero.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="salvar-sem-sobrescrever">Salvar sem sobrescrever <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>arquivar(caminho, dia)</code>, que renomeia <code>notas.txt</code> para <code>notas-2026-03-05.txt</code> na subpasta <code>arquivo</code>, criando-a se for preciso. Se já houver um arquivo com esse nome, acrescente <code>-2</code>, <code>-3</code>. Devolva o novo caminho.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from datetime import date
+from pathlib import Path
+
+
+def arquivar(caminho: Path, dia: date) -&gt; Path:
+    """Move o arquivo para a subpasta 'arquivo', com a data no nome."""
+    pasta = caminho.parent / "arquivo"
+    pasta.mkdir(exist_ok=True)
+    base = f"{caminho.stem}-{dia.isoformat()}"
+    destino, numero = pasta / f"{base}{caminho.suffix}", 2
+    while destino.exists():
+        destino = pasta / f"{base}-{numero}{caminho.suffix}"
+        numero += 1
+    return caminho.rename(destino)
+
+
+for texto in ("primeira", "segunda"):
+    Path("notas.txt").write_text(texto, encoding="utf-8")
+    print(arquivar(Path("notas.txt"), date(2026, 3, 5)).as_posix())
+print(Path("notas.txt").exists())
+</pre>
+<pre data-lang="saida">arquivo/notas-2026-03-05.txt
+arquivo/notas-2026-03-05-2.txt
+False
+</pre>
+<p><code>rename</code> devolve o caminho novo. No Windows, ele falha se o destino existir. No Linux e no macOS, substitui sem avisar. O laço evita depender dessa diferença.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="14-diretorios.html">Manipulação de diretórios</a></li>
+<li><a href="06-leitura-de-arquivos.html#onde">Leitura: onde o Python procura</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/pathlib.html">módulo <code>pathlib</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

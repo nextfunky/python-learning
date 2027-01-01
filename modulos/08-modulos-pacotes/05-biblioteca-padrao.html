@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/08-modulos-pacotes/05-biblioteca-padrao.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca padrão do Python | Python Learning</title>
+<meta name="description" content="O que já vem instalado, como encontrar o módulo certo e como ler a documentação de um que você nunca usou.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Biblioteca padrão do Python</h1>
+<p class="resumo">O que já vem instalado, como encontrar o módulo certo e como ler a documentação de um que você nunca usou.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>A <strong>biblioteca padrão</strong> é o conjunto de módulos que acompanha o Python. São quase duzentos, usados por milhões de programas, e estão em qualquer computador que tenha a linguagem.</p>
+<p>Ninguém os conhece de cor. A habilidade que importa é outra: <strong>desconfiar que a solução já existe</strong>, encontrá-la e entender a documentação.</p>
+<h2 id="por-que-existe">Por que consultar antes de escrever</h2>
+<p>Escrever a própria versão ensina muito, e você fez isso várias vezes neste curso. Em um programa de verdade, a versão pronta costuma ganhar. Ela já trata os casos que você ainda não imaginou.</p>
+<div class="tabela"><table><thead><tr><th>Você escreveu, para aprender</th><th>A biblioteca padrão oferece</th></tr></thead>
+<tbody>
+<tr><td>Contar ocorrências com um dicionário</td><td><code>collections.Counter</code></td></tr>
+<tr><td>Quebrar um texto em linhas de até N letras</td><td><code>textwrap.wrap</code></td></tr>
+<tr><td>Somar durações</td><td><code>datetime.timedelta</code></td></tr>
+<tr><td>Separar os campos de um CSV</td><td><code>csv</code></td></tr>
+<tr><td>Calcular média e mediana</td><td><code>statistics</code></td></tr>
+</tbody></table></div>
+<h2 id="mapa">Um mapa por necessidade</h2>
+<div class="tabela"><table><thead><tr><th>Preciso de</th><th>Módulo</th><th>Onde ver</th></tr></thead>
+<tbody>
+<tr><td>Arquivos e pastas</td><td><code>pathlib</code>, <code>shutil</code>, <code>tempfile</code></td><td><a href="../../modulos/06-strings-datas-arquivos/13-pathlib.html">Módulo 6</a></td></tr>
+<tr><td>Formatos de dados</td><td><code>json</code>, <code>csv</code>, <code>tomllib</code></td><td><a href="../../modulos/06-strings-datas-arquivos/11-json.html">Módulo 6</a> e <a href="11-dependencias.html">capítulo 11</a></td></tr>
+<tr><td>Datas e horários</td><td><code>datetime</code>, <code>zoneinfo</code>, <code>calendar</code></td><td><a href="../../modulos/06-strings-datas-arquivos/04-date-time-datetime.html">Módulo 6</a></td></tr>
+<tr><td>Padrões em textos</td><td><code>re</code>, <code>string</code>, <code>textwrap</code>, <code>difflib</code></td><td><a href="../../modulos/06-strings-datas-arquivos/03-expressoes-regulares.html">Módulo 6</a> e este capítulo</td></tr>
+<tr><td>Números</td><td><code>math</code>, <code>decimal</code>, <code>fractions</code>, <code>statistics</code></td><td>Módulo 2 e este capítulo</td></tr>
+<tr><td>Sorteios</td><td><code>random</code> para jogos, <code>secrets</code> para senhas</td><td>Este capítulo</td></tr>
+<tr><td>Coleções especiais</td><td><code>collections</code>, <code>heapq</code></td><td><a href="06-collections-heapq.html">Capítulo 6</a></td></tr>
+<tr><td>Percorrer e combinar</td><td><code>itertools</code>, <code>functools</code></td><td><a href="07-itertools-functools.html">Capítulo 7</a></td></tr>
+<tr><td>Programas de terminal</td><td><code>argparse</code>, <code>sys</code></td><td><a href="08-linha-de-comando.html">Capítulo 8</a></td></tr>
+<tr><td>Compactar</td><td><code>zipfile</code>, <code>tarfile</code></td><td>Este capítulo</td></tr>
+<tr><td>Endereços da internet</td><td><code>urllib.parse</code></td><td>Este capítulo</td></tr>
+<tr><td>Conferir se dois conteúdos são iguais</td><td><code>hashlib</code></td><td>Este capítulo</td></tr>
+<tr><td>Banco de dados</td><td><code>sqlite3</code></td><td>Módulo 10</td></tr>
+<tr><td>Registrar o que o programa faz</td><td><code>logging</code></td><td>Módulo 11</td></tr>
+<tr><td>Testes</td><td><code>unittest</code>, <code>doctest</code></td><td>Módulo 12</td></tr>
+</tbody></table></div>
+<h2 id="documentacao">Como ler a documentação</h2>
+<p>A <a href="https://docs.python.org/pt-br/3/library/index.html">referência da biblioteca</a> é dividida por assunto. Ao abrir a página de um módulo, não leia do começo ao fim. Siga esta ordem:</p>
+<ol>
+<li><strong>O primeiro parágrafo</strong>, que diz para que ele serve.</li>
+<li><strong>Os exemplos.</strong> Muitas páginas têm uma seção de receitas no final.</li>
+<li><strong>A assinatura</strong> da função que interessa.</li>
+</ol>
+<p>Uma assinatura diz muito em uma linha. Veja a de <code>textwrap.shorten</code>:</p>
+<pre data-lang="texto">textwrap.shorten(text, width, **kwargs)
+</pre>
+<p>E a de <code>statistics.quantiles</code>:</p>
+<pre data-lang="texto">statistics.quantiles(data, *, n=4, method='exclusive')
+</pre>
+<p><code>data</code> é obrigatório. Depois do <code>*</code>, tudo precisa ser <a href="../../modulos/04-funcoes/06-args-e-kwargs.html">passado pelo nome</a>, e os valores mostrados são os padrões. Preste atenção em três avisos que aparecem no texto:</p>
+<div class="tabela"><table><thead><tr><th>Aviso</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td><em>Adicionado na versão 3.12</em></td><td>Não existe em Pythons mais antigos</td></tr>
+<tr><td><em>Descontinuado desde a versão...</em></td><td>Ainda funciona, mas será removido. Não use em código novo</td></tr>
+<tr><td><em>Levanta ValueError se...</em></td><td>A exceção que você deve esperar</td></tr>
+</tbody></table></div>
+<p>No canto da página, confira se a versão exibida é a sua.</p>
+<aside class="caixa nota"><p class="caixa-titulo">Módulos que sumiram</p>
+<p>De tempos em tempos, módulos abandonados são removidos. Na versão 3.13 saíram dezenove de uma vez, como <code>cgi</code>, <code>crypt</code> e <code>telnetlib</code>. Se um tutorial antigo usa um módulo que não existe mais, a página <a href="https://docs.python.org/pt-br/3/whatsnew/index.html">O que há de novo</a> indica o substituto.</p>
+</aside>
+<h2 id="passeio">Seis módulos que valem a visita</h2>
+<h3 id="statistics">statistics</h3>
+<pre data-lang="python">import statistics
+
+tempos = [12, 14, 11, 13, 58]
+print(statistics.mean(tempos), statistics.median(tempos))
+print(round(statistics.stdev(tempos), 1))
+print(statistics.multimode(["azul", "verde", "azul", "verde", "cinza"]))
+</pre>
+<pre data-lang="saida">21.6 13
+20.4
+['azul', 'verde']
+</pre>
+<p>A média e a mediana contam histórias diferentes. O 58 puxou a média para longe de todos os outros valores. Quando há poucos números fora do comum, a <strong>mediana</strong> descreve melhor o conjunto.</p>
+<h3 id="secrets">secrets</h3>
+<p><code>random</code> é previsível: quem observa resultados suficientes pode calcular os próximos. Para jogos e simulações, isso não importa. Para senhas, códigos de acesso e links de recuperação, use <code>secrets</code>:</p>
+<pre data-lang="python">import secrets
+import string
+
+letras = string.ascii_letters + string.digits
+senha = "".join(secrets.choice(letras) for _ in range(16))
+codigo = f"{secrets.randbelow(1_000_000):06}"
+print(len(senha), len(codigo), len(secrets.token_urlsafe(24)))
+</pre>
+<pre data-lang="saida">16 6 32
+</pre>
+<h3 id="textwrap">textwrap</h3>
+<pre data-lang="python">import textwrap
+
+aviso = "A trilha do mirante estará fechada no sábado para a manutenção das placas."
+print(textwrap.fill(aviso, width=32, initial_indent="* ", subsequent_indent="  "))
+print(textwrap.shorten(aviso, width=40, placeholder="..."))
+</pre>
+<pre data-lang="saida">* A trilha do mirante estará
+  fechada no sábado para a
+  manutenção das placas.
+A trilha do mirante estará fechada no...
+</pre>
+<h3 id="urllib">urllib.parse</h3>
+<p>Endereços não aceitam espaços nem acentos em estado bruto. Montá-los juntando textos dá errado na primeira cidade com acento:</p>
+<pre data-lang="python">from urllib.parse import parse_qs, urlencode, urlsplit
+
+consulta = urlencode({"cidade": "São Luís", "dias": 3})
+endereco = f"https://exemplo.com/tempo?{consulta}"
+print(endereco)
+
+partes = urlsplit(endereco)
+print(partes.hostname, partes.path, parse_qs(partes.query))
+</pre>
+<pre data-lang="saida">https://exemplo.com/tempo?cidade=S%C3%A3o+Lu%C3%ADs&amp;dias=3
+exemplo.com /tempo {'cidade': ['São Luís'], 'dias': ['3']}
+</pre>
+<h3 id="difflib">difflib</h3>
+<p>O "você quis dizer?" em uma linha:</p>
+<pre data-lang="python">import difflib
+
+comandos = ["listar", "incluir", "excluir", "buscar"]
+print(difflib.get_close_matches("lista", comandos))
+print(difflib.get_close_matches("excluri", comandos, n=1))
+print(difflib.get_close_matches("xyz", comandos))
+</pre>
+<pre data-lang="saida">['listar']
+['excluir']
+[]
+</pre>
+<h3 id="zipfile">zipfile</h3>
+<pre data-lang="python">from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
+
+Path("notas.txt").write_text("leite " * 500, encoding="utf-8")
+with ZipFile("copia.zip", "w", compression=ZIP_DEFLATED) as pacote:
+    pacote.write("notas.txt")
+
+with ZipFile("copia.zip") as pacote:
+    item = pacote.getinfo("notas.txt")
+    print(item.file_size, item.compress_size &lt; 100, pacote.read("notas.txt")[:5])
+</pre>
+<pre data-lang="saida">3000 True b'leite'
+</pre>
+<aside class="caixa atencao"><p class="caixa-titulo">Arquivos ZIP de estranhos</p>
+<p>Um ZIP pequeno pode conter gigabytes de dados repetidos, feitos para lotar o disco. Antes de extrair um arquivo de origem desconhecida, some os <code>file_size</code> e compare com um limite.</p>
+</aside>
+<h2 id="programas">Módulos que são programas</h2>
+<p>Com <a href="03-modulos-proprios.html#m"><code>python -m</code></a>, vários módulos funcionam direto no terminal:</p>
+<div class="tabela"><table><thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+<tbody>
+<tr><td><code>python -m http.server --bind 127.0.0.1</code></td><td>Mostra a pasta atual em <code>http://127.0.0.1:8000</code>, só para testes. Sem o <code>--bind</code>, a rede local também a vê</td></tr>
+<tr><td><code>python -m json arquivo.json</code></td><td>Mostra o JSON formatado. Antes da versão 3.14, <code>json.tool</code></td></tr>
+<tr><td><code>python -m zipfile -l copia.zip</code></td><td>Lista o conteúdo de um ZIP</td></tr>
+<tr><td><code>python -m timeit "sum(range(100))"</code></td><td>Mede o tempo de um trecho de código</td></tr>
+<tr><td><code>python -m pydoc statistics</code></td><td>Mostra a documentação</td></tr>
+<tr><td><code>python -m calendar 2027</code></td><td>Mostra o calendário do ano</td></tr>
+</tbody></table></div>
+<pre data-lang="texto" data-arquivo="bruto.json">{"cidade":"Belém","bairros":["Marco","Umarizal"]}
+</pre>
+<pre data-lang="sessao">&gt; python -m json --no-ensure-ascii bruto.json
+{
+    "cidade": "Belém",
+    "bairros": [
+        "Marco",
+        "Umarizal"
+    ]
+}
+</pre>
+<h2 id="padrao-ou-terceiros">Padrão ou de terceiros?</h2>
+<div class="tabela"><table><thead><tr><th>A biblioteca padrão</th><th>Um pacote de terceiros</th></tr></thead>
+<tbody>
+<tr><td>Não exige instalação</td><td>Precisa ser instalado e atualizado</td></tr>
+<tr><td>Muda devagar e com aviso</td><td>Evolui depressa</td></tr>
+<tr><td>Cobre o essencial</td><td>Costuma ser mais confortável ou mais completo</td></tr>
+</tbody></table></div>
+<p>Comece pela padrão. Se o código ficar longo ou surgir uma necessidade que ela não cobre, procure um pacote. Para acessar a internet, por exemplo, quase todos preferem o <code>requests</code> ao <code>urllib.request</code>. Para ler JSON, ninguém instala nada.</p>
+<h2 id="exemplo-pratico">Exemplo prático: fotos repetidas</h2>
+<p>Depois de anos copiando o celular, a pasta de fotos tem arquivos repetidos com nomes diferentes. Comparar cada um com todos os outros seria lento. A saída é calcular um <strong>resumo</strong> do conteúdo, um texto curto que, na prática, só se repete se o conteúdo for o mesmo:</p>
+<pre data-lang="python">import hashlib
+import shutil
+from pathlib import Path
+
+
+def resumo(caminho: Path) -&gt; str:
+    """Calcula o SHA-256 do conteúdo, sem carregar o arquivo inteiro."""
+    with open(caminho, "rb") as arquivo:
+        return hashlib.file_digest(arquivo, "sha256").hexdigest()
+
+
+def repetidos(pasta: Path) -&gt; list[list[Path]]:
+    """Agrupa os arquivos de conteúdo idêntico, inclusive em subpastas."""
+    por_tamanho: dict[int, list[Path]] = {}
+    for caminho in sorted(pasta.rglob("*")):
+        if caminho.is_file():
+            por_tamanho.setdefault(caminho.stat().st_size, []).append(caminho)
+
+    por_resumo: dict[str, list[Path]] = {}
+    for suspeitos in por_tamanho.values():
+        if len(suspeitos) &gt; 1:
+            for caminho in suspeitos:
+                por_resumo.setdefault(resumo(caminho), []).append(caminho)
+    return [grupo for grupo in por_resumo.values() if len(grupo) &gt; 1]
+
+
+fotos = Path("fotos")
+(fotos / "2025").mkdir(parents=True)
+(fotos / "praia.jpg").write_bytes(b"mar" * 1000)
+(fotos / "serra.jpg").write_bytes(b"sol" * 1000)
+shutil.copy(fotos / "praia.jpg", fotos / "2025" / "IMG_0042.jpg")
+
+for grupo in repetidos(fotos):
+    print([caminho.relative_to(fotos).as_posix() for caminho in grupo])
+</pre>
+<pre data-lang="saida">['2025/IMG_0042.jpg', 'praia.jpg']
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Dois arquivos de tamanhos diferentes não podem ser iguais. O primeiro dicionário elimina quase todos sem abrir nenhum.</li>
+<li><code>hashlib.file_digest</code> lê em partes, e por isso um vídeo enorme não ocupa a memória. Ela está na documentação de <code>hashlib</code>, na seção sobre arquivos.</li>
+<li>O programa <strong>mostra</strong> os repetidos, e não os apaga. Uma decisão que não pode ser desfeita fica com a pessoa.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Copiar um exemplo de outra versão.</strong> Uma função <em>adicionada na versão 3.11</em> gera <code>AttributeError</code> no 3.10. Confira os avisos.</p>
+<p><strong>Usar <code>random</code> para senhas.</strong> O código funciona, e a falha só aparece quando alguém a explora.</p>
+<p><strong>Reescrever o que existe.</strong> Se a sua função tem um nome genérico, como <code>quebrar_texto</code> ou <code>ordenar_por</code>, procure antes.</p>
+<p><strong>Instalar o que já vem pronto.</strong> Existem no PyPI pacotes antigos com nomes iguais ou parecidos com os da biblioteca padrão. <code>json</code>, <code>datetime</code> e <code>pathlib</code> nunca precisam de <code>pip install</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Procure na documentação oficial antes de procurar em fóruns.</li>
+<li>Experimente a função no modo interativo com dados pequenos.</li>
+<li>Anote os módulos que você descobrir. Conhecer a existência deles vale mais do que decorar os detalhes.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="qual-modulo">Qual módulo? <span class="nivel">Básico</span></h3>
+<p>Diga que módulo da biblioteca padrão você consultaria para: (1) descobrir em que dia da semana cai uma data; (2) gerar o código de confirmação de uma compra; (3) sugerir a palavra certa quando alguém digita errado; (4) compactar uma pasta; (5) saber qual de dois trechos de código é mais rápido.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>datetime</code>, com <code>weekday()</code>, ou <code>calendar</code>.</li>
+<li><code>secrets</code>. Um código previsível permitiria adivinhar o de outra pessoa.</li>
+<li><code>difflib</code>.</li>
+<li><code>shutil</code>, com <code>make_archive</code>, que faz tudo em uma linha, ou <code>zipfile</code>, para mais controle.</li>
+<li><code>timeit</code>.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="senha-de-palavras">Senha de palavras <span class="nivel">Básico</span></h3>
+<p>Senhas formadas por palavras são fáceis de lembrar e difíceis de adivinhar. Escreva <code>gerar(palavras, quantidade=4)</code>, que sorteia com <code>secrets</code> e une com hífen. Mostre só a quantidade de partes do resultado.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import secrets
+
+PALAVRAS = ["lago", "tinta", "vento", "pedra", "milho", "corda", "sino", "folha"]
+
+
+def gerar(palavras: list[str], quantidade: int = 4) -&gt; str:
+    return "-".join(secrets.choice(palavras) for _ in range(quantidade))
+
+
+senha = gerar(PALAVRAS)
+print(len(senha.split("-")), "palavras")
+</pre>
+<pre data-lang="saida">4 palavras
+</pre>
+<p>Com oito palavras na lista, há só 4.096 senhas possíveis, e qualquer programa as testaria em um instante. Listas reais têm mais de sete mil palavras.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="o-tempo-tipico">O tempo típico <span class="nivel">Básico</span></h3>
+<p>Um ônibus levou, em minutos, <code>[22, 25, 21, 24, 23, 70, 22]</code>. Mostre a média com uma casa, a mediana e quantas viagens ficaram acima da média. Qual número você informaria a um passageiro?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import statistics
+
+viagens = [22, 25, 21, 24, 23, 70, 22]
+media = statistics.mean(viagens)
+print(f"{media:.1f}", statistics.median(viagens))
+print(sum(viagem &gt; media for viagem in viagens), "acima da média")
+</pre>
+<pre data-lang="saida">29.6 23
+1 acima da média
+</pre>
+<p>A mediana. Seis das sete viagens duraram menos que a média, que foi inflada por um único dia ruim.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="endereco-de-mapa">Endereço de mapa <span class="nivel">Básico</span></h3>
+<p>Monte o endereço <code>https://exemplo.com/mapa</code>, com os parâmetros <code>busca</code> igual a <code>pão de queijo &amp; café</code> e <code>zoom</code> igual a 15. Depois, extraia a busca do endereço pronto.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from urllib.parse import parse_qs, urlencode, urlsplit
+
+endereco = "https://exemplo.com/mapa?" + urlencode({"busca": "pão de queijo &amp; café", "zoom": 15})
+print(endereco)
+print(parse_qs(urlsplit(endereco).query)["busca"][0])
+</pre>
+<pre data-lang="saida">https://exemplo.com/mapa?busca=p%C3%A3o+de+queijo+%26+caf%C3%A9&amp;zoom=15
+pão de queijo &amp; café
+</pre>
+<p>O <code>&amp;</code> da busca virou <code>%26</code>. Sem a conversão, ele separaria dois parâmetros, e a busca terminaria em "queijo".</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="ler-e-aplicar">Ler e aplicar <span class="nivel">Intermediário</span></h3>
+<p>Abra a <a href="https://docs.python.org/pt-br/3/library/difflib.html">documentação de <code>difflib</code></a> e procure a classe <code>SequenceMatcher</code>. Com ela, escreva <code>parecidos(nomes, minimo=0.8)</code>, que devolve os pares de nomes com semelhança igual ou maior que o mínimo, sem diferenciar maiúsculas. Teste com <code>["Ana Souza", "ana sousa", "Rui Lima", "Ana Lima"]</code>.</p>
+<details class="solucao"><summary>Travou? O que procurar</summary>
+<p>O construtor é <code>SequenceMatcher(None, a, b)</code>, e o método <code>ratio()</code> devolve um número de 0 a 1. Para formar os pares sem repetir, use dois laços, em que o segundo começa depois do primeiro.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from difflib import SequenceMatcher
+
+
+def parecidos(nomes: list[str], minimo: float = 0.8) -&gt; list[tuple[str, str]]:
+    """Encontra pares de nomes que talvez sejam da mesma pessoa."""
+    pares = []
+    for posicao, a in enumerate(nomes):
+        for b in nomes[posicao + 1 :]:
+            if SequenceMatcher(None, a.lower(), b.lower()).ratio() &gt;= minimo:
+                pares.append((a, b))
+    return pares
+
+
+print(parecidos(["Ana Souza", "ana sousa", "Rui Lima", "Ana Lima"]))
+</pre>
+<pre data-lang="saida">[('Ana Souza', 'ana sousa')]
+</pre>
+<p>O primeiro argumento, <code>None</code>, aparece na documentação como <code>isjunk</code>: uma função que diz quais caracteres ignorar. Saber pular o que não interessa também faz parte de ler documentação.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="backup-conferido">Backup conferido <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>criar_backup(pasta, destino)</code>, que grava em um ZIP todos os arquivos da pasta, inclusive os das subpastas, com caminhos relativos. Em seguida, abre o ZIP e confere se cada arquivo tem o mesmo conteúdo do original. Devolva a quantidade de arquivos. Em caso de divergência, apague o ZIP e lance <code>BackupFalhou</code>. O próprio ZIP não pode entrar no backup, mesmo que esteja na pasta.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p><code>pacote.write(caminho, arcname=...)</code> define o nome dentro do ZIP. Liste os arquivos <strong>antes</strong> de criar o ZIP. Para conferir, compare <code>pacote.read(nome)</code> com <code>caminho.read_bytes()</code>.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
+
+
+class BackupFalhou(Exception):
+    """O ZIP não corresponde aos arquivos originais."""
+
+
+def criar_backup(pasta: Path, destino: Path) -&gt; int:
+    """Compacta a pasta e confere o resultado. Gera BackupFalhou se houver divergência."""
+    arquivos = {
+        caminho.relative_to(pasta).as_posix(): caminho
+        for caminho in sorted(pasta.rglob("*"))
+        if caminho.is_file() and caminho.resolve() != destino.resolve()
+    }
+    with ZipFile(destino, "w", compression=ZIP_DEFLATED) as pacote:
+        for nome, caminho in arquivos.items():
+            pacote.write(caminho, arcname=nome)
+
+    with ZipFile(destino) as pacote:
+        diferentes = [nome for nome, caminho in arquivos.items() if pacote.read(nome) != caminho.read_bytes()]
+    if diferentes:
+        destino.unlink()
+        raise BackupFalhou(f"divergência em: {', '.join(diferentes)}")
+    return len(arquivos)
+
+
+diario = Path("diario")
+(diario / "2026").mkdir(parents=True)
+(diario / "capa.txt").write_text("Meu diário", encoding="utf-8")
+(diario / "2026" / "maio.txt").write_text("Choveu.", encoding="utf-8")
+
+destino = diario / "backup.zip"
+print(criar_backup(diario, destino), "arquivos")
+print(criar_backup(diario, destino), "arquivos, na segunda vez")
+with ZipFile(destino) as pacote:
+    print(pacote.namelist())
+</pre>
+<pre data-lang="saida">2 arquivos
+2 arquivos, na segunda vez
+['2026/maio.txt', 'capa.txt']
+</pre>
+<ul>
+<li>A segunda execução prova que o ZIP antigo não entrou no novo.</li>
+<li>Um backup que nunca foi conferido é só uma esperança. Por isso, a leitura de volta faz parte da função.</li>
+<li>Para arquivos muito grandes, <code>read_bytes</code> ocuparia a memória. Nesse caso, compare resumos com <code>hashlib.file_digest</code>, que também aceita o arquivo devolvido por <code>pacote.open(nome)</code>.</li>
+</ul>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="02-import-from-alias.html">import, from e alias</a></li>
+<li>Próximo passo: <a href="06-collections-heapq.html">collections e heapq</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/index.html">a biblioteca padrão</a> e o <a href="https://docs.python.org/pt-br/3/tutorial/stdlib.html">passeio pela biblioteca</a>, do tutorial</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

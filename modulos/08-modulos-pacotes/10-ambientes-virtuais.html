@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/08-modulos-pacotes/10-ambientes-virtuais.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambientes virtuais com venv | Python Learning</title>
+<meta name="description" content="Um Python separado para cada projeto, para que as necessidades de um não quebrem o outro.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Ambientes virtuais com venv</h1>
+<p class="resumo">Um Python separado para cada projeto, para que as necessidades de um não quebrem o outro.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Um <strong>ambiente virtual</strong> é uma pasta com um Python próprio e uma pasta <code>site-packages</code> só dele. O que se instala ali não afeta nenhum outro projeto, e pode ser apagado sem consequências.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Cada pasta <code>site-packages</code> guarda <strong>uma</strong> versão de cada pacote. Imagine dois projetos no mesmo computador:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 200" role="img" aria-label="Sem ambientes, o site de receitas e o robô de planilhas disputam o mesmo site-packages, que só comporta uma versão do pacote. Com ambientes, cada projeto tem a sua versão">
+<text class="forte" x="10" y="20">Sem ambientes</text><text class="forte" x="370" y="20">Com ambientes</text>
+<rect class="d-caixa" x="10" y="36" width="140" height="44" rx="6"/><text class="meio peq" x="80" y="54">receitas</text><text class="meio mono peq" x="80" y="70">cores&lt;2</text>
+<rect class="d-caixa" x="180" y="36" width="140" height="44" rx="6"/><text class="meio peq" x="250" y="54">planilhas</text><text class="meio mono peq" x="250" y="70">cores&gt;=2</text>
+<path class="d-seta" d="M80 80L130 127"/><path class="d-seta" d="M250 80L200 127"/>
+<rect class="d-verm" x="70" y="130" width="190" height="48" rx="6"/><text class="meio mono peq" x="165" y="150">site-packages</text><text class="meio peq" x="165" y="168">cores 1.4 ou 2.0?</text>
+<rect class="d-caixa" x="370" y="36" width="150" height="44" rx="6"/><text class="meio peq" x="445" y="54">receitas</text><text class="meio mono peq" x="445" y="70">cores&lt;2</text>
+<rect class="d-caixa" x="540" y="36" width="150" height="44" rx="6"/><text class="meio peq" x="615" y="54">planilhas</text><text class="meio mono peq" x="615" y="70">cores&gt;=2</text>
+<path class="d-seta" d="M445 80V127"/><path class="d-seta" d="M615 80V127"/>
+<rect class="d-verde" x="370" y="130" width="150" height="48" rx="6"/><text class="meio mono peq" x="445" y="150">receitas\.venv</text><text class="meio peq" x="445" y="168">cores 1.4</text>
+<rect class="d-verde" x="540" y="130" width="150" height="48" rx="6"/><text class="meio mono peq" x="615" y="150">planilhas\.venv</text><text class="meio peq" x="615" y="168">cores 2.0</text>
+</svg><figcaption>Atualizar o pacote para um projeto quebraria o outro. Com um ambiente para cada um, não há disputa.</figcaption></figure>
+<p>Há outros ganhos. A lista de pacotes instalados corresponde exatamente ao que o projeto usa. E um ambiente estragado se resolve apagando a pasta e criando outra.</p>
+<h2 id="passo-a-passo">Criar, ativar, usar</h2>
+<h3 id="criar">1. Criar</h3>
+<p>Na pasta do projeto, uma vez só:</p>
+<pre data-lang="terminal">python -m venv .venv
+</pre>
+<p>O comando leva alguns segundos e não mostra nada. O nome <code>.venv</code> é uma convenção que os editores reconhecem.</p>
+<h3 id="ativar">2. Ativar</h3>
+<p>A cada terminal novo:</p>
+<div class="tabela"><table><thead><tr><th>Terminal</th><th>Comando</th></tr></thead>
+<tbody>
+<tr><td>PowerShell</td><td><code>.venv\Scripts\Activate.ps1</code></td></tr>
+<tr><td>Prompt de Comando (cmd)</td><td><code>.venv\Scripts\activate.bat</code></td></tr>
+<tr><td>macOS e Linux</td><td><code>source .venv/bin/activate</code></td></tr>
+</tbody></table></div>
+<p>O terminal passa a mostrar <code>(.venv)</code> no começo da linha.</p>
+<aside class="caixa atencao"><p class="caixa-titulo">"A execução de scripts foi desabilitada neste sistema"</p>
+<p>O PowerShell pode recusar o <code>Activate.ps1</code>. Você tem duas saídas:</p>
+<ul>
+<li><strong>Não ativar.</strong> Chame o Python do ambiente pelo caminho: <code>.venv\Scripts\python programa.py</code>. Funciona sempre, sem mudar nenhuma configuração.</li>
+<li>Permitir scripts locais para o seu usuário, com <code>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</code>. É a forma citada na documentação do Python. Ela afrouxa uma proteção do Windows, e em um computador da empresa a decisão não é sua.</li>
+</ul>
+</aside>
+<h3 id="usar">3. Usar</h3>
+<pre data-lang="sessao" data-pular="1">&gt; python -m pip install emoji
+...
+Successfully installed emoji-2.16.0
+
+&gt; python -m pip list
+Package Version
+------- -------
+emoji   2.16.0
+pip     26.2.2
+</pre>
+<p>Só o que foi instalado neste projeto, e o próprio pip.</p>
+<h3 id="sair">4. Sair</h3>
+<p><code>deactivate</code> devolve o terminal ao Python principal. Fechar a janela tem o mesmo efeito.</p>
+<h2 id="ativacao">O que a ativação faz</h2>
+<p>Nada de mágico. Ela coloca a pasta <code>.venv\Scripts</code> no início do <a href="../../modulos/01-introducao/02-instalar-python.html#path"><code>PATH</code></a>, e por isso <code>python</code> passa a significar o Python do ambiente. Ativar é só uma comodidade: quem usa o caminho completo obtém o mesmo resultado.</p>
+<p>Como saber em qual Python você está? <code>sys.prefix</code> é a pasta do Python em uso, e <code>sys.base_prefix</code>, a da instalação original. Em um ambiente, as duas são diferentes:</p>
+<pre data-lang="python" data-arquivo="onde.py">import sys
+
+if sys.prefix == sys.base_prefix:
+    print("Python principal")
+else:
+    print("Ambiente virtual em", sys.prefix)
+</pre>
+<pre data-lang="saida">Python principal
+</pre>
+<pre data-lang="sessao" data-pular="1">&gt; .venv\Scripts\python onde.py
+Ambiente virtual em C:\estudos\.venv
+</pre>
+<h2 id="dentro">O que há dentro</h2>
+<pre data-lang="texto">.venv/
+    pyvenv.cfg          de que Python ele nasceu
+    .gitignore          impede que a pasta vá para o Git
+    Scripts/            python.exe, pip.exe e os programas dos pacotes
+    Lib/site-packages/  os pacotes
+</pre>
+<p>No macOS e no Linux, <code>Scripts</code> se chama <code>bin</code>, e os pacotes ficam em <code>lib/python3.15/site-packages</code>.</p>
+<p>O ambiente <strong>não</strong> contém a biblioteca padrão. Ele aponta para o Python original, registrado em <code>pyvenv.cfg</code>. Três consequências:</p>
+<ul>
+<li>criar um ambiente é barato. Tenha um por projeto;</li>
+<li>ele <strong>não pode ser movido</strong> nem copiado para outro computador, porque guarda caminhos completos;</li>
+<li>se o Python original for removido, o ambiente para de funcionar.</li>
+</ul>
+<p>Em todos esses casos, a solução é a mesma: apagar <code>.venv</code>, criar outro e reinstalar a partir da <a href="11-dependencias.html">lista de dependências</a>.</p>
+<h2 id="vscode">No VS Code</h2>
+<p>Ao abrir uma pasta com <code>.venv</code>, o VS Code costuma detectá-la. Para escolher manualmente, pressione <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, digite <code>Python: Select Interpreter</code> e selecione o que está em <code>.venv</code>. O interpretador em uso aparece na barra inferior, e os terminais novos já abrem com o ambiente ativado.</p>
+<p>Um <code>import</code> sublinhado em amarelo, embora o pacote esteja instalado, quase sempre significa que o editor está usando outro Python.</p>
+<h2 id="exemplo-pratico">Exemplo prático: começar um projeto</h2>
+<p>A sequência completa, do nada até o primeiro programa. Vale a pena repeti-la até ficar automática:</p>
+<pre data-lang="terminal">mkdir mensagens
+cd mensagens
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install emoji
+python -m pip freeze &gt; requirements.txt
+</pre>
+<pre data-lang="texto">mensagens/
+    .venv/              criada pelo computador, e nunca editada
+    requirements.txt    o que é preciso instalar
+    mensagens.py        o seu código
+</pre>
+<p>O último comando grava a lista de pacotes em um arquivo, assunto do próximo capítulo. Com ele, outra pessoa refaz o mesmo ambiente em outro computador. O seu código e essa lista vão para o Git. O <code>.venv</code>, não.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Instalar antes de ativar.</strong> O pacote vai para o Python principal. Confira o <code>(.venv)</code> antes de cada <code>pip install</code>.</p>
+<p><strong>Colocar o código dentro de <code>.venv</code>.</strong> A pasta é descartável. O que estiver nela será perdido.</p>
+<p><strong>Dar ao ambiente o nome do projeto.</strong> Com <code>.venv</code> em todos, os comandos são sempre os mesmos, e o editor os encontra.</p>
+<p><strong>Um ambiente só para todos os projetos.</strong> É o mesmo problema do Python principal, com outro nome.</p>
+<p><strong>Copiar o <code>.venv</code> para outro computador.</strong> Os caminhos internos não existirão lá. Copie o <code>requirements.txt</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Criar o ambiente é o primeiro passo de qualquer projeto que use pacotes.</li>
+<li><code>.venv</code> na lista do <code>.gitignore</code>.</li>
+<li>Estranhou um comportamento? Recrie o ambiente. Leva menos de um minuto.</li>
+</ul>
+<aside class="caixa nota"><p class="caixa-titulo">Outras ferramentas</p>
+<p>Você encontrará projetos que usam <code>uv</code>, <code>poetry</code> ou <code>conda</code>. Elas também criam ambientes e fazem mais coisas ao mesmo tempo. O <code>uv</code> cresceu bastante por ser muito rápido. Todas resolvem o problema deste capítulo, e quem entende o <code>venv</code> aprende qualquer uma em uma tarde.</p>
+</aside>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="de-memoria">De memória <span class="nivel">Básico</span></h3>
+<p>Sem consultar o texto, escreva os comandos para: criar um ambiente, ativá-lo no seu sistema, instalar o <code>emoji</code>, ver o que está instalado e sair. Depois execute-os em uma pasta nova.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="terminal">python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install emoji
+python -m pip list
+deactivate
+</pre>
+<p>No macOS e no Linux, o segundo é <code>source .venv/bin/activate</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="qual-python">Qual Python? <span class="nivel">Básico</span></h3>
+<p>Diga que Python executa cada linha, e se <code>import emoji</code> funciona. O pacote foi instalado só em <code>.venv</code>.</p>
+<pre data-lang="texto">1.  python a.py                        (terminal novo, sem ativar)
+2.  (.venv) python a.py
+3.  .venv\Scripts\python a.py          (sem ativar)
+4.  python a.py                        (depois de deactivate)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>O principal. <code>ModuleNotFoundError</code>.</li>
+<li>O do ambiente. Funciona.</li>
+<li>O do ambiente. Funciona: ativar é dispensável quando se usa o caminho.</li>
+<li>O principal. <code>ModuleNotFoundError</code>.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="verdadeiro-ou-falso">Verdadeiro ou falso <span class="nivel">Básico</span></h3>
+<p>(1) Cada ambiente ocupa o espaço de uma instalação completa do Python. (2) Apagar <code>.venv</code> apaga o meu código. (3) Posso renomear a pasta do projeto sem recriar o ambiente. (4) Dois projetos podem usar versões diferentes do mesmo pacote.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><strong>Falso.</strong> Ele aponta para a instalação original e não copia a biblioteca padrão.</li>
+<li><strong>Falso</strong>, desde que o código esteja fora dela, como deve ser.</li>
+<li><strong>Falso.</strong> Os programas em <code>Scripts</code> e a ativação guardam o caminho antigo. Recrie o ambiente.</li>
+<li><strong>Verdadeiro.</strong> É o motivo de existirem ambientes.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="aviso-no-comeco">Aviso no começo <span class="nivel">Básico</span></h3>
+<p>Escreva <code>exigir_ambiente()</code>, que encerra o programa com uma mensagem se ele não estiver em um ambiente virtual. Use <code>sys.exit</code> com um texto.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-erro="Ative o ambiente">import sys
+
+
+def exigir_ambiente() -&gt; None:
+    """Encerra o programa se ele estiver usando o Python principal."""
+    if sys.prefix == sys.base_prefix:
+        sys.exit("Ative o ambiente antes: .venv\\Scripts\\Activate.ps1")
+
+
+exigir_ambiente()
+print("Tudo certo.")
+</pre>
+<pre data-lang="saida">Ative o ambiente antes: .venv\Scripts\Activate.ps1
+</pre>
+<p>É útil em ferramentas internas de uma equipe. Em um programa distribuído a outras pessoas, seria uma exigência indevida.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="o-projeto-que-veio-por-e-mail">O projeto que veio por e-mail <span class="nivel">Intermediário</span></h3>
+<p>Você recebeu uma pasta com <code>app.py</code>, <code>requirements.txt</code> e <code>.venv</code>, copiada do computador de um colega. <code>.venv\Scripts\python app.py</code> falha com uma mensagem sobre um Python que não existe. Explique a causa e escreva os comandos que resolvem. O que o colega deveria ter feito?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>O <code>pyvenv.cfg</code> do ambiente aponta para a pasta do Python <strong>no computador do colega</strong>. Apague a pasta <code>.venv</code> pelo explorador de arquivos e refaça:</p>
+<pre data-lang="terminal">python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python app.py
+</pre>
+<p>O colega deveria ter enviado só o código e o <code>requirements.txt</code>, ou compartilhado um repositório Git com <code>.venv</code> no <code>.gitignore</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="ambiente-em-um-comando">Ambiente em um comando <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>preparar.py</code>, que cria <code>.venv</code> na pasta atual, se ainda não existir, e instala o que estiver em <code>requirements.txt</code>, se o arquivo existir. Use <code>venv.create</code> e execute o pip do ambiente com <code>subprocess.run</code>, que inicia outro programa. Separe em uma função a descoberta do caminho do Python, que muda conforme o sistema.</p>
+<details class="solucao"><summary>Travou? O que consultar</summary>
+<ul>
+<li><code>venv.create(pasta, with_pip=True)</code> cria um ambiente. Fora do Windows, <code>symlinks=True</code> repete o que <code>python -m venv</code> faz.</li>
+<li><code>sys.platform == "win32"</code> identifica o Windows.</li>
+<li><code>subprocess.run([programa, argumento, ...], check=True)</code> espera o programa terminar e lança <code>CalledProcessError</code> se o código de saída não for 0.</li>
+</ul>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python" data-arquivo="preparar.py" data-modulo="1">"""Cria o ambiente do projeto e instala as dependências."""
+import subprocess
+import sys
+import venv
+from pathlib import Path
+
+
+def python_do_ambiente(pasta: Path) -&gt; Path:
+    """Devolve o caminho do Python de um ambiente, conforme o sistema."""
+    return pasta / "Scripts" / "python.exe" if sys.platform == "win32" else pasta / "bin" / "python"
+
+
+def preparar(pasta: Path, lista: Path, com_pip: bool = True) -&gt; Path:
+    """Cria o ambiente, se faltar, e instala a lista, se existir."""
+    python = python_do_ambiente(pasta)
+    if not python.exists():
+        print("Criando o ambiente...")
+        venv.create(pasta, with_pip=com_pip, symlinks=sys.platform != "win32")
+    if lista.exists():
+        print("Instalando as dependências...")
+        subprocess.run([python, "-m", "pip", "install", "-r", lista], check=True)
+    return python
+
+
+if __name__ == "__main__":
+    python = preparar(Path(".venv"), Path("requirements.txt"))
+    print(f"Pronto. Use: {python} seu_programa.py")
+</pre>
+<p>Para testar sem esperar a instalação do pip:</p>
+<pre data-lang="python">import subprocess
+from pathlib import Path
+
+from preparar import preparar
+
+python = preparar(Path(".venv"), Path("requirements.txt"), com_pip=False)
+pergunta = "import sys; print(sys.prefix != sys.base_prefix)"
+print(subprocess.run([python, "-c", pergunta], capture_output=True, text=True, check=True).stdout.strip())
+print(preparar(Path(".venv"), Path("requirements.txt")) == python)
+</pre>
+<pre data-lang="saida">Criando o ambiente...
+True
+True
+</pre>
+<ul>
+<li>A segunda chamada não recria nada. Um programa que pode ser repetido sem efeitos extras é chamado de <strong>idempotente</strong>, qualidade valiosa em automações.</li>
+<li><code>subprocess.run</code> recebe uma <strong>lista</strong>, e não um texto único. Assim, um caminho com espaços não é dividido ao meio, e ninguém consegue injetar outro comando em um nome de arquivo.</li>
+</ul>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/01-introducao/02-instalar-python.html">Instalação do Python</a></li>
+<li>Próximo passo: <a href="11-dependencias.html">requirements.txt e pyproject.toml</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/venv.html"><code>venv</code></a> e <a href="https://docs.python.org/pt-br/3/tutorial/venv.html">ambientes virtuais e pacotes</a>, do tutorial</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

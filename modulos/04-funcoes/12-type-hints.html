@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/04-funcoes/12-type-hints.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type hints | Python Learning</title>
+<meta name="description" content="Anotar os tipos que uma função espera e devolve, para que o editor encontre enganos antes da execução.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Type hints</h1>
+<p class="resumo">Anotar os tipos que uma função espera e devolve, para que o editor encontre enganos antes da execução.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>Type hints</strong>, ou anotações de tipo, informam na assinatura o tipo de cada parâmetro e do resultado:</p>
+<pre data-lang="python">def repetir(texto: str, vezes: int = 2) -&gt; str:
+    """Repete o texto a quantidade de vezes indicada."""
+    return texto * vezes
+
+
+print(repetir("ab"))
+print(repetir("ab", 3))
+</pre>
+<pre data-lang="saida">abab
+ababab
+</pre>
+<p>Lê-se: "<code>repetir</code> recebe um texto e um inteiro, cujo padrão é 2, e devolve um texto".</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Uma função como <code>def buscar(dados, chave)</code> deixa dúvidas. <code>dados</code> é uma lista? Um dicionário? O que volta quando não há resultado? Com anotações, a resposta está na primeira linha: <code>def buscar(dados: list[str], chave: str) -&gt; int | None</code>.</p>
+<ul>
+<li><strong>O editor ajuda mais.</strong> Ao saber que algo é <code>str</code>, ele sugere os métodos de texto e sublinha usos incorretos.</li>
+<li><strong>Erros aparecem antes de executar.</strong> Verificadores leem o código e apontam incompatibilidades.</li>
+<li><strong>A documentação não envelhece em silêncio.</strong> Um verificador percebe quando a anotação e o código divergem.</li>
+</ul>
+<h2 id="nao-verifica">O Python não verifica as anotações</h2>
+<p>Este é o ponto mais importante do capítulo. Durante a execução, as anotações são <strong>ignoradas</strong>:</p>
+<pre data-lang="python">def dobrar(numero: int) -&gt; int:
+    return numero * 2
+
+
+print(dobrar("oi"))
+print(dobrar.__annotations__)
+</pre>
+<pre data-lang="saida">oioi
+{'numero': &lt;class 'int'&gt;, 'return': &lt;class 'int'&gt;}
+</pre>
+<p>Nenhum erro. A palavra <em>hint</em> significa dica. Portanto, uma anotação <strong>não substitui a validação</strong> de dados digitados por alguém ou recebidos de fora.</p>
+<p>Quem verifica são ferramentas externas, que analisam o código sem executá-lo:</p>
+<div class="tabela"><table><thead><tr><th>Ferramenta</th><th>Como usar</th></tr></thead>
+<tbody>
+<tr><td>VS Code com a extensão Python</td><td>Na configuração <code>python.analysis.typeCheckingMode</code>, troque <code>off</code> por <code>basic</code> ou <code>standard</code>. Os problemas são sublinhados enquanto você digita</td></tr>
+<tr><td>mypy</td><td><code>pip install mypy</code> e depois <code>mypy arquivo.py</code> no terminal</td></tr>
+</tbody></table></div>
+<p>No exemplo acima, as duas apontariam que o argumento é <code>str</code>, quando se esperava <code>int</code>. O <code>pip</code>, que instala ferramentas e bibliotecas, será explicado no <a href="../../modulos/08-modulos-pacotes/09-pip-pypi.html">módulo 8</a>. Até lá, o VS Code é suficiente.</p>
+<h2 id="sintaxe">Sintaxe</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 150" role="img" aria-label="Dois-pontos anotam o parâmetro, o valor padrão vem depois do tipo e a seta anota o resultado">
+<text class="mono" style="font-size:16px" x="60" y="80">def repetir(</text><rect class="d-azul" x="177" y="60" width="106" height="30" rx="4"/><text class="mono" style="font-size:16px" x="183" y="80">texto: str</text><text class="mono" style="font-size:16px" x="288" y="80">,</text><rect class="d-azul" x="306" y="60" width="144" height="30" rx="4"/><text class="mono" style="font-size:16px" x="312" y="80">vezes: int = 2</text><text class="mono" style="font-size:16px" x="455" y="80">)</text><rect class="d-aqui" x="474" y="60" width="66" height="30" rx="4"/><text class="mono" style="font-size:16px" x="479" y="80">-> str</text><text class="mono" style="font-size:16px" x="543" y="80">:</text>
+<path class="d-linha" d="M230 60V36"/><text class="meio peq" x="230" y="28">nome: tipo</text>
+<path class="d-linha" d="M378 90V114"/><text class="meio peq" x="378" y="132">o padrão vem depois do tipo</text>
+<path class="d-linha" d="M507 60V36"/><text class="meio peq" x="507" y="28">tipo do resultado</text>
+</svg><figcaption>Com anotação, o valor padrão leva espaços em volta do sinal de igual. Sem anotação, não.</figcaption></figure>
+<div class="tabela"><table><thead><tr><th>Tipo</th><th>Anotação</th><th>Exemplo de valor</th></tr></thead>
+<tbody>
+<tr><td>Básicos</td><td><code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code></td><td><code>5</code>, <code>2.5</code>, <code>"oi"</code>, <code>True</code></td></tr>
+<tr><td>Lista de textos</td><td><code>list[str]</code></td><td><code>["a", "b"]</code></td></tr>
+<tr><td>Dicionário</td><td><code>dict[str, float]</code></td><td><code>{"pão": 1.5}</code></td></tr>
+<tr><td>Conjunto</td><td><code>set[int]</code></td><td><code>{1, 2}</code></td></tr>
+<tr><td>Tupla de tamanho fixo</td><td><code>tuple[str, int]</code></td><td><code>("Ana", 30)</code></td></tr>
+<tr><td>Tupla de qualquer tamanho</td><td><code>tuple[int, ...]</code></td><td><code>(1, 2, 3)</code></td></tr>
+<tr><td>Um tipo ou outro</td><td><code>int | str</code></td><td><code>5</code> ou <code>"5"</code></td></tr>
+<tr><td>Pode não haver valor</td><td><code>str | None</code></td><td><code>"Ana"</code> ou <code>None</code></td></tr>
+<tr><td>Não devolve nada</td><td><code>-&gt; None</code></td><td>funções como <code>print</code></td></tr>
+<tr><td>Qualquer coisa</td><td><code>Any</code>, do módulo <code>typing</code></td><td>sem verificação</td></tr>
+</tbody></table></div>
+<p>Três detalhes:</p>
+<ul>
+<li><code>float</code> aceita também inteiros. <code>area(5, 3)</code> está correto com <code>base: float</code>.</li>
+<li>Em <code>*args: int</code>, anota-se o tipo de <strong>cada</strong> argumento.</li>
+<li>Variáveis também aceitam anotação: <code>estoque: dict[str, int] = {}</code>. É útil para coleções vazias, em que o conteúdo não é evidente. Em <code>idade = 30</code>, é desnecessária.</li>
+</ul>
+<aside class="caixa nota"><p class="caixa-titulo">Formas antigas</p>
+<p>Em códigos mais velhos, você encontrará <code>List[str]</code>, <code>Dict[str, int]</code> e <code>Optional[str]</code>, importados de <code>typing</code>. Equivalem a <code>list[str]</code> (desde o Python 3.9), <code>dict[str, int]</code> e <code>str | None</code> (desde o 3.10). Prefira as atuais. O módulo 9 aprofunda o assunto.</p>
+</aside>
+<h2 id="none">A anotação que evita mais defeitos</h2>
+<p><code>| None</code> avisa que o resultado pode não existir, e o verificador cobra o tratamento:</p>
+<pre data-lang="python">def buscar_telefone(agenda: dict[str, str], nome: str) -&gt; str | None:
+    """Devolve o telefone, ou None se o nome não estiver na agenda."""
+    return agenda.get(nome)
+
+
+agenda = {"Ana": "9999-0001"}
+for nome in ("Ana", "Rui"):
+    telefone = buscar_telefone(agenda, nome)
+    if telefone is None:
+        print(f"{nome} não está na agenda.")
+    else:
+        print(f"{nome}: final {telefone[-4:]}")
+</pre>
+<pre data-lang="saida">Ana: final 0001
+Rui não está na agenda.
+</pre>
+<p>Sem o <code>if</code>, <code>telefone[-4:]</code> falharia para Rui, com <code>TypeError</code>. O verificador apontaria a linha <strong>antes</strong>, porque a anotação admite <code>None</code>.</p>
+<h2 id="funcoes-e-registros">Funções e registros</h2>
+<aside class="caixa nota"><p class="caixa-titulo">Opcional na primeira leitura</p>
+<p>As duas anotações desta seção aparecem em projetos maiores. Se <code>list[str]</code> e <code>str | None</code> ainda são novidade, leia uma vez e siga. Nenhum programa depende delas para funcionar.</p>
+</aside>
+<p>Para um parâmetro que é uma função, use <code>Callable</code>, com a lista de tipos recebidos e o tipo devolvido:</p>
+<pre data-lang="python">from collections.abc import Callable
+
+
+def aplicar(valores: list[float], funcao: Callable[[float], float]) -&gt; list[float]:
+    return [funcao(valor) for valor in valores]
+
+
+print(aplicar([1.0, 2.5], lambda x: x * 10))
+</pre>
+<pre data-lang="saida">[10.0, 25.0]
+</pre>
+<p>Para dicionários usados como registros, <code>dict[str, str | int]</code> não diz quais chaves existem. <code>TypedDict</code> descreve cada uma:</p>
+<pre data-lang="python">from typing import TypedDict
+
+
+class Produto(TypedDict):
+    nome: str
+    preco: float
+    estoque: int
+
+
+def valor_em_estoque(produtos: list[Produto]) -&gt; float:
+    return sum(p["preco"] * p["estoque"] for p in produtos)
+
+
+caneta: Produto = {"nome": "Caneta", "preco": 2.5, "estoque": 40}
+print(valor_em_estoque([caneta]))
+print(type(caneta))
+</pre>
+<pre data-lang="saida">100.0
+&lt;class 'dict'&gt;
+</pre>
+<p>O registro continua sendo um dicionário comum. A diferença é que o editor passa a sugerir as chaves e a apontar <code>p["preço"]</code> como inexistente. A palavra <code>class</code> é o assunto do <a href="../../modulos/05-poo/03-classes-e-objetos.html">módulo 5</a>. Aqui, basta ler o bloco como uma lista de campos.</p>
+<h2 id="exemplo-pratico">Exemplo prático: boletim anotado</h2>
+<pre data-lang="python" data-arquivo="boletim.py">from typing import TypedDict
+
+
+class Aluno(TypedDict):
+    nome: str
+    notas: list[float]
+
+
+def media(notas: list[float]) -&gt; float | None:
+    """Devolve a média, ou None se não houver notas."""
+    if not notas:
+        return None
+    return sum(notas) / len(notas)
+
+
+def situacao(valor: float | None, minimo: float = 7.0) -&gt; str:
+    """Descreve a situação do aluno a partir da média."""
+    if valor is None:
+        return "sem notas"
+    return "aprovação" if valor &gt;= minimo else "recuperação"
+
+
+def boletim(alunos: list[Aluno]) -&gt; dict[str, str]:
+    """Associa o nome de cada aluno à sua situação."""
+    return {aluno["nome"]: situacao(media(aluno["notas"])) for aluno in alunos}
+
+
+turma: list[Aluno] = [
+    {"nome": "Ana", "notas": [8, 9.5]},
+    {"nome": "Rui", "notas": [5, 6]},
+    {"nome": "Bia", "notas": []},
+]
+for nome, resultado in boletim(turma).items():
+    print(f"{nome}: {resultado}")
+</pre>
+<pre data-lang="saida">Ana: aprovação
+Rui: recuperação
+Bia: sem notas
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>Dá para entender o programa lendo <strong>só as assinaturas</strong>: notas viram uma média, que vira uma situação.</li>
+<li><code>media</code> admite <code>None</code>, e <code>situacao</code> aceita <code>None</code>. As anotações das duas funções se encaixam.</li>
+<li><code>Aluno</code> tem nome próprio. <code>list[Aluno]</code> é muito mais claro que <code>list[dict[str, str | list[float]]]</code>.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Confundir <code>:</code> com <code>=</code>.</strong> <code>def f(x=int)</code> não anota. Define a própria classe <code>int</code> como valor padrão.</p>
+<p><strong>Anotar o que não é verdade.</strong> <code>-&gt; str</code> em uma função que às vezes devolve <code>None</code> engana quem lê.</p>
+<p><strong>Escrever <code>list(str)</code> ou <code>[str]</code>.</strong> O correto é <code>list[str]</code>.</p>
+<p><strong>Usar <code>any</code> no lugar de <code>Any</code>.</strong> <code>any</code>, em minúsculas, é a função embutida.</p>
+<p><strong>Aceitar <code>Any</code> para calar o verificador.</strong> Isso desliga a verificação e a propaga para tudo que usa aquele valor.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Anote as assinaturas das funções. Dentro do corpo, os tipos geralmente são deduzidos.</li>
+<li>Seja específico no que devolve e flexível no que recebe.</li>
+<li>Em scripts de poucas linhas, as anotações são opcionais. Em projetos com várias pessoas ou vários arquivos, são o padrão do mercado.</li>
+</ul>
+<p>A partir daqui, os exemplos do curso usam anotações nas funções principais.</p>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="escreva-as-assinaturas">Escreva as assinaturas <span class="nivel">Básico</span></h3>
+<p>Anote: (1) <code>media(notas)</code>, que recebe números e devolve um número; (2) <code>iniciais(nome)</code>, que devolve um texto; (3) <code>contar(palavras)</code>, que recebe uma lista de textos e devolve a contagem de cada um; (4) <code>mostrar_menu()</code>, que só exibe; (5) <code>dividir_conta(total, pessoas)</code>, que devolve o valor por pessoa e o resto.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto">def media(notas: list[float]) -&gt; float:
+def iniciais(nome: str) -&gt; str:
+def contar(palavras: list[str]) -&gt; dict[str, int]:
+def mostrar_menu() -&gt; None:
+def dividir_conta(total: float, pessoas: int) -&gt; tuple[float, float]:
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="seja-o-verificador">Seja o verificador <span class="nivel">Intermediário</span></h3>
+<p>Sem executar, aponte os quatro problemas que um verificador de tipos encontraria:</p>
+<pre data-lang="python">def maior(numeros: list[int]) -&gt; int:
+    if not numeros:
+        return None
+    return max(numeros)
+
+def saudar(nome: str, vezes: int = "2") -&gt; None:
+    return f"Olá, {nome}" * vezes
+
+print(maior(["a", "b"]))
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>maior</code> pode devolver <code>None</code>, mas anuncia <code>int</code>. O correto é <code>-&gt; int | None</code>.</li>
+<li>O padrão de <code>vezes</code> é um texto, e a anotação diz <code>int</code>. Deveria ser <code>2</code>.</li>
+<li><code>saudar</code> devolve um texto, mas anuncia <code>None</code>. O correto é <code>-&gt; str</code>.</li>
+<li><code>maior</code> recebe uma lista de textos onde se espera uma lista de inteiros.</li>
+</ol>
+<p>Em execução, só o segundo causaria um erro, ao chamar <code>saudar</code> sem informar <code>vezes</code>. Os outros passariam despercebidos.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="anote-um-programa">Anote um programa <span class="nivel">Desafiador</span></h3>
+<p>Anote o código abaixo com um <code>TypedDict</code> para o pedido e assinaturas completas.</p>
+<pre data-lang="python">def total(pedido, desconto=0):
+    bruto = sum(preco * quantidade for preco, quantidade in pedido["itens"])
+    return bruto * (1 - desconto)
+
+def maior_pedido(pedidos):
+    return max(pedidos, key=total, default=None)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from typing import TypedDict
+
+
+class Pedido(TypedDict):
+    cliente: str
+    itens: list[tuple[float, int]]
+
+
+def total(pedido: Pedido, desconto: float = 0) -&gt; float:
+    """Soma os itens. O desconto é uma fração: 0.1 equivale a 10%."""
+    bruto = sum(preco * quantidade for preco, quantidade in pedido["itens"])
+    return bruto * (1 - desconto)
+
+
+def maior_pedido(pedidos: list[Pedido]) -&gt; Pedido | None:
+    """Devolve o pedido de maior valor, ou None se a lista estiver vazia."""
+    return max(pedidos, key=total, default=None)
+
+
+pedidos: list[Pedido] = [
+    {"cliente": "Ana", "itens": [(10.0, 2), (5.0, 1)]},
+    {"cliente": "Rui", "itens": [(40.0, 1)]},
+]
+print(maior_pedido(pedidos))
+print(maior_pedido([]))
+</pre>
+<pre data-lang="saida">{'cliente': 'Rui', 'itens': [(40.0, 1)]}
+None
+</pre>
+<p>O <code>default=None</code> do original já indicava que o retorno pode ser <code>None</code>. <code>total</code> serve como <code>key</code> porque <code>desconto</code> é opcional.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="11-docstrings.html">Docstrings</a></li>
+<li><a href="08-primeira-classe.html">Funções como objetos de primeira classe</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/typing.html">módulo <code>typing</code></a> e <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#function-annotations">anotações de função</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

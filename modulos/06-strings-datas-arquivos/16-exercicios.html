@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/16-exercicios.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercícios do módulo 6 | Python Learning</title>
+<meta name="description" content="Dezoito problemas com textos, datas e arquivos, parecidos com os que aparecem em pequenas automações de trabalho.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Exercícios do módulo 6</h1>
+<p class="resumo">Dezoito problemas com textos, datas e arquivos, parecidos com os que aparecem em pequenas automações de trabalho.</p>
+<h2 id="como-aproveitar">Como aproveitar</h2>
+<ul>
+<li>Crie uma <strong>pasta de testes</strong> só para estes exercícios. Vários deles gravam, movem ou apagam arquivos.</li>
+<li>Copie os arquivos de dados mostrados nos enunciados para essa pasta, com o mesmo nome.</li>
+<li>Separe sempre três partes: ler, calcular e gravar. A parte do meio deve funcionar sem nenhum arquivo.</li>
+<li>Depois de resolver, estrague os dados de propósito: linhas vazias, campos a menos, acentos, arquivo ausente.</li>
+</ul>
+<h2 id="basico">Básico</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="1-preveja-a-saida">1. Preveja a saída <span class="nivel">Básico</span></h3>
+<pre data-lang="python">from datetime import date, timedelta
+
+texto = "  nome=Ana=Lia  "
+print(texto.split("="))
+print(texto.strip().partition("="))
+print("banana".strip("ab"))
+print("2026-02-10" &lt; "2026-10-02", "10/02/2026" &lt; "02/10/2026")
+print(date(2026, 3, 1) - timedelta(days=1))
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto">['  nome', 'Ana', 'Lia  ']
+('nome', '=', 'Ana=Lia')
+nan
+True False
+2026-02-28
+</pre>
+<ul>
+<li><code>split</code> divide em todos os sinais de igual, e <code>partition</code>, só no primeiro.</li>
+<li><code>strip("ab")</code> retira os caracteres <code>a</code> e <code>b</code> das pontas até encontrar outro. Restou <code>nan</code>.</li>
+<li>As duas comparações são entre as mesmas datas, 10 de fevereiro e 2 de outubro. Como texto, só o formato ISO dá a resposta certa.</li>
+<li>2026 não é bissexto.</li>
+</ul>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="2-telefones">2. Telefones <span class="nivel">Básico</span></h3>
+<p>Escreva <code>formatar_telefone(texto)</code>, que aceita <code>41987654321</code>, <code>(41) 98765-4321</code>, <code>+55 41 98765 4321</code> ou <code>4133334444</code> e devolve sempre <code>(41) 98765-4321</code> ou <code>(41) 3333-4444</code>. Recuse o que não tiver 10 ou 11 dígitos, sem contar o 55 do país.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def formatar_telefone(texto: str) -&gt; str:
+    """Padroniza um telefone brasileiro com DDD."""
+    digitos = "".join(c for c in texto if c.isdecimal())
+    if len(digitos) in (12, 13):
+        digitos = digitos.removeprefix("55")
+    if len(digitos) not in (10, 11):
+        raise ValueError(f"Telefone inválido: {texto}")
+    return f"({digitos[:2]}) {digitos[2:-4]}-{digitos[-4:]}"
+
+
+for texto in ("41987654321", "+55 41 98765 4321", "(41) 3333-4444", "55987654321", "98765-4321"):
+    try:
+        print(formatar_telefone(texto))
+    except ValueError as erro:
+        print(erro)
+</pre>
+<pre data-lang="saida">(41) 98765-4321
+(41) 98765-4321
+(41) 3333-4444
+(55) 98765-4321
+Telefone inválido: 98765-4321
+</pre>
+<p>O quarto número mostra por que o <code>55</code> só é removido quando há 12 ou 13 dígitos: 55 também é o DDD de parte do Rio Grande do Sul.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="3-sextas-feiras-13">3. Sextas-feiras 13 <span class="nivel">Básico</span></h3>
+<p>Escreva <code>sextas_13(ano)</code>, que devolve as datas do ano em que o dia 13 cai em uma sexta-feira.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from datetime import date
+
+
+def sextas_13(ano: int) -&gt; list[date]:
+    dias = [date(ano, mes, 13) for mes in range(1, 13)]
+    return [dia for dia in dias if dia.weekday() == 4]
+
+
+print([f"{dia:%d/%m}" for dia in sextas_13(2026)])
+print(max(range(2000, 2031), key=lambda ano: len(sextas_13(ano))))
+</pre>
+<pre data-lang="saida">['13/02', '13/03', '13/11']
+2009
+</pre>
+<p>Não é preciso percorrer o ano inteiro, só os doze dias 13.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="4-escolha-a-ferramenta">4. Escolha a ferramenta <span class="nivel">Básico</span></h3>
+<p>O que você usaria para: (1) conferir se um código tem o formato <code>ABC-1234</code>; (2) guardar as preferências de um programa; (3) receber uma lista de produtos de quem só usa planilhas; (4) registrar cada vez que o programa falha; (5) saber quantos dias faltam para um vencimento; (6) trocar todos os <code>;</code> por <code>,</code> em um texto simples; (7) guardar um pedido com cliente, endereço e itens?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Uma expressão regular, com <code>re.fullmatch</code>.</li>
+<li>JSON.</li>
+<li>CSV, com o módulo <code>csv</code>.</li>
+<li>Um arquivo de texto aberto em modo <code>"a"</code>, uma linha por falha. O módulo <code>logging</code>, que você verá no módulo 11, faz isso de forma mais completa.</li>
+<li>Subtração de objetos <code>date</code>.</li>
+<li><code>replace</code>. Não é caso para expressão regular. Se o texto for um CSV com aspas, porém, use o módulo <code>csv</code>.</li>
+<li>JSON, porque há níveis.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="5-limpar-um-rascunho">5. Limpar um rascunho <span class="nivel">Básico</span></h3>
+<p>Copie <code>rascunho.txt</code> para <code>limpo.txt</code>, sem as linhas vazias, sem as que começam com <code>#</code> e sem espaços no fim. Mostre quantas linhas foram descartadas.</p>
+<pre data-lang="texto" data-arquivo="rascunho.txt"># ideias para o fim de semana
+visitar a feira
+
+  # talvez
+consertar a bicicleta
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from pathlib import Path
+
+
+def limpar(linhas: list[str]) -&gt; list[str]:
+    """Descarta comentários e linhas vazias."""
+    sem_fim = (linha.rstrip() for linha in linhas)
+    return [linha for linha in sem_fim if linha and not linha.lstrip().startswith("#")]
+
+
+linhas = Path("rascunho.txt").read_text(encoding="utf-8").splitlines()
+limpas = limpar(linhas)
+Path("limpo.txt").write_text("".join(f"{linha}\n" for linha in limpas), encoding="utf-8")
+print(len(linhas) - len(limpas), "linhas descartadas")
+</pre>
+<pre data-lang="saida">3 linhas descartadas
+</pre>
+<pre data-lang="texto" data-gerado="limpo.txt">visitar a feira
+consertar a bicicleta
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="6-lista-que-permanece">6. Lista que permanece <span class="nivel">Básico</span></h3>
+<p>Guarde uma lista de compras em <code>compras.json</code>. A função <code>adicionar(caminho, item)</code> deve ignorar itens repetidos, sem diferenciar maiúsculas, e devolver <code>True</code> se o item foi incluído.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import json
+from pathlib import Path
+
+
+def carregar(caminho: Path) -&gt; list[str]:
+    if not caminho.exists():
+        return []
+    return json.loads(caminho.read_text(encoding="utf-8"))
+
+
+def adicionar(caminho: Path, item: str) -&gt; bool:
+    """Inclui o item, se ainda não estiver na lista."""
+    itens = carregar(caminho)
+    item = " ".join(item.split())
+    if not item or item.casefold() in (existente.casefold() for existente in itens):
+        return False
+    itens.append(item)
+    caminho.write_text(json.dumps(itens, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return True
+
+
+caminho = Path("compras.json")
+print([adicionar(caminho, item) for item in ("Pão", "café", " CAFÉ ", "")])
+print(carregar(caminho))
+</pre>
+<pre data-lang="saida">[True, True, False, False]
+['Pão', 'café']
+</pre>
+<p><code>carregar</code> não trata um arquivo corrompido de propósito: o erro aparece, e nada é gravado por cima.</p>
+</details>
+</section>
+<h2 id="intermediario">Intermediário</h2>
+<section class="exercicio" data-nivel="intermediario"><h3 id="7-digitos-verificadores-do-cpf">7. Dígitos verificadores do CPF <span class="nivel">Intermediário</span></h3>
+<p>Os dois últimos dígitos de um CPF são calculados a partir dos outros, para detectar erros de digitação. Para o primeiro: multiplique os nove dígitos por 10, 9, 8... 2, some, multiplique por 10 e pegue o resto da divisão por 11. Se der 10, use 0. Para o segundo, faça o mesmo com os dez dígitos, a partir do peso 11. Escreva <code>cpf_valido(texto)</code>, que aceita o número com ou sem pontuação.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import re
+
+
+def digito(numeros: str) -&gt; str:
+    """Calcula o próximo dígito verificador."""
+    pesos = range(len(numeros) + 1, 1, -1)
+    soma = sum(int(numero) * peso for numero, peso in zip(numeros, pesos))
+    return str(soma * 10 % 11 % 10)
+
+
+def cpf_valido(texto: str) -&gt; bool:
+    if not re.fullmatch(r"\d{3}\.?\d{3}\.?\d{3}-?\d{2}", texto.strip()):
+        return False
+    numeros = re.sub(r"\D", "", texto)
+    if len(set(numeros)) == 1:
+        return False
+    base = numeros[:9]
+    base += digito(base)
+    base += digito(base)
+    return base == numeros
+
+
+for texto in ("123.456.789-09", "12345678909", "123.456.789-10", "111.111.111-11", "123"):
+    print(f"{texto:&lt;15}", cpf_valido(texto))
+</pre>
+<pre data-lang="saida">123.456.789-09  True
+12345678909     True
+123.456.789-10  False
+111.111.111-11  False
+123             False
+</pre>
+<p>Sequências repetidas passam no cálculo, mas não são CPFs válidos, e por isso há uma verificação própria. Um CPF com dígitos corretos pode não existir: só a Receita Federal confirma.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="8-proximos-aniversarios">8. Próximos aniversários <span class="nivel">Intermediário</span></h3>
+<p>Mostre as pessoas em ordem de <strong>próximo</strong> aniversário, com os dias que faltam e a idade que farão. Quem nasceu em 29 de fevereiro comemora no dia 28 nos anos comuns.</p>
+<pre data-lang="texto" data-arquivo="pessoas.csv">nome,nascimento
+Ana,1990-03-20
+Bia,2004-02-29
+Caio,1985-12-31
+Davi,2001-01-02
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import csv
+from datetime import date
+
+
+def aniversario_em(nascimento: date, ano: int) -&gt; date:
+    try:
+        return nascimento.replace(year=ano)
+    except ValueError:
+        return date(ano, 2, 28)
+
+
+def proximo_aniversario(nascimento: date, hoje: date) -&gt; date:
+    neste_ano = aniversario_em(nascimento, hoje.year)
+    return neste_ano if neste_ano &gt;= hoje else aniversario_em(nascimento, hoje.year + 1)
+
+
+hoje = date(2026, 12, 31)
+with open("pessoas.csv", encoding="utf-8", newline="") as arquivo:
+    pessoas = [(linha["nome"], date.fromisoformat(linha["nascimento"])) for linha in csv.DictReader(arquivo)]
+
+for nome, nascimento in sorted(pessoas, key=lambda pessoa: proximo_aniversario(pessoa[1], hoje)):
+    dia = proximo_aniversario(nascimento, hoje)
+    print(f"{dia:%d/%m/%Y} {nome:&lt;5} {(dia - hoje).days:&gt;3} dias, {dia.year - nascimento.year} anos")
+</pre>
+<pre data-lang="saida">31/12/2026 Caio    0 dias, 41 anos
+02/01/2027 Davi    2 dias, 26 anos
+28/02/2027 Bia    59 dias, 23 anos
+20/03/2027 Ana    79 dias, 37 anos
+</pre>
+<p>Ordenar por mês e dia colocaria Davi em primeiro e Caio por último, mesmo em 31 de dezembro. A virada do ano é o caso que precisa ser testado.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="9-somar-duracoes-escritas-a-mao">9. Somar durações escritas à mão <span class="nivel">Intermediário</span></h3>
+<p>Some o tempo descrito em um texto como <code>"1h20 de Python, 45min de inglês, 2h de matemática e 1h05min de leitura"</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import re
+from datetime import timedelta
+
+DURACAO = re.compile(r"\b(?:(?P&lt;horas&gt;\d+)h(?:(?P&lt;resto&gt;\d+)(?:min)?)?|(?P&lt;minutos&gt;\d+)min)\b")
+
+
+def somar_duracoes(texto: str) -&gt; timedelta:
+    """Soma todas as durações nos formatos 2h, 1h20, 1h20min e 45min."""
+    total = timedelta()
+    for achado in DURACAO.finditer(texto.lower()):
+        total += timedelta(
+            hours=int(achado["horas"] or 0),
+            minutes=int(achado["resto"] or achado["minutos"] or 0),
+        )
+    return total
+
+
+print(somar_duracoes("1h20 de Python, 45min de inglês, 2h de matemática e 1h05min de leitura"))
+print(somar_duracoes("3 horas de sono, 10 páginas"))
+</pre>
+<pre data-lang="saida">5:10:00
+0:00:00
+</pre>
+<p>Um grupo que não participou vale <code>None</code>, e <code>or 0</code> o transforma em zero. <code>"3 horas"</code> não foi reconhecido, porque o formato não prevê isso. Um programa real deveria avisar que nenhuma duração foi encontrada.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="10-resumo-por-mes-para-planilha">10. Resumo por mês para planilha <span class="nivel">Intermediário</span></h3>
+<p>A partir de <code>gastos.csv</code>, gere <code>resumo.csv</code> com uma linha por categoria e uma coluna por mês, para abrir no Excel em português.</p>
+<pre data-lang="texto" data-arquivo="gastos.csv">data,categoria,valor
+2026-01-05,mercado,250.40
+2026-01-20,transporte,80.00
+2026-02-03,mercado,199.60
+2026-02-10,mercado,50.00
+2026-03-01,saúde,120.00
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import csv
+
+
+def resumir(linhas) -&gt; tuple[list[str], dict[str, dict[str, int]]]:
+    """Devolve os meses e, para cada categoria, os centavos gastos em cada mês."""
+    meses: set[str] = set()
+    totais: dict[str, dict[str, int]] = {}
+    for linha in csv.DictReader(linhas):
+        mes = linha["data"][:7]
+        meses.add(mes)
+        da_categoria = totais.setdefault(linha["categoria"], {})
+        da_categoria[mes] = da_categoria.get(mes, 0) + round(float(linha["valor"]) * 100)
+    return sorted(meses), totais
+
+
+with open("gastos.csv", encoding="utf-8", newline="") as arquivo:
+    meses, totais = resumir(arquivo)
+
+with open("resumo.csv", "w", encoding="utf-8-sig", newline="") as arquivo:
+    escritor = csv.writer(arquivo, delimiter=";")
+    escritor.writerow(["categoria", *meses])
+    for categoria, valores in sorted(totais.items()):
+        numeros = [f"{valores.get(mes, 0) / 100:.2f}".replace(".", ",") for mes in meses]
+        escritor.writerow([categoria, *numeros])
+</pre>
+<pre data-lang="texto" data-gerado="resumo.csv">categoria;2026-01;2026-02;2026-03
+mercado;250,40;249,60;0,00
+saúde;0,00;0,00;120,00
+transporte;80,00;0,00;0,00
+</pre>
+<p><code>data[:7]</code> extrai o ano e o mês, uma vantagem do formato ISO. Os dados são somados em centavos, e a vírgula só entra na hora de gravar.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="11-sincronizar-legendas">11. Sincronizar legendas <span class="nivel">Intermediário</span></h3>
+<p>Uma legenda está adiantada em relação ao filme. Escreva <code>deslocar(texto, segundos)</code>, que soma (ou subtrai) um tempo de todos os horários. Nenhum pode ficar negativo.</p>
+<pre data-lang="texto" data-arquivo="filme.srt">1
+00:00:01,500 --&gt; 00:00:04,000
+Bom dia.
+
+2
+00:00:59,900 --&gt; 00:01:02,000
+Às 10:30, então?
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import re
+from datetime import timedelta
+from pathlib import Path
+
+HORARIO = re.compile(r"(\d{2}):(\d{2}):(\d{2}),(\d{3})")
+
+
+def deslocar(texto: str, segundos: float) -&gt; str:
+    """Soma os segundos a todos os horários da legenda."""
+
+    def novo_horario(achado: re.Match) -&gt; str:
+        horas, minutos, segs, milesimos = (int(grupo) for grupo in achado.groups())
+        momento = timedelta(hours=horas, minutes=minutos, seconds=segs, milliseconds=milesimos)
+        momento = max(momento + timedelta(seconds=segundos), timedelta())
+        total = momento // timedelta(milliseconds=1)
+        resto, milesimos = divmod(total, 1000)
+        resto, segs = divmod(resto, 60)
+        horas, minutos = divmod(resto, 60)
+        return f"{horas:02d}:{minutos:02d}:{segs:02d},{milesimos:03d}"
+
+    return HORARIO.sub(novo_horario, texto)
+
+
+texto = Path("filme.srt").read_text(encoding="utf-8")
+Path("corrigido.srt").write_text(deslocar(texto, 2.25), encoding="utf-8")
+print(deslocar("00:00:01,500 --&gt; 00:00:04,000", -3))
+</pre>
+<pre data-lang="saida">00:00:00,000 --&gt; 00:00:01,000
+</pre>
+<pre data-lang="texto" data-gerado="corrigido.srt">1
+00:00:03,750 --&gt; 00:00:06,250
+Bom dia.
+
+2
+00:01:02,150 --&gt; 00:01:04,250
+Às 10:30, então?
+</pre>
+<p>O padrão exige milésimos, e por isso o <code>10:30</code> da fala não é alterado. Dividir um <code>timedelta</code> por outro com <code>//</code> resulta em um inteiro: quantos milésimos cabem na duração.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="12-conferir-um-pedido-recebido">12. Conferir um pedido recebido <span class="nivel">Intermediário</span></h3>
+<p>Um site envia pedidos em JSON. Escreva <code>problemas(pedido)</code>, que devolve a lista de <strong>todos</strong> os problemas, com o lugar de cada um. Regras: <code>cliente</code> é um texto não vazio, <code>data</code> é ISO válida, <code>itens</code> é uma lista não vazia, e cada item tem <code>nome</code> e <code>quantidade</code> inteira maior que zero.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import json
+from datetime import date
+
+
+def texto_preenchido(valor: object) -&gt; bool:
+    return isinstance(valor, str) and bool(valor.strip())
+
+
+def problemas(pedido: dict) -&gt; list[str]:
+    """Lista tudo que há de errado no pedido. Lista vazia significa pedido válido."""
+    achados = []
+    if not texto_preenchido(pedido.get("cliente")):
+        achados.append("cliente: deve ser um texto preenchido")
+    try:
+        date.fromisoformat(pedido.get("data"))
+    except (TypeError, ValueError):
+        achados.append("data: deve estar no formato 2026-12-31")
+    itens = pedido.get("itens")
+    if not isinstance(itens, list) or not itens:
+        return achados + ["itens: deve ser uma lista com ao menos um item"]
+    for posicao, item in enumerate(itens):
+        if not isinstance(item, dict):
+            achados.append(f"itens[{posicao}]: deve ser um objeto")
+            continue
+        if not texto_preenchido(item.get("nome")):
+            achados.append(f"itens[{posicao}].nome: deve ser um texto preenchido")
+        quantidade = item.get("quantidade")
+        if type(quantidade) is not int or quantidade &lt;= 0:
+            achados.append(f"itens[{posicao}].quantidade: deve ser um inteiro positivo")
+    return achados
+
+
+bom = '{"cliente": "Ana", "data": "2026-03-05", "itens": [{"nome": "Café", "quantidade": 2}]}'
+ruim = '{"cliente": " ", "data": "05/03/2026", "itens": [{"nome": "Chá", "quantidade": "2"}, 7]}'
+print(problemas(json.loads(bom)))
+for problema in problemas(json.loads(ruim)):
+    print("-", problema)
+</pre>
+<pre data-lang="saida">[]
+- cliente: deve ser um texto preenchido
+- data: deve estar no formato 2026-12-31
+- itens[0].quantidade: deve ser um inteiro positivo
+- itens[1]: deve ser um objeto
+</pre>
+<p>Mostrar todos os problemas de uma vez poupa a quem envia várias idas e vindas. <code>fromisoformat(None)</code> gera <code>TypeError</code>, e por isso os dois tipos de erro são tratados. Nas APIs do módulo 14, bibliotecas farão esse trabalho.</p>
+</details>
+</section>
+<h2 id="desafiador">Desafiador</h2>
+<section class="exercicio" data-nivel="desafiador"><h3 id="13-datas-de-um-curso">13. Datas de um curso <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>aulas(descricao, inicio, quantidade, feriados)</code>, que interpreta <code>"ter e qui às 19h30"</code> e devolve os <code>datetime</code> das aulas, a partir da data de início, pulando os feriados. Recuse descrições sem dia ou sem horário.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import re
+from datetime import date, datetime, time, timedelta
+
+DIAS = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
+
+
+def interpretar(descricao: str) -&gt; tuple[set[int], time]:
+    """Converte 'ter e qui às 19h30' em ({1, 3}, time(19, 30))."""
+    texto = descricao.lower()
+    dias = {posicao for posicao, nome in enumerate(DIAS) if re.search(rf"\b{nome}", texto)}
+    horario = re.search(r"\b(\d{1,2})h(\d{2})?\b", texto)
+    if not dias or not horario:
+        raise ValueError(f"Não entendi {descricao!r}. Exemplo: ter e qui às 19h30")
+    return dias, time(int(horario[1]), int(horario[2] or 0))
+
+
+def aulas(descricao: str, inicio: date, quantidade: int, feriados: set[date]) -&gt; list[datetime]:
+    dias, horario = interpretar(descricao)
+    resultado, dia = [], inicio
+    while len(resultado) &lt; quantidade:
+        if dia.weekday() in dias and dia not in feriados:
+            resultado.append(datetime.combine(dia, horario))
+        dia += timedelta(days=1)
+    return resultado
+
+
+for aula in aulas("ter e qui às 19h30", date(2026, 4, 15), 4, {date(2026, 4, 21)}):
+    print(f"{DIAS[aula.weekday()]} {aula:%d/%m %H:%M}")
+try:
+    aulas("todo dia", date(2026, 4, 15), 1, set())
+except ValueError as erro:
+    print(erro)
+</pre>
+<pre data-lang="saida">qui 16/04 19:30
+qui 23/04 19:30
+ter 28/04 19:30
+qui 30/04 19:30
+Não entendi 'todo dia'. Exemplo: ter e qui às 19h30
+</pre>
+<p><code>\bter</code> encontra <code>ter</code> e <code>terça</code>, mas não o final de outra palavra. Como <code>interpretar</code> recusa descrições sem dia, o laço <code>while</code> sempre termina. Um horário como <code>25h</code> é recusado pelo próprio <code>time</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="14-copias-com-rodizio">14. Cópias com rodízio <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>fazer_backup(origem, destino, momento, manter=3)</code>, que copia uma pasta inteira para <code>destino/nome-20260305-193000</code> e apaga as cópias mais antigas, mantendo só as <code>manter</code> mais recentes. Nada além dessas cópias pode ser apagado.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import re
+import shutil
+from datetime import datetime, timedelta
+from pathlib import Path
+
+
+def copias_de(nome: str, destino: Path) -&gt; list[Path]:
+    """Devolve as cópias da pasta, da mais antiga para a mais nova."""
+    formato = re.compile(re.escape(nome) + r"-\d{8}-\d{6}")
+    return sorted(pasta for pasta in destino.iterdir() if pasta.is_dir() and formato.fullmatch(pasta.name))
+
+
+def fazer_backup(origem: Path, destino: Path, momento: datetime, manter: int = 3) -&gt; Path:
+    if manter &lt; 1:
+        raise ValueError("Mantenha ao menos uma cópia.")
+    if destino.resolve().is_relative_to(origem.resolve()):
+        raise ValueError("O destino não pode ficar dentro da origem.")
+    copia = destino / f"{origem.name}-{momento:%Y%m%d-%H%M%S}"
+    shutil.copytree(origem, copia)
+    for antiga in copias_de(origem.name, destino)[:-manter]:
+        shutil.rmtree(antiga)
+    return copia
+
+
+notas, copias = Path("notas"), Path("copias")
+notas.mkdir()
+(notas / "a.txt").write_text("conteúdo", encoding="utf-8")
+(copias / "notas-importantes").mkdir(parents=True)
+inicio = datetime(2026, 3, 1, 19, 30)
+for dia in range(5):
+    fazer_backup(notas, copias, inicio + timedelta(days=dia))
+print([pasta.name for pasta in sorted(copias.iterdir())])
+</pre>
+<pre data-lang="saida">['notas-20260303-193000', 'notas-20260304-193000', 'notas-20260305-193000', 'notas-importantes']
+</pre>
+<ul>
+<li>Procurar com <code>glob("notas-*")</code> incluiria <code>notas-importantes</code>, que poderia ser apagada. O padrão exato evita isso. Em código que apaga, cada condição precisa ser conferida.</li>
+<li>A cópia nova é feita <strong>antes</strong> de apagar as antigas. Se ela falhar, nada se perde.</li>
+<li><code>manter=0</code> é recusado. Além de não fazer sentido, <code>[:-0]</code> resulta em uma lista vazia, e nenhuma cópia seria apagada, ao contrário do que se espera.</li>
+<li>Se o destino ficasse dentro da origem, cada cópia incluiria as anteriores.</li>
+</ul>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="15-busca-em-anotacoes">15. Busca em anotações <span class="nivel">Desafiador</span></h3>
+<p>Crie um índice de todos os arquivos <code>.txt</code> de uma pasta: para cada palavra, em que arquivos e linhas ela aparece. A busca não deve diferenciar maiúsculas nem acentos e, com várias palavras, deve mostrar as linhas que contêm <strong>todas</strong>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import re
+import unicodedata
+from pathlib import Path
+
+Lugar = tuple[str, int]
+
+
+def palavras_de(texto: str) -&gt; set[str]:
+    """Extrai as palavras, em minúsculas e sem acentos."""
+    separado = unicodedata.normalize("NFD", texto.casefold())
+    return set(re.findall(r"\w+", "".join(c for c in separado if not unicodedata.combining(c))))
+
+
+def indexar(pasta: Path) -&gt; dict[str, set[Lugar]]:
+    """Associa cada palavra aos lugares em que aparece: (arquivo, linha)."""
+    indice: dict[str, set[Lugar]] = {}
+    for caminho in pasta.rglob("*.txt"):
+        nome = caminho.relative_to(pasta).as_posix()
+        with open(caminho, encoding="utf-8") as arquivo:
+            for numero, linha in enumerate(arquivo, start=1):
+                for palavra in palavras_de(linha):
+                    indice.setdefault(palavra, set()).add((nome, numero))
+    return indice
+
+
+def buscar(indice: dict[str, set[Lugar]], consulta: str) -&gt; list[Lugar]:
+    lugares = [indice.get(palavra, set()) for palavra in palavras_de(consulta)]
+    return sorted(set.intersection(*lugares)) if lugares else []
+
+
+pasta = Path("anotacoes")
+(pasta / "curso").mkdir(parents=True)
+(pasta / "lista.txt").write_text("Revisão do carro\nComprar pão\n", encoding="utf-8")
+(pasta / "curso" / "aula.txt").write_text("Funções\nRevisão de funções e classes\n", encoding="utf-8")
+indice = indexar(pasta)
+for consulta in ("revisao", "FUNÇÕES revisão", "viagem", ""):
+    print(repr(consulta), buscar(indice, consulta))
+</pre>
+<pre data-lang="saida">'revisao' [('curso/aula.txt', 2), ('lista.txt', 1)]
+'FUNÇÕES revisão' [('curso/aula.txt', 2)]
+'viagem' []
+'' []
+</pre>
+<p>Os arquivos são lidos uma vez. Depois, cada busca consulta um dicionário e cruza conjuntos, sem tocar no disco. É o princípio dos buscadores, inclusive o deste site. A mesma função trata o texto e a consulta: se fossem diferentes, palavras iguais não se encontrariam.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="16-desfazer">16. Desfazer <span class="nivel">Desafiador</span></h3>
+<p>O <a href="14-diretorios.html#exemplo-pratico">organizador de pastas</a> move arquivos. Acrescente um diário que permita <strong>desfazer</strong> tudo. O diário deve servir mesmo se o programa for interrompido no meio.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import json
+from pathlib import Path
+
+
+def mover(pares: list[tuple[Path, Path]], diario: Path) -&gt; None:
+    """Move cada arquivo e registra a operação logo em seguida."""
+    with open(diario, "a", encoding="utf-8") as registro:
+        for origem, destino in pares:
+            if destino.exists():
+                raise FileExistsError(f"{destino.name} já existe")
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            origem.rename(destino)
+            registro.write(json.dumps([origem.as_posix(), destino.as_posix()]) + "\n")
+            registro.flush()
+
+
+def desfazer(diario: Path) -&gt; int:
+    """Desfaz as operações, da última para a primeira. Devolve quantas foram."""
+    linhas = diario.read_text(encoding="utf-8").splitlines()
+    for linha in reversed(linhas):
+        origem, destino = json.loads(linha)
+        Path(destino).rename(origem)
+    diario.unlink()
+    return len(linhas)
+
+
+for nome in ("a.txt", "b.txt"):
+    Path(nome).write_text(nome, encoding="utf-8")
+diario = Path("diario.jsonl")
+plano = [
+    (Path("a.txt"), Path("novo/a.txt")),
+    (Path("novo/a.txt"), Path("final/a.txt")),
+    (Path("b.txt"), Path("final/a.txt")),
+]
+try:
+    mover(plano, diario)
+except FileExistsError as erro:
+    print("Interrompido:", erro)
+print(diario.read_text(encoding="utf-8").strip())
+print("Desfeitas:", desfazer(diario))
+print(Path("a.txt").exists(), Path("b.txt").exists(), diario.exists())
+</pre>
+<pre data-lang="saida">Interrompido: a.txt já existe
+["a.txt", "novo/a.txt"]
+["novo/a.txt", "final/a.txt"]
+Desfeitas: 2
+True True False
+</pre>
+<ul>
+<li>A ordem inversa é essencial: <code>a.txt</code> foi movido duas vezes, e só voltando pela última é possível chegar à primeira.</li>
+<li>Um objeto JSON por linha permite acrescentar sem regravar o diário. <code>flush</code> envia cada linha assim que é escrita.</li>
+<li>Os caminhos são relativos à pasta de trabalho. Um programa real gravaria caminhos absolutos, com <code>resolve()</code>.</li>
+</ul>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="17-importar-sem-duplicar">17. Importar sem duplicar <span class="nivel">Desafiador</span></h3>
+<p>Todo mês você baixa o extrato do banco, e os períodos se sobrepõem. Escreva <code>novos(salvos, extrato)</code>, que devolve só os lançamentos ainda não guardados. Atenção: duas compras iguais no mesmo dia são <strong>legítimas</strong> e não podem ser confundidas com repetição.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def chave(lancamento: dict) -&gt; tuple:
+    return lancamento["data"], lancamento["descricao"], lancamento["centavos"]
+
+
+def novos(salvos: list[dict], extrato: list[dict]) -&gt; list[dict]:
+    """Devolve os lançamentos do extrato que ainda não foram guardados."""
+    guardados: dict[tuple, int] = {}
+    for lancamento in salvos:
+        guardados[chave(lancamento)] = guardados.get(chave(lancamento), 0) + 1
+
+    resultado = []
+    for lancamento in extrato:
+        if guardados.get(chave(lancamento), 0) &gt; 0:
+            guardados[chave(lancamento)] -= 1
+        else:
+            resultado.append(lancamento)
+    return resultado
+
+
+onibus = {"data": "2026-03-05", "descricao": "Ônibus", "centavos": -500}
+cafe = {"data": "2026-03-05", "descricao": "Café", "centavos": -800}
+salario = {"data": "2026-03-06", "descricao": "Salário", "centavos": 300_000}
+
+salvos = [cafe, onibus]
+extrato = [cafe, onibus, onibus, salario]
+achados = novos(salvos, extrato)
+print([lancamento["descricao"] for lancamento in achados])
+print(novos(salvos + achados, extrato))
+</pre>
+<pre data-lang="saida">['Ônibus', 'Salário']
+[]
+</pre>
+<p>Um conjunto de chaves descartaria a segunda passagem de ônibus, e o saldo ficaria errado. Contar quantas vezes cada lançamento já foi guardado resolve: se o extrato tem dois e há um salvo, falta um. A segunda chamada confirma que importar de novo não altera nada.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="18-encontre-os-defeitos">18. Encontre os defeitos <span class="nivel">Desafiador</span></h3>
+<p>O código funciona no primeiro teste e está errado em cinco pontos. Encontre-os, diga quando cada um aparece e corrija.</p>
+<pre data-lang="python">import json
+from datetime import datetime
+
+def anotar(caminho, texto, momento=datetime.now()):
+    try:
+        notas = json.loads(open(caminho).read())
+    except:
+        notas = []
+    notas.append({"texto": texto, "quando": momento.strftime("%d/%M/%Y")})
+    with open(caminho, "w") as arquivo:
+        json.dump(notas, arquivo)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>datetime.now()</code> no parâmetro é calculado <strong>uma vez</strong>, na definição da função. Em um programa que fica aberto, todas as notas têm o mesmo horário.</li>
+<li><code>except:</code> trata qualquer problema como "não há notas". Com um arquivo corrompido ou em uso, a linha seguinte grava uma lista nova <strong>por cima</strong> de tudo.</li>
+<li><code>%M</code> é minuto. Uma nota de 5 de março às 10h42 recebe a data <code>05/42/2026</code>.</li>
+<li>O arquivo é aberto sem <code>with</code> e sem <code>encoding</code>. Pode ficar aberto, e os acentos dependem da versão do Python e do sistema.</li>
+<li>O modo <code>"w"</code> apaga o arquivo antes de <code>json.dump</code> terminar. Se algum valor não puder ser convertido, restará um arquivo pela metade.</li>
+</ol>
+<pre data-lang="python">import json
+from datetime import datetime
+from pathlib import Path
+
+
+def anotar(caminho: Path, texto: str, momento: datetime | None = None) -&gt; None:
+    """Acrescenta uma nota. Um arquivo ilegível gera ValueError e não é alterado."""
+    momento = momento or datetime.now()
+    try:
+        notas = json.loads(caminho.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        notas = []
+    notas.append({"texto": texto, "quando": momento.isoformat(timespec="minutes")})
+    conteudo = json.dumps(notas, ensure_ascii=False, indent=2)
+    temporario = caminho.with_name(caminho.name + ".tmp")
+    temporario.write_text(conteudo + "\n", encoding="utf-8")
+    temporario.replace(caminho)
+
+
+caminho = Path("notas.json")
+anotar(caminho, "Revisão", datetime(2026, 3, 5, 10, 42))
+caminho.write_text("[{", encoding="utf-8")
+try:
+    anotar(caminho, "Outra")
+except ValueError as erro:
+    print(type(erro).__name__, "| conteúdo preservado:", caminho.read_text(encoding="utf-8"))
+</pre>
+<pre data-lang="saida">JSONDecodeError | conteúdo preservado: [{
+</pre>
+</details>
+</section>
+<h2 id="autoavaliacao">O que você já deve saber</h2>
+<ul>
+<li>Explicar o que é uma codificação e diagnosticar um <code>Ã§</code> na tela.</li>
+<li>Escolher entre um método de string e uma expressão regular.</li>
+<li>Converter datas de texto para objeto e de volta, e calcular intervalos e vencimentos.</li>
+<li>Ler um arquivo linha a linha e explicar por que se usa <code>with</code>.</li>
+<li>Dizer o que cada modo de abertura faz com o conteúdo que já existe.</li>
+<li>Ler e gravar CSV e JSON com os módulos próprios.</li>
+<li>Converter objetos seus em dados simples e reconstruí-los, com validação.</li>
+<li>Montar caminhos com <code>pathlib</code> e localizar arquivos ao lado do programa.</li>
+<li>Distinguir um arquivo ausente de um arquivo ilegível e reagir a cada caso.</li>
+</ul>
+<p>Se os três últimos itens ainda parecerem confusos, releia os capítulos <a href="12-serializacao.html">12</a>, <a href="13-pathlib.html">13</a> e <a href="15-erros-com-arquivos.html">15</a> antes do projeto, que depende deles.</p>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="17-projeto-financeiro.html">Projeto 4: Gerenciamento financeiro</a>, o próximo passo</li>
+<li><a href="../../trilha.html#etapa-5">Trilha de estudos</a></li>
+<li><a href="../../modulos/05-poo/22-exercicios.html">Exercícios do módulo 5</a>, para revisar as classes</li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

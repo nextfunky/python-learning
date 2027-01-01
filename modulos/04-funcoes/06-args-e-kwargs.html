@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/04-funcoes/06-args-e-kwargs.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>*args e **kwargs | Python Learning</title>
+<meta name="description" content="Funções que aceitam uma quantidade livre de argumentos, e o caminho inverso: espalhar uma lista ou um dicionário em uma chamada.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>*args e **kwargs</h1>
+<p class="resumo">Funções que aceitam uma quantidade livre de argumentos, e o caminho inverso: espalhar uma lista ou um dicionário em uma chamada.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Alguns problemas não têm um número fixo de dados. <code>print</code> aceita um valor ou vinte. Para escrever funções assim, há dois recursos:</p>
+<ul>
+<li><strong><code>*args</code></strong> reúne os argumentos <strong>posicionais</strong> que sobraram em uma <strong>tupla</strong>.</li>
+<li><strong><code>**kwargs</code></strong> reúne os argumentos <strong>nomeados</strong> que sobraram em um <strong>dicionário</strong>.</li>
+</ul>
+<pre data-lang="python">def mostrar(*args, **kwargs):
+    print("args:", args)
+    print("kwargs:", kwargs)
+
+
+mostrar(1, 2, cor="azul", tamanho=3)
+mostrar()
+</pre>
+<pre data-lang="saida">args: (1, 2)
+kwargs: {'cor': 'azul', 'tamanho': 3}
+args: ()
+kwargs: {}
+</pre>
+<p>O que cria o efeito são os <strong>asteriscos</strong>. Os nomes <code>args</code> (de <em>arguments</em>) e <code>kwargs</code> (de <em>keyword arguments</em>) são uma convenção. Quando houver um nome melhor, use-o: <code>*precos</code>, <code>**atributos</code>.</p>
+<h2 id="por-que-existe">Por que existe</h2>
+<ul>
+<li>Para funções em que a quantidade varia por natureza: somar valores, juntar textos, registrar mensagens.</li>
+<li>Para funções que <strong>repassam</strong> argumentos a outra sem precisar conhecê-los.</li>
+<li>Para ler código de bibliotecas, onde esses dois parâmetros aparecem o tempo todo.</li>
+</ul>
+<h2 id="como-funciona">Como funciona</h2>
+<p>O Python preenche primeiro os parâmetros comuns. Só o que sobra vai para as estruturas com asterisco:</p>
+<figure class="diagrama"><svg viewBox="0 0 700 235" role="img" aria-label="Na chamada pedido('Ana', 'café', 'pão', mesa=4), 'Ana' vai para cliente, 'café' e 'pão' formam a tupla itens e mesa=4 forma o dicionário extras">
+<text class="peq" x="10" y="30">chamada</text>
+<text class="mono" x="100" y="31">pedido(</text>
+<rect class="d-caixa" x="165" y="10" width="75" height="32" rx="6"/><text class="meio mono" x="202" y="31">"Ana"</text>
+<rect class="d-aqui" x="265" y="10" width="80" height="32" rx="6"/><text class="meio mono" x="305" y="31">"café"</text>
+<rect class="d-aqui" x="360" y="10" width="80" height="32" rx="6"/><text class="meio mono" x="400" y="31">"pão"</text>
+<rect class="d-azul" x="490" y="10" width="90" height="32" rx="6"/><text class="meio mono" x="535" y="31">mesa=4</text><text class="mono" x="590" y="31">)</text>
+<path class="d-seta" d="M202 42V107"/><path class="d-seta" d="M305 42L338 107"/><path class="d-seta" d="M400 42L366 107"/><path class="d-seta" d="M535 42V107"/>
+<text class="peq" x="10" y="133">definição</text>
+<text class="mono" x="100" y="134">pedido(</text><text class="meio mono" x="202" y="134">cliente,</text><text class="meio mono" x="352" y="134">*itens,</text><text class="meio mono" x="535" y="134">**extras)</text>
+<path class="d-guia" d="M10 155H690"/>
+<text class="peq" x="10" y="190">resultado</text>
+<text class="meio mono" x="202" y="190">'Ana'</text><text class="meio mono" x="352" y="190">('café', 'pão')</text><text class="meio mono" x="535" y="190">{'mesa': 4}</text>
+<text class="meio peq" x="202" y="212">um valor</text><text class="meio peq" x="352" y="212">tupla</text><text class="meio peq" x="535" y="212">dicionário</text>
+</svg><figcaption>Cada argumento tem um destino só. A tupla e o dicionário recebem apenas o que nenhum outro parâmetro aceitou.</figcaption></figure>
+<pre data-lang="python">def pedido(cliente, *itens, **extras):
+    print(f"{cliente}: {len(itens)} item(ns)")
+    for item in itens:
+        print(" -", item)
+    for nome, valor in extras.items():
+        print(f"   {nome}: {valor}")
+
+
+pedido("Ana", "café", "pão", mesa=4, observacao="sem açúcar")
+pedido("Rui")
+</pre>
+<pre data-lang="saida">Ana: 2 item(ns)
+ - café
+ - pão
+   mesa: 4
+   observacao: sem açúcar
+Rui: 0 item(ns)
+</pre>
+<h3 id="ordem">A ordem na definição</h3>
+<pre data-lang="texto">def funcao(comuns, *args, somente_nomeados, **kwargs):
+</pre>
+<p>Tudo que vem depois de <code>*args</code> só pode ser enviado pelo nome, porque a tupla absorve qualquer posicional restante. É a mesma regra do <a href="04-posicionais-e-nomeados.html#somente-nomeados">asterisco sozinho</a>. E nada pode vir depois de <code>**kwargs</code>: <code>SyntaxError: parameters cannot follow var-keyword parameter</code>.</p>
+<pre data-lang="python">def juntar(*partes, separador=" "):
+    return separador.join(str(parte) for parte in partes)
+
+
+print(juntar("a", 1, True))
+print(juntar(2026, 12, 31, separador="-"))
+</pre>
+<pre data-lang="saida">a 1 True
+2026-12-31
+</pre>
+<h2 id="espalhar">O caminho inverso: espalhar na chamada</h2>
+<p>Na <strong>definição</strong>, o asterisco reúne. Na <strong>chamada</strong>, ele faz o contrário: espalha uma estrutura em argumentos separados.</p>
+<div class="tabela"><table><thead><tr><th>Onde</th><th><code>*</code></th><th><code>**</code></th></tr></thead>
+<tbody>
+<tr><td>Na definição</td><td>Reúne posicionais em uma tupla</td><td>Reúne nomeados em um dicionário</td></tr>
+<tr><td>Na chamada</td><td>Espalha uma sequência em posicionais</td><td>Espalha um dicionário em nomeados</td></tr>
+</tbody></table></div>
+<pre data-lang="python">def agendar(cliente, dia, hora):
+    print(f"{cliente}: dia {dia}, às {hora}h")
+
+
+dados = ["Ana", 12, 9]
+ficha = {"cliente": "Rui", "hora": 14, "dia": 3}
+
+agendar(*dados)
+agendar(**ficha)
+print(*dados, sep=" | ")
+</pre>
+<pre data-lang="saida">Ana: dia 12, às 9h
+Rui: dia 3, às 14h
+Ana | 12 | 9
+</pre>
+<ul>
+<li><code>agendar(*dados)</code> equivale a <code>agendar("Ana", 12, 9)</code>.</li>
+<li><code>agendar(**ficha)</code> equivale a <code>agendar(cliente="Rui", hora=14, dia=3)</code>. As chaves precisam ser textos e coincidir com os parâmetros. Uma chave a mais gera <code>TypeError</code>.</li>
+<li>Agora fica claro o truque de <a href="../../modulos/03-estruturas-de-dados/12-estruturas-aninhadas.html">transpor uma tabela</a>: em <code>zip(*tabela)</code>, cada linha vira um argumento de <code>zip</code>.</li>
+</ul>
+<h2 id="repassar">Repassar argumentos</h2>
+<p>Uma função pode receber tudo e entregar a outra, sem conhecer os detalhes:</p>
+<pre data-lang="python">def avisar(*valores, **opcoes):
+    print("[sistema]", *valores, **opcoes)
+
+
+avisar("Backup concluído")
+avisar("Arquivos:", 12, 40, sep=" / ")
+</pre>
+<pre data-lang="saida">[sistema] Backup concluído
+[sistema] / Arquivos: / 12 / 40
+</pre>
+<p><code>avisar</code> aceita <code>sep</code>, <code>end</code> e tudo que <code>print</code> aceitar, mesmo opções que surgirem no futuro. Essa técnica é a base dos decoradores, assunto do módulo 9.</p>
+<h2 id="exemplo-pratico">Exemplo prático: gerador de HTML</h2>
+<p>Uma função que cria qualquer elemento HTML, com qualquer conteúdo e quaisquer atributos:</p>
+<pre data-lang="python" data-arquivo="marcacao.py">from html import escape
+
+
+def elemento(nome, *conteudo, **atributos):
+    partes = [nome]
+    for chave, valor in atributos.items():
+        chave = chave.rstrip("_").replace("_", "-")
+        partes.append(f'{chave}="{escape(str(valor))}"')
+    return f"&lt;{' '.join(partes)}&gt;{''.join(conteudo)}&lt;/{nome}&gt;"
+
+
+titulo = elemento("h1", "Relatório")
+link = elemento("a", "abrir", href="../../vendas?ano=2026&amp;mes=12", class_="botao")
+print(elemento("div", titulo, link, id="topo", data_versao=3))
+</pre>
+<pre data-lang="saida">&lt;div id="topo" data-versao="3"&gt;&lt;h1&gt;Relatório&lt;/h1&gt;&lt;a href="../../vendas?ano=2026&amp;amp;mes=12" class="botao"&gt;abrir&lt;/a&gt;&lt;/div&gt;
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li><code>*conteudo</code> permite um filho, vários ou nenhum. Como cada elemento é um texto, o resultado de uma chamada serve de argumento para outra.</li>
+<li><code>class</code> é uma palavra reservada e não pode ser nome de argumento. Por convenção, usa-se <code>class_</code>, e a função remove o sublinhado final.</li>
+<li><code>escape</code> protege os <strong>valores dos atributos</strong> contra caracteres especiais. O <strong>conteúdo</strong> não é protegido, porque pode conter outros elementos. Se ele viesse de um usuário, seria obrigatório aplicar <code>escape</code> antes de enviá-lo.</li>
+</ul>
+<h2 id="alternativas">Alternativas</h2>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Prefira</th></tr></thead>
+<tbody>
+<tr><td>Os dados já estão em uma lista</td><td>Um parâmetro comum: <code>def media(notas)</code></td></tr>
+<tr><td>As opções possíveis são conhecidas</td><td>Parâmetros nomeados com valor padrão</td></tr>
+<tr><td>A quantidade varia, e quem chama escreve os valores um a um</td><td><code>*args</code></td></tr>
+<tr><td>Repassar tudo para outra função</td><td><code>*args, **kwargs</code></td></tr>
+</tbody></table></div>
+<p>Compare <code>media([7, 8, 9])</code> com <code>media(7, 8, 9)</code>. Como notas quase sempre vêm de uma lista, a primeira forma é melhor. A própria biblioteca segue a regra: <code>sum</code> recebe uma coleção.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Enviar a lista sem espalhá-la:</strong></p>
+<pre data-lang="python" data-erro="TypeError">def total(*valores):
+    return sum(valores)
+
+
+print(total([10, 20]))
+</pre>
+<p><code>valores</code> é <code>([10, 20],)</code>, uma tupla com <strong>uma lista</strong> dentro. <code>sum</code> tenta calcular <code>0 + [10, 20]</code>. O correto é <code>total(*[10, 20])</code> ou <code>total(10, 20)</code>.</p>
+<p><strong>Esconder enganos com <code>**kwargs</code>.</strong> Uma função que aceita qualquer nome não reclama de nomes errados:</p>
+<pre data-lang="python">def criar_janela(titulo, **opcoes):
+    largura = opcoes.get("largura", 800)
+    return f"{titulo}: {largura}px"
+
+
+print(criar_janela("Editor", largra=1024))
+</pre>
+<pre data-lang="saida">Editor: 800px
+</pre>
+<p>O engano em <code>largra</code> passou em silêncio. Com <code>def criar_janela(titulo, *, largura=800)</code>, o Python apontaria o erro e sugeriria o nome certo.</p>
+<p><strong>Esperar uma lista em <code>args</code>.</strong> É uma tupla. <code>args.append(x)</code> gera <code>AttributeError</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Use nomes descritivos: <code>*precos</code> diz mais que <code>*args</code>. Reserve <code>*args, **kwargs</code> para o repasse genérico.</li>
+<li>Não use <code>**kwargs</code> por preguiça de listar os parâmetros. Uma assinatura explícita é a melhor documentação.</li>
+<li>Se a função exige ao menos um valor, declare-o: <code>def maior(primeiro, *demais)</code>.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="trajeto">Trajeto <span class="nivel">Básico</span></h3>
+<p>Escreva <code>trajeto(*cidades)</code>, que devolve as cidades unidas por <code> &gt; </code>. Teste com três cidades.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def trajeto(*cidades):
+    return " &gt; ".join(cidades)
+
+
+print(trajeto("Recife", "Olinda", "Natal"))
+</pre>
+<pre data-lang="saida">Recife &gt; Olinda &gt; Natal
+</pre>
+<p>Dentro da função, <code>cidades</code> é uma tupla, e <code>join</code> aceita qualquer sequência de textos.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="multiplicar-tudo">Multiplicar tudo <span class="nivel">Básico</span></h3>
+<p>Escreva <code>multiplicar(*numeros)</code>, que devolve o produto de todos os argumentos. O que deve devolver sem argumentos?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def multiplicar(*numeros):
+    produto = 1
+    for numero in numeros:
+        produto *= numero
+    return produto
+
+
+print(multiplicar(2, 3, 4))
+print(multiplicar(*[5, 5]))
+print(multiplicar())
+</pre>
+<pre data-lang="saida">24
+25
+1
+</pre>
+<p>Sem argumentos, o resultado é 1, o elemento neutro da multiplicação, assim como <code>sum([])</code> é 0. A biblioteca padrão oferece <code>math.prod</code>, que recebe uma coleção.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="preveja-os-destinos">Preveja os destinos <span class="nivel">Intermediário</span></h3>
+<p>Para <code>def f(a, b=2, *c, d=4, **e): print(a, b, c, d, e)</code>, o que mostram <code>f(1)</code>, <code>f(1, 5, 6, 7)</code>, <code>f(1, d=9, z=0)</code> e <code>f(*"xyz", **{"d": 1})</code>?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def f(a, b=2, *c, d=4, **e):
+    print(a, b, c, d, e)
+
+
+f(1)
+f(1, 5, 6, 7)
+f(1, d=9, z=0)
+f(*"xyz", **{"d": 1})
+</pre>
+<pre data-lang="saida">1 2 () 4 {}
+1 5 (6, 7) 4 {}
+1 2 () 9 {'z': 0}
+x y ('z',) 1 {}
+</pre>
+<p>Na última, o texto é espalhado letra a letra. <code>x</code> vai para <code>a</code>, <code>y</code> para <code>b</code>, e sobra <code>z</code> para a tupla.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="busca-com-filtros-livres">Busca com filtros livres <span class="nivel">Desafiador</span></h3>
+<p>Escreva <code>buscar(registros, **filtros)</code>, que devolve os dicionários em que <strong>todos</strong> os campos informados têm o valor pedido. <code>buscar(produtos, cor="azul", tamanho="M")</code> deve funcionar para quaisquer campos.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def buscar(registros, **filtros):
+    return [
+        registro
+        for registro in registros
+        if all(campo in registro and registro[campo] == valor for campo, valor in filtros.items())
+    ]
+
+
+produtos = [
+    {"nome": "Camisa", "cor": "azul", "tamanho": "M"},
+    {"nome": "Calça", "cor": "azul", "tamanho": "G"},
+    {"nome": "Boné", "cor": "azul"},
+]
+print([p["nome"] for p in buscar(produtos, cor="azul", tamanho="M")])
+print([p["nome"] for p in buscar(produtos, cor="azul")])
+print(len(buscar(produtos)))
+</pre>
+<pre data-lang="saida">['Camisa']
+['Camisa', 'Calça', 'Boné']
+3
+</pre>
+<p>Sem filtros, <code>all</code> de uma sequência vazia é <code>True</code>, e todos são devolvidos. O teste <code>campo in registro</code> diferencia um campo ausente de um campo com valor <code>None</code>. Aqui <code>**kwargs</code> é a escolha certa, porque os nomes dos campos dependem dos dados, e não da função.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="05-parametros-padrao.html">Parâmetros padrão</a></li>
+<li><a href="../../modulos/03-estruturas-de-dados/05-tuplas.html#desempacotamento">Tuplas: desempacotamento</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#arbitrary-argument-lists">listas arbitrárias de argumentos</a> e <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#unpacking-argument-lists">desempacotando listas de argumentos</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

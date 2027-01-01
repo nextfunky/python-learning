@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/08-modulos-pacotes/07-itertools-functools.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>itertools e functools | Python Learning</title>
+<meta name="description" content="Peças prontas para percorrer, combinar e agrupar sequências, e três ferramentas que trabalham com funções.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>itertools e functools</h1>
+<p class="resumo">Peças prontas para percorrer, combinar e agrupar sequências, e três ferramentas que trabalham com funções.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><code>itertools</code> reúne funções que recebem sequências e devolvem outras: em pares, em grupos, em todas as combinações. <code>functools</code> reúne funções que trabalham com <strong>funções</strong>: lembrar resultados, fixar argumentos, acumular.</p>
+<p>Com elas, muitos laços com contadores e listas auxiliares viram uma linha que diz o que faz.</p>
+<h2 id="sob-demanda">Valores sob demanda</h2>
+<p>As funções de <code>itertools</code> não devolvem listas. Elas entregam um valor de cada vez, só quando alguém pede, como fazem <code>zip</code> e <code>enumerate</code>. Três consequências:</p>
+<pre data-lang="python">from itertools import pairwise
+
+pares = pairwise([10, 12, 9])
+print(pares)
+print(list(pares))
+print(list(pares))
+</pre>
+<pre data-lang="saida">&lt;itertools.pairwise object at 0x000001F2C4B3A6E0&gt;
+[(10, 12), (12, 9)]
+[]
+</pre>
+<ol>
+<li>Para <strong>ver</strong> o conteúdo, é preciso um <code>for</code> ou <code>list(...)</code>.</li>
+<li>O resultado se <strong>consome</strong>: na segunda vez, não há mais nada. Se precisar usar duas vezes, guarde em uma lista.</li>
+<li>Quase não ocupam memória, e algumas podem ser <strong>infinitas</strong>.</li>
+</ol>
+<p>O módulo 9 mostra como criar objetos assim. Por ora, basta saber usá-los.</p>
+<h2 id="percorrer">Percorrer de outro jeito</h2>
+<pre data-lang="python">from itertools import batched, chain, pairwise, zip_longest
+
+alturas = [310, 345, 330, 402]
+print([depois - antes for antes, depois in pairwise(alturas)])
+
+print(list(batched("ABCDEFG", 3)))
+
+print(list(chain(["leite"], ["ovo", "pão"], ["café"])))
+
+print(list(zip_longest(["Ana", "Bia", "Caio"], ["Rui", "Lia"], fillvalue="(livre)")))
+</pre>
+<pre data-lang="saida">[35, -15, 72]
+[('A', 'B', 'C'), ('D', 'E', 'F'), ('G',)]
+['leite', 'ovo', 'pão', 'café']
+[('Ana', 'Rui'), ('Bia', 'Lia'), ('Caio', '(livre)')]
+</pre>
+<div class="tabela"><table><thead><tr><th>Função</th><th>O que entrega</th></tr></thead>
+<tbody>
+<tr><td><code>pairwise(s)</code></td><td>Cada item com o seguinte</td></tr>
+<tr><td><code>batched(s, n)</code></td><td>Blocos de até <code>n</code> itens. Desde o Python 3.12</td></tr>
+<tr><td><code>chain(a, b, ...)</code></td><td>Uma sequência depois da outra, sem criar uma lista</td></tr>
+<tr><td><code>chain.from_iterable(listas)</code></td><td>O mesmo, a partir de uma lista de listas</td></tr>
+<tr><td><code>zip_longest(a, b)</code></td><td>Como <code>zip</code>, mas vai até o fim da <strong>maior</strong></td></tr>
+</tbody></table></div>
+<p><code>pairwise</code> aposenta o <code>for i in range(len(lista) - 1)</code>, com seus erros de índice.</p>
+<h2 id="infinitos">Sem fim</h2>
+<p><code>count</code> conta para sempre, e <code>cycle</code> repete uma sequência para sempre. Alguém precisa dizer quando parar: um <code>zip</code> com algo finito, um <code>break</code> ou <code>islice</code>, que recorta uma quantidade:</p>
+<pre data-lang="python">from itertools import count, cycle, islice
+
+tarefas = ["louça", "lixo", "varrer", "roupa", "compras"]
+for tarefa, pessoa in zip(tarefas, cycle(["Lia", "Rui"])):
+    print(f"{tarefa}: {pessoa}", end="; ")
+print()
+
+print(list(islice(count(100, step=25), 4)))
+</pre>
+<pre data-lang="saida">louça: Lia; lixo: Rui; varrer: Lia; roupa: Rui; compras: Lia; 
+[100, 125, 150, 175]
+</pre>
+<p><code>list(count())</code> trava o programa até acabar a memória. Com os infinitos, tenha sempre o freio à vista.</p>
+<p><code>islice</code> também serve para arquivos: <code>islice(arquivo, 1, 6)</code> pula o cabeçalho e lê cinco linhas.</p>
+<h2 id="groupby">Agrupar vizinhos</h2>
+<p><code>groupby</code> junta itens <strong>seguidos</strong> que têm a mesma característica:</p>
+<pre data-lang="python">from itertools import groupby
+
+semana = ["sol", "sol", "chuva", "chuva", "chuva", "sol"]
+for tempo, dias in groupby(semana):
+    print(tempo, len(list(dias)), end=" | ")
+</pre>
+<pre data-lang="saida">sol 2 | chuva 3 | sol 1 | 
+</pre>
+<p>O sol apareceu duas vezes, porque houve chuva no meio. Para sequências, é exatamente o que se quer. Para agrupar <strong>tudo</strong> por uma característica, ordene antes pela mesma chave, ou use <a href="06-collections-heapq.html#defaultdict"><code>defaultdict</code></a>, que dispensa a ordenação e costuma ser mais claro.</p>
+<aside class="caixa atencao"><p class="caixa-titulo">O grupo também se consome</p>
+<p>Cada <code>dias</code> só vale até o <code>for</code> avançar. Se precisar dele depois, converta na hora com <code>list(dias)</code>.</p>
+</aside>
+<h2 id="accumulate">Acumular</h2>
+<p><code>sum</code> dá o total. <code>accumulate</code> mostra como se chegou a ele:</p>
+<pre data-lang="python">from itertools import accumulate
+
+guardado = [50, 30, 0, 120]
+print(list(accumulate(guardado)))
+print(list(accumulate([3, 1, 7, 4, 9], max)))
+</pre>
+<pre data-lang="saida">[50, 80, 80, 200]
+[3, 3, 7, 7, 9]
+</pre>
+<p>O segundo argumento é a função que junta o acumulado com o item novo. Com <code>max</code>, aparece o recorde até cada momento.</p>
+<h2 id="combinatoria">Todas as possibilidades</h2>
+<div class="tabela"><table><thead><tr><th>Função</th><th>Pergunta que responde</th><th>Com <code>"ABC"</code> e 2</th></tr></thead>
+<tbody>
+<tr><td><code>product(a, b)</code></td><td>Um de cada grupo?</td><td>Todos os pares de <code>a</code> com <code>b</code></td></tr>
+<tr><td><code>combinations(s, n)</code></td><td>Que grupos de <code>n</code>, <strong>sem</strong> importar a ordem?</td><td>AB, AC, BC</td></tr>
+<tr><td><code>permutations(s, n)</code></td><td>Que filas de <code>n</code>, <strong>com</strong> a ordem importando?</td><td>AB, AC, BA, BC, CA, CB</td></tr>
+</tbody></table></div>
+<pre data-lang="python">from itertools import combinations, permutations, product
+
+times = ["Azul", "Verde", "Roxo"]
+print("jogos só de ida:", list(combinations(times, 2)))
+print("ida e volta:", len(list(permutations(times, 2))))
+print("lanches:", [f"{pao} com {recheio}" for pao, recheio in product(["baguete", "pão"], ["queijo", "ovo"])])
+</pre>
+<pre data-lang="saida">jogos só de ida: [('Azul', 'Verde'), ('Azul', 'Roxo'), ('Verde', 'Roxo')]
+ida e volta: 6
+lanches: ['baguete com queijo', 'baguete com ovo', 'pão com queijo', 'pão com ovo']
+</pre>
+<p><code>product</code> substitui laços aninhados, um para cada argumento.</p>
+<p>Cuidado com o crescimento. As filas possíveis com 10 pessoas são 3.628.800. Com 15, passam de um trilhão. Antes de percorrer, calcule a quantidade com <code>math.comb</code> ou <code>math.perm</code>.</p>
+<h2 id="functools">functools: lembrar, fixar, reduzir</h2>
+<h3 id="cache">cache</h3>
+<p>Você conheceu o <code>@cache</code> nas <a href="../../modulos/04-funcoes/10-recursao.html#custo">funções recursivas</a>. Ele guarda o resultado de cada combinação de argumentos. <code>lru_cache</code> faz o mesmo com um limite, e descarta os menos usados:</p>
+<pre data-lang="python">from functools import lru_cache
+
+
+@lru_cache(maxsize=100)
+def buscar_cidade(cep: str) -&gt; str:
+    print("consultando", cep)
+    return {"59000": "Natal", "66000": "Belém"}[cep]
+
+
+for cep in ("59000", "66000", "59000", "59000"):
+    buscar_cidade(cep)
+print(buscar_cidade.cache_info())
+</pre>
+<pre data-lang="saida">consultando 59000
+consultando 66000
+CacheInfo(hits=2, misses=2, maxsize=100, currsize=2)
+</pre>
+<p>Foram quatro chamadas e duas consultas. Os argumentos precisam ser <a href="../../modulos/03-estruturas-de-dados/06-conjuntos.html#hashable">hashable</a>, e o resultado não pode depender de nada além deles: se a resposta mudar com o tempo, o cache devolve a antiga.</p>
+<h3 id="partial">partial</h3>
+<p><code>partial</code> cria uma função nova com alguns argumentos já preenchidos:</p>
+<pre data-lang="python">from functools import partial
+
+binario = partial(int, base=2)
+mostrar_linha = partial(print, sep=" | ", end=" |\n")
+
+print(binario("1010"), binario("11"))
+mostrar_linha("Lia", 7, "aprovada")
+</pre>
+<pre data-lang="saida">10 3
+Lia | 7 | aprovada |
+</pre>
+<p>Uma <code>lambda</code> faria o mesmo. O <code>partial</code> deixa claro que só se fixaram argumentos, e evita a <a href="../../modulos/04-funcoes/09-lambda.html">armadilha da variável do laço</a>.</p>
+<h3 id="reduce">reduce</h3>
+<p><code>reduce</code> combina todos os itens em um só valor, dois a dois. É o <code>accumulate</code> que só mostra o final:</p>
+<pre data-lang="python">from functools import reduce
+
+permissoes = [{"ler", "gravar", "apagar"}, {"ler", "gravar"}, {"ler", "imprimir"}]
+print(reduce(set.intersection, permissoes))
+</pre>
+<pre data-lang="saida">{'ler'}
+</pre>
+<p>Antes de usá-lo, veja se não existe algo mais direto: <code>sum</code>, <code>max</code>, <code>any</code>, <code>all</code>, <code>math.prod</code> ou <code>"".join</code>. Um laço de três linhas também costuma ser mais claro do que um <code>reduce</code> com <code>lambda</code>.</p>
+<h2 id="exemplo-pratico">Exemplo prático: sequências de estudo</h2>
+<p>Aplicativos de idiomas mostram há quantos dias seguidos você estuda. A partir dos dias registrados, o programa encontra cada sequência e a maior delas:</p>
+<pre data-lang="python">from datetime import date, timedelta
+from itertools import groupby, pairwise
+
+
+def sequencias(dias: set[date]) -&gt; list[tuple[date, int]]:
+    """Devolve (primeiro dia, quantidade) de cada série de dias seguidos."""
+    em_ordem = sorted(dias)
+    # Em dias seguidos, a data e a posição avançam juntas. A diferença entre elas não muda.
+    series = []
+    for _, grupo in groupby(enumerate(em_ordem), key=lambda par: par[1] - timedelta(days=par[0])):
+        datas = [dia for _, dia in grupo]
+        series.append((datas[0], len(datas)))
+    return series
+
+
+estudos = {date(2026, 3, dia) for dia in (2, 3, 4, 8, 9, 15, 16, 17, 18, 25)}
+for inicio, tamanho in sequencias(estudos):
+    print(f"{inicio:%d/%m}: {'#' * tamanho}")
+
+maior = max(sequencias(estudos), key=lambda serie: serie[1])
+print(f"Recorde: {maior[1]} dias, a partir de {maior[0]:%d/%m}")
+pausas = [(depois - antes).days - 1 for antes, depois in pairwise(sorted(estudos))]
+print("Maior pausa:", max(pausas), "dias")
+</pre>
+<pre data-lang="saida">02/03: ###
+08/03: ##
+15/03: ####
+25/03: #
+Recorde: 4 dias, a partir de 15/03
+Maior pausa: 6 dias
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>O truque está na chave. Para 2, 3 e 4 de março, com posições 0, 1 e 2, a diferença é sempre 2 de março. Quando um dia é pulado, a diferença muda, e começa outro grupo.</li>
+<li>Um raciocínio que não é óbvio merece um comentário. Sem ele, a linha do <code>groupby</code> seria um enigma.</li>
+<li><code>pairwise</code> resolve as pausas sem nenhum índice.</li>
+</ul>
+<p>Uma versão com um laço e um contador também seria boa, e mais fácil para quem não conhece <code>groupby</code>. Use <code>itertools</code> quando ele <strong>esclarece</strong>, e não para economizar linhas.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Usar o resultado duas vezes.</strong> A segunda vez vem vazia, sem erro. Guarde em uma lista.</p>
+<p><strong>Usar <code>groupby</code> sem ordenar.</strong> O mesmo grupo aparece em pedaços.</p>
+<p><strong>Colocar cache em uma função com efeitos.</strong> <code>@cache</code> em uma função que envia um e-mail faria o segundo envio não acontecer.</p>
+<p><strong>Colocar cache em um método.</strong> Ele guarda também o objeto, que não sai da memória enquanto estiver no cache. Para um cálculo caro de um objeto, use <code>functools.cached_property</code>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Importe as funções pelo nome: <code>from itertools import pairwise</code>.</li>
+<li>Dê nome às etapas. Três funções de <code>itertools</code> aninhadas em uma linha são difíceis de ler.</li>
+<li>Calcule a quantidade de combinações antes de percorrê-las.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="variacao-do-nivel-do-rio">Variação do nível do rio <span class="nivel">Básico</span></h3>
+<p>As medições, em centímetros, foram <code>[120, 118, 125, 140, 139]</code>. Mostre a variação entre medições seguidas e a maior subida.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from itertools import pairwise
+
+niveis = [120, 118, 125, 140, 139]
+variacoes = [depois - antes for antes, depois in pairwise(niveis)]
+print(variacoes, max(variacoes))
+</pre>
+<pre data-lang="saida">[-2, 7, 15, -1] 15
+</pre>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="equipes-de-quatro">Equipes de quatro <span class="nivel">Básico</span></h3>
+<p>Divida os números de inscrição de 1 a 10 em equipes de quatro. Mostre cada equipe em uma linha. O que acontece com a última?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from itertools import batched
+
+for numero, equipe in enumerate(batched(range(1, 11), 4), start=1):
+    print(f"Equipe {numero}:", *equipe)
+</pre>
+<pre data-lang="saida">Equipe 1: 1 2 3 4
+Equipe 2: 5 6 7 8
+Equipe 3: 9 10
+</pre>
+<p>A última fica com o que sobrou. Com <code>batched(..., 4, strict=True)</code>, do Python 3.13 em diante, uma equipe incompleta geraria <code>ValueError</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="cardapio-completo">Cardápio completo <span class="nivel">Básico</span></h3>
+<p>Com <code>massas = ["talharim", "nhoque"]</code>, <code>molhos = ["tomate", "pesto"]</code> e <code>tamanhos = ["P", "G"]</code>, mostre quantos pratos diferentes existem e os três primeiros.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from itertools import product
+
+massas, molhos, tamanhos = ["talharim", "nhoque"], ["tomate", "pesto"], ["P", "G"]
+pratos = list(product(massas, molhos, tamanhos))
+print(len(pratos))
+for prato in pratos[:3]:
+    print(" / ".join(prato))
+</pre>
+<pre data-lang="saida">8
+talharim / tomate / P
+talharim / tomate / G
+talharim / pesto / P
+</pre>
+<p>O último grupo é o que varia mais rápido, como o laço mais interno.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="qual-funcao">Qual função? <span class="nivel">Básico</span></h3>
+<p>Escolha entre <code>combinations</code>, <code>permutations</code>, <code>product</code>, <code>accumulate</code> e <code>chain</code>: (1) pódios possíveis, com ouro, prata e bronze; (2) duplas para um trabalho; (3) saldo depois de cada movimento; (4) todas as senhas de quatro dígitos; (5) percorrer três listas como se fossem uma.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>permutations(atletas, 3)</code>: trocar o ouro com a prata muda o resultado.</li>
+<li><code>combinations(alunos, 2)</code>: Lia e Rui é a mesma dupla que Rui e Lia.</li>
+<li><code>accumulate</code>.</li>
+<li><code>product("0123456789", repeat=4)</code>: os dígitos podem se repetir. O <code>repeat</code> evita escrever o argumento quatro vezes.</li>
+<li><code>chain</code>.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="compactar-repeticoes">Compactar repetições <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>compactar("aaabccdddd")</code>, que devolve <code>"a3b1c2d4"</code>, e <code>expandir</code>, que faz o caminho de volta, também com quantidades de dois dígitos ou mais.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import re
+from itertools import groupby
+
+
+def compactar(texto: str) -&gt; str:
+    return "".join(f"{letra}{len(list(grupo))}" for letra, grupo in groupby(texto))
+
+
+def expandir(texto: str) -&gt; str:
+    return "".join(letra * int(quantidade) for letra, quantidade in re.findall(r"(\D)(\d+)", texto))
+
+
+print(compactar("aaabccdddd"))
+print(expandir("a3b1c2d4"))
+original = "x" * 12 + "y"
+print(compactar(original), expandir(compactar(original)) == original)
+</pre>
+<pre data-lang="saida">a3b1c2d4
+aaabccdddd
+x12y1 True
+</pre>
+<p>O formato não serve para textos que contenham algarismos. Uma limitação assim deve aparecer na documentação da função.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="a-melhor-bagagem">A melhor bagagem <span class="nivel">Desafiador</span></h3>
+<p>Uma mochila suporta 7 kg. Cada objeto tem um peso e uma nota de utilidade. Escreva <code>melhor_bagagem(objetos, limite)</code>, que testa <strong>todos</strong> os subconjuntos e devolve o de maior utilidade total que cabe na mochila. No empate, o mais leve. Depois, calcule quantos subconjuntos seriam testados com 30 objetos.</p>
+<pre data-lang="texto">objetos = {
+    "barraca": (4, 9), "fogareiro": (2, 5), "livro": (1, 2),
+    "casaco": (2, 6), "câmera": (3, 4),
+}
+</pre>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p>Para cada tamanho de 0 até a quantidade de objetos, percorra <code>combinations(objetos, tamanho)</code>. <code>chain.from_iterable</code> junta todos os tamanhos em uma só sequência. Para o desempate, compare tuplas: <code>(utilidade, -peso)</code>.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from itertools import chain, combinations
+
+
+def melhor_bagagem(objetos: dict[str, tuple[int, int]], limite: int) -&gt; tuple[str, ...]:
+    """Testa todos os subconjuntos. O trabalho dobra a cada objeto acrescentado."""
+    def peso(grupo: tuple[str, ...]) -&gt; int:
+        return sum(objetos[nome][0] for nome in grupo)
+
+    def qualidade(grupo: tuple[str, ...]) -&gt; tuple[int, int]:
+        return sum(objetos[nome][1] for nome in grupo), -peso(grupo)
+
+    grupos = chain.from_iterable(combinations(objetos, n) for n in range(len(objetos) + 1))
+    return max((grupo for grupo in grupos if peso(grupo) &lt;= limite), key=qualidade)
+
+
+objetos = {
+    "barraca": (4, 9), "fogareiro": (2, 5), "livro": (1, 2),
+    "casaco": (2, 6), "câmera": (3, 4),
+}
+print(melhor_bagagem(objetos, 7))
+print(f"{2**30:,}")
+</pre>
+<pre data-lang="saida">('barraca', 'livro', 'casaco')
+1,073,741,824
+</pre>
+<ul>
+<li>Cada objeto entra ou não entra: são 2 opções para cada um, e 2 elevado a 30 passa de um bilhão. Testar tudo é simples e correto, mas só serve para poucos itens.</li>
+<li>O grupo vazio sempre cabe. Por isso <code>max</code> nunca recebe uma sequência vazia, mesmo com um limite de 0 kg.</li>
+<li>Este é o <strong>problema da mochila</strong>. Há técnicas que o resolvem para muitos objetos sem testar todos os grupos.</li>
+</ul>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/04-funcoes/08-primeira-classe.html">Funções como objetos de primeira classe</a></li>
+<li>Próximo passo: <a href="08-linha-de-comando.html">argumentos de linha de comando</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/itertools.html"><code>itertools</code></a>, com uma seção de receitas, e <a href="https://docs.python.org/pt-br/3/library/functools.html"><code>functools</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/12-precedencia.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precedência de operadores | Python Learning</title>
+<meta name="description" content="Em que ordem o Python calcula uma expressão, e quando os parênteses são obrigatórios, úteis ou dispensáveis.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Precedência de operadores</h1>
+<p class="resumo">Em que ordem o Python calcula uma expressão, e quando os parênteses são obrigatórios, úteis ou dispensáveis.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>A <strong>precedência</strong> define qual operação é realizada primeiro quando há várias na mesma expressão. Como na matemática, a multiplicação vem antes da soma:</p>
+<pre data-lang="repl">&gt;&gt;&gt; 2 + 3 * 4
+14
+&gt;&gt;&gt; (2 + 3) * 4
+20
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Sem uma ordem definida, <code>2 + 3 * 4</code> teria dois resultados possíveis. A linguagem adota a convenção matemática e a estende aos operadores que a matemática escolar não tem, como <code>==</code> e <code>and</code>.</p>
+<h2 id="ordem">A ordem</h2>
+<p>Da maior para a menor prioridade:</p>
+<div class="tabela"><table><thead><tr><th>Prioridade</th><th>Operadores</th><th>Descrição</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>( )</code></td><td>Parênteses</td></tr>
+<tr><td>2</td><td><code>**</code></td><td>Potência</td></tr>
+<tr><td>3</td><td><code>-x</code>, <code>+x</code></td><td>Sinal</td></tr>
+<tr><td>4</td><td><code>*</code>, <code>/</code>, <code>//</code>, <code>%</code></td><td>Multiplicação, divisões e resto</td></tr>
+<tr><td>5</td><td><code>+</code>, <code>-</code></td><td>Soma e subtração</td></tr>
+<tr><td>6</td><td><code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>in</code>, <code>is</code></td><td>Comparações</td></tr>
+<tr><td>7</td><td><code>not</code></td><td>Negação</td></tr>
+<tr><td>8</td><td><code>and</code></td><td>E</td></tr>
+<tr><td>9</td><td><code>or</code></td><td>Ou</td></tr>
+</tbody></table></div>
+<p>O resumo que vale memorizar: <strong>primeiro as contas, depois as comparações, por último a lógica</strong>. É por isso que <code>idade + 1 &gt;= 18 and ativo</code> funciona sem parênteses.</p>
+<h3 id="empates">Empates</h3>
+<p>Operadores da mesma prioridade são avaliados <strong>da esquerda para a direita</strong>:</p>
+<pre data-lang="repl">&gt;&gt;&gt; 100 / 10 * 2
+20.0
+&gt;&gt;&gt; 10 - 3 - 2
+5
+</pre>
+<p>A exceção é a potência, que vai da direita para a esquerda, como na notação matemática:</p>
+<pre data-lang="repl">&gt;&gt;&gt; 2 ** 3 ** 2
+512
+&gt;&gt;&gt; (2 ** 3) ** 2
+64
+</pre>
+<h2 id="passo-a-passo">Passo a passo</h2>
+<figure class="diagrama"><svg viewBox="0 0 700 250" role="img" aria-label="Redução da expressão 10 + 6 / 2 * 3 maior que 15 and not False, passo a passo">
+<text class="mono" x="20" y="34">10 + 6 / 2 * 3 &gt; 15 and not False</text><text class="peq" x="400" y="34">divisão: empata com *, está à esquerda</text>
+<text class="mono" x="20" y="74">10 + 3.0 * 3 &gt; 15 and not False</text><text class="peq" x="400" y="74">multiplicação</text>
+<text class="mono" x="20" y="114">10 + 9.0 &gt; 15 and not False</text><text class="peq" x="400" y="114">soma</text>
+<text class="mono" x="20" y="154">19.0 &gt; 15 and not False</text><text class="peq" x="400" y="154">comparação</text>
+<text class="mono" x="20" y="194">True and not False</text><text class="peq" x="400" y="194">not antes de and</text>
+<text class="mono" x="20" y="234">True and True</text><text class="peq" x="400" y="234">resultado: True</text>
+<path class="d-guia" d="M380 14V240"/>
+</svg><figcaption>A cada passo, uma operação é substituída pelo seu resultado. É assim que se confere uma expressão no papel.</figcaption></figure>
+<h2 id="parenteses">Quando usar parênteses</h2>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Exemplo</th></tr></thead>
+<tbody>
+<tr><td><strong>Obrigatórios</strong>: mudam o resultado</td><td><code>(nota1 + nota2) / 2</code></td></tr>
+<tr><td><strong>Úteis</strong>: não mudam, mas evitam dúvida</td><td><code>(assinante and ativo) or administrador</code></td></tr>
+<tr><td><strong>Dispensáveis</strong>: só poluem</td><td><code>(a) + (b)</code>, <code>return (total)</code></td></tr>
+</tbody></table></div>
+<p>Se você precisou consultar a tabela para entender uma linha, a próxima pessoa também precisará. Acrescente os parênteses.</p>
+<h2 id="exemplo-pratico">Exemplo prático: três versões de uma média</h2>
+<p>A média de 6, 8 e 10 é 8. Observe o que cada expressão calcula:</p>
+<pre data-lang="python">a, b, c = 6, 8, 10
+
+print(a + b + c / 3)
+print((a + b + c) / 3)
+print(a + (b + c) / 3)
+</pre>
+<pre data-lang="saida">17.333333333333332
+8.0
+12.0
+</pre>
+<p>Só a segunda está correta, e nenhuma gera erro. Uma regra de verificação simples detecta as outras: a média precisa estar entre o menor e o maior valor.</p>
+<h2 id="exemplo-pratico-2">Exemplo prático: desconto e imposto</h2>
+<pre data-lang="python" data-arquivo="nota_fiscal.py">preco = 80.00
+quantidade = 3
+desconto = 15.00
+IMPOSTO = 0.10
+
+errado = preco * quantidade - desconto * 1 + IMPOSTO
+correto = (preco * quantidade - desconto) * (1 + IMPOSTO)
+
+print("Sem parênteses:", errado)
+print("Com parênteses:", correto)
+</pre>
+<pre data-lang="saida">Sem parênteses: 225.1
+Com parênteses: 247.50000000000003
+</pre>
+<p><strong>Análise.</strong> Na versão sem parênteses, o imposto virou uma soma de 10 centavos. O resultado parece plausível, e por isso é perigoso. O valor correto exibe a imprecisão típica do <code>float</code>, vista em <a href="06-decimais.html#precisao">Números decimais</a>: formate com <code>.2f</code> ou use <code>Decimal</code>. Dividir em etapas é ainda melhor:</p>
+<pre data-lang="python">subtotal = 80.00 * 3
+com_desconto = subtotal - 15.00
+total = com_desconto * (1 + 0.10)
+print(f"{total:.2f}")
+</pre>
+<pre data-lang="saida">247.50
+</pre>
+<h2 id="armadilhas">Armadilhas</h2>
+<p><strong>Sinal negativo e potência.</strong> <code>-2 ** 2</code> é <code>-4</code>: a potência é calculada antes do sinal. Para elevar o número negativo, <code>(-2) ** 2</code>.</p>
+<p><strong><code>not</code> com comparação.</strong> <code>not a == b</code> significa <code>not (a == b)</code>. É mais claro escrever <code>a != b</code>.</p>
+<p><strong><code>and</code> antes de <code>or</code>.</strong> <code>A or B and C</code> significa <code>A or (B and C)</code>.</p>
+<pre data-lang="python">promocao = True
+tem_estoque = False
+cliente_vip = True
+
+print(cliente_vip or promocao and tem_estoque)
+print((cliente_vip or promocao) and tem_estoque)
+</pre>
+<pre data-lang="saida">True
+False
+</pre>
+<p>Na primeira, um cliente VIP compraria um produto sem estoque.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Prefira variáveis intermediárias a expressões com muitos parênteses.</li>
+<li>Ao misturar <code>and</code> e <code>or</code>, use parênteses sempre.</li>
+<li>Confira expressões novas com valores fáceis de calcular de cabeça.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="calcule-sem-executar">Calcule sem executar <span class="nivel">Básico</span></h3>
+<ol>
+<li><code>5 + 2 * 3 ** 2</code></li>
+<li><code>20 // 3 * 2 + 1</code></li>
+<li><code>10 % 4 + 6 / 3</code></li>
+<li><code>3 + 4 &gt; 5 and 2 * 2 == 4</code></li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>3 <strong> 2 = 9; 2 * 9 = 18; 5 + 18 = </strong>23**</li>
+<li>20 // 3 = 6; 6 * 2 = 12; 12 + 1 = <strong>13</strong></li>
+<li>10 % 4 = 2; 6 / 3 = 2.0; 2 + 2.0 = <strong>4.0</strong></li>
+<li>7 > 5 é <code>True</code>; 4 == 4 é <code>True</code>; o resultado é <strong><code>True</code></strong></li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="traduza-a-formula">Traduza a fórmula <span class="nivel">Intermediário</span></h3>
+<p>Escreva em Python e calcule com a = 1, b = -5 e c = 6:</p>
+<p>x = (−b + √(b² − 4ac)) / 2a</p>
+<p>Atenção: em <code>/ 2 * a</code> há uma armadilha.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">a, b, c = 1, -5, 6
+
+delta = b ** 2 - 4 * a * c
+x1 = (-b + delta ** 0.5) / (2 * a)
+x2 = (-b - delta ** 0.5) / (2 * a)
+
+print(x1, x2)
+</pre>
+<pre data-lang="saida">3.0 2.0
+</pre>
+<p><code>/ 2 * a</code> dividiria por 2 e depois <strong>multiplicaria</strong> por <code>a</code>, porque os dois operadores têm a mesma prioridade. Com <code>a = 1</code> o erro não apareceria no teste. Teste também com <code>a = 2, b = -14, c = 24</code>, cujas raízes são 4 e 3.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="10-operadores-aritmeticos.html">Operadores aritméticos e de atribuição</a></li>
+<li><a href="11-operadores-relacionais-e-logicos.html">Operadores relacionais e lógicos</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/expressions.html#operator-precedence">tabela completa de precedência</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

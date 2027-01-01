@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/01-introducao/10-estrutura-e-indentacao.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estrutura de um programa e indentação | Python Learning</title>
+<meta name="description" content="Como um arquivo Python é organizado e por que os espaços no início da linha fazem parte da linguagem.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Estrutura de um programa e indentação</h1>
+<p class="resumo">Como um arquivo Python é organizado e por que os espaços no início da linha fazem parte da linguagem.</p>
+<h2 id="ordem">A ordem de execução</h2>
+<p>Um programa Python é executado <strong>de cima para baixo</strong>, uma instrução de cada vez. Normalmente cada linha contém uma instrução, sem ponto e vírgula no final.</p>
+<p>A consequência imediata: um nome só pode ser usado depois de ter sido criado.</p>
+<pre data-lang="python" data-erro="NameError">print(cidade)
+cidade = "Natal"
+</pre>
+<pre data-lang="saida">Traceback (most recent call last):
+  File "C:\estudos\programa.py", line 1, in &lt;module&gt;
+    print(cidade)
+          ^^^^^^
+NameError: name 'cidade' is not defined
+</pre>
+<h2 id="o-que-e">O que é indentação</h2>
+<p><strong>Indentação</strong> é o recuo no início da linha. Em muitas linguagens ela só deixa o código bonito. Em Python ela tem significado: linhas com o mesmo recuo formam um <strong>bloco</strong>, e o bloco pertence à linha anterior terminada em dois-pontos.</p>
+<h2 id="por-que">Por que existe</h2>
+<p>Toda linguagem precisa de um jeito de dizer "estas linhas pertencem a esta condição". Muitas usam chaves <code>{ }</code>, e os programadores acrescentam o recuo para facilitar a leitura. Surgem então duas informações sobre a mesma coisa, que podem se contradizer. Python usa só o recuo: o que você vê é o que o programa faz.</p>
+<h2 id="sintaxe">Sintaxe</h2>
+<pre data-lang="texto">instrução que abre um bloco:
+    linha dentro do bloco
+    outra linha dentro do bloco
+linha fora do bloco
+</pre>
+<p>São duas regras:</p>
+<ol>
+<li>A linha que abre o bloco termina em <strong>dois-pontos</strong> (<code>:</code>).</li>
+<li>As linhas do bloco têm <strong>o mesmo recuo</strong>, maior que o da linha que o abriu. O padrão é de <strong>4 espaços</strong> por nível.</li>
+</ol>
+<p><code>if</code>, <code>else</code>, <code>for</code>, <code>while</code>, <code>def</code> e <code>class</code> são exemplos de palavras que abrem blocos. Você as estudará nos próximos módulos.</p>
+<h2 id="exemplo-basico">Exemplo básico</h2>
+<pre data-lang="python">temperatura = 38.5
+
+if temperatura &gt; 37.8:
+    print("Temperatura elevada")
+    print("Procure orientação médica")
+print("Medição registrada")
+</pre>
+<pre data-lang="saida">Temperatura elevada
+Procure orientação médica
+Medição registrada
+</pre>
+<p>Mude <code>temperatura</code> para <code>36.5</code> e só a última mensagem aparece. As duas linhas recuadas dependem da condição. A última não.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 195" role="img" aria-label="Níveis de recuo: o bloco do if tem um nível a mais e a última linha volta ao nível zero">
+<path class="d-guia" d="M26 15V182"/>
+<rect class="d-aqui" x="70" y="78" width="370" height="66" rx="4"/>
+<text class="mono" x="34" y="30">temperatura = 38.5</text><text class="mono" x="34" y="66">if temperatura &gt; 37.8:</text><text class="mono" x="82" y="102">print("Temperatura elevada")</text><text class="mono" x="82" y="132">print("Procure orientação médica")</text><text class="mono" x="34" y="172">print("Medição registrada")</text>
+<path class="d-linha" d="M440 111H470"/><text x="478" y="107">bloco do if (nível 1)</text><text class="peq" x="478" y="126">só se a condição for verdadeira</text>
+<path class="d-linha" d="M270 167H470"/><text class="peq" x="478" y="172">fora do bloco (nível 0): sempre</text>
+</svg><figcaption>Quando o recuo volta ao nível anterior, o bloco terminou. Não existe um comando "fim".</figcaption></figure>
+<h2 id="recuo-muda">Mudar o recuo muda o programa</h2>
+<p>Os dois programas abaixo têm as mesmas palavras, na mesma ordem. Só o recuo da última linha é diferente.</p>
+<pre data-lang="python">for item in ["caderno", "caneta", "lápis"]:
+    print("Embalando", item)
+    print("Pedido pronto")
+</pre>
+<pre data-lang="saida">Embalando caderno
+Pedido pronto
+Embalando caneta
+Pedido pronto
+Embalando lápis
+Pedido pronto
+</pre>
+<pre data-lang="python">for item in ["caderno", "caneta", "lápis"]:
+    print("Embalando", item)
+print("Pedido pronto")
+</pre>
+<pre data-lang="saida">Embalando caderno
+Embalando caneta
+Embalando lápis
+Pedido pronto
+</pre>
+<p>O primeiro não gera erro nenhum, mas avisa que o pedido está pronto três vezes. É um <strong>erro de lógica</strong>, e o Python não tem como saber que a intenção era outra.</p>
+<h2 id="aninhados">Blocos dentro de blocos</h2>
+<p>Cada nível acrescenta 4 espaços:</p>
+<div class="rastreador">
+<pre data-lang="python">saldo = 80
+for compra in [50, 40]:
+    if compra &lt;= saldo:
+        saldo = saldo - compra
+        print("Aprovada:", compra)
+    else:
+        print("Recusada:", compra)
+print("Saldo final:", saldo)
+</pre>
+<script type="application/json">[{"l": 1, "v": {"saldo": "80"}, "s": "", "t": "saldo começa com 80."}, {"l": 2, "v": {"saldo": "80", "compra": "50"}, "s": "", "t": "Primeira volta: compra vale 50."}, {"l": 3, "v": {"saldo": "80", "compra": "50"}, "s": "", "t": "50 <= 80 é verdadeiro. O bloco do if será executado."}, {"l": 4, "v": {"saldo": "30", "compra": "50"}, "s": "", "t": "Nível 2 de recuo: o saldo cai para 30."}, {"l": 5, "v": {"saldo": "30", "compra": "50"}, "s": "Aprovada: 50", "t": "A compra é aprovada. O else é ignorado."}, {"l": 2, "v": {"saldo": "30", "compra": "40"}, "s": "Aprovada: 50", "t": "De volta ao for: compra passa a valer 40."}, {"l": 3, "v": {"saldo": "30", "compra": "40"}, "s": "Aprovada: 50", "t": "40 <= 30 é falso. O bloco do if é pulado."}, {"l": 7, "v": {"saldo": "30", "compra": "40"}, "s": "Aprovada: 50\nRecusada: 40", "t": "Executa o bloco do else: a compra é recusada e o saldo não muda."}, {"l": 2, "v": {"saldo": "30", "compra": "40"}, "s": "Aprovada: 50\nRecusada: 40", "t": "Acabaram as compras, então a repetição termina."}, {"l": 8, "v": {"saldo": "30", "compra": "40"}, "s": "Aprovada: 50\nRecusada: 40\nSaldo final: 30", "t": "Nível 0 de recuo: executa uma única vez, no final."}]</script>
+</div>
+<h2 id="linhas-longas">Linhas longas</h2>
+<p>A recomendação da PEP 8 é de até 79 caracteres por linha (muitos projetos adotam 88). Dentro de parênteses, colchetes ou chaves, você pode quebrar a linha livremente:</p>
+<pre data-lang="python">preco_produto = 100
+frete = 20
+imposto = 15
+desconto = 10
+
+total = (
+    preco_produto
+    + frete
+    + imposto
+    - desconto
+)
+print(total)
+</pre>
+<pre data-lang="saida">125
+</pre>
+<p>Essas quebras não criam um bloco, pois os parênteses mostram que a instrução ainda não acabou.</p>
+<h2 id="organizacao">Organização de um arquivo</h2>
+<p>Por convenção, um programa segue esta ordem:</p>
+<pre data-lang="python" data-arquivo="pintura.py">"""Calcula quantas latas de tinta comprar."""           # 1. descrição
+
+import math                                            # 2. importações
+
+METROS_POR_LATA = 40                                   # 3. constantes
+
+
+def calcular_latas(area):                              # 4. funções
+    return math.ceil(area / METROS_POR_LATA)
+
+
+parede = 130                                           # 5. programa principal
+print("Latas necessárias:", calcular_latas(parede))
+</pre>
+<pre data-lang="saida">Latas necessárias: 4
+</pre>
+<p><strong>Análise.</strong> Não se preocupe com <code>def</code> e <code>import</code>, que têm módulos próprios. Observe a organização: quem abre o arquivo encontra primeiro o propósito, depois as dependências, os valores fixos, as peças e, por fim, o que é executado. As linhas em branco separam ideias e não alteram a execução.</p>
+<p>A conta dá 3,25 latas. Como ninguém compra um quarto de lata, <code>math.ceil</code> arredonda para cima.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Faltou o recuo depois dos dois-pontos.</strong></p>
+<pre data-lang="python" data-erro="IndentationError">if True:
+print("Olá")
+</pre>
+<pre data-lang="saida">  File "C:\estudos\programa.py", line 2
+    print("Olá")
+    ^^^^^
+IndentationError: expected an indented block after 'if' statement on line 1
+</pre>
+<p><strong>Recuo sem motivo.</strong> Uma linha recuada sem que a anterior abra um bloco gera <code>IndentationError: unexpected indent</code>.</p>
+<p><strong>Recuo que não corresponde a nenhum nível.</strong> Usar 4 espaços em uma linha e 3 na seguinte gera <code>unindent does not match any outer indentation level</code>.</p>
+<p><strong>Faltaram os dois-pontos.</strong></p>
+<pre data-lang="python" data-erro="SyntaxError">if 5 &gt; 3
+    print("Maior")
+</pre>
+<pre data-lang="saida">  File "C:\estudos\programa.py", line 1
+    if 5 &gt; 3
+            ^
+SyntaxError: expected ':'
+</pre>
+<p><strong>Misturar tabulações e espaços.</strong> Na tela parecem iguais, mas são caracteres diferentes. O Python recusa combinações ambíguas com <code>TabError</code>. Configure o editor para inserir espaços, como mostrado em <a href="03-vscode.html#configuracoes">Instalar e configurar o VS Code</a>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Use sempre 4 espaços. É o padrão da <a href="https://peps.python.org/pep-0008/#indentation">PEP 8</a> e de praticamente todos os projetos.</li>
+<li>Selecione linhas e use <kbd>Tab</kbd> ou <kbd>Shift</kbd> + <kbd>Tab</kbd> para ajustar o recuo de várias de uma vez.</li>
+<li>Se o código passa de três ou quatro níveis de recuo, provavelmente dá para simplificá-lo. O <a href="../../modulos/04-funcoes/13-organizacao.html">módulo 4</a> mostra como fazer isso com funções.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="preveja-a-saida">Preveja a saída <span class="nivel">Básico</span></h3>
+<p>O que é exibido? Responda antes de executar.</p>
+<pre data-lang="python">idade = 15
+if idade &gt;= 18:
+    print("A")
+    print("B")
+print("C")
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Só <code>C</code>. A condição é falsa, então as duas linhas do bloco são puladas. <code>print("C")</code> não tem recuo, está fora do bloco e executa sempre.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="corrija-o-recuo">Corrija o recuo <span class="nivel">Intermediário</span></h3>
+<p>O programa deveria mostrar cada nota e, no final, uma única vez, a soma. Há dois problemas de recuo.</p>
+<pre data-lang="python" data-erro="IndentationError">soma = 0
+for nota in [7, 8, 9]:
+print("Nota:", nota)
+    soma = soma + nota
+    print("Soma:", soma)
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>O primeiro <code>print</code> precisa estar dentro do <code>for</code>, e o último, fora:</p>
+<pre data-lang="python">soma = 0
+for nota in [7, 8, 9]:
+    print("Nota:", nota)
+    soma = soma + nota
+print("Soma:", soma)
+</pre>
+<pre data-lang="saida">Nota: 7
+Nota: 8
+Nota: 9
+Soma: 24
+</pre>
+<p>O primeiro problema impede o programa de executar, e o Python avisa. O segundo é um erro de lógica: o programa rodaria, mostrando somas parciais, e só quem conhece o objetivo perceberia.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="tres-versoes">Três versões <span class="nivel">Desafiador</span></h3>
+<p>Usando apenas as linhas abaixo, sem mudar as palavras nem a ordem, encontre recuos que façam a palavra <code>fim</code> aparecer: (a) quatro vezes; (b) duas vezes; (c) uma vez.</p>
+<pre data-lang="texto">for i in [1, 2]:
+for j in [1, 2]:
+print(i, j)
+print("fim")
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>O segundo <code>for</code> e o <code>print(i, j)</code> precisam estar aninhados. O que muda é o recuo da última linha.</p>
+<pre data-lang="python"># (a) dentro do segundo for: 2 x 2 = 4 vezes
+for i in [1, 2]:
+    for j in [1, 2]:
+        print(i, j)
+        print("fim")
+</pre>
+<pre data-lang="python"># (b) dentro só do primeiro for: 2 vezes
+for i in [1, 2]:
+    for j in [1, 2]:
+        print(i, j)
+    print("fim")
+</pre>
+<pre data-lang="python"># (c) fora dos dois: 1 vez
+for i in [1, 2]:
+    for j in [1, 2]:
+        print(i, j)
+print("fim")
+</pre>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="07-algoritmos-e-logica.html">Algoritmos e lógica de programação</a>: decisão e repetição</li>
+<li><a href="11-comentarios.html">Comentários</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/reference/lexical_analysis.html#indentation">indentação na referência da linguagem</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

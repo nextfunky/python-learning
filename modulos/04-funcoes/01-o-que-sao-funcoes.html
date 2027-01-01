@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/04-funcoes/01-o-que-sao-funcoes.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que são funções e por que utilizá-las | Python Learning</title>
+<meta name="description" content="Dar um nome a um trecho de código para usá-lo quantas vezes for preciso, sem copiá-lo e sem precisar lembrar como ele funciona por dentro.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>O que são funções e por que utilizá-las</h1>
+<p class="resumo">Dar um nome a um trecho de código para usá-lo quantas vezes for preciso, sem copiá-lo e sem precisar lembrar como ele funciona por dentro.</p>
+<h2 id="antes-de-comecar">Antes de começar</h2>
+<p>Três problemas do módulo 3, para resolver sem consultar. Se dois deles travarem, revise os capítulos indicados antes de seguir.</p>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-dias-quentes">Aquecimento: dias quentes <span class="nivel">Básico</span></h3>
+<p>Com <code>maximas = [31, 18, 25, 36, 22]</code>, crie outra lista só com as temperaturas acima de 24.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">maximas = [31, 18, 25, 36, 22]
+quentes = [graus for graus in maximas if graus &gt; 24]
+print(quentes)
+</pre>
+<pre data-lang="saida">[31, 25, 36]
+</pre>
+<p>Para revisar: <a href="../../modulos/03-estruturas-de-dados/10-list-comprehension.html">list comprehension</a>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-figurinhas-repetidas">Aquecimento: figurinhas repetidas <span class="nivel">Básico</span></h3>
+<p>Com <code>figurinhas = [12, 7, 12, 30, 7, 12]</code>, conte quantas há de cada número e mostre só os números repetidos.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">figurinhas = [12, 7, 12, 30, 7, 12]
+
+contagem = {}
+for numero in figurinhas:
+    contagem[numero] = contagem.get(numero, 0) + 1
+
+for numero, quantidade in contagem.items():
+    if quantidade &gt; 1:
+        print(numero, "aparece", quantidade, "vezes")
+</pre>
+<pre data-lang="saida">12 aparece 3 vezes
+7 aparece 2 vezes
+</pre>
+<p>Para revisar: <a href="../../modulos/03-estruturas-de-dados/07-dicionarios.html">dicionários</a> e <a href="../../modulos/03-estruturas-de-dados/08-metodos-de-dicionarios.html">métodos de dicionários</a>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="aquecimento-o-filme-mais-longo">Aquecimento: o filme mais longo <span class="nivel">Básico</span></h3>
+<p>Mostre o título do filme mais longo da lista abaixo, usando um laço.</p>
+<pre data-lang="python">filmes = [
+    {"titulo": "Aurora", "minutos": 94},
+    {"titulo": "Maré Alta", "minutos": 131},
+    {"titulo": "O Farol", "minutos": 109},
+]
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">filmes = [
+    {"titulo": "Aurora", "minutos": 94},
+    {"titulo": "Maré Alta", "minutos": 131},
+    {"titulo": "O Farol", "minutos": 109},
+]
+
+mais_longo = filmes[0]
+for filme in filmes:
+    if filme["minutos"] &gt; mais_longo["minutos"]:
+        mais_longo = filme
+print(mais_longo["titulo"])
+</pre>
+<pre data-lang="saida">Maré Alta
+</pre>
+<p>Para revisar: <a href="../../modulos/03-estruturas-de-dados/13-listas-de-dicionarios.html">listas de dicionários</a>.</p>
+</details>
+</section>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma <strong>função</strong> é um bloco de código com nome, que realiza uma tarefa quando é <strong>chamado</strong>. Ela pode receber dados e pode devolver um resultado.</p>
+<p>Você já usa funções desde o primeiro capítulo: <code>print</code>, <code>input</code>, <code>len</code>, <code>sum</code>, <code>sorted</code>. Alguém as escreveu uma vez, e milhões de programas as usam sem conhecer o código delas. Neste módulo, você passa a escrever as suas.</p>
+<pre data-lang="python">def calcular_desconto(preco, percentual):
+    return preco * percentual / 100
+
+
+print(calcular_desconto(200, 15))
+print(calcular_desconto(80, 5))
+</pre>
+<pre data-lang="saida">30.0
+4.0
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Considere um programa que mostra o preço final de três produtos, sem funções:</p>
+<pre data-lang="python">preco = 200.0
+final = preco - preco * 15 / 100
+if final &lt; 0:
+    final = 0.0
+print(f"Mochila: R$ {final:.2f}")
+
+preco = 80.0
+final = preco - preco * 5 / 100
+if final &lt; 0:
+    final = 0.0
+print(f"Caderno: R$ {final:.2f}")
+
+preco = 35.0
+final = preco - preco * 10 / 10
+if final &lt; 0:
+    final = 0.0
+print(f"Caneta: R$ {final:.2f}")
+</pre>
+<pre data-lang="saida">Mochila: R$ 170.00
+Caderno: R$ 76.00
+Caneta: R$ 0.00
+</pre>
+<p>A caneta saiu de graça. No terceiro bloco, alguém digitou <code>10</code> em vez de <code>100</code>. Ao ler três blocos quase iguais, é fácil não notar. Com uma função, a regra existe em <strong>um</strong> lugar:</p>
+<pre data-lang="python">def preco_final(preco, percentual):
+    final = preco - preco * percentual / 100
+    return max(final, 0.0)
+
+
+for nome, preco, percentual in [("Mochila", 200, 15), ("Caderno", 80, 5), ("Caneta", 35, 10)]:
+    print(f"{nome}: R$ {preco_final(preco, percentual):.2f}")
+</pre>
+<pre data-lang="saida">Mochila: R$ 170.00
+Caderno: R$ 76.00
+Caneta: R$ 31.50
+</pre>
+<div class="tabela"><table><thead><tr><th>Benefício</th><th>O que significa na prática</th></tr></thead>
+<tbody>
+<tr><td><strong>Reutilização</strong></td><td>Escreve-se uma vez e usa-se em qualquer lugar</td></tr>
+<tr><td><strong>Correção em um ponto só</strong></td><td>Mudou a regra? Altera-se uma linha</td></tr>
+<tr><td><strong>Leitura</strong></td><td><code>preco_final(preco, percentual)</code> diz o que acontece sem mostrar como</td></tr>
+<tr><td><strong>Teste</strong></td><td>Um trecho com entrada e saída claras pode ser verificado isoladamente</td></tr>
+<tr><td><strong>Divisão do trabalho</strong></td><td>Um problema grande vira vários pequenos</td></tr>
+</tbody></table></div>
+<aside class="caixa analogia"><p class="caixa-titulo">Comparação: a receita dentro da receita</p>
+<p>Uma receita de torta diz "prepare a massa básica (página 12)". Quem escreveu não repetiu os passos da massa em cada torta. Se a massa for melhorada, todas as tortas melhoram. E quem lê a receita da torta entende o conjunto sem se perder nos detalhes da massa.</p>
+</aside>
+<h2 id="como-funciona">Como funciona</h2>
+<p>Há dois momentos distintos:</p>
+<ol>
+<li><strong>Definição.</strong> Com <code>def</code>, o Python registra o nome e guarda o bloco. <strong>Nada do bloco é executado.</strong></li>
+<li><strong>Chamada.</strong> Ao encontrar o nome seguido de parênteses, o Python pausa onde está, executa o bloco e volta ao mesmo ponto com o resultado.</li>
+</ol>
+<figure class="diagrama"><svg viewBox="0 0 700 250" role="img" aria-label="O programa pausa na chamada, a função executa e devolve o valor ao ponto da chamada">
+<text class="meio forte" x="155" y="22">programa</text><text class="meio forte" x="535" y="22">função dobrar</text>
+<rect class="d-caixa" x="20" y="38" width="270" height="40" rx="6"/><text class="meio mono" x="155" y="63">def dobrar(numero): ...</text>
+<path class="d-seta" d="M155 78V95"/>
+<rect class="d-aqui" x="20" y="98" width="270" height="56" rx="6"/><text class="meio mono" x="155" y="122">a = dobrar(5)</text><text class="meio peq" x="155" y="142">pausa aqui e espera a resposta</text>
+<path class="d-seta" d="M155 154V187"/>
+<rect class="d-caixa" x="20" y="190" width="270" height="40" rx="6"/><text class="meio mono" x="155" y="215">print(a)</text>
+<path class="d-seta" d="M290 112H417"/><text class="meio peq" x="353" y="103">envia 5</text>
+<rect class="d-azul" x="420" y="60" width="230" height="140" rx="6"/><text class="meio mono" x="535" y="98">numero = 5</text><text class="meio mono" x="535" y="130">resultado = 5 * 2</text><text class="meio mono" x="535" y="162">return resultado</text>
+<path class="d-seta" d="M420 143H293"/><text class="meio peq" x="355" y="163">devolve 10</text>
+</svg><figcaption>A chamada é uma expressão. Depois que a função termina, dobrar(5) vale 10 naquele ponto do programa.</figcaption></figure>
+<p>Acompanhe linha a linha. As variáveis da função aparecem com o nome dela na frente e existem só enquanto ela está em execução:</p>
+<div class="rastreador">
+<pre data-lang="python">def dobrar(numero):
+    resultado = numero * 2
+    return resultado
+
+a = dobrar(5)
+b = dobrar(a)
+print(b)
+</pre>
+<script type="application/json">[{"l": 1, "v": {}, "s": "", "t": "A função é registrada. O bloco dela não é executado."}, {"l": 5, "v": {"dobrar: numero": "5"}, "s": "", "t": "A linha contém uma chamada. O programa pausa e envia 5 para a função."}, {"l": 2, "v": {"dobrar: numero": "5", "dobrar: resultado": "10"}, "s": "", "t": "Dentro da função, numero vale 5. O dobro é calculado."}, {"l": 3, "v": {"a": "10"}, "s": "", "t": "return devolve 10. As variáveis da função desaparecem, e a recebe o valor."}, {"l": 6, "v": {"a": "10", "dobrar: numero": "10"}, "s": "", "t": "Segunda chamada, com o valor de a."}, {"l": 2, "v": {"a": "10", "dobrar: numero": "10", "dobrar: resultado": "20"}, "s": "", "t": "Agora numero vale 10. É uma execução nova, sem lembrança da anterior."}, {"l": 3, "v": {"a": "10", "b": "20"}, "s": "", "t": "Devolve 20, que é guardado em b."}, {"l": 7, "v": {"a": "10", "b": "20"}, "s": "20", "t": "O programa segue normalmente."}]</script>
+</div>
+<h2 id="contrato">Uma função é um contrato</h2>
+<p>Quem usa uma função só precisa saber três coisas:</p>
+<ol>
+<li><strong>O que ela faz</strong>, expresso no nome.</li>
+<li><strong>O que ela recebe</strong>, nos parâmetros.</li>
+<li><strong>O que ela devolve.</strong></li>
+</ol>
+<p>O interior pode ser reescrito por completo, e quem a usa nem percebe, desde que o contrato continue o mesmo. Essa separação entre <strong>o que</strong> e <strong>como</strong> se chama <strong>abstração</strong>, e é a ideia mais importante deste módulo.</p>
+<h2 id="quando">Quando criar uma função</h2>
+<ul>
+<li>O mesmo trecho aparece pela segunda vez.</li>
+<li>Você sentiu vontade de escrever um comentário explicando o que um bloco faz. O comentário costuma virar o nome da função.</li>
+<li>O trecho resolve um problema que tem nome próprio: calcular frete, validar CPF, ler um número.</li>
+<li>O programa principal ficou longo demais para ser lido de uma vez.</li>
+</ul>
+<p>Não é preciso criar uma função para cada linha. Se o nome não disser nada além do que o código já diz, ela atrapalha.</p>
+<h2 id="exemplo-pratico">Exemplo prático: relatório de consumo</h2>
+<p>Um programa pequeno, dividido em três funções. Leia primeiro as últimas linhas:</p>
+<pre data-lang="python" data-arquivo="consumo.py">def media(valores):
+    return sum(valores) / len(valores)
+
+
+def classificar(consumo, referencia):
+    if consumo &gt; referencia * 1.2:
+        return "alto"
+    if consumo &lt; referencia * 0.8:
+        return "baixo"
+    return "normal"
+
+
+def mostrar_relatorio(consumos):
+    referencia = media(consumos)
+    print(f"Média: {referencia:.1f} kWh")
+    for mes, consumo in enumerate(consumos, start=1):
+        print(f"Mês {mes}: {consumo} kWh, {classificar(consumo, referencia)}")
+
+
+mostrar_relatorio([180, 210, 150, 260])
+</pre>
+<pre data-lang="saida">Média: 200.0 kWh
+Mês 1: 180 kWh, normal
+Mês 2: 210 kWh, normal
+Mês 3: 150 kWh, baixo
+Mês 4: 260 kWh, alto
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>O programa principal tem <strong>uma linha</strong>, e ela diz o que acontece.</li>
+<li>Uma função pode chamar outras. <code>mostrar_relatorio</code> usa <code>media</code> e <code>classificar</code> sem saber como elas funcionam.</li>
+<li>Se a regra de "consumo alto" mudar de 20% para 30%, só <code>classificar</code> é alterada.</li>
+<li><code>media</code> não sabe nada sobre energia. Serve para notas, temperaturas ou preços. Funções genéricas são as mais reaproveitadas.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Definir e esquecer de chamar.</strong> O programa executa, não mostra nada e não dá erro. Uma função que ninguém chama nunca é executada.</p>
+<p><strong>Esquecer os parênteses.</strong> <code>media</code> é a função. <code>media(notas)</code> é o resultado dela. Sem os parênteses, <code>print(media)</code> mostra algo como <code>&lt;function media at 0x000001F2...&gt;</code>.</p>
+<p><strong>Chamar antes de definir:</strong></p>
+<pre data-lang="python" data-erro="NameError">saudar()
+
+
+def saudar():
+    print("Olá")
+</pre>
+<p>O arquivo é executado de cima para baixo. Na primeira linha, o nome <code>saudar</code> ainda não existe.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Uma função, uma tarefa. Se a descrição dela precisa de "e", talvez sejam duas.</li>
+<li>Deixe duas linhas em branco entre funções, como recomenda a PEP 8.</li>
+<li>Coloque as definições no início do arquivo e o programa principal no final.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="sua-primeira-funcao">Sua primeira função <span class="nivel">Básico</span></h3>
+<p>Escreva <code>linha()</code>, que mostra 20 traços. Use-a antes e depois do texto <code>Relatório</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def linha():
+    print("-" * 20)
+
+
+linha()
+print("Relatório")
+linha()
+</pre>
+<pre data-lang="saida">--------------------
+Relatório
+--------------------
+</pre>
+<p>Para trocar o traço por outro sinal, basta alterar um lugar.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="leia-as-chamadas">Leia as chamadas <span class="nivel">Básico</span></h3>
+<p>Sem executar, diga o que é exibido:</p>
+<pre data-lang="python">def avisar():
+    print("B")
+
+print("A")
+avisar()
+print("C")
+avisar()
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>A, B, C, B, um por linha. A definição não exibe nada. Cada chamada executa o bloco e devolve o controle para a linha seguinte.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="encontre-a-funcao-escondida">Encontre a função escondida <span class="nivel">Intermediário</span></h3>
+<p>O programa repete um trecho. Identifique o que muda e o que permanece, e reescreva com uma função.</p>
+<pre data-lang="python">notas_ana = [7, 9, 8]
+media = sum(notas_ana) / len(notas_ana)
+print("Ana:", "aprovada" if media &gt;= 7 else "em recuperação")
+notas_rui = [5, 6, 8]
+media = sum(notas_rui) / len(notas_rui)
+print("Rui:", "aprovado" if media &gt;= 7 else "em recuperação")
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Mudam o nome e as notas, que serão os parâmetros. Permanecem o cálculo e a regra de aprovação.</p>
+<pre data-lang="python">def situacao(notas):
+    media = sum(notas) / len(notas)
+    return "aprovação" if media &gt;= 7 else "recuperação"
+
+
+print("Ana:", situacao([7, 9, 8]))
+print("Rui:", situacao([5, 6, 8]))
+</pre>
+<pre data-lang="saida">Ana: aprovação
+Rui: recuperação
+</pre>
+<p>A função <strong>devolve</strong> a situação em vez de exibi-la. Assim ela serve também para contar aprovados ou gravar em um arquivo. O capítulo sobre <a href="03-return.html"><code>return</code></a> desenvolve essa ideia.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="02-def-e-parametros.html">Definição com def, parâmetros e argumentos</a></li>
+<li><a href="../../modulos/02-fundamentos/24-desenvolvimento-de-algoritmos.html">Desenvolvimento de algoritmos em Python</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#defining-functions">definindo funções</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

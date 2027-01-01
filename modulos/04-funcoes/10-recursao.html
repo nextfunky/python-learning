@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/04-funcoes/10-recursao.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funções recursivas | Python Learning</title>
+<meta name="description" content="Funções que chamam a si mesmas para resolver uma versão menor do mesmo problema.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Funções recursivas</h1>
+<p class="resumo">Funções que chamam a si mesmas para resolver uma versão menor do mesmo problema.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Uma função <strong>recursiva</strong> chama a si mesma. Ela resolve um problema reduzindo-o a uma versão menor dele próprio, até chegar a um caso tão simples que a resposta é imediata.</p>
+<p>O fatorial é o exemplo clássico. <code>4!</code> é <code>4 × 3 × 2 × 1</code>, e também <code>4 × 3!</code>:</p>
+<pre data-lang="python">def fatorial(n):
+    if n &lt;= 1:
+        return 1
+    return n * fatorial(n - 1)
+
+
+print(fatorial(4))
+</pre>
+<pre data-lang="saida">24
+</pre>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>Para o fatorial, um laço seria suficiente. A recursão mostra seu valor em dados que <strong>contêm a si mesmos</strong>: pastas dentro de pastas, comentários com respostas que têm respostas, categorias com subcategorias. A quantidade de níveis é desconhecida, e um número fixo de laços aninhados não resolve.</p>
+<h2 id="partes">As duas partes obrigatórias</h2>
+<div class="tabela"><table><thead><tr><th>Parte</th><th>O que faz</th><th>No fatorial</th></tr></thead>
+<tbody>
+<tr><td><strong>Caso base</strong></td><td>Responde sem nova chamada. É o que encerra</td><td><code>if n &lt;= 1: return 1</code></td></tr>
+<tr><td><strong>Passo recursivo</strong></td><td>Chama a função com um problema <strong>menor</strong></td><td><code>n * fatorial(n - 1)</code></td></tr>
+</tbody></table></div>
+<p>Sem caso base, ou se o problema não diminuir, as chamadas não terminam.</p>
+<h2 id="como-funciona">Como funciona</h2>
+<p>Cada chamada tem as próprias variáveis e fica <strong>pausada</strong> à espera da chamada que fez. O Python guarda essas chamadas em uma pilha: a última a entrar é a primeira a terminar. No rastreador, "2ª" indica a segunda chamada ativa:</p>
+<div class="rastreador">
+<pre data-lang="python">def fatorial(n):
+    if n &lt;= 1:
+        return 1
+    menor = fatorial(n - 1)
+    return n * menor
+
+print(fatorial(3))
+</pre>
+<script type="application/json">[{"l": 1, "v": {}, "s": "", "t": "A função é registrada."}, {"l": 7, "v": {"fatorial (1ª): n": "3"}, "s": "", "t": "Primeira chamada, com n igual a 3."}, {"l": 2, "v": {"fatorial (1ª): n": "3"}, "s": "", "t": "3 é menor ou igual a 1? Não."}, {"l": 4, "v": {"fatorial (1ª): n": "3", "fatorial (2ª): n": "2"}, "s": "", "t": "Para continuar, é preciso conhecer fatorial(2). Esta chamada fica em pausa."}, {"l": 2, "v": {"fatorial (1ª): n": "3", "fatorial (2ª): n": "2"}, "s": "", "t": "Segunda chamada, com o próprio n, igual a 2. A primeira continua existindo."}, {"l": 4, "v": {"fatorial (1ª): n": "3", "fatorial (2ª): n": "2", "fatorial (3ª): n": "1"}, "s": "", "t": "Precisa de fatorial(1). A segunda também fica em pausa."}, {"l": 2, "v": {"fatorial (1ª): n": "3", "fatorial (2ª): n": "2", "fatorial (3ª): n": "1"}, "s": "", "t": "Terceira chamada: n é 1. Este é o caso base."}, {"l": 3, "v": {"fatorial (1ª): n": "3", "fatorial (2ª): n": "2", "fatorial (2ª): menor": "1"}, "s": "", "t": "Devolve 1. A terceira chamada termina, e a segunda recebe o valor em menor."}, {"l": 5, "v": {"fatorial (1ª): n": "3", "fatorial (1ª): menor": "2"}, "s": "", "t": "A segunda calcula 2 * 1, devolve 2 e termina."}, {"l": 5, "v": {}, "s": "6", "t": "A primeira calcula 3 * 2 e devolve 6."}]</script>
+</div>
+<figure class="diagrama"><svg viewBox="0 0 700 235" role="img" aria-label="As chamadas descem de fatorial(3) até fatorial(1) e os resultados sobem: 1, 2 e 6">
+<text class="meio forte" x="350" y="20">as chamadas descem, e os resultados sobem</text>
+<rect class="d-caixa" x="240" y="40" width="220" height="40" rx="6"/><text class="meio mono" x="350" y="65">3 * fatorial(2)</text>
+<rect class="d-caixa" x="240" y="112" width="220" height="40" rx="6"/><text class="meio mono" x="350" y="137">2 * fatorial(1)</text>
+<rect class="d-aqui" x="240" y="184" width="220" height="40" rx="6"/><text class="meio mono" x="350" y="209">1</text><text class="peq" x="475" y="209">caso base</text>
+<path class="d-seta" d="M290 80V109"/><path class="d-seta" d="M290 152V181"/>
+<path class="d-seta" d="M410 184V155"/><path class="d-seta" d="M410 112V83"/><path class="d-seta" d="M460 60H547"/>
+<text class="peq" style="text-anchor:end" x="278" y="100">chama</text><text class="peq" style="text-anchor:end" x="278" y="172">chama</text><text class="peq" x="422" y="172">devolve 1</text><text class="peq" x="422" y="100">devolve 2</text><text class="peq" x="555" y="65">devolve 6</text>
+</svg><figcaption>Nenhuma multiplicação acontece na descida. Elas são feitas na volta, da chamada mais interna para a mais externa.</figcaption></figure>
+<h2 id="como-pensar">Como pensar de forma recursiva</h2>
+<p>Não tente acompanhar todas as chamadas de cabeça. Faça três perguntas:</p>
+<ol>
+<li><strong>Qual é a menor entrada possível, e qual a resposta para ela?</strong> Esse é o caso base.</li>
+<li><strong>Supondo que a função já funcione para um problema menor</strong>, como uso esse resultado para resolver o meu?</li>
+<li><strong>Cada chamada se aproxima do caso base?</strong></li>
+</ol>
+<p>O passo 2 é uma questão de confiança: assuma que a chamada interna funciona e concentre-se só no nível atual.</p>
+<h2 id="exemplo-pratico">Exemplo prático: tamanho de pastas</h2>
+<p>Uma pasta contém arquivos e outras pastas. Os arquivos são representados pelo tamanho em kB, e as pastas, por dicionários:</p>
+<pre data-lang="python" data-arquivo="pastas.py">projeto = {
+    "leia-me.txt": 4,
+    "imagens": {
+        "logo.png": 120,
+        "fotos": {"equipe.jpg": 900, "sede.jpg": 750},
+    },
+    "codigo": {"main.py": 8, "testes": {}},
+}
+
+
+def tamanho(pasta):
+    total = 0
+    for conteudo in pasta.values():
+        if isinstance(conteudo, dict):
+            total += tamanho(conteudo)
+        else:
+            total += conteudo
+    return total
+
+
+def mostrar(pasta, nivel=0):
+    for nome, conteudo in pasta.items():
+        if isinstance(conteudo, dict):
+            print(f"{'  ' * nivel}{nome}/ ({tamanho(conteudo)} kB)")
+            mostrar(conteudo, nivel + 1)
+        else:
+            print(f"{'  ' * nivel}{nome} ({conteudo} kB)")
+
+
+mostrar(projeto)
+print("Total:", tamanho(projeto), "kB")
+</pre>
+<pre data-lang="saida">leia-me.txt (4 kB)
+imagens/ (1770 kB)
+  logo.png (120 kB)
+  fotos/ (1650 kB)
+    equipe.jpg (900 kB)
+    sede.jpg (750 kB)
+codigo/ (8 kB)
+  main.py (8 kB)
+  testes/ (0 kB)
+Total: 1782 kB
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>O caso base não aparece em um <code>if</code> separado. Uma pasta sem subpastas simplesmente não faz novas chamadas, e a pasta vazia devolve 0.</li>
+<li>A função funciona para qualquer profundidade, sem nenhuma alteração.</li>
+<li><code>nivel</code> acompanha a profundidade. Cada chamada recebe o valor aumentado, e o da chamada anterior não muda.</li>
+<li><code>mostrar</code> calcula o tamanho de cada pasta de novo. Em estruturas enormes, seria melhor calcular uma vez e guardar.</li>
+</ul>
+<h2 id="limites">Limites</h2>
+<p>O Python limita a quantidade de chamadas pendentes, por padrão a cerca de mil, para que um erro não esgote a memória:</p>
+<pre data-lang="python" data-erro="RecursionError">def contagem(n):
+    return contagem(n - 1)
+
+
+contagem(3)
+</pre>
+<p>A função passa por zero e continua com números negativos, porque não há caso base que a encerre. O erro é <code>RecursionError: maximum recursion depth exceeded</code>.</p>
+<p>O mesmo erro surge em uma função <strong>correta</strong> com uma entrada grande, como <code>fatorial(5000)</code>. O limite pode ser alterado com <code>sys.setrecursionlimit</code>, mas a solução adequada é usar um laço.</p>
+<h2 id="custo">O custo de recalcular</h2>
+<p>Na sequência de Fibonacci, cada número é a soma dos dois anteriores. A tradução direta funciona, mas é muito lenta:</p>
+<pre data-lang="python">chamadas = 0
+
+
+def fibonacci(n):
+    global chamadas
+    chamadas += 1
+    if n &lt; 2:
+        return n
+    return fibonacci(n - 1) + fibonacci(n - 2)
+
+
+for n in (10, 20, 25):
+    chamadas = 0
+    print(n, fibonacci(n), chamadas)
+</pre>
+<pre data-lang="saida">10 55 177
+20 6765 21891
+25 75025 242785
+</pre>
+<figure class="diagrama"><svg viewBox="0 0 700 235" role="img" aria-label="Árvore de chamadas de fibonacci(5): fibonacci(3) é calculado duas vezes e fibonacci(2), três">
+<path class="d-linha" d="M350 42L200 78M350 42L510 78M200 104L110 138M200 104L290 138M510 104L440 138M510 104L590 138M110 164L70 198M110 164L150 198"/>
+<rect class="d-caixa" x="320" y="14" width="60" height="28" rx="5"/><text class="meio mono" x="350" y="33">f(5)</text>
+<rect class="d-caixa" x="170" y="76" width="60" height="28" rx="5"/><text class="meio mono" x="200" y="95">f(4)</text><rect class="d-aqui" x="480" y="76" width="60" height="28" rx="5"/><text class="meio mono" x="510" y="95">f(3)</text>
+<rect class="d-aqui" x="80" y="136" width="60" height="28" rx="5"/><text class="meio mono" x="110" y="155">f(3)</text><rect class="d-azul" x="260" y="136" width="60" height="28" rx="5"/><text class="meio mono" x="290" y="155">f(2)</text><rect class="d-azul" x="410" y="136" width="60" height="28" rx="5"/><text class="meio mono" x="440" y="155">f(2)</text><rect class="d-caixa" x="560" y="136" width="60" height="28" rx="5"/><text class="meio mono" x="590" y="155">f(1)</text>
+<rect class="d-azul" x="40" y="196" width="60" height="28" rx="5"/><text class="meio mono" x="70" y="215">f(2)</text><rect class="d-caixa" x="120" y="196" width="60" height="28" rx="5"/><text class="meio mono" x="150" y="215">f(1)</text>
+<text class="peq" x="330" y="200">f(3) é calculado duas vezes, e f(2), três.</text><text class="peq" x="330" y="218">As chamadas de f(2) foram omitidas.</text>
+</svg><figcaption>O trabalho repetido cresce rapidamente. Para n igual a 30, seriam mais de dois milhões de chamadas.</figcaption></figure>
+<p>A solução é <strong>lembrar</strong> os resultados já calculados, técnica chamada de <em>memoização</em>. A biblioteca padrão faz isso com uma linha antes da função:</p>
+<pre data-lang="python">from functools import cache
+
+
+@cache
+def fibonacci(n):
+    if n &lt; 2:
+        return n
+    return fibonacci(n - 1) + fibonacci(n - 2)
+
+
+print(fibonacci(100))
+</pre>
+<pre data-lang="saida">354224848179261915075
+</pre>
+<p>O <code>@cache</code> é um <strong>decorador</strong>, tema do módulo 9. Ele guarda cada resultado em um dicionário e só executa a função para argumentos novos. Só é adequado para funções puras, em que o mesmo argumento sempre dá o mesmo resultado.</p>
+<h2 id="recursao-ou-laco">Recursão ou laço?</h2>
+<div class="tabela"><table><thead><tr><th></th><th>Laço</th><th>Recursão</th></tr></thead>
+<tbody>
+<tr><td>Sequência simples: somar, contar, buscar</td><td><strong>Preferível</strong></td><td>Funciona, com mais custo</td></tr>
+<tr><td>Dados aninhados com profundidade desconhecida</td><td>Exige controlar uma pilha manualmente</td><td><strong>Natural</strong></td></tr>
+<tr><td>Memória</td><td>Constante</td><td>Uma chamada pendente por nível</td></tr>
+<tr><td>Limite</td><td>Nenhum</td><td>Cerca de mil níveis</td></tr>
+</tbody></table></div>
+<p>Tudo que se faz com recursão também se faz com laço, e o contrário. Em Python, use o laço por padrão e a recursão quando a estrutura dos dados for recursiva.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Esquecer o <code>return</code> na chamada recursiva.</strong> Se a última linha for <code>fatorial(n - 1)</code> sem <code>return</code>, o resultado se perde, e a função devolve <code>None</code>.</p>
+<p><strong>Caso base que pode ser pulado.</strong> Com <code>if n == 0</code>, a chamada <code>f(-1)</code> ou <code>f(2.5)</code> nunca chega a zero. Prefira <code>&lt;=</code> e valide a entrada.</p>
+<p><strong>Lista compartilhada entre chamadas.</strong> Usar <code>resultado=[]</code> como padrão acumula valores de execuções anteriores. É a <a href="05-parametros-padrao.html#armadilha">armadilha dos padrões mutáveis</a>.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Escreva o caso base primeiro, no início da função.</li>
+<li>Teste com a menor entrada, depois com a seguinte.</li>
+<li>Se a profundidade depender de dados externos, considere um laço com uma lista servindo de pilha.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="somar-ate-n">Somar até n <span class="nivel">Básico</span></h3>
+<p>Escreva <code>somar_ate(n)</code>, recursiva, que devolve 1 + 2 + ... + n. Para 0, devolve 0.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def somar_ate(n):
+    if n &lt;= 0:
+        return 0
+    return n + somar_ate(n - 1)
+
+
+print(somar_ate(4))
+</pre>
+<pre data-lang="saida">10
+</pre>
+<p>A soma até 4 é 4 mais a soma até 3. Encontrar essa frase é metade da solução.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="contagem-regressiva">Contagem regressiva <span class="nivel">Básico</span></h3>
+<p>Escreva <code>contagem(n)</code>, recursiva, que mostra de <code>n</code> até 1 e depois <code>Fim</code>. Identifique o caso base.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def contagem(n):
+    if n &lt;= 0:
+        print("Fim")
+        return
+    print(n)
+    contagem(n - 1)
+
+
+contagem(3)
+</pre>
+<pre data-lang="saida">3
+2
+1
+Fim
+</pre>
+<p>O caso base é <code>n &lt;= 0</code>. O <code>return</code> sem valor apenas encerra a função.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="achatar-listas">Achatar listas <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>achatar(itens)</code>, que transforma <code>[1, [2, [3, 4]], 5]</code> em <code>[1, 2, 3, 4, 5]</code>, com qualquer profundidade.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def achatar(itens):
+    resultado = []
+    for item in itens:
+        if isinstance(item, list):
+            resultado.extend(achatar(item))
+        else:
+            resultado.append(item)
+    return resultado
+
+
+print(achatar([1, [2, [3, 4]], 5]))
+print(achatar([[], [[]]]))
+</pre>
+<pre data-lang="saida">[1, 2, 3, 4, 5]
+[]
+</pre>
+<p><code>extend</code> acrescenta os itens da lista já achatada. Com <code>append</code>, o aninhamento seria mantido.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="caminho-ate-um-arquivo">Caminho até um arquivo <span class="nivel">Desafiador</span></h3>
+<p>Usando a estrutura de pastas do exemplo, escreva <code>procurar(pasta, alvo)</code>, que devolve o caminho completo, como <code>imagens/fotos/sede.jpg</code>, ou <code>None</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def procurar(pasta, alvo):
+    for nome, conteudo in pasta.items():
+        if nome == alvo:
+            return nome
+        if isinstance(conteudo, dict):
+            caminho = procurar(conteudo, alvo)
+            if caminho is not None:
+                return f"{nome}/{caminho}"
+    return None
+
+
+projeto = {"leia-me.txt": 4, "imagens": {"logo.png": 120, "fotos": {"sede.jpg": 750}}}
+print(procurar(projeto, "sede.jpg"))
+print(procurar(projeto, "nada.txt"))
+</pre>
+<pre data-lang="saida">imagens/fotos/sede.jpg
+None
+</pre>
+<p>Cada nível acrescenta o próprio nome ao caminho que recebeu do nível de baixo. O erro típico é escrever <code>return procurar(conteudo, alvo)</code> diretamente: a busca terminaria na primeira subpasta, mesmo sem encontrar nada.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="../../modulos/03-estruturas-de-dados/12-estruturas-aninhadas.html">Estruturas aninhadas</a></li>
+<li><a href="07-escopo.html">Escopo local e global</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/functools.html#functools.cache"><code>functools.cache</code></a> e <a href="https://docs.python.org/pt-br/3/library/sys.html#sys.setrecursionlimit"><code>sys.setrecursionlimit</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

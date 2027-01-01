@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/05-poo/11-sobrescrita.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobrescrita de métodos | Python Learning</title>
+<meta name="description" content="Dar a uma subclasse a própria versão de um método herdado, sem quebrar as expectativas de quem o usa.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Sobrescrita de métodos</h1>
+<p class="resumo">Dar a uma subclasse a própria versão de um método herdado, sem quebrar as expectativas de quem o usa.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>Sobrescrever</strong> um método é definir, na subclasse, outro com o <strong>mesmo nome</strong>. Para os objetos da subclasse, a nova versão substitui a herdada.</p>
+<pre data-lang="python">class Funcionario:
+    def __init__(self, salario: float) -&gt; None:
+        self.salario = salario
+
+    def bonus(self) -&gt; float:
+        return self.salario * 0.05
+
+
+class Gerente(Funcionario):
+    def bonus(self) -&gt; float:
+        return self.salario * 0.15
+
+
+print(Funcionario(2000).bonus(), Gerente(2000).bonus())
+</pre>
+<pre data-lang="saida">100.0 300.0
+</pre>
+<p>Funciona por causa da ordem de busca: <code>Gerente</code> é consultada antes de <code>Funcionario</code>, e a procura termina na primeira definição.</p>
+<h2 id="substituir-ou-estender">Substituir ou estender</h2>
+<div class="tabela"><table><thead><tr><th></th><th>Substituir</th><th>Estender</th></tr></thead>
+<tbody>
+<tr><td>O que faz</td><td>Ignora a versão herdada</td><td>Usa a versão herdada e acrescenta algo</td></tr>
+<tr><td>Como</td><td>Não chama <code>super()</code></td><td>Chama <code>super().metodo()</code></td></tr>
+<tr><td>Quando</td><td>A regra é outra</td><td>A regra é a mesma, com um adicional</td></tr>
+</tbody></table></div>
+<pre data-lang="python">class Funcionario:
+    def __init__(self, nome: str, salario: float) -&gt; None:
+        self.nome = nome
+        self.salario = salario
+
+    def descrever(self) -&gt; str:
+        return f"{self.nome}: R$ {self.salario:.2f}"
+
+    def pagamento(self) -&gt; float:
+        return self.salario
+
+
+class Vendedor(Funcionario):
+    def __init__(self, nome: str, salario: float, vendas: float) -&gt; None:
+        super().__init__(nome, salario)
+        self.vendas = vendas
+
+    def pagamento(self) -&gt; float:
+        return super().pagamento() + self.vendas * 0.03
+
+    def descrever(self) -&gt; str:
+        return f"{super().descrever()} + comissão"
+
+
+ana = Vendedor("Ana", 2000, 50_000)
+print(ana.descrever())
+print(ana.pagamento())
+</pre>
+<pre data-lang="saida">Ana: R$ 2000.00 + comissão
+3500.0
+</pre>
+<p>Se amanhã o pagamento base passar a incluir vale-transporte, <code>Vendedor</code> acompanha sem alteração, porque usa <code>super().pagamento()</code> em vez de repetir <code>self.salario</code>.</p>
+<h2 id="object">Métodos herdados de object</h2>
+<p>Toda classe herda de <code>object</code> algumas versões padrão. Sobrescrevê-las é tão comum que há capítulos só para isso: a <a href="16-str-e-repr.html">exibição do objeto</a> e a <a href="17-len-eq-lt.html">comparação</a>.</p>
+<pre data-lang="python">class Moeda:
+    def __init__(self, centavos: int) -&gt; None:
+        self.centavos = centavos
+
+    def __str__(self) -&gt; str:
+        return f"R$ {self.centavos / 100:.2f}"
+
+
+print(Moeda(1250))
+</pre>
+<pre data-lang="saida">R$ 12.50
+</pre>
+<h2 id="contrato">Respeitar o contrato</h2>
+<p>Quem recebe um <code>Funcionario</code> espera poder chamar <code>pagamento()</code> sem argumentos e receber um número. Uma subclasse que muda isso quebra esse código:</p>
+<pre data-lang="python" data-erro="TypeError">class Funcionario:
+    def pagamento(self) -&gt; float:
+        return 2000.0
+
+
+class Horista(Funcionario):
+    def pagamento(self, horas: int) -&gt; float:
+        return horas * 25.0
+
+
+def folha(equipe: list[Funcionario]) -&gt; float:
+    return sum(funcionario.pagamento() for funcionario in equipe)
+
+
+print(folha([Funcionario(), Horista()]))
+</pre>
+<p><code>folha</code> está correta. O erro é de <code>Horista</code>, que se apresenta como um funcionário e não se comporta como um. A solução é guardar as horas no objeto e manter a assinatura. Ao sobrescrever:</p>
+<ul>
+<li>aceite pelo menos os mesmos argumentos;</li>
+<li>devolva o mesmo tipo de resultado;</li>
+<li>não exija condições que a superclasse não exigia;</li>
+<li>não cause erros que a superclasse não causava.</li>
+</ul>
+<p>É o <strong>princípio da substituição de Liskov</strong>, retomado no <a href="20-solid.html">capítulo sobre SOLID</a>.</p>
+<h2 id="override">O decorador @override</h2>
+<aside class="caixa nota"><p class="caixa-titulo">Opcional na primeira leitura</p>
+<p>É uma ajuda para quem usa um verificador de tipos. A sobrescrita funciona do mesmo modo sem ela.</p>
+</aside>
+<p>Um erro de digitação ao sobrescrever não gera aviso: cria um método novo, e o antigo continua valendo. Desde o Python 3.12, é possível declarar a intenção:</p>
+<pre data-lang="python">from typing import override
+
+
+class Relatorio:
+    def cabecalho(self) -&gt; str:
+        return "Relatório"
+
+
+class RelatorioMensal(Relatorio):
+    @override
+    def cabecalho(self) -&gt; str:
+        return super().cabecalho() + " mensal"
+
+
+print(RelatorioMensal().cabecalho())
+</pre>
+<pre data-lang="saida">Relatório mensal
+</pre>
+<p>Como as anotações de tipo, <code>@override</code> não é verificado na execução. São os verificadores que apontam quando não existe, na superclasse, um método com aquele nome.</p>
+<h2 id="exemplo-pratico">Exemplo prático: descontos em uma loja</h2>
+<pre data-lang="python" data-arquivo="precos.py">class Produto:
+    """Produto com preço normal."""
+
+    def __init__(self, nome: str, preco: float) -&gt; None:
+        self.nome = nome
+        self.preco = preco
+
+    def preco_para(self, quantidade: int) -&gt; float:
+        """Devolve o valor total para a quantidade pedida."""
+        return self.preco * quantidade
+
+
+class ProdutoEmPromocao(Produto):
+    """A cada três unidades, uma é grátis."""
+
+    def preco_para(self, quantidade: int) -&gt; float:
+        gratis = quantidade // 3
+        return super().preco_para(quantidade - gratis)
+
+
+class ProdutoAtacado(Produto):
+    """Desconto de 20% a partir de dez unidades."""
+
+    def preco_para(self, quantidade: int) -&gt; float:
+        total = super().preco_para(quantidade)
+        return total * 0.8 if quantidade &gt;= 10 else total
+
+
+carrinho = [
+    (Produto("Pão", 1.0), 10),
+    (ProdutoEmPromocao("Suco", 6.0), 7),
+    (ProdutoAtacado("Copo", 0.5), 100),
+]
+for produto, quantidade in carrinho:
+    print(f"{quantidade:&gt;3} x {produto.nome:&lt;4} {produto.preco_para(quantidade):&gt;6.2f}")
+print("Total:", sum(p.preco_para(q) for p, q in carrinho))
+</pre>
+<pre data-lang="saida"> 10 x Pão   10.00
+  7 x Suco  30.00
+100 x Copo  40.00
+Total: 80.0
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>O cálculo do carrinho não sabe que existem promoções. Chama <code>preco_para</code> e confia no contrato.</li>
+<li>Uma nova política é uma nova classe, sem tocar nas existentes.</li>
+<li>As duas subclasses usam <code>super()</code>: uma muda a <strong>entrada</strong> (a quantidade cobrada), e a outra, a <strong>saída</strong> (o total).</li>
+<li>Limite deste modelo: um produto não pode estar em promoção <strong>e</strong> no atacado. Quando as variações se combinam, a <a href="15-composicao.html">composição</a> é melhor.</li>
+</ul>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Chamar a si mesmo.</strong> <code>return self.preco_para(q) * 0.8</code> dentro de <code>preco_para</code> causa recursão infinita. O correto é <code>super().preco_para(q)</code>.</p>
+<p><strong>Escrever dois métodos com o mesmo nome na mesma classe.</strong> Mesmo que os parâmetros sejam diferentes, o segundo simplesmente <strong>substitui</strong> o primeiro. Use parâmetros padrão.</p>
+<aside class="caixa nota"><p class="caixa-titulo">Se você vem de outra linguagem</p>
+<p>Em Java e C#, os dois métodos coexistiriam, o que se chama de <em>sobrecarga</em>. Em Python, ela não existe.</p>
+</aside>
+<p><strong>Sobrescrever para desativar.</strong> Uma subclasse que implementa um método com <code>raise ValueError("não permitido")</code> não deveria herdar daquela classe.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Mantenha a mesma assinatura.</li>
+<li>Prefira estender a copiar o código da superclasse.</li>
+<li>Use <code>@override</code> em projetos com verificador de tipos.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="saudacoes">Saudações <span class="nivel">Básico</span></h3>
+<p>Crie <code>Atendente</code>, com <code>saudar(nome)</code>, que devolve <code>Olá, Ana!</code>. <code>AtendenteFormal</code> devolve <code>Prezado(a) Ana,</code>. <code>AtendenteNoturno</code> devolve a saudação comum seguida de <code> Boa noite.</code>. Qual substitui e qual estende?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">class Atendente:
+    def saudar(self, nome: str) -&gt; str:
+        return f"Olá, {nome}!"
+
+
+class AtendenteFormal(Atendente):
+    def saudar(self, nome: str) -&gt; str:
+        return f"Prezado(a) {nome},"
+
+
+class AtendenteNoturno(Atendente):
+    def saudar(self, nome: str) -&gt; str:
+        return super().saudar(nome) + " Boa noite."
+
+
+for atendente in (Atendente(), AtendenteFormal(), AtendenteNoturno()):
+    print(atendente.saudar("Ana"))
+</pre>
+<pre data-lang="saida">Olá, Ana!
+Prezado(a) Ana,
+Olá, Ana! Boa noite.
+</pre>
+<p><code>AtendenteFormal</code> substitui. <code>AtendenteNoturno</code> estende, com <code>super()</code>.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="conta-com-limite">Conta com limite <span class="nivel">Intermediário</span></h3>
+<p>A partir de <code>Conta</code>, crie <code>ContaEspecial</code>, que pode ficar negativa até um limite. Só o critério de saque deve mudar.</p>
+<pre data-lang="python">class Conta:
+    def __init__(self, saldo=0):
+        self._saldo = saldo
+
+    def sacar(self, valor):
+        if valor &lt;= 0 or valor &gt; self._saldo:
+            raise ValueError("Saque não permitido.")
+        self._saldo -= valor
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Copiar <code>sacar</code> inteiro funcionaria, mas repetiria a regra do valor positivo. É melhor separar a parte que varia:</p>
+<pre data-lang="python">class Conta:
+    def __init__(self, saldo: float = 0) -&gt; None:
+        self._saldo = saldo
+
+    @property
+    def saldo(self) -&gt; float:
+        return self._saldo
+
+    @property
+    def disponivel(self) -&gt; float:
+        return self._saldo
+
+    def sacar(self, valor: float) -&gt; None:
+        if valor &lt;= 0 or valor &gt; self.disponivel:
+            raise ValueError("Saque não permitido.")
+        self._saldo -= valor
+
+
+class ContaEspecial(Conta):
+    def __init__(self, saldo: float = 0, limite: float = 500) -&gt; None:
+        super().__init__(saldo)
+        self.limite = limite
+
+    @property
+    def disponivel(self) -&gt; float:
+        return super().disponivel + self.limite
+
+
+for conta in (Conta(100), ContaEspecial(100)):
+    try:
+        conta.sacar(300)
+        print("Saldo:", conta.saldo)
+    except ValueError as erro:
+        print(erro)
+</pre>
+<pre data-lang="saida">Saque não permitido.
+Saldo: -200
+</pre>
+<p><code>sacar</code> existe uma vez só. A superclasse define o procedimento, e a subclasse ajusta um passo. Properties também podem ser sobrescritas.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="siga-a-busca">Siga a busca <span class="nivel">Desafiador</span></h3>
+<p>Sem executar, diga o que é exibido e explique a primeira linha:</p>
+<pre data-lang="python">class A:
+    nome = "A"
+
+    def quem(self):
+        return self.nome
+
+    def mostrar(self):
+        return "mostra " + self.quem()
+
+class B(A):
+    nome = "B"
+
+class C(B):
+    def quem(self):
+        return "C/" + super().quem()
+
+print(C().mostrar())
+print(B().mostrar())
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="texto">mostra C/B
+mostra B
+</pre>
+<p><code>mostrar</code> está em <code>A</code>, mas <code>self</code> é um objeto <code>C</code>. A busca de <code>self.quem</code> <strong>recomeça</strong> em <code>C</code>, que tem a própria versão. Ela chama a de <code>A</code> por meio de <code>super()</code>, e ali <code>self.nome</code> também é procurado a partir de <code>C</code>: não há em <code>C</code>, e é encontrado em <code>B</code>.</p>
+<p>A regra que resolve todos esses casos: a busca por <code>self</code> sempre começa na classe <strong>do objeto</strong>, não importa em que classe o método foi escrito.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="12-polimorfismo.html">Polimorfismo</a></li>
+<li><a href="20-solid.html">Princípios SOLID em Python</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/typing.html#typing.override"><code>typing.override</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

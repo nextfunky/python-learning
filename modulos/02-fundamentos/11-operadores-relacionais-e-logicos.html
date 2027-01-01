@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/02-fundamentos/11-operadores-relacionais-e-logicos.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operadores relacionais e lógicos | Python Learning</title>
+<meta name="description" content="Comparar valores e combinar respostas para descrever regras com exatidão.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Operadores relacionais e lógicos</h1>
+<p class="resumo">Comparar valores e combinar respostas para descrever regras com exatidão.</p>
+<h2 id="relacionais">Operadores relacionais</h2>
+<p>Os operadores <strong>relacionais</strong> comparam dois valores e devolvem um <a href="08-booleanos.html">booleano</a>.</p>
+<div class="tabela"><table><thead><tr><th>Operador</th><th>Pergunta</th><th>Exemplo</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td><code>==</code></td><td>É igual a?</td><td><code>5 == 5.0</code></td><td><code>True</code></td></tr>
+<tr><td><code>!=</code></td><td>É diferente de?</td><td><code>5 != 3</code></td><td><code>True</code></td></tr>
+<tr><td><code>&gt;</code></td><td>É maior que?</td><td><code>5 &gt; 5</code></td><td><code>False</code></td></tr>
+<tr><td><code>&gt;=</code></td><td>É maior ou igual a?</td><td><code>5 &gt;= 5</code></td><td><code>True</code></td></tr>
+<tr><td><code>&lt;</code></td><td>É menor que?</td><td><code>3 &lt; 5</code></td><td><code>True</code></td></tr>
+<tr><td><code>&lt;=</code></td><td>É menor ou igual a?</td><td><code>6 &lt;= 5</code></td><td><code>False</code></td></tr>
+</tbody></table></div>
+<p>A ordem dos símbolos é fixa: <code>=&gt;</code> e <code>=&lt;</code> geram <code>SyntaxError</code>.</p>
+<aside class="caixa importante"><p class="caixa-titulo"><code>=</code> atribui, <code>==</code> compara</p>
+<p><code>idade = 18</code> faz <code>idade</code> se referir a 18. <code>idade == 18</code> pergunta se <code>idade</code> vale 18. Dentro de um <code>if</code>, a troca gera erro de sintaxe, com a sugestão de usar <code>==</code>.</p>
+</aside>
+<h3 id="comparar-textos">Comparar textos</h3>
+<p>A igualdade exige que todos os caracteres coincidam, inclusive maiúsculas e espaços. As comparações de ordem seguem o número de cada caractere na tabela Unicode, e não a ordem alfabética do português:</p>
+<pre data-lang="repl">&gt;&gt;&gt; "sim" == "Sim"
+False
+&gt;&gt;&gt; "abacate" &lt; "banana"
+True
+&gt;&gt;&gt; "Zebra" &lt; "abelha"
+True
+&gt;&gt;&gt; "10" &lt; "9"
+True
+</pre>
+<p>As maiúsculas vêm antes das minúsculas, por isso "Zebra" vem antes de "abelha". Na última linha, os valores são textos, e o caractere <code>"1"</code> vem antes de <code>"9"</code>. Comparar números que ainda estão como texto é um defeito clássico.</p>
+<p>Comparar a ordem de texto com número não é permitido: <code>"5" &lt; 6</code> gera <code>TypeError</code>. Já <code>"5" == 5</code> é permitido e resulta em <code>False</code>, sem aviso.</p>
+<h3 id="intervalos">Intervalos</h3>
+<p>Python permite encadear comparações, como na matemática:</p>
+<pre data-lang="python">nota = 7.5
+print(0 &lt;= nota &lt;= 10)
+print(nota &gt;= 0 and nota &lt;= 10)
+</pre>
+<pre data-lang="saida">True
+True
+</pre>
+<p>As duas linhas são equivalentes. A primeira é mais legível.</p>
+<h3 id="is"><code>is</code> e <code>==</code></h3>
+<p><code>==</code> pergunta se os valores são iguais. <code>is</code> pergunta se são <strong>o mesmo objeto</strong> na memória. Use <code>is</code> apenas com <code>None</code>: <code>if telefone is None:</code>. O <a href="../../modulos/03-estruturas-de-dados/15-referencias.html#is">motivo completo</a> está no módulo 3.</p>
+<h2 id="logicos">Operadores lógicos</h2>
+<p>Os operadores <strong>lógicos</strong> combinam condições:</p>
+<div class="tabela"><table><thead><tr><th>Operador</th><th>Resultado verdadeiro quando</th><th>Leitura</th></tr></thead>
+<tbody>
+<tr><td><code>and</code></td><td>As duas condições são verdadeiras</td><td>"e"</td></tr>
+<tr><td><code>or</code></td><td>Pelo menos uma é verdadeira</td><td>"ou"</td></tr>
+<tr><td><code>not</code></td><td>A condição é falsa</td><td>"não"</td></tr>
+</tbody></table></div>
+<h3 id="tabela-verdade">Tabela-verdade</h3>
+<div class="tabela"><table><thead><tr><th>A</th><th>B</th><th><code>A and B</code></th><th><code>A or B</code></th><th><code>not A</code></th></tr></thead>
+<tbody>
+<tr><td><code>True</code></td><td><code>True</code></td><td><code>True</code></td><td><code>True</code></td><td><code>False</code></td></tr>
+<tr><td><code>True</code></td><td><code>False</code></td><td><code>False</code></td><td><code>True</code></td><td><code>False</code></td></tr>
+<tr><td><code>False</code></td><td><code>True</code></td><td><code>False</code></td><td><code>True</code></td><td><code>True</code></td></tr>
+<tr><td><code>False</code></td><td><code>False</code></td><td><code>False</code></td><td><code>False</code></td><td><code>True</code></td></tr>
+</tbody></table></div>
+<figure class="diagrama"><svg viewBox="0 0 700 190" role="img" aria-label="and como dois interruptores em série e or como dois interruptores em paralelo">
+<text class="forte" x="10" y="22">and: um depois do outro</text><path class="d-linha" d="M10 95H60M150 95H190M280 95H310"/><rect class="d-azul" x="60" y="73" width="90" height="44" rx="6"/><text class="meio" x="105" y="100">A</text><rect class="d-azul" x="190" y="73" width="90" height="44" rx="6"/><text class="meio" x="235" y="100">B</text><circle class="d-aqui" cx="322" cy="95" r="12"/><text class="peq" x="10" y="170">Só acende se os dois permitirem.</text>
+<path class="d-guia" d="M360 15V175"/>
+<text class="forte" x="390" y="22">or: dois caminhos</text><path class="d-linha" d="M390 95H430V60H470M430 95V130H470M560 60H600V95M560 130H600V95H630"/><rect class="d-azul" x="470" y="38" width="90" height="44" rx="6"/><text class="meio" x="515" y="65">A</text><rect class="d-azul" x="470" y="108" width="90" height="44" rx="6"/><text class="meio" x="515" y="135">B</text><circle class="d-aqui" cx="642" cy="95" r="12"/><text class="peq" x="390" y="170">Acende se qualquer um permitir.</text>
+</svg><figcaption>Imagine A e B como interruptores no caminho até uma lâmpada.</figcaption></figure>
+<p>O <code>or</code> é <strong>inclusivo</strong>: se as duas condições forem verdadeiras, o resultado é verdadeiro. No português, "café ou chá?" costuma significar só um dos dois. Para esse "ou exclusivo", compare dois booleanos com <code>!=</code>.</p>
+<h2 id="traduzir">Traduzir regras para condições</h2>
+<div class="tabela"><table><thead><tr><th>Regra em português</th><th>Condição</th></tr></thead>
+<tbody>
+<tr><td>Entre 18 e 65 anos</td><td><code>18 &lt;= idade &lt;= 65</code></td></tr>
+<tr><td>Menor de 12 ou maior de 60</td><td><code>idade &lt; 12 or idade &gt; 60</code></td></tr>
+<tr><td>Fim de semana</td><td><code>dia == "sábado" or dia == "domingo"</code></td></tr>
+<tr><td>Fim de semana, forma mais curta</td><td><code>dia in ("sábado", "domingo")</code></td></tr>
+<tr><td>Estudante com carteirinha válida</td><td><code>estudante and carteirinha_valida</code></td></tr>
+<tr><td>Não está vazio</td><td><code>texto != ""</code> ou apenas <code>texto</code></td></tr>
+</tbody></table></div>
+<h2 id="de-morgan">Negar uma condição composta</h2>
+<p>Ao negar, o <code>and</code> vira <code>or</code> e vice-versa. São as <strong>leis de De Morgan</strong>:</p>
+<ul>
+<li><code>not (A and B)</code> equivale a <code>(not A) or (not B)</code></li>
+<li><code>not (A or B)</code> equivale a <code>(not A) and (not B)</code></li>
+</ul>
+<p>Se a entrada exige "ter ingresso <strong>e</strong> ser maior de idade", a pessoa é barrada quando "não tem ingresso <strong>ou</strong> é menor de idade". O português confirma a regra.</p>
+<pre data-lang="python">idade = 16
+tem_ingresso = True
+
+print(not (idade &gt;= 18 and tem_ingresso))
+print(idade &lt; 18 or not tem_ingresso)
+</pre>
+<pre data-lang="saida">True
+True
+</pre>
+<h2 id="curto-circuito">Avaliação em curto-circuito</h2>
+<p>O Python avalia da esquerda para a direita e <strong>para assim que a resposta está definida</strong>. Em <code>A and B</code>, se <code>A</code> é falso, <code>B</code> nem é avaliado. Isso permite proteger uma operação:</p>
+<pre data-lang="python">total = 500
+quantidade = 0
+
+if quantidade &gt; 0 and total / quantidade &gt; 100:
+    print("Média alta")
+else:
+    print("Sem média alta")
+</pre>
+<pre data-lang="saida">Sem média alta
+</pre>
+<p>Com as condições invertidas, <code>total / quantidade &gt; 100 and quantidade &gt; 0</code>, o programa terminaria com <code>ZeroDivisionError</code>. A ordem das condições importa.</p>
+<h3 id="devolvem-operandos">and e or devolvem um dos operandos</h3>
+<p>Tecnicamente, eles não devolvem sempre <code>True</code> ou <code>False</code>, e sim o último valor avaliado:</p>
+<pre data-lang="repl">&gt;&gt;&gt; "" or "Visitante"
+'Visitante'
+&gt;&gt;&gt; "Ana" or "Visitante"
+'Ana'
+&gt;&gt;&gt; 0 and 10
+0
+</pre>
+<p>A forma <code>nome or "Visitante"</code> é um modo comum de definir um valor padrão. Cuidado: ela também substitui um <code>0</code> legítimo.</p>
+<h2 id="exemplo-pratico">Exemplo prático: política de frete</h2>
+<p><strong>Regra:</strong> frete grátis para assinantes, ou para compras a partir de R$ 200 nas regiões Sul e Sudeste. Em nenhum caso para produtos pesados (acima de 30 kg).</p>
+<pre data-lang="python" data-arquivo="frete_gratis.py">assinante = False
+valor = 230.00
+regiao = "Sul"
+peso = 12
+
+regiao_atendida = regiao in ("Sul", "Sudeste")
+compra_minima = valor &gt;= 200
+produto_pesado = peso &gt; 30
+
+frete_gratis = (assinante or (compra_minima and regiao_atendida)) and not produto_pesado
+
+print("Frete grátis:", frete_gratis)
+</pre>
+<pre data-lang="saida">Frete grátis: True
+</pre>
+<p><strong>Análise.</strong> Cada parte da frase virou uma variável, e a última expressão reproduz a estrutura do texto. Os parênteses mostram que a restrição de peso vale para os dois casos. Sem o par externo, <code>assinante or ... and not produto_pesado</code> daria frete grátis a um assinante com um produto de 80 kg, porque <code>and</code> é avaliado antes de <code>or</code>.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Não repetir a variável.</strong> O mais frequente deste capítulo:</p>
+<pre data-lang="python">dia = "segunda"
+if dia == "sábado" or "domingo":
+    print("Fim de semana")
+</pre>
+<pre data-lang="saida">Fim de semana
+</pre>
+<p>A condição foi lida como <code>(dia == "sábado") or ("domingo")</code>, e um texto não vazio conta como verdadeiro. O <code>if</code> <strong>sempre</strong> entra. Escreva <code>dia == "sábado" or dia == "domingo"</code>, ou <code>dia in ("sábado", "domingo")</code>.</p>
+<p><strong>Incluir ou excluir o limite por engano.</strong> "Acima de 18" é <code>&gt; 18</code>. "A partir de 18" é <code>&gt;= 18</code>. "Até 18" é <code>&lt;= 18</code>. Na dúvida, pergunte o que acontece com exatamente 18.</p>
+<p><strong>Usar <code>or</code> ao negar duas opções.</strong> <code>opcao != "s" or opcao != "n"</code> é sempre verdadeiro: nenhum texto é igual às duas ao mesmo tempo. O correto é <code>opcao != "s" and opcao != "n"</code>, ou <code>opcao not in ("s", "n")</code>.</p>
+<p><strong>Condição impossível.</strong> <code>idade &lt; 12 and idade &gt; 60</code> nunca é verdadeira.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Use parênteses ao misturar <code>and</code> e <code>or</code>, mesmo quando não forem obrigatórios.</li>
+<li>Teste os valores nos limites, um abaixo e um acima.</li>
+<li>Coloque primeiro a condição que protege as demais.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="avalie">Avalie <span class="nivel">Básico</span></h3>
+<p>Com <code>a = 5</code>, <code>b = 10</code> e <code>c = 5</code>, qual o resultado?</p>
+<ol>
+<li><code>a == c</code></li>
+<li><code>a != b and b &gt; c</code></li>
+<li><code>a &gt; b or c &gt;= a</code></li>
+<li><code>not a == c</code></li>
+<li><code>a &lt;= c &lt; b</code></li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>True</code></li>
+<li><code>True</code>: as duas condições são verdadeiras.</li>
+<li><code>True</code>: a primeira é falsa, mas 5 >= 5 é verdadeira.</li>
+<li><code>False</code>: a comparação é avaliada antes do <code>not</code>.</li>
+<li><code>True</code>: 5 <= 5 e 5 < 10.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="ano-bissexto">Ano bissexto <span class="nivel">Intermediário</span></h3>
+<p>Um ano é bissexto se for divisível por 4, exceto os divisíveis por 100, a não ser que também sejam divisíveis por 400. Escreva uma única condição e teste com 2024, 2027, 1900 e 2000.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">ano = 1900
+bissexto = (ano % 4 == 0 and ano % 100 != 0) or ano % 400 == 0
+print(ano, bissexto)
+</pre>
+<pre data-lang="saida">1900 False
+</pre>
+<p>Troque o valor de <code>ano</code> e confira os outros: 2024 é <code>True</code>, 2027 é <code>False</code> e 2000 é <code>True</code>.</p>
+<p>"Exceto" virou <code>and ... !=</code>, e "a não ser que" virou <code>or</code>. Os quatro anos cobrem os quatro caminhos da regra. Testar só com 2024 e 2027 deixaria passar uma versão errada.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="simplifique">Simplifique <span class="nivel">Desafiador</span></h3>
+<p>Reescreva cada condição sem <code>not</code> e de forma mais simples:</p>
+<ol>
+<li><code>not (idade &lt; 18)</code></li>
+<li><code>not (saldo &gt; 0 and conta_ativa == True)</code></li>
+<li><code>not (cor != "azul" and cor != "verde")</code></li>
+</ol>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li><code>idade &gt;= 18</code>. O contrário de "menor" é "maior ou igual", e não "maior".</li>
+<li><code>saldo &lt;= 0 or conta_ativa == False</code>. Na prática, escreve-se <code>saldo &lt;= 0 or not conta_ativa</code>.</li>
+<li><code>cor == "azul" or cor == "verde"</code>, ou ainda <code>cor in ("azul", "verde")</code>.</li>
+</ol>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="08-booleanos.html">Booleanos (bool)</a></li>
+<li><a href="16-condicionais.html">Condicionais: if, elif e else</a></li>
+<li><a href="12-precedencia.html">Precedência de operadores</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/stdtypes.html#boolean-operations-and-or-not">operações booleanas</a> e <a href="https://docs.python.org/pt-br/3/library/stdtypes.html#comparisons">comparações</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

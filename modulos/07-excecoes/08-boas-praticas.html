@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/07-excecoes/08-boas-praticas.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boas práticas e o que nunca capturar | Python Learning</title>
+<meta name="description" content="Os hábitos que escondem defeitos, as exceções que não são suas e a única situação em que capturar tudo é correto.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Boas práticas e o que nunca capturar</h1>
+<p class="resumo">Os hábitos que escondem defeitos, as exceções que não são suas e a única situação em que capturar tudo é correto.</p>
+<h2 id="o-que-e">O que é</h2>
+<p>Um tratamento de erros mal feito é pior do que nenhum. Sem ele, o programa para e mostra onde. Com ele, o programa continua, com dados errados e sem deixar pistas. Este capítulo reúne os padrões a evitar, com a correção de cada um, e serve como lista de conferência para o seu código e para o dos outros.</p>
+<h2 id="nunca-capturar">O que nunca capturar</h2>
+<div class="tabela"><table><thead><tr><th>Exceção</th><th>Por quê</th></tr></thead>
+<tbody>
+<tr><td><code>KeyboardInterrupt</code> e <code>SystemExit</code></td><td>São pedidos de encerramento. Capture só para se despedir, e encerre</td></tr>
+<tr><td><code>NameError</code>, <code>AttributeError</code></td><td>Um nome errado no seu código. Corrija-o</td></tr>
+<tr><td><code>TypeError</code></td><td>Quase sempre é um defeito. A ressalva são os dados de fora, com formato incerto</td></tr>
+<tr><td><code>AssertionError</code></td><td>Uma conferência sua falhou. Silenciá-la desliga a conferência</td></tr>
+<tr><td><code>SyntaxError</code></td><td>O código não está escrito corretamente</td></tr>
+<tr><td><code>MemoryError</code>, <code>RecursionError</code></td><td>O programa já está em um estado ruim. Trate a causa, limitando o tamanho dos dados</td></tr>
+</tbody></table></div>
+<p>O <code>except:</code> sem tipo captura <strong>todas</strong>, inclusive as da primeira linha:</p>
+<pre data-lang="python">import sys
+
+for volta in range(3):
+    try:
+        if volta == 1:
+            sys.exit("Encerrando a pedido.")
+        print("Trabalhando na volta", volta)
+    except:
+        print("Ocorreu um erro. Continuando.")
+</pre>
+<pre data-lang="saida">Trabalhando na volta 0
+Ocorreu um erro. Continuando.
+Trabalhando na volta 2
+</pre>
+<p>O programa se recusou a encerrar. Com <kbd>Ctrl</kbd> + <kbd>C</kbd> aconteceria o mesmo. Em um laço sem fim, só restaria fechar a janela.</p>
+<h2 id="evitar">Os padrões a evitar</h2>
+<h3 id="silenciar">1. Silenciar</h3>
+<pre data-lang="texto">try:
+    enviar_backup()
+except Exception:
+    pass
+</pre>
+<p>Durante meses, ninguém saberá que o backup parou de funcionar. Se ignorar for mesmo a decisão certa, diga <strong>qual</strong> exceção e por quê. O <code>contextlib.suppress</code>, que você viu no <a href="../../modulos/06-strings-datas-arquivos/08-with-e-context-managers.html">módulo 6</a>, deixa a intenção explícita:</p>
+<pre data-lang="python">from contextlib import suppress
+from pathlib import Path
+
+# O rascunho pode já ter sido apagado, e o objetivo é que ele não exista.
+with suppress(FileNotFoundError):
+    Path("rascunho.txt").unlink()
+print("Sem rascunho.")
+</pre>
+<pre data-lang="saida">Sem rascunho.
+</pre>
+<h3 id="valor-que-mente">2. Devolver um valor que mente</h3>
+<pre data-lang="python">def media(notas):
+    try:
+        return sum(notas) / len(notas)
+    except ZeroDivisionError:
+        return 0
+
+
+print("Média da turma nova:", media([]))
+</pre>
+<pre data-lang="saida">Média da turma nova: 0
+</pre>
+<p>A turma não tirou zero: ela ainda não tem notas. Quem calcular a média das turmas incluirá esse zero e chegará a um número falso. Devolva <code>None</code>, ou lance uma exceção, e deixe claro na documentação.</p>
+<h3 id="capturar-de-mais">3. Capturar de mais</h3>
+<pre data-lang="python">def total(itens):
+    try:
+        return sum(item["preco"] * item["quantidade"] for item in itens)
+    except Exception:
+        return "Carrinho inválido"
+
+
+print(total([{"preco": 5, "quantidade": 2}]))
+print(total([{"preco": 5, "quantidad": 2}]))
+</pre>
+<pre data-lang="saida">10
+Carrinho inválido
+</pre>
+<p>O carrinho estava certo. Alguém digitou <code>quantidad</code> em outra parte do programa, e o <code>KeyError</code>, que mostraria o nome errado em um segundo, virou uma frase vaga. Retire o <code>try</code>.</p>
+<h3 id="assert">4. Usar assert para validar</h3>
+<p><code>assert</code> desaparece quando o Python é executado com <code>-O</code>. Ele confere o que <strong>você</strong> acredita ser sempre verdade. Para dados que vêm de fora, use <code>if</code> com <code>raise</code>:</p>
+<div class="tabela"><table><thead><tr><th>Situação</th><th>Ferramenta</th></tr></thead>
+<tbody>
+<tr><td>A pessoa digitou uma idade negativa</td><td><code>raise ValueError(...)</code></td></tr>
+<tr><td>Depois de ordenar, a lista precisa ter o mesmo tamanho</td><td><code>assert len(ordenada) == len(original)</code></td></tr>
+</tbody></table></div>
+<h3 id="detalhes">5. Mostrar detalhes internos</h3>
+<p>Há dois públicos, e cada um precisa de uma informação:</p>
+<div class="tabela"><table><thead><tr><th>Para a pessoa que usa</th><th>Para quem mantém</th></tr></thead>
+<tbody>
+<tr><td>O que não foi possível e o que fazer agora</td><td>Tipo, mensagem, traceback, data e dados envolvidos</td></tr>
+<tr><td>"Não consegui salvar. Feche a planilha e tente de novo."</td><td><code>PermissionError: [Errno 13] ... 'vendas.xlsx'</code></td></tr>
+<tr><td>Na tela</td><td>Em um arquivo de registro</td></tr>
+</tbody></table></div>
+<p>Um traceback na tela confunde quem usa e, em um site, revela caminhos e nomes de tabelas a quem quiser atacá-lo.</p>
+<h2 id="ultima-fronteira">Quando capturar tudo é correto</h2>
+<p>Existe uma situação: a <strong>última fronteira</strong>, em <code>main</code>, para registrar o que ninguém previu e encerrar com uma mensagem decente. Três condições precisam ser cumpridas: capturar <code>Exception</code>, e não tudo; <strong>guardar o traceback completo</strong>; e encerrar, sem tentar continuar.</p>
+<pre data-lang="python" data-arquivo="main.py" data-erro="Erro inesperado">import sys
+import traceback
+from datetime import datetime
+from pathlib import Path
+
+REGISTRO = Path("erros.log")
+
+
+def registrar(erro: Exception) -&gt; None:
+    """Acrescenta o traceback completo ao arquivo de registro."""
+    with open(REGISTRO, "a", encoding="utf-8") as arquivo:
+        arquivo.write(f"--- {datetime.now():%Y-%m-%d %H:%M:%S}\n")
+        arquivo.writelines(traceback.format_exception(erro))
+
+
+def executar() -&gt; None:
+    pontos = {"Lia": 10}
+    print("Pontos de Rui:", pontos["Rui"])
+
+
+def main() -&gt; int:
+    try:
+        executar()
+    except KeyboardInterrupt:
+        print("\nInterrompido.", file=sys.stderr)
+        return 130
+    except Exception as erro:
+        registrar(erro)
+        print(f"Erro inesperado. Os detalhes estão em {REGISTRO}.", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    codigo = main()
+    print("Última linha do registro:", REGISTRO.read_text(encoding="utf-8").splitlines()[-1])
+    sys.exit(codigo)
+</pre>
+<pre data-lang="saida">Última linha do registro: KeyError: 'Rui'
+Erro inesperado. Os detalhes estão em erros.log.
+</pre>
+<ul>
+<li><code>traceback.format_exception(erro)</code> devolve as mesmas linhas que o Python mostraria na tela, inclusive causas e notas.</li>
+<li><code>KeyboardInterrupt</code> é capturado só para uma saída limpa. O código 130 é a convenção do macOS e do Linux para programas interrompidos pelo teclado, e serve também no Windows.</li>
+<li>Durante o desenvolvimento, esse <code>except Exception</code> atrapalha mais do que ajuda. Acrescente-o quando o programa for entregue a outras pessoas.</li>
+</ul>
+<p>O módulo 11 apresenta o <code>logging</code>, que faz esse registro com níveis de gravidade e rodízio de arquivos.</p>
+<h2 id="tentar-de-novo">Tentar de novo</h2>
+<p>Algumas falhas são <strong>passageiras</strong>: a rede oscilou, o servidor estava ocupado, o antivírus segurou o arquivo por um instante. Repetir resolve, desde que haja um limite, uma pausa e a lista dos tipos que valem a repetição:</p>
+<pre data-lang="python">import time
+from collections.abc import Callable
+from typing import Any
+
+
+def insistir(acao: Callable[[], Any], tentativas: int = 3, pausa: float = 0.01) -&gt; Any:
+    """Repete a ação em falhas de conexão. Na última tentativa, deixa o erro passar."""
+    for restantes in range(tentativas - 1, -1, -1):
+        try:
+            return acao()
+        except (ConnectionError, TimeoutError) as erro:
+            if restantes == 0:
+                raise
+            print(f"{erro}. Nova tentativa...")
+            time.sleep(pausa)
+
+
+respostas = [ConnectionError("sem sinal"), TimeoutError("demorou demais"), "12 mensagens"]
+
+
+def consultar() -&gt; str:
+    resposta = respostas.pop(0)
+    if isinstance(resposta, Exception):
+        raise resposta
+    return resposta
+
+
+print(insistir(consultar))
+</pre>
+<pre data-lang="saida">sem sinal. Nova tentativa...
+demorou demais. Nova tentativa...
+12 mensagens
+</pre>
+<p>Repetir só faz sentido se a operação puder ser feita duas vezes sem prejuízo. Consultar mensagens pode. Enviar um pagamento, não: a primeira tentativa talvez tenha funcionado, e só a resposta se perdeu.</p>
+<h2 id="conferencia">Lista de conferência</h2>
+<p>Para cada <code>except</code> do seu código:</p>
+<ol>
+<li>O tipo é o mais específico possível?</li>
+<li>O <code>try</code> contém só o que pode gerar esse tipo <strong>por esse motivo</strong>?</li>
+<li>A reação deixa o programa em um estado correto?</li>
+<li>Alguém fica sabendo que houve uma falha?</li>
+<li>A mensagem diz o que fazer?</li>
+<li>Ao traduzir, há um <code>from</code>?</li>
+<li>Se você apagar o <code>except</code>, o programa fica pior? Se não, apague.</li>
+</ol>
+<p>E para cada função que lança: a docstring diz qual exceção, e a verificação acontece antes de qualquer alteração?</p>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="qual-e-o-problema">Qual é o problema? <span class="nivel">Básico</span></h3>
+<p>Identifique o padrão ruim de cada trecho e diga como corrigir.</p>
+<pre data-lang="texto"># 1
+try:
+    salvar(documento)
+except:
+    print("Erro")
+print("Documento salvo!")
+
+# 2
+def preco(produto):
+    try:
+        return TABELA[produto]
+    except KeyError:
+        return 0
+
+# 3
+def sacar(conta, valor):
+    assert valor &gt; 0, "valor inválido"
+    conta.saldo -= valor
+
+# 4
+except ValueError as erro:
+    print(f"Falha em C:\\sistema\\db.py: {erro!r}")
+</pre>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<ol>
+<li>Captura tudo, não explica e mostra "Documento salvo!" mesmo quando falha. Use <code>except OSError as erro</code>, diga o que fazer e coloque a mensagem de sucesso no <code>else</code>.</li>
+<li>O valor mente: um produto com o nome errado sairia de graça. Deixe o <code>KeyError</code> passar, ou traduza para <code>ProdutoDesconhecido</code>.</li>
+<li><code>assert</code> validando um dado de fora. Com <code>python -O</code>, um saque negativo aumentaria o saldo. Use <code>if valor &lt;= 0: raise ValueError(...)</code>.</li>
+<li>Detalhes internos na tela de quem usa. Registre o técnico e mostre uma orientação.</li>
+</ol>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="silencio-justificado">Silêncio justificado <span class="nivel">Básico</span></h3>
+<p>Um programa apaga <code>cache.tmp</code> ao começar. O arquivo pode não existir, e isso não é um problema. Escreva de duas formas: com <code>suppress</code> e com <code>missing_ok</code>. Qual das duas você usaria se fosse preciso ignorar também um arquivo em uso?</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from contextlib import suppress
+from pathlib import Path
+
+cache = Path("cache.tmp")
+with suppress(FileNotFoundError):
+    cache.unlink()
+cache.unlink(missing_ok=True)
+print(cache.exists())
+</pre>
+<pre data-lang="saida">False
+</pre>
+<p><code>missing_ok</code> é mais curto, mas cobre só a ausência. Para ignorar também um arquivo em uso, <code>suppress(FileNotFoundError, PermissionError)</code>. Antes, confirme que o programa funciona bem com o cache antigo no lugar.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="basico"><h3 id="uma-media-honesta">Uma média honesta <span class="nivel">Básico</span></h3>
+<p>Reescreva a função <code>media</code> do <a href="#valor-que-mente">segundo padrão</a> para devolver <code>None</code> quando não há notas. Depois, mostre <code>Turma A: 7.5</code> e <code>Turma B: sem notas</code>, a partir de <code>{"Turma A": [7, 8], "Turma B": []}</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def media(notas: list[float]) -&gt; float | None:
+    """Devolve a média, ou None se não houver notas."""
+    return sum(notas) / len(notas) if notas else None
+
+
+turmas = {"Turma A": [7, 8], "Turma B": []}
+for turma, notas in turmas.items():
+    valor = media(notas)
+    print(f"{turma}: {'sem notas' if valor is None else valor}")
+</pre>
+<pre data-lang="saida">Turma A: 7.5
+Turma B: sem notas
+</pre>
+<p>O teste é <code>valor is None</code>, e não <code>if valor</code>: uma média 0 é falsa em uma condição, mas é uma média de verdade.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="o-carregador-de-recordes">O carregador de recordes <span class="nivel">Intermediário</span></h3>
+<p>Volte à função do <a href="01-o-que-voce-ja-sabe.html#exercicios">capítulo 1</a> e à lista que você anotou. Reescreva-a para que: sem o arquivo, devolva uma lista vazia; com uma linha errada, gere uma exceção que informe o número da linha; qualquer outra falha apareça como é.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>Problemas do original: <code>except:</code> sem tipo; uma lista vazia tanto para "não há recordes" quanto para "não consegui ler", o que levaria o jogo a gravar por cima; a mensagem "Erro"; um <code>try</code> com a função inteira; falta de <code>encoding</code>; nenhuma indicação da linha com problema; e um <code>print</code> em uma função que lê dados.</p>
+<pre data-lang="python">from pathlib import Path
+
+
+class RecordesIlegiveis(Exception):
+    """O arquivo existe, mas uma linha está fora do formato."""
+
+
+def carregar_recordes(caminho: Path) -&gt; list[tuple[str, int]]:
+    """Lê linhas 'nome;pontos'. Sem arquivo, devolve uma lista vazia.
+
+    Gera RecordesIlegiveis se uma linha estiver errada.
+    """
+    try:
+        linhas = caminho.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return []
+    recordes = []
+    for numero, linha in enumerate(linhas, start=1):
+        try:
+            nome, pontos = linha.split(";")
+            recordes.append((nome, int(pontos)))
+        except ValueError as erro:
+            raise RecordesIlegiveis(f"{caminho.name}, linha {numero}: {linha!r}") from erro
+    return recordes
+
+
+caminho = Path("recordes.txt")
+print(carregar_recordes(caminho))
+caminho.write_text("Lia;320\nRui;280\n", encoding="utf-8")
+print(carregar_recordes(caminho))
+caminho.write_text("Lia;320\nRui 280\n", encoding="utf-8")
+try:
+    carregar_recordes(caminho)
+except RecordesIlegiveis as erro:
+    print("Recusado:", erro)
+</pre>
+<pre data-lang="saida">[]
+[('Lia', 320), ('Rui', 280)]
+Recusado: recordes.txt, linha 2: 'Rui 280'
+</pre>
+<p>Um arquivo em outra codificação gera <code>UnicodeDecodeError</code>, que passa como é. Traduzi-lo também seria razoável. Compare com a sua lista: o que você viu no primeiro dia e o que só apareceu agora?</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="mensagens-para-dois-publicos">Mensagens para dois públicos <span class="nivel">Intermediário</span></h3>
+<p>Escreva <code>explicar(erro)</code>, que recebe uma exceção de arquivo e devolve uma orientação para quem usa o programa: arquivo ausente, sem permissão ou em uso, e as demais falhas de <code>OSError</code>. Outros tipos geram <code>TypeError</code>, porque não deveriam ter chegado ali. Inclua o nome do arquivo quando ele estiver disponível no atributo <code>filename</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">def explicar(erro: OSError) -&gt; str:
+    """Traduz uma falha de arquivo em uma orientação."""
+    if not isinstance(erro, OSError):
+        raise TypeError(f"esperava um OSError, e não {erro!r}")
+    nome = erro.filename or "o arquivo"
+    if isinstance(erro, FileNotFoundError):
+        return f"Não encontrei {nome}. Confira o nome e a pasta."
+    if isinstance(erro, PermissionError):
+        return f"Não posso usar {nome}. Feche-o em outros programas e tente de novo."
+    return f"Não consegui acessar {nome}. Verifique se há espaço no disco."
+
+
+try:
+    open("viagem.txt", encoding="utf-8")
+except OSError as erro:
+    print(explicar(erro))
+print(explicar(PermissionError("em uso")))
+print(explicar(OSError("disco cheio")))
+</pre>
+<pre data-lang="saida">Não encontrei viagem.txt. Confira o nome e a pasta.
+Não posso usar o arquivo. Feche-o em outros programas e tente de novo.
+Não consegui acessar o arquivo. Verifique se há espaço no disco.
+</pre>
+<p>Com uma só função para isso, todas as telas do programa falam do mesmo modo. A ordem dos <code>if</code> segue a regra dos <code>except</code>: do específico para o geral.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="caixa-preta">Caixa-preta <span class="nivel">Desafiador</span></h3>
+<p>Crie o gerenciador de contexto <code>CaixaPreta(caminho)</code>. Se o bloco falhar com um <code>Exception</code>, ele acrescenta ao arquivo o nome da etapa em andamento e o traceback, e deixa a exceção seguir. <code>KeyboardInterrupt</code> e <code>SystemExit</code> passam sem registro. O bloco informa a etapa com o método <code>etapa(nome)</code>.</p>
+<details class="solucao"><summary>Travou? Uma dica</summary>
+<p><code>__exit__</code> recebe o tipo, a exceção e o rastro, ou três <code>None</code>. Use <code>isinstance(erro, Exception)</code> para decidir se registra. Devolver um valor falso, ou nada, faz a exceção seguir.</p>
+</details>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import traceback
+from pathlib import Path
+from typing import Self
+
+
+class CaixaPreta:
+    """Registra em arquivo a falha de um bloco, sem impedir que ela siga."""
+
+    def __init__(self, caminho: Path) -&gt; None:
+        self._caminho = caminho
+        self._etapa = "início"
+
+    def etapa(self, nome: str) -&gt; None:
+        """Informa o que o bloco está prestes a fazer."""
+        self._etapa = nome
+
+    def __enter__(self) -&gt; Self:
+        return self
+
+    def __exit__(self, tipo, erro, rastro) -&gt; None:
+        if isinstance(erro, Exception):
+            with open(self._caminho, "a", encoding="utf-8") as arquivo:
+                arquivo.write(f"Falha na etapa: {self._etapa}\n")
+                arquivo.writelines(traceback.format_exception(erro))
+
+
+registro = Path("voo.log")
+with CaixaPreta(registro) as caixa:
+    caixa.etapa("decolagem")
+print("Sem falha, há registro?", registro.exists())
+
+try:
+    with CaixaPreta(registro) as caixa:
+        caixa.etapa("decolagem")
+        caixa.etapa("pouso")
+        int("pista 2")
+except ValueError:
+    print("A exceção passou.")
+
+linhas = registro.read_text(encoding="utf-8").splitlines()
+print(linhas[0], "|", linhas[-1])
+
+try:
+    with CaixaPreta(registro):
+        raise KeyboardInterrupt
+except KeyboardInterrupt:
+    print("Linhas novas depois do Ctrl+C:", len(registro.read_text(encoding="utf-8").splitlines()) - len(linhas))
+</pre>
+<pre data-lang="saida">Sem falha, há registro? False
+A exceção passou.
+Falha na etapa: pouso | ValueError: invalid literal for int() with base 10: 'pista 2'
+Linhas novas depois do Ctrl+C: 0
+</pre>
+<p>Nada além da falha é alterado: quem usa o <code>with</code> continua recebendo a mesma exceção. Registrar e tratar são responsabilidades diferentes, e a classe cuida só da primeira.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="07-capturar-ou-propagar.html">Quando capturar e quando propagar</a></li>
+<li>Próximo passo: <a href="09-refatoracao-financeiro.html">refatorar o Gerenciamento financeiro</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/traceback.html">módulo <code>traceback</code></a> e <a href="https://docs.python.org/pt-br/3/library/contextlib.html#contextlib.suppress"><code>contextlib.suppress</code></a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

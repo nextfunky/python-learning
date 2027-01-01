@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="modulos/06-strings-datas-arquivos/12-serializacao.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serialização e desserialização | Python Learning</title>
+<meta name="description" content="Levar objetos com datas, classes e relações para o disco e trazê-los de volta exatamente iguais.">
+<link rel="stylesheet" href="../../assets/css/estilo.css">
+<script src="../../assets/js/tema.js"></script>
+</head>
+<body>
+<main>
+<article>
+<h1>Serialização e desserialização</h1>
+<p class="resumo">Levar objetos com datas, classes e relações para o disco e trazê-los de volta exatamente iguais.</p>
+<h2 id="o-que-e">O que é</h2>
+<p><strong>Serializar</strong> é converter um objeto da memória em uma sequência que possa ser gravada ou transmitida. <strong>Desserializar</strong> é reconstruir o objeto a partir dela.</p>
+<figure class="diagrama"><svg viewBox="0 0 700 200" role="img" aria-label="Serializar: objeto, dicionário simples, texto JSON, arquivo. Desserializar: o caminho inverso, com validação ao criar o objeto">
+<rect class="d-aqui" x="10" y="70" width="135" height="58" rx="6"/><text class="meio forte" x="77" y="94">objeto</text><text class="meio mono peq" x="77" y="114">Tarefa(...)</text>
+<rect class="d-azul" x="195" y="70" width="135" height="58" rx="6"/><text class="meio forte" x="262" y="94">dados simples</text><text class="meio mono peq" x="262" y="114">dict, list, str</text>
+<rect class="d-azul" x="380" y="70" width="135" height="58" rx="6"/><text class="meio forte" x="447" y="94">texto</text><text class="meio mono peq" x="447" y="114">JSON</text>
+<rect class="d-caixa" x="565" y="70" width="125" height="58" rx="6"/><text class="meio forte" x="627" y="94">disco ou rede</text><text class="meio mono peq" x="627" y="114">bytes</text>
+<path class="d-seta" d="M145 86H192"/><path class="d-seta" d="M330 86H377"/><path class="d-seta" d="M515 86H562"/>
+<path class="d-seta" d="M565 114H518"/><path class="d-seta" d="M380 114H333"/><path class="d-seta" d="M195 114H148"/>
+<text class="meio mono peq" x="170" y="50">para_dict</text><text class="meio mono peq" x="355" y="50">dumps</text><text class="meio mono peq" x="540" y="50">write</text><text class="meio forte" x="355" y="26">serializar</text>
+<text class="meio mono peq" x="540" y="154">read</text><text class="meio mono peq" x="355" y="154">loads</text><text class="meio mono peq" x="170" y="154">de_dict</text><text class="meio forte" x="355" y="182">desserializar</text>
+</svg><figcaption>Cada etapa tem uma volta correspondente. A que você escreve é a primeira: entre o objeto e os dados simples.</figcaption></figure>
+<h2 id="por-que-existe">Por que existe</h2>
+<p>O <code>json</code> só conhece os <a href="11-json.html#tipos">tipos básicos</a>. Ele não sabe o que é uma <code>Tarefa</code>, nem uma data:</p>
+<pre data-lang="python" data-erro="TypeError">import json
+from datetime import date
+
+print(json.dumps({"prazo": date(2026, 3, 5)}))
+</pre>
+<p>A mensagem é <code>Object of type date is not JSON serializable</code>. Alguém precisa decidir <strong>como</strong> uma data vira texto e, na volta, <strong>qual</strong> texto deve virar data. Essa decisão pertence ao seu programa.</p>
+<h2 id="dataclass">Da dataclass ao dicionário</h2>
+<p>Para dataclasses simples, <a href="../../modulos/05-poo/18-dataclasses.html#asdict"><code>asdict</code></a> resolve a ida, e <code>Classe(**dados)</code>, a volta. Com datas ou objetos internos, escreva dois métodos que se completam:</p>
+<pre data-lang="python" data-arquivo="tarefas.py">import json
+from dataclasses import dataclass
+from datetime import date
+from typing import Self
+
+
+@dataclass(frozen=True)
+class Tarefa:
+    titulo: str
+    prazo: date | None = None
+    etiquetas: frozenset[str] = frozenset()
+
+    def para_dict(self) -&gt; dict:
+        """Converte em dados que o JSON aceita."""
+        return {
+            "titulo": self.titulo,
+            "prazo": self.prazo.isoformat() if self.prazo else None,
+            "etiquetas": sorted(self.etiquetas),
+        }
+
+    @classmethod
+    def de_dict(cls, dados: dict) -&gt; Self:
+        """Reconstrói a tarefa. É o inverso de para_dict."""
+        return cls(
+            titulo=dados["titulo"],
+            prazo=date.fromisoformat(dados["prazo"]) if dados["prazo"] else None,
+            etiquetas=frozenset(dados["etiquetas"]),
+        )
+
+
+tarefas = [Tarefa("Estudar", date(2026, 3, 5), frozenset({"python", "curso"})), Tarefa("Descansar")]
+texto = json.dumps([tarefa.para_dict() for tarefa in tarefas], ensure_ascii=False)
+print(texto)
+volta = [Tarefa.de_dict(dados) for dados in json.loads(texto)]
+print(volta == tarefas)
+</pre>
+<pre data-lang="saida">[{"titulo": "Estudar", "prazo": "2026-03-05", "etiquetas": ["curso", "python"]}, {"titulo": "Descansar", "prazo": null, "etiquetas": []}]
+True
+</pre>
+<ul>
+<li>As datas vão em ISO 8601, e o conjunto, como lista ordenada. A ordem fixa evita que o arquivo mude sem que os dados tenham mudado.</li>
+<li><code>de_dict</code> é um <a href="../../modulos/05-poo/13-classmethod-e-staticmethod.html#construtores">construtor alternativo</a>.</li>
+<li>A última linha é o teste essencial, chamado de <strong>ida e volta</strong> (<em>round trip</em>): o que volta precisa ser igual ao que foi. Dataclasses facilitam, porque comparam por valor.</li>
+</ul>
+<h3 id="default">O parâmetro default</h3>
+<p>Quando só a ida interessa, <code>json.dumps</code> aceita uma função que converte os tipos desconhecidos:</p>
+<pre data-lang="python">import json
+from datetime import date
+from decimal import Decimal
+
+
+def converter(valor: object) -&gt; object:
+    if isinstance(valor, date):
+        return valor.isoformat()
+    if isinstance(valor, (Decimal, set)):
+        return str(valor) if isinstance(valor, Decimal) else sorted(valor)
+    raise TypeError(f"Não sei converter {type(valor).__name__}")
+
+
+print(json.dumps({"dia": date(2026, 3, 5), "total": Decimal("19.90"), "ids": {3, 1}}, default=converter))
+</pre>
+<pre data-lang="saida">{"dia": "2026-03-05", "total": "19.90", "ids": [1, 3]}
+</pre>
+<p>Na volta, tudo será texto e lista. Termine sempre com o <code>raise</code>: sem ele, um tipo esquecido viraria <code>null</code>, em silêncio.</p>
+<h2 id="relacoes">Relações entre objetos</h2>
+<p>O JSON guarda <strong>valores</strong>, e não referências. Se dois pedidos apontam para o mesmo cliente, gravar o cliente dentro de cada um cria duas cópias, que voltam como dois objetos diferentes. O caminho é gravar cada coisa uma vez e ligar pelos códigos:</p>
+<pre data-lang="texto">{
+  "clientes": {"c1": {"nome": "Ana"}},
+  "pedidos": [{"id": 1, "cliente": "c1"}, {"id": 2, "cliente": "c1"}]
+}
+</pre>
+<p>Na leitura, os clientes são criados primeiro, e cada pedido recebe o objeto correspondente ao código. Os bancos de dados, no módulo 10, organizam-se exatamente assim.</p>
+<h2 id="versao">O formato vai mudar: versão</h2>
+<p>Daqui a seis meses, a classe terá um campo novo, e os arquivos antigos não. Grave um número de <strong>versão</strong> junto com os dados e converta os antigos ao ler:</p>
+<pre data-lang="python">import json
+
+
+def ler_contatos(texto: str) -&gt; list[dict]:
+    """Aceita a versão 1, só com nomes, e a 2, com nome e telefone."""
+    dados = json.loads(texto)
+    versao = dados.get("versao", 1)
+    if versao == 1:
+        return [{"nome": nome, "telefone": None} for nome in dados["contatos"]]
+    if versao == 2:
+        return dados["contatos"]
+    raise ValueError(f"Arquivo criado por uma versão mais nova do programa ({versao}).")
+
+
+print(ler_contatos('{"contatos": ["Ana"]}'))
+print(ler_contatos('{"versao": 2, "contatos": [{"nome": "Rui", "telefone": "9999"}]}'))
+</pre>
+<pre data-lang="saida">[{'nome': 'Ana', 'telefone': None}]
+[{'nome': 'Rui', 'telefone': '9999'}]
+</pre>
+<p>O restante do programa só conhece o formato atual.</p>
+<h2 id="exemplo-pratico">Exemplo prático: o estoque que sobrevive</h2>
+<p>O <a href="../../modulos/05-poo/23-projeto-estoque.html">projeto do módulo 5</a> perdia tudo ao fechar. Esta versão reduzida mostra como guardá-lo. A dificuldade é o <a href="../../modulos/05-poo/12-polimorfismo.html">polimorfismo</a>: na volta, cada movimentação precisa ser da classe certa.</p>
+<pre data-lang="python" data-arquivo="estoque_json.py">import json
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Movimentacao:
+    quantidade: int
+    motivo: str
+
+    def __post_init__(self) -&gt; None:
+        if self.quantidade &lt;= 0:
+            raise ValueError("A quantidade deve ser maior que zero.")
+
+
+class Entrada(Movimentacao):
+    SINAL = 1
+
+
+class Saida(Movimentacao):
+    SINAL = -1
+
+
+TIPOS = {"entrada": Entrada, "saida": Saida}
+
+
+class Produto:
+    def __init__(self, codigo: str, nome: str) -&gt; None:
+        self.codigo = codigo
+        self.nome = nome
+        self._historico: list[Movimentacao] = []
+
+    @property
+    def quantidade(self) -&gt; int:
+        return sum(m.SINAL * m.quantidade for m in self._historico)
+
+    def registrar(self, movimentacao: Movimentacao) -&gt; None:
+        if self.quantidade + movimentacao.SINAL * movimentacao.quantidade &lt; 0:
+            raise ValueError(f"Estoque insuficiente de {self.nome}.")
+        self._historico.append(movimentacao)
+
+    def para_dict(self) -&gt; dict:
+        nomes = {classe: nome for nome, classe in TIPOS.items()}
+        return {
+            "codigo": self.codigo,
+            "nome": self.nome,
+            "historico": [
+                {"tipo": nomes[type(m)], "quantidade": m.quantidade, "motivo": m.motivo}
+                for m in self._historico
+            ],
+        }
+
+    @classmethod
+    def de_dict(cls, dados: dict) -&gt; "Produto":
+        produto = cls(dados["codigo"], dados["nome"])
+        for item in dados["historico"]:
+            classe = TIPOS[item["tipo"]]
+            produto.registrar(classe(item["quantidade"], item["motivo"]))
+        return produto
+
+
+cafe = Produto("C1", "Café")
+cafe.registrar(Entrada(20, "compra"))
+cafe.registrar(Saida(3, "venda"))
+caminho = Path("estoque.json")
+caminho.write_text(json.dumps([cafe.para_dict()], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+lidos = [Produto.de_dict(dados) for dados in json.loads(caminho.read_text(encoding="utf-8"))]
+print(lidos[0].nome, lidos[0].quantidade)
+
+adulterado = {"codigo": "C2", "nome": "Chá", "historico": [{"tipo": "saida", "quantidade": 5, "motivo": "?"}]}
+try:
+    Produto.de_dict(adulterado)
+except ValueError as erro:
+    print("Arquivo inválido:", erro)
+</pre>
+<pre data-lang="saida">Café 17
+Arquivo inválido: Estoque insuficiente de Chá.
+</pre>
+<pre data-lang="json" data-gerado="estoque.json">[
+  {
+    "codigo": "C1",
+    "nome": "Café",
+    "historico": [
+      {
+        "tipo": "entrada",
+        "quantidade": 20,
+        "motivo": "compra"
+      },
+      {
+        "tipo": "saida",
+        "quantidade": 3,
+        "motivo": "venda"
+      }
+    ]
+  }
+]
+</pre>
+<p><strong>Análise.</strong></p>
+<ul>
+<li>O campo <code>tipo</code> guarda um nome, e o dicionário <code>TIPOS</code> diz a que classe ele corresponde. Só as classes listadas podem ser criadas.</li>
+<li><code>de_dict</code> usa <code>registrar</code>, e não acrescenta direto à lista. Assim, um arquivo alterado à mão passa pelas <strong>mesmas regras</strong> que protegem o programa.</li>
+<li>A quantidade não é gravada. Ela é calculada a partir do histórico, e gravá-la criaria a possibilidade de divergência.</li>
+</ul>
+<h2 id="pickle">pickle: prático e perigoso</h2>
+<p>O módulo <code>pickle</code> serializa quase qualquer objeto do Python, sem conversões:</p>
+<pre data-lang="python">import pickle
+from datetime import date
+
+dados = {"prazo": date(2026, 3, 5), "ids": {1, 2}}
+gravado = pickle.dumps(dados)
+print(type(gravado).__name__, pickle.loads(gravado) == dados)
+</pre>
+<pre data-lang="saida">bytes True
+</pre>
+<aside class="caixa importante"><p class="caixa-titulo">Nunca abra um pickle de origem desconhecida</p>
+<p><code>pickle.loads</code> pode <strong>executar código</strong> contido nos dados. Um arquivo malicioso assume o controle do programa só por ser carregado. Use <code>pickle</code> apenas com arquivos que o próprio programa gerou e que ninguém mais pôde alterar.</p>
+</aside>
+<p>Além da segurança, o formato só serve ao Python, não é legível e pode deixar de abrir se a classe mudar de nome ou de lugar.</p>
+<div class="tabela"><table><thead><tr><th></th><th>JSON</th><th>CSV</th><th>pickle</th></tr></thead>
+<tbody>
+<tr><td>Legível por pessoas</td><td>Sim</td><td>Sim</td><td>Não</td></tr>
+<tr><td>Outras linguagens</td><td>Sim</td><td>Sim</td><td>Não</td></tr>
+<tr><td>Estruturas com níveis</td><td>Sim</td><td>Não</td><td>Sim</td></tr>
+<tr><td>Tipos do Python</td><td>Básicos</td><td>Só texto</td><td>Quase todos</td></tr>
+<tr><td>Seguro com dados externos</td><td>Sim</td><td>Sim</td><td><strong>Não</strong></td></tr>
+<tr><td>Bom para</td><td>Dados do programa, APIs</td><td>Tabelas, planilhas</td><td>Cache local e temporário</td></tr>
+</tbody></table></div>
+<p>Na dúvida, JSON.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<p><strong>Gravar <code>vars(objeto)</code> ou <code>__dict__</code>.</strong> Os atributos internos, como <code>_historico</code>, viram parte do formato, e renomeá-los quebra os arquivos antigos.</p>
+<p><strong>Usar <code>default=str</code> para tudo.</strong> Funciona na ida, inclusive para o que não deveria: um objeto vira <code>&lt;Produto object at 0x...&gt;</code>, impossível de recuperar.</p>
+<p><strong>Confiar no arquivo.</strong> Ele pode ter sido editado, truncado ou criado por outra versão. Valide na leitura.</p>
+<p><strong>Não testar a volta.</strong> Gravar sem erro não prova que os dados podem ser recuperados.</p>
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Escreva <code>para_dict</code> e <code>de_dict</code> juntos e mantenha um teste de ida e volta.</li>
+<li>Grave a versão do formato desde o primeiro dia.</li>
+<li>Mantenha a serialização longe das regras. Em programas maiores, ela fica em classes próprias, e é assim que o projeto deste módulo faz.</li>
+</ul>
+<h2 id="exercicios">Exercícios</h2>
+<section class="exercicio" data-nivel="basico"><h3 id="o-que-se-perde">O que se perde? <span class="nivel">Básico</span></h3>
+<p>O que muda quando estes valores passam por <code>json.loads(json.dumps(x))</code>? (1) <code>(1, 2)</code>; (2) <code>{"a": None}</code>; (3) <code>{10: "x"}</code>; (4) <code>"ação"</code>; (5) <code>3.0</code>; (6) <code>{1, 2}</code>.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<p>(1) Vira a lista <code>[1, 2]</code>. (2) Nada. (3) A chave vira <code>"10"</code>. (4) Nada: o texto gravado tem <code>\u00e7</code>, mas volta igual. (5) Nada. (6) Gera <code>TypeError</code> na ida.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="intermediario"><h3 id="ida-e-volta">Ida e volta <span class="nivel">Intermediário</span></h3>
+<p>Crie <code>Evento(nome, inicio: datetime, duracao: timedelta)</code> com <code>para_dict</code> e <code>de_dict</code>, e prove que a volta é igual.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">import json
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Self
+
+
+@dataclass(frozen=True)
+class Evento:
+    nome: str
+    inicio: datetime
+    duracao: timedelta
+
+    def para_dict(self) -&gt; dict:
+        return {
+            "nome": self.nome,
+            "inicio": self.inicio.isoformat(),
+            "duracao_segundos": self.duracao.total_seconds(),
+        }
+
+    @classmethod
+    def de_dict(cls, dados: dict) -&gt; Self:
+        return cls(
+            dados["nome"],
+            datetime.fromisoformat(dados["inicio"]),
+            timedelta(seconds=dados["duracao_segundos"]),
+        )
+
+
+aula = Evento("Aula", datetime(2026, 3, 5, 19, 30), timedelta(hours=1, minutes=45))
+texto = json.dumps(aula.para_dict())
+print(texto)
+print(Evento.de_dict(json.loads(texto)) == aula)
+</pre>
+<pre data-lang="saida">{"nome": "Aula", "inicio": "2026-03-05T19:30:00", "duracao_segundos": 6300.0}
+True
+</pre>
+<p>O nome <code>duracao_segundos</code> inclui a unidade. Quem ler o arquivo daqui a um ano não precisará adivinhar se são minutos.</p>
+</details>
+</section>
+<section class="exercicio" data-nivel="desafiador"><h3 id="arvore-de-pastas">Árvore de pastas <span class="nivel">Desafiador</span></h3>
+<p>Uma <code>Pasta</code> tem nome e filhos, que são outras pastas. Escreva a ida e a volta para qualquer profundidade e um método <code>total()</code>, que conta as pastas.</p>
+<details class="solucao"><summary>Ver a resolução comentada</summary>
+<pre data-lang="python">from dataclasses import dataclass, field
+from typing import Self
+
+
+@dataclass
+class Pasta:
+    nome: str
+    filhos: list["Pasta"] = field(default_factory=list)
+
+    def total(self) -&gt; int:
+        return 1 + sum(filho.total() for filho in self.filhos)
+
+    def para_dict(self) -&gt; dict:
+        return {"nome": self.nome, "filhos": [filho.para_dict() for filho in self.filhos]}
+
+    @classmethod
+    def de_dict(cls, dados: dict) -&gt; Self:
+        return cls(dados["nome"], [cls.de_dict(filho) for filho in dados["filhos"]])
+
+
+raiz = Pasta("casa", [Pasta("fotos", [Pasta("2025"), Pasta("2026")]), Pasta("notas")])
+volta = Pasta.de_dict(raiz.para_dict())
+print(volta == raiz, volta.total())
+print(volta.filhos[0].filhos[1])
+</pre>
+<pre data-lang="saida">True 5
+Pasta(nome='2026', filhos=[])
+</pre>
+<p>Cada objeto cuida da própria conversão e pede o mesmo aos filhos. <code>asdict</code> faria a ida sozinho, mas a volta, <code>Pasta(**dados)</code>, deixaria os filhos como dicionários.</p>
+</details>
+</section>
+<h2 id="relacionados">Conteúdos relacionados</h2>
+<ul>
+<li><a href="11-json.html">Arquivos JSON</a></li>
+<li><a href="../../modulos/05-poo/18-dataclasses.html">Dataclasses</a></li>
+<li>Documentação oficial: <a href="https://docs.python.org/pt-br/3/library/pickle.html">módulo <code>pickle</code></a> e <a href="https://docs.python.org/pt-br/3/library/persistence.html">persistência de dados</a></li>
+</ul>
+</article>
+</main>
+<script src="../../assets/js/conteudo.js"></script>
+<script src="../../assets/js/destaque.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>
